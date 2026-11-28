@@ -116,7 +116,7 @@
 <path d="M 614.1428571428571 422.1666666666667 L 837.5714285714286 422.1666666666667 L 837.5714285714286 474.5 L 1061 474.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 734 506.85714285714283 L 734 490 L 1061 490" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 770 512.3571428571429 L 1204 512.3571428571429 L 1204 407 L 1194 407" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 614.1428571428571 410.1666666666667 L 652 410.1666666666667 L 652 407 L 1075 407" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 614.1428571428571 410.1666666666667 L 1075 410.1666666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 698 506.85714285714283 L 698 467.26190476190476 L 578.1428571428571 467.26190476190476 L 578.1428571428571 427.6666666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 596 530.3571428571429 L 662 530.3571428571429" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 770 536.3571428571429 L 800 536.3571428571429 L 800 568.5 L 866 568.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -167,8 +167,8 @@
 <text x="897.5" y="492.85" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">20</text>
 <text x="885" y="515.2071428571429" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">21</text>
 <text x="885" y="515.2071428571429" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">21</text>
-<text x="863.5" y="409.85" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">22</text>
-<text x="863.5" y="409.85" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">22</text>
+<text x="844.5714285714286" y="413.0166666666667" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">22</text>
+<text x="844.5714285714286" y="413.0166666666667" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">22</text>
 <text x="638.0714285714286" y="470.1119047619048" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">23</text>
 <text x="638.0714285714286" y="470.1119047619048" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">23</text>
 <text x="629" y="533.2071428571429" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">24</text>

@@ -34,11 +34,13 @@ import {
   clearLeavingRuns,
   reseatAwayTerminals,
   spreadAttachments,
+  levelJoggedSeats,
   swapCrossingSiblingSeats,
   tidyEdges,
 } from "./edge-tidy.ts";
 import { inspect, type Profile } from "./readability.ts";
 import { anchorFlowLabels } from "./label-anchor.ts";
+import { TIER, drawingDefects } from "./drawing-defects.ts";
 import { subtreeIds, indexElementsById } from "./element-tree.ts";
 
 /**
@@ -665,6 +667,19 @@ function relayoutVerdict(before: Profile, after: Profile): number {
 }
 
 /**
+ * The tier crossings and hugs are scored at. An oriented layout must win here or
+ * higher to replace the authored one (`chooseLayout`).
+ */
+const CROSSING_TIER = 2;
+
+/** How many defects a profile carries at each tier, 0 to 4. */
+function tierTotals(profile: Profile): number[] {
+  const totals = [0, 0, 0, 0, 0];
+  for (const { tier, count } of tallyProfile(profile).values()) totals[tier] += count;
+  return totals;
+}
+
+/**
  * Does `after` cost the reader nothing the ladder can see? `relayoutVerdict`
  * answers a different question — it demands a *strict* win, because a repair
  * that changes nothing is not worth taking. A denser layout is: a candidate that
@@ -672,13 +687,8 @@ function relayoutVerdict(before: Profile, after: Profile): number {
  * one to keep, so ties count as admissible here and only a gain refuses.
  */
 export function noLadderRegression(before: Profile, after: Profile): boolean {
-  const perTier = (profile: Profile) => {
-    const totals = [0, 0, 0, 0, 0];
-    for (const { tier, count } of tallyProfile(profile).values()) totals[tier] += count;
-    return totals;
-  };
-  const was = perTier(before);
-  const now = perTier(after);
+  const was = tierTotals(before);
+  const now = tierTotals(after);
   // Tier *totals*, not per-defect identity: two independent layouts share almost
   // no defect addresses, so a key-by-key rule refuses even a candidate that
   // halves the crossings.
@@ -824,17 +834,23 @@ function firstPassSide(
 }
 
 /**
- * Is this end of the flow the *elk* source? A role reverses the flow on the way
- * into elk (`elkEnds`, `laidOutReversed`), so the authored source is elk's
- * target — and both port builders below have to agree on that, or they hang two
- * ports with different ids on the same terminal and the second one wins.
+ * Is this end of the flow the *elk* source? Some flows are handed to elk the
+ * other way round (`elkReversedFlows`), so the authored source is elk's target —
+ * and both port builders below have to agree on that, or they hang two ports
+ * with different ids on the same terminal and the second one wins.
  */
-const isElkSource = (flow: Model["flows"][number], end: "src" | "dst"): boolean =>
-  (end === "src") !== laidOutReversed(flow);
+const isElkSource = (
+  flow: Model["flows"][number],
+  end: "src" | "dst",
+  reversed: ReadonlySet<string>,
+): boolean => (end === "src") !== reversed.has(flow.id);
 
 /** The elk port id for one end of a flow, `#out` on elk's source end. */
-const elkPortId = (flow: Model["flows"][number], end: "src" | "dst"): string =>
-  `${flow.id}#${isElkSource(flow, end) ? "out" : "in"}`;
+const elkPortId = (
+  flow: Model["flows"][number],
+  end: "src" | "dst",
+  reversed: ReadonlySet<string>,
+): string => `${flow.id}#${isElkSource(flow, end, reversed) ? "out" : "in"}`;
 
 /**
  * Rebuild `graph` with explicit ports on the nodes `flagged` flows touch, so elk
@@ -847,7 +863,13 @@ const elkPortId = (flow: Model["flows"][number], end: "src" | "dst"): string =>
  * their counterpart (measured on the first-pass scene), unflagged ones keep the
  * side elk already chose, so a good route is not disturbed to fix a bad one.
  */
-function constrainPorts(graph: ElkNode, scene: Scene, flagged: Set<string>, model: Model): void {
+function constrainPorts(
+  graph: ElkNode,
+  scene: Scene,
+  model: Model,
+  flows: { flagged: Set<string>; reversed: ReadonlySet<string> },
+): void {
+  const { flagged, reversed } = flows;
   const nodeById = new Map(scene.nodes.map((node) => [node.id, node]));
   const elkById = new Map<string, ElkNode>();
   const register = (node: ElkNode) => {
@@ -878,7 +900,7 @@ function constrainPorts(graph: ElkNode, scene: Scene, flagged: Set<string>, mode
       const side = flagged.has(flow.id)
         ? sideToward(sceneNode, other)
         : (firstPassSide(scene, flow.id, role, sceneNode) ?? sideToward(sceneNode, other));
-      const portId = elkPortId(flow, role);
+      const portId = elkPortId(flow, role, reversed);
       // The author already pinned this terminal, and `applyDeclaredPorts` put
       // the port on the node when the graph was built: leave it exactly as
       // declared instead of adding a second port under the same id.
@@ -890,7 +912,7 @@ function constrainPorts(graph: ElkNode, scene: Scene, flagged: Set<string>, mode
       ports.push({ id: portId, width: 1, height: 1, layoutOptions: { "elk.port.side": side } });
       const elkEdge = (graph.edges ?? []).find((edge) => edge.id === flow.id);
       if (elkEdge) {
-        if (isElkSource(flow, role)) elkEdge.sources = [portId];
+        if (isElkSource(flow, role, reversed)) elkEdge.sources = [portId];
         else elkEdge.targets = [portId];
       }
     }
@@ -943,6 +965,12 @@ interface GraphOptions {
    * drops them (`withHubPortFallback`).
    */
   postCompaction?: "EDGE_LENGTH_CONSTRAINT_LOCKING" | "NONE";
+  /**
+   * Hand elk every flow that runs from a later band back to an earlier one the
+   * other way round (`elkReversedFlows`). One of the two layouts the `wide` and
+   * `tall` path chooses between (`chooseLayout`).
+   */
+  bandOriented?: boolean;
 }
 
 /**
@@ -993,6 +1021,18 @@ function elkPartitionOf(
     return ingressExternal.has(element.id) ? INGRESS_PARTITION : EGRESS_PARTITION;
   if (view.partitions[element.kind] !== undefined) return 90 + view.partitions[element.kind];
   return index;
+}
+
+/**
+ * The partition a top-level element is emitted with: its view band, split by
+ * its reading-order slot when the diagram declares one. Without an `order:`
+ * anywhere the band is emitted as it always was, so the drawing is
+ * byte-identical to one from before the hint existed.
+ */
+function elkPartition(element: Element, index: number, ctx: GraphContext): number {
+  const band = elkPartitionOf(element, index, ctx.view, ctx.ingressExternal);
+  const slot = ctx.slotOf.get(element.id);
+  return slot === undefined ? band : band * SLOT_SCALE + slot;
 }
 
 /** The top-level ancestor of `id` — the element a flow endpoint is banded with. */
@@ -1076,20 +1116,28 @@ function readingSlots(model: Model, view: View, ingressExternal: Set<string>): M
   return slotOf;
 }
 
-/** The flow's ends as elk needs them: data direction, which a role may reverse. */
-function elkEnds(flow: Model["flows"][number]): { sources: string[]; targets: string[] } {
-  return laidOutReversed(flow)
+/** The flow's ends as elk is handed them (`elkReversedFlows`). */
+function elkEnds(
+  flow: Model["flows"][number],
+  reversed: ReadonlySet<string>,
+): { sources: string[]; targets: string[] } {
+  return reversed.has(flow.id)
     ? { sources: [flow.to], targets: [flow.from] }
     : { sources: [flow.from], targets: [flow.to] };
 }
 
 /** The elk edge for one flow, with the label it carries already measured. */
-function elkFlowEdge(flow: Model["flows"][number], ctx: GraphContext, flowLabelWrap?: number) {
+function elkFlowEdge(
+  flow: Model["flows"][number],
+  ctx: GraphContext,
+  reversed: ReadonlySet<string>,
+  flowLabelWrap?: number,
+) {
   const { numbered, fonts, businessObjectName } = ctx;
   if (numbered)
     return {
       id: flow.id,
-      ...elkEnds(flow),
+      ...elkEnds(flow, reversed),
       labels: [
         {
           text: String(parseInt(flow.id.slice(1), 10)),
@@ -1120,7 +1168,7 @@ function elkFlowEdge(flow: Model["flows"][number], ctx: GraphContext, flowLabelW
   });
   return {
     id: flow.id,
-    ...elkEnds(flow),
+    ...elkEnds(flow, reversed),
     labels: text || chips.length ? [{ text, ...labelBox }] : [],
   };
 }
@@ -1187,6 +1235,57 @@ function laidOutReversed(flow: Model["flows"][number]): boolean {
 }
 
 /**
+ * The flows elk is handed against their arrow. Queue roles always
+ * (`laidOutReversed`); with `bandOriented`, also every flow whose elk source sits
+ * in a later band than its elk target — a reply from the system to an actor
+ * group, a feed from an external into the system.
+ *
+ * Bands are elk partitions, and elk can only honour a partition by sending an
+ * edge that runs against it the long way round: out of the drawing and back,
+ * across everything in between (§11). Handed the other way round, the same flow
+ * runs forward, straight from one band to the next. Only elk sees the swap: the
+ * route is flipped back in `sceneFromResult`, so the arrowhead stays where the
+ * author put it.
+ */
+function elkReversedFlows(ctx: GraphContext, options?: GraphOptions): Set<string> {
+  const reversed = new Set(ctx.model.flows.filter(laidOutReversed).map((flow) => flow.id));
+  if (!options?.bandOriented) return reversed;
+  return orientAgainstBands(ctx, reversed);
+}
+
+/**
+ * Does any flow run back against the bands — is there a second layout to try?
+ * Only for views banded by kind. A view banded by declaration order
+ * (`partitionByOrder`) already lays its tiers out the way the author listed
+ * them, and was measured to gain nothing but routing defects from it.
+ */
+function orientable(ctx: GraphContext): boolean {
+  if (ctx.view.partitionByOrder) return false;
+  const plain = elkReversedFlows(ctx);
+  const oriented = elkReversedFlows(ctx, { bandOriented: true });
+  return plain.size !== oriented.size || [...plain].some((id) => !oriented.has(id));
+}
+
+/** `reversed`, with every flow that runs from a later band to an earlier one toggled. */
+function orientAgainstBands(ctx: GraphContext, reversed: Set<string>): Set<string> {
+  const { model } = ctx;
+  const partition = new Map(
+    model.elements.map((element, index) => [element.id, elkPartition(element, index, ctx)]),
+  );
+  const bandOf = (id: string) => partition.get(rootAncestorOf(model, id) ?? "");
+  const toggled = new Set(reversed);
+  for (const flow of model.flows) {
+    const { sources, targets } = elkEnds(flow, reversed);
+    const from = bandOf(sources[0]);
+    const to = bandOf(targets[0]);
+    if (from === undefined || to === undefined || from <= to) continue;
+    if (toggled.has(flow.id)) toggled.delete(flow.id);
+    else toggled.add(flow.id);
+  }
+  return toggled;
+}
+
+/**
  * The queue cap a role asks for: a producer's flow meets the left one, a
  * consumer's the right. Read per endpoint, from the role at the *other* end —
  * `A.consumer -> B.producer` between two queues names a cap on each of them,
@@ -1241,6 +1340,7 @@ function applyDeclaredPorts(
   graph: ElkNode,
   model: Model,
   derived: Map<string, DerivedSides>,
+  reversed: ReadonlySet<string>,
 ): void {
   const pinned = model.flows.filter((flow) => flow.fromSide || flow.toSide || derived.has(flow.id));
   if (!pinned.length) return;
@@ -1261,9 +1361,9 @@ function applyDeclaredPorts(
       if (!declared) continue;
       const elkNode = elkById.get(nodeId);
       if (!elkNode) continue;
-      // `#out` / `#in` name the *elk* ends, which a role may have swapped
-      // (`elkEnds`), so a reversed flow's source port is its authored target's.
-      const portId = elkPortId(flow, role);
+      // `#out` / `#in` name the *elk* ends, which may be swapped
+      // (`elkReversedFlows`), so a reversed flow's source port is its authored target's.
+      const portId = elkPortId(flow, role, reversed);
       elkNode.ports = [
         ...(elkNode.ports ?? []),
         {
@@ -1274,7 +1374,7 @@ function applyDeclaredPorts(
         },
       ];
       elkNode.layoutOptions = { ...elkNode.layoutOptions, "elk.portConstraints": "FIXED_SIDE" };
-      if (isElkSource(flow, role)) elkEdge.sources = [portId];
+      if (isElkSource(flow, role, reversed)) elkEdge.sources = [portId];
       else elkEdge.targets = [portId];
     }
   }
@@ -1335,7 +1435,8 @@ function buildElkGraph(
   direction: "RIGHT" | "DOWN",
   options?: GraphOptions,
 ): ElkNode {
-  const { model, view, ingressExternal, slotOf, compact, numbered, fonts } = ctx;
+  const { model, view, compact, numbered, fonts } = ctx;
+  const reversed = elkReversedFlows(ctx, options);
   // `slide-fold.ts` sizes nodes on its own path, so it reserves the same gutter
   // there (`leafSize`). The two must stay in step: a view that declares
   // `glyphKinds` without `partitionByOrder` — the application view — is laid out
@@ -1408,23 +1509,20 @@ function buildElkGraph(
         },
         true,
       );
-      const band = elkPartitionOf(element, index, view, ingressExternal);
-      const slot = slotOf.get(element.id);
       elkNode.layoutOptions = {
         ...elkNode.layoutOptions,
-        // Without an `order:` anywhere the band is emitted as it always was, so
-        // the drawing is byte-identical to one from before the hint existed.
-        "elk.partitioning.partition": String(slot === undefined ? band : band * SLOT_SCALE + slot),
+        "elk.partitioning.partition": String(elkPartition(element, index, ctx)),
       };
       return elkNode;
     }),
-    edges: model.flows.map((flow) => elkFlowEdge(flow, ctx, model.style.flowLabelWrap)),
+    edges: model.flows.map((flow) => elkFlowEdge(flow, ctx, reversed, model.style.flowLabelWrap)),
   };
   if (options?.declaredPorts !== false) {
     applyDeclaredPorts(
       graph,
       model,
       options?.hubPorts === false ? new Map() : hubFlowSides(model, view),
+      reversed,
     );
   }
   return graph;
@@ -1851,8 +1949,7 @@ function contentFloor(box: SizedContainer): SizeBounds {
   // returns the size it already is. Reporting `pad * 2` there would promise a
   // floor `squeezeInside` cannot reach, which is the one thing sharing this
   // function with the playground exists to prevent (§3a).
-  const spare = (axis: Axis) =>
-    freeBands(box, axis).reduce((total, band) => total + band.spare, 0);
+  const spare = (axis: Axis) => freeBands(box, axis).reduce((total, band) => total + band.spare, 0);
   return { minWidth: box.node.width - spare("x"), minHeight: box.node.height - spare("y") };
 }
 
@@ -1996,8 +2093,7 @@ function applyContainerSizes(scene: Scene, model: Model): Set<string> {
   for (const id of wanted.keys()) {
     const node = nodeById.get(id);
     const was = before.get(id);
-    if (node && was)
-      applied.set(id, { dw: node.width - was.width, dh: node.height - was.height });
+    if (node && was) applied.set(id, { dw: node.width - was.width, dh: node.height - was.height });
   }
 
   if (clampedSpans.size) scene.clampedSizes = clampedSpans;
@@ -2482,8 +2578,7 @@ function shiftIntoCanvas(scene: Scene): void {
   }
   // Left of the canvas, or inset past the margin. The band between the two is
   // left alone, so the 234 drawings already seated at 4-10px never move.
-  const shiftX =
-    minX < MARGIN ? MARGIN - minX : minX > LEFT_MARGIN ? LEFT_MARGIN - minX : 0;
+  const shiftX = minX < MARGIN ? MARGIN - minX : minX > LEFT_MARGIN ? LEFT_MARGIN - minX : 0;
   const shiftY = minY < MARGIN ? MARGIN - minY : 0;
   if (!shiftX && !shiftY) return;
   for (const node of scene.nodes) {
@@ -2974,7 +3069,8 @@ function reclaimTrailingColumns(scene: Scene, model: Model): void {
     // root's through the parent chain, which is also what holds each child inside
     // the container it belongs to.
     for (const id of idsOf.get(rootId)!)
-      if (id !== rootId) offsetOf.set(id, { dx: 0, dy: 0, parent: model.index.get(id)?.parent?.id });
+      if (id !== rootId)
+        offsetOf.set(id, { dx: 0, dy: 0, parent: model.index.get(id)?.parent?.id });
   }
   const carried = applyNodeOffsets(scene, offsetOf);
   // That pass pins the corridor a lifted box crossed, because an author who drags
@@ -3171,8 +3267,7 @@ export function airOutContainers(scene: Scene): void {
         // container on the other axis and sits on the side being grown.
         if (horizontal) {
           if (o.y + o.height <= self.y || o.y >= self.y + self.height) continue;
-          const gap =
-            side === "left" ? self.x - (o.x + o.width) : o.x - (self.x + self.width);
+          const gap = side === "left" ? self.x - (o.x + o.width) : o.x - (self.x + self.width);
           if (gap >= 0) free = Math.min(free, gap / 2);
         } else {
           if (o.x + o.width <= self.x || o.x >= self.x + self.width) continue;
@@ -3478,7 +3573,9 @@ async function withHubPortFallback(
           { ...options, postCompaction: "NONE" as const },
           { ...options, hubPorts: false },
         ]),
-    ...(options?.declaredPorts === false ? [] : [{ ...options, hubPorts: false, declaredPorts: false }]),
+    ...(options?.declaredPorts === false
+      ? []
+      : [{ ...options, hubPorts: false, declaredPorts: false }]),
   ];
   try {
     return { result: await run(options), options };
@@ -3578,7 +3675,36 @@ function markDeclaredTerminals(
  * applied to what it drew.
  */
 export async function layout(model: Model, view: View): Promise<Scene> {
-  const scene = await chooseLayout(model, view);
+  return finishLayout(model, view, await chooseLayout(model, view));
+}
+
+/**
+ * `layout` without the oriented candidate (`elkReversedFlows`): the drawing as
+ * elk lays out the flows as authored. For the tests that pin how a pass
+ * behaves on one known geometry, which orientation would otherwise replace.
+ */
+export async function layoutAsAuthored(model: Model, view: View): Promise<Scene> {
+  return finishLayout(model, view, await chooseLayout(model, view, false));
+}
+
+async function finishLayout(model: Model, view: View, choice: LayoutChoice): Promise<Scene> {
+  // The kinks left where elk spaced a side's ports and its runs differently.
+  // Here, after every choice the geometry passes make, because it moves seats
+  // and those choices read them: inside the passes it changed which candidate
+  // `logical/page` kept and cost it four crossings. The labels of the flows it
+  // moved are seated again on what moved.
+  const level = (candidate: Scene) => {
+    if (levelJoggedSeats(candidate))
+      anchorFlowLabels(candidate, titleBoxesOf(candidate, model), false, true);
+    return candidate;
+  };
+  let scene = level(choice.scene);
+  // Judged before the author's hints go on, so that a hint never changes which
+  // layout wins (§17) — the same rule `segment-offset:` already keeps.
+  if (choice.oriented) {
+    const oriented = level(choice.oriented);
+    if (await prefersOriented(scene, oriented, model, view)) scene = oriented;
+  }
   applyAuthorPositioning(scene, model);
   // The last pass that moves anything, and after the hints: a translation cannot
   // change what any pass above decided, and seating the drawing at the margin
@@ -3707,8 +3833,7 @@ function applyAuthorPositioning(scene: Scene, model: Model): void {
       scene.edges
         .filter(
           (edge) =>
-            carried.has(edge.id) &&
-            straightRuns(edge.pts).length > (runsBefore.get(edge.id) ?? 0),
+            carried.has(edge.id) && straightRuns(edge.pts).length > (runsBefore.get(edge.id) ?? 0),
         )
         .map((edge) => edge.id),
     );
@@ -3730,7 +3855,122 @@ function applyAuthorPositioning(scene: Scene, model: Model): void {
   fitCanvas(scene);
 }
 
-async function chooseLayout(model: Model, view: View): Promise<Scene> {
+/**
+ * `scene` as the reader will get it: a copy, through the renderer, measured the
+ * way the readability gate measures (`drawing-defects.ts`). The renderer
+ * settles every label and may put back a repaired route (`recordRepairs`), so
+ * what a candidate really costs is only known after it. Imported when needed:
+ * the renderer imports this module, and the choice below is the one place that
+ * needs it the other way round.
+ */
+async function gateCounts(scene: Scene, model: Model, view: View): Promise<Map<string, number>> {
+  const { render } = await import("./svg-render.ts");
+  const copy = structuredClone(scene);
+  shiftIntoCanvas(copy);
+  fitCanvas(copy);
+  const { overlapsAfter } = render(model, view, copy);
+  const counts = new Map<string, number>();
+  for (const { kind } of drawingDefects(copy, model, overlapsAfter))
+    counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  return counts;
+}
+
+/**
+ * Does the oriented layout replace the authored one? Both are rendered and
+ * measured exactly as the readability gate measures them, and the oriented one
+ * must pass the gate's per-drawing rule against the authored one — a kind may
+ * grow only where a kind in a more important tier shrank — and win at
+ * `CROSSING_TIER` or above. Judging the scenes before the renderer, or on the
+ * ladder's model of them, misled both ways: `logical-helios-fr` took the
+ * oriented layout with a label the settler then moved into another flow, and
+ * `logical/tall` took it for a label the settler would have rescued.
+ */
+async function prefersOriented(
+  authored: Scene,
+  oriented: Scene,
+  model: Model,
+  view: View,
+): Promise<boolean> {
+  const before = await gateCounts(authored, model, view);
+  const after = await gateCounts(oriented, model, view);
+  const changes = [...new Set([...before.keys(), ...after.keys()])].map((kind) => ({
+    // `overlaps`, the one kind the ladder does not tier, is a must-be-zero.
+    tier: TIER[kind] ?? 0,
+    delta: (after.get(kind) ?? 0) - (before.get(kind) ?? 0),
+  }));
+  const gainedAt = Math.min(...changes.filter((c) => c.delta < 0).map((c) => c.tier));
+  if (changes.some((c) => c.delta > 0 && c.tier <= gainedAt)) return false;
+  return gainedAt <= CROSSING_TIER;
+}
+
+/** What a whole-layout choice is judged on: the ladder plus the gate's blind spots. */
+function wholeLayoutProfile(candidate: Scene, model: Model): Profile {
+  const everyEdge = new Set(candidate.edges.map((edge) => edge.id));
+  const profile = inspect(candidate, titleBoxesOf(candidate, model)).local(everyEdge, new Map());
+  for (const [key, tier] of selectionExtras(candidate, model)) profile.set(key, tier);
+  return profile;
+}
+
+/**
+ * `route-detour` only claims the wrap-arounds wasteful enough to deserve a
+ * channel, leaving the merely-bad wrapped. Re-run the winning config with
+ * those flows pinned to ports facing their counterpart, judged by the house
+ * ladder rather than the metric being fixed: a relayout that clears wrong-side
+ * departures but strikes a title or merges a run is refused. Opportunistic —
+ * port constraints hit an elk scanline bug on some models, so a crash here
+ * just keeps what has been accepted so far.
+ *
+ * Two things this loop does that a single round cannot.
+ *
+ * It **re-enters**: constraining one pair's ports moves every layer around it,
+ * and the layout that comes back can wrap a flow that was straight before. The
+ * next round measures that layout and repairs it in turn.
+ *
+ * And every round is judged against **the layout elk drew unaided**, never
+ * against the round before it, because that is the promise the pass makes —
+ * and because chaining the verdicts refuses a strictly better candidate: the
+ * second round here removed two wrap-arounds and sixteen net crossings, and
+ * was rejected for gaining eight of them. Candidates that beat the base are
+ * collected, and the one that pays at the best tier wins; ties go to the
+ * candidate carrying fewer over-long routes, the defect the verdict is blind
+ * to, and then to the earlier round so the choice stays deterministic.
+ */
+async function portRelayout(
+  base: Scene,
+  model: Model,
+  pass: {
+    profile: (scene: Scene) => Profile;
+    relayout: (current: Scene, flagged: Set<string>) => Promise<Scene>;
+  },
+): Promise<Scene> {
+  const baseProfile = pass.profile(base);
+  let current = base;
+  let best: RelayoutRound<Scene> | null = null;
+  for (let round = 0; round < PORT_PASS_ROUNDS; round++) {
+    const flagged = attachAwayOf(current, model);
+    if (!flagged.size) break;
+    let candidate: Scene;
+    try {
+      candidate = await pass.relayout(current, flagged);
+    } catch {
+      break;
+    }
+    const tier = relayoutVerdict(baseProfile, pass.profile(candidate));
+    if (tier < 0) break;
+    const scored = { scene: candidate, tier, detours: longDetourCount(candidate, model) };
+    if (beatsRelayout(scored, best)) best = scored;
+    current = candidate;
+  }
+  return best?.scene ?? base;
+}
+
+/** A layout, and — for a view with flows back against its bands — the oriented other one. */
+interface LayoutChoice {
+  scene: Scene;
+  oriented?: Scene;
+}
+
+async function chooseLayout(model: Model, view: View, orient = true): Promise<LayoutChoice> {
   const elk = await getElk();
   const businessObjectName = new Map(model.businessObjects.map((bo) => [bo.id, bo.name]));
   const numbered = model.style.flowText === "numbered";
@@ -3786,10 +4026,11 @@ async function chooseLayout(model: Model, view: View): Promise<Scene> {
 
     const edges = collectSceneEdges(result, origins, numbered, edgeFontSize);
     // Flip back what `elkEnds` handed elk reversed: the author drew both a
-    // producer's and a consumer's flow *at* the queue, and that is what the
+    // producer's and a consumer's flow *at* the queue, and a reply runs from the
+    // system to the actor however elk was handed it — that is what the
     // arrowhead has to show. Geometry is untouched — only the direction it is
     // traversed in.
-    const reversed = new Set(model.flows.filter(laidOutReversed).map((flow) => flow.id));
+    const reversed = elkReversedFlows(graphContext, laidOutWith);
     for (const edge of edges) if (reversed.has(edge.id)) edge.pts.reverse();
     markDeclaredTerminals(edges, model, view, laidOutWith);
     stampLabelOffsets(edges, model);
@@ -3870,83 +4111,64 @@ async function chooseLayout(model: Model, view: View): Promise<Scene> {
         // no-op on it by design (`folded`), but the call keeps the two pipelines
         // structurally identical.
         optimiseRoutes(folded, titleBoxesOf(folded, model), true);
-        return folded;
+        return { scene: folded };
       }
     }
   } else {
     winnerDirection = disposition === "tall" ? "DOWN" : "RIGHT";
     ({ result, options: winnerOptions } = await layoutGraph(winnerDirection));
   }
-  const layoutMs = Date.now() - startTime;
-  let base = sceneFromResult(result, layoutMs, winnerOptions);
-  /** What a whole-layout choice is judged on: the ladder plus the gate's blind spots. */
-  const layoutProfile = (candidate: Scene): Profile => {
-    const everyEdge = new Set(candidate.edges.map((edge) => edge.id));
-    const profile = inspect(candidate, titleBoxesOf(candidate, model)).local(everyEdge, new Map());
-    for (const [key, tier] of selectionExtras(candidate, model)) profile.set(key, tier);
-    return profile;
-  };
-  if (!aspectTarget && nodeCoverage(base) < DENSE_ENOUGH) {
-    const denser = await denserLayout(base, {
-      layout: (spec) => elk.layout(makeGraph(winnerDirection, spec)) as Promise<unknown>,
-      // Its specs carry the hub ports (none of them sets `hubPorts: false`), and
-      // a candidate elk refuses is dropped rather than retried without them.
-      toScene: (laidOut) => sceneFromResult(laidOut, Date.now() - startTime),
+  const base = sceneFromResult(result, Date.now() - startTime, winnerOptions);
+  const layoutProfile = (candidate: Scene) => wholeLayoutProfile(candidate, model);
+  /** Density candidates, then the port pass: what both orientations go through. */
+  const refine = async (start: Scene, startOptions: GraphOptions | undefined): Promise<Scene> => {
+    let base = start;
+    let options = startOptions;
+    if (!aspectTarget && nodeCoverage(base) < DENSE_ENOUGH) {
+      // The density candidates keep the orientation the layout won with.
+      const orientation: GraphOptions = { bandOriented: options?.bandOriented };
+      const denser = await denserLayout(base, {
+        layout: (spec) =>
+          elk.layout(makeGraph(winnerDirection, { ...spec, ...orientation })) as Promise<unknown>,
+        // Its specs carry the hub ports (none of them sets `hubPorts: false`), and
+        // a candidate elk refuses is dropped rather than retried without them.
+        toScene: (laidOut) => sceneFromResult(laidOut, Date.now() - startTime, orientation),
+        profile: layoutProfile,
+      });
+      if (denser) {
+        base = denser.scene;
+        options = { ...denser.options, ...orientation };
+      }
+    }
+    // The playground bundles this module for the browser, where `process` does
+    // not exist; reach it through `globalThis` so the switch is simply absent
+    // there instead of a ReferenceError. CLI-only debug aid — see CONTRIBUTING.md.
+    const skipPortPass = !!(
+      globalThis as { process?: { env?: Record<string, string | undefined> } }
+    ).process?.env?.CAIRN_NO_PORT_PASS;
+    if (skipPortPass) return base;
+    return portRelayout(base, model, {
       profile: layoutProfile,
+      relayout: async (current, flagged) => {
+        const constrained = makeGraph(winnerDirection, options);
+        constrainPorts(constrained, current, model, {
+          flagged,
+          reversed: elkReversedFlows(graphContext, options),
+        });
+        const reresult = (await elk.layout(constrained)) as unknown as LaidOutNode;
+        return sceneFromResult(reresult, Date.now() - startTime, options);
+      },
     });
-    if (denser) {
-      base = denser.scene;
-      winnerOptions = denser.options;
-    }
-  }
-  const baseProfile = layoutProfile(base);
-  // The playground bundles this module for the browser, where `process` does
-  // not exist; reach it through `globalThis` so the switch is simply absent
-  // there instead of a ReferenceError. CLI-only debug aid — see CONTRIBUTING.md.
-  const skipPortPass = !!(globalThis as { process?: { env?: Record<string, string | undefined> } })
-    .process?.env?.CAIRN_NO_PORT_PASS;
-  if (skipPortPass) return base;
-  // `route-detour` only claims the wrap-arounds wasteful enough to deserve a
-  // channel, leaving the merely-bad wrapped. Re-run the winning config with
-  // those flows pinned to ports facing their counterpart, judged by the house
-  // ladder rather than the metric being fixed: a relayout that clears wrong-side
-  // departures but strikes a title or merges a run is refused. Opportunistic —
-  // port constraints hit an elk scanline bug on some models, so a crash here
-  // just keeps what has been accepted so far.
-  //
-  // Two things this loop does that a single round cannot.
-  //
-  // It **re-enters**: constraining one pair's ports moves every layer around it,
-  // and the layout that comes back can wrap a flow that was straight before. The
-  // next round measures that layout and repairs it in turn.
-  //
-  // And every round is judged against **the layout elk drew unaided**, never
-  // against the round before it, because that is the promise the pass makes —
-  // and because chaining the verdicts refuses a strictly better candidate: the
-  // second round here removed two wrap-arounds and sixteen net crossings, and
-  // was rejected for gaining eight of them. Candidates that beat the base are
-  // collected, and the one that pays at the best tier wins; ties go to the
-  // candidate carrying fewer over-long routes, the defect the verdict is blind
-  // to, and then to the earlier round so the choice stays deterministic.
-  let current = base;
-  let best: RelayoutRound<Scene> | null = null;
-  for (let round = 0; round < PORT_PASS_ROUNDS; round++) {
-    const flagged = attachAwayOf(current, model);
-    if (!flagged.size) break;
-    let candidate: Scene;
-    try {
-      const constrained = makeGraph(winnerDirection, winnerOptions);
-      constrainPorts(constrained, current, flagged, model);
-      const reresult = (await elk.layout(constrained)) as unknown as LaidOutNode;
-      candidate = sceneFromResult(reresult, Date.now() - startTime, winnerOptions);
-    } catch {
-      break;
-    }
-    const tier = relayoutVerdict(baseProfile, layoutProfile(candidate));
-    if (tier < 0) break;
-    const scored = { scene: candidate, tier, detours: longDetourCount(candidate, model) };
-    if (beatsRelayout(scored, best)) best = scored;
-    current = candidate;
-  }
-  return best?.scene ?? base;
+  };
+  const authored = await refine(base, winnerOptions);
+  if (!orient || aspectTarget || !orientable(graphContext)) return { scene: authored };
+  // The same graph with its backward flows handed forward (`elkReversedFlows`).
+  // Neither layout wins every drawing, so both are finished and the ladder picks.
+  const oriented = await layoutGraph(winnerDirection, { bandOriented: true })
+    .then(({ result: laidOut, options }) =>
+      refine(sceneFromResult(laidOut, Date.now() - startTime, options), options),
+    )
+    // A candidate elk cannot lay out is simply not a candidate.
+    .catch(() => null);
+  return { scene: authored, oriented: oriented ?? undefined };
 }

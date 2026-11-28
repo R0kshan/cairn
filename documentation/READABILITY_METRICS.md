@@ -571,11 +571,14 @@ count to 0, confirm it holds across unrelated changes, *then* add it to
 
 ## Adding a metric
 
-1. Write the predicate in `scripts/sweep.ts` and emit it via `note()`.
-2. Add it to `TIER` — otherwise `TIER[kind] ?? 4` silently scores it tier 4.
+1. Write the predicate in `src/drawing-defects.ts` (label rules in
+   `src/label-defects.ts`) and emit it via `note()`. The sweep and the layout's
+   orientation choice both read it from there.
+2. Add it to `TIER` (also in `src/drawing-defects.ts`) — otherwise
+   `TIER[kind] ?? 4` silently scores it tier 4.
 3. Add it to `CEILING_RATE` (with a ceiling calibrated from a corpus-wide count,
    and a comment saying so) or to `MUST_BE_ZERO`.
 4. If a pass should *avoid* it, give `readability.ts` the same expression at the
-   same tier — **take the predicate from `sweep.ts`; do not write a second one
+   same tier — **take the predicate from `drawing-defects.ts`; do not write a second one
    that means the same thing.** Four separate debugging sessions have been spent
    on guards that measured *almost* what the gate measured (INVARIANTS §3).

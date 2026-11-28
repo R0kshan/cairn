@@ -1,0 +1,158 @@
+# Closing the readability gap with the reference engine
+
+Research note. It builds on the benchmark on branch `research/layout-benchmark`:
+45 distinct views, each rendered by cairn and, after a mechanical translation,
+by the reference engine. Every figure below comes from the SVG files, measured the same
+way for both engines.
+
+## Where cairn stands
+
+| Measure (45 views)              | cairn | Ref. |
+| ------------------------------- | ----: | ---: |
+| Overlapping text                |     0 |    2 |
+| Labels crossed by another flow  |    36 |   31 |
+| Flow crossings                  |   443 |  231 |
+| Flows through unrelated boxes   |     0 |    0 |
+| Canvas area (median, Mpx²)      |  0.86 | 3.15 |
+| Smallest text on A4 (median px) |   7.1 |  7.2 |
+
+cairn already leads on clean text and compactness. It trails on two points:
+flow crossings, and text size when the page is printed in portrait A4.
+
+## Why
+
+1. **One axis for every band.** Logical and application views place actor
+   groups in a left band, the system in the middle and externals on the
+   right. A flow from the system *back* to an actor group runs against that
+   order. The layout engine then routes it around the outside of the
+   diagram, and it crosses everything on the way. Most of the crossings
+   in logical views are these wrap-around flows. The reference engine has no bands, so it
+   puts each neighbour on the side where its flows go.
+2. **Wide pages.** cairn's default drawings are 2 to 6 times wider than they
+   are tall. A portrait A4 page is 1.41 times taller than wide, so the drawing
+   is scaled down to fit.
+
+## What was tried
+
+Each variant was built on all 45 views with an environment switch in a
+throwaway copy of `scene-layout.ts`.
+
+| Variant                                    | Crossings | Labels crossed | A4 median | Verdict |
+| ------------------------------------------ | --------: | -------------: | --------: | ------- |
+| Current main                               |       443 |             36 |       7.1 | —       |
+| Flows oriented with the bands (prop. 1)    |   **346** |             48 |       7.2 | Keep    |
+| Best of main and prop. 1, per view         |   **329** |             45 |       7.1 | Keep    |
+| Crossing minimisation: two-sided greedy    |       412 |             35 |       7.1 | Small gain |
+| Thoroughness 100 (from 30)                 |       444 |             31 |       7.2 | No gain on crossings |
+| Ingress externals moved left               |       469 |             33 |       7.1 | Drop    |
+| Each neighbour put left or right by flow count |   465 |             43 |       7.1 | Drop    |
+| `tall` / `page` disposition by default     |       473 |             62 |       6.9 | Drop    |
+
+On the views where the gap was widest, orienting the flows changes a lot:
+
+| View                       | main | prop. 1 | Ref. |
+| -------------------------- | ---: | ------: | ---: |
+| logical-archi              |   16 |       3 |    0 |
+| logical-helios-fr          |   18 |       5 |    4 |
+| d2-comparison logical-arch |   22 |      11 |    6 |
+| application-large          |    9 |       3 |    5 |
+| large-fr                   |   88 |      68 |   44 |
+
+It also makes logical-archi 30% less tall, because the wrap-around flows are
+gone. It does a little worse on a few small views (logical: 1 → 4), so it
+should be one candidate among others rather than the new only layout.
+
+## Propositions
+
+Ranked by expected gain for the effort.
+
+1. **Orient flows with the bands.** When a flow goes from a later band to an
+   earlier one (system → actor group, external → system), hand it to the layout
+   engine reversed and flip the drawn path back. The arrowhead stays where the
+   author put it. cairn already does this for queue roles (`laidOutReversed`),
+   so the change is small. Expected: about 20% fewer crossings, no new
+   overlaps, flows drawn shorter.
+2. **Keep the better of the two layouts, judged by cairn's own ladder.** Lay
+   the view out both ways (current and prop. 1) and keep the one the
+   readability ladder prefers, as the `slide` and `page` dispositions already
+   do with their candidates. Both runs are deterministic, so the output stays
+   byte-stable. Cost: up to twice the layout time.
+3. **Two-sided greedy crossing minimisation.** One ELK option. It removes 7%
+   of crossings on its own, at no time cost. Worth adding to the candidates of
+   prop. 2 if it still helps once prop. 1 is in.
+4. **A page-aware default.** For A4, choose the layout candidate by how large
+   the text stays on the target page, not only by crossings. Forcing `tall`
+   or `page` on every view was worse, so this must stay a choice among
+   candidates. This needs a `--page a4` style target to know what to aim for.
+5. **Measure what a reader actually notices.** The benchmark counts crossings
+   and overlaps. It does not yet count labels placed away from their flow (so
+   the reader can't tell which flow they name), labels hidden behind a box,
+   or cut-off labels. Adding these, for both engines, would make the
+   comparison fairer and tell us where cairn really stands.
+
+## Not recommended
+
+- Raising thoroughness: 15% slower and no fewer crossings.
+- Random seeds with a best-of-N pick: about 20 times slower on the largest view
+  for an uncertain gain, and the output would depend on N.
+- Dropping the bands: the bands are what make a logical view read as one
+  (who uses it, the system, what it relies on). The aim is fewer crossings
+  inside that convention, not to give it up.
+
+## Status: proposition 1 is in
+
+Implemented on this branch, with the gate green (`npm test`: sweep and 266
+tests).
+
+- **Orientation as a candidate.** Logical and application views are laid out
+  both as authored and with their backward flows oriented. Both are finished,
+  rendered and measured by the sweep's own rules (now in
+  `src/drawing-defects.ts`, shared with `scripts/sweep.ts`). The oriented one
+  is kept only if the sweep's per-drawing rule accepts it and it wins on
+  crossings or something more serious. Hints never change the choice.
+- **Jogs before arrowheads.** Once a layout is chosen, a terminal reached
+  through a jog of up to 20px is seated level with its run when the side has
+  room (`levelJoggedSeats`). It moves nothing else.
+
+Corpus (359 drawings × dispositions), against main:
+
+| Measure            | main | now  |
+| ------------------ | ---: | ---: |
+| Crossings          | 3936 | 3784 |
+| Struck titles      |  104 |   82 |
+| Tangled fans       |   32 |   15 |
+| Short jogs (≤20px) |  170 |  124 |
+| Flows through containers | 16 | 12 |
+| Routes with too many turns | 848 | 864 |
+
+Benchmark against the reference engine (45 views): crossings 443 → 397 (reference 231), labels
+crossed by another flow 36 → 35 (reference 31), views with fewer crossings than
+the reference engine 12 → 14.
+
+What it costs: up to twice the layout time on a view with backward flows
+(`large` 13s → 27s, `logical-archi` 2.5s → 4.1s), and the sweep runs in about
+10 minutes instead of 7.5.
+
+What it does not reach yet: on `logical-archi` and `logical-helios-fr` the
+oriented layout has far fewer crossings but loses a label or a title to it,
+so the gate keeps the authored one. Side-aware bands (below) are the next
+step for those.
+
+## Risks
+
+- Prop. 1 and prop. 2 change most snapshots. They should land behind the
+  readability workflow, which already compares before and after.
+- Prop. 2 doubles layout time for logical and application views.
+- The views where the reference engine still leads (`large*`, `application-tech-stack-large`)
+  are dense. Closing that gap probably needs a different routing approach,
+  not just a better order.
+
+## Plan
+
+1. ~~Props. 1 and 2: orientation as a candidate, judged by the gate.~~ Done.
+2. Side-aware bands: an actor group may sit on the top and an external at the
+   bottom, each facing the blocks it talks to, with cairn routing the vertical
+   part of their flows itself. A prototype showed the placement; ELK alone
+   cannot route it.
+3. Prop. 5 in the benchmark, then re-run it against the reference engine.
+4. Prop. 4 once there is a page target to aim at.
