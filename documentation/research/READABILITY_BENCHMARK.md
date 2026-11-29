@@ -138,6 +138,31 @@ oriented layout has far fewer crossings but loses a label or a title to it,
 so the gate keeps the authored one. Side-aware bands (below) are the next
 step for those.
 
+## Status: side placement
+
+Implemented on this branch, gate green.
+
+- **`side:` in the DSL** on actor groups and externals (`side: top`). Along the
+  reading axis it picks the band; across it, the group gets a row of its own,
+  each member over what it talks to, its flows dropping straight in
+  (`src/side-bands.ts`). elk lays out everything else, and cairn composes the
+  two and routes the group's flows itself.
+- **By default**, a group whose counterparts sit more than half the drawing
+  away is tried across the drawing, and the gate keeps that layout only if it
+  reads better.
+
+What it gives: placed by hand, `logical-archi` with its central-zone actors on
+top and its external resources below drops from 16 crossings to 8 (reference: 0).
+By default the gate keeps the new placement on only a few drawings
+(`logical`, `application-medium`, for better labels and fewer turns), so the
+benchmark barely moves: crossings 397 → 404, labels crossed 35 → 32.
+
+Why the default rarely wins: the rest of the drawing is laid out without the
+group, so the blocks it talks to can end up stacked behind one another, and a
+flow dropping in from above has to cross what sits in front. Next step: let
+elk reserve those corridors — lay the drawing out knowing which blocks are
+reached from above or below.
+
 ## Risks
 
 - Prop. 1 and prop. 2 change most snapshots. They should land behind the

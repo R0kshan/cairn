@@ -7,8 +7,8 @@
  * ELK result after layout (coordinates populated) and are shared with slide-fold.
  */
 
-import type { Model, Element, Span, AttachSide, AttachRole } from "./models/ast.ts";
-import type { ElkNode, ElkEdgeSection } from "elkjs/lib/elk.bundled.js";
+import type { Model, Element, Span, AttachSide, AttachRole, Disposition } from "./models/ast.ts";
+import type { ELK, ElkNode, ElkEdgeSection } from "elkjs/lib/elk.bundled.js";
 import type { View } from "./views.ts";
 import {
   measure,
@@ -41,6 +41,7 @@ import {
 import { inspect, type Profile } from "./readability.ts";
 import { anchorFlowLabels } from "./label-anchor.ts";
 import { TIER, drawingDefects } from "./drawing-defects.ts";
+import { type AsideFlow, type CrossSide, composeAside, transposeLaidOut } from "./side-bands.ts";
 import { subtreeIds, indexElementsById } from "./element-tree.ts";
 
 /**
@@ -937,6 +938,12 @@ interface GraphContext {
   numbered: boolean;
   fonts: { edge: number; node: number; cont: number; scale: number };
   businessObjectName: Map<string, string>;
+  /**
+   * The band an author's `side:` along the reading axis puts a top-level
+   * element in — `left`/`right` under `wide`, `top`/`bottom` under `tall` —
+   * overriding the one its kind gets. Sides across the axis are `aside`.
+   */
+  sideBand: Map<string, number>;
 }
 
 interface GraphOptions {
@@ -971,6 +978,12 @@ interface GraphOptions {
    * `tall` path chooses between (`chooseLayout`).
    */
   bandOriented?: boolean;
+  /**
+   * Top-level groups laid out apart from the rest and seated across the
+   * reading axis — above or below a `wide` drawing, beside a `tall` one
+   * (`side-bands.ts`). They and their flows are left out of the graph elk sees.
+   */
+  aside?: ReadonlyMap<string, CrossSide>;
 }
 
 /**
@@ -1023,6 +1036,16 @@ function elkPartitionOf(
   return index;
 }
 
+/** Does `flow` start or end inside one of the groups laid out apart? */
+function touchesAside(
+  model: Model,
+  flow: Model["flows"][number],
+  aside: ReadonlyMap<string, CrossSide> | undefined,
+): boolean {
+  if (!aside?.size) return false;
+  return [flow.from, flow.to].some((id) => aside.has(rootAncestorOf(model, id) ?? ""));
+}
+
 /**
  * The partition a top-level element is emitted with: its view band, split by
  * its reading-order slot when the diagram declares one. Without an `order:`
@@ -1030,7 +1053,8 @@ function elkPartitionOf(
  * byte-identical to one from before the hint existed.
  */
 function elkPartition(element: Element, index: number, ctx: GraphContext): number {
-  const band = elkPartitionOf(element, index, ctx.view, ctx.ingressExternal);
+  const band =
+    ctx.sideBand.get(element.id) ?? elkPartitionOf(element, index, ctx.view, ctx.ingressExternal);
   const slot = ctx.slotOf.get(element.id);
   return slot === undefined ? band : band * SLOT_SCALE + slot;
 }
@@ -1497,7 +1521,8 @@ function buildElkGraph(
         : {}),
       ...(options?.placement ? { "elk.layered.nodePlacement.strategy": options.placement } : {}),
     },
-    children: model.elements.map((element, index) => {
+    children: model.elements.flatMap((element, index) => {
+      if (options?.aside?.has(element.id)) return [];
       const elkNode = toElkNode(
         element,
         {
@@ -1513,9 +1538,11 @@ function buildElkGraph(
         ...elkNode.layoutOptions,
         "elk.partitioning.partition": String(elkPartition(element, index, ctx)),
       };
-      return elkNode;
+      return [elkNode];
     }),
-    edges: model.flows.map((flow) => elkFlowEdge(flow, ctx, reversed, model.style.flowLabelWrap)),
+    edges: model.flows
+      .filter((flow) => !touchesAside(model, flow, options?.aside))
+      .map((flow) => elkFlowEdge(flow, ctx, reversed, model.style.flowLabelWrap)),
   };
   if (options?.declaredPorts !== false) {
     applyDeclaredPorts(
@@ -3701,9 +3728,9 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
   let scene = level(choice.scene);
   // Judged before the author's hints go on, so that a hint never changes which
   // layout wins (§17) — the same rule `segment-offset:` already keeps.
-  if (choice.oriented) {
-    const oriented = level(choice.oriented);
-    if (await prefersOriented(scene, oriented, model, view)) scene = oriented;
+  for (const alternative of choice.alternatives) {
+    const candidate = level(alternative);
+    if (await prefersCandidate(scene, candidate, model, view)) scene = candidate;
   }
   applyAuthorPositioning(scene, model);
   // The last pass that moves anything, and after the hints: a translation cannot
@@ -3885,7 +3912,7 @@ async function gateCounts(scene: Scene, model: Model, view: View): Promise<Map<s
  * oriented layout with a label the settler then moved into another flow, and
  * `logical/tall` took it for a label the settler would have rescued.
  */
-async function prefersOriented(
+async function prefersCandidate(
   authored: Scene,
   oriented: Scene,
   model: Model,
@@ -3964,14 +3991,156 @@ async function portRelayout(
   return best?.scene ?? base;
 }
 
+/** The reading axis a disposition lays its bands along. */
+const readingDirection = (disposition: Disposition): "RIGHT" | "DOWN" =>
+  disposition === "tall" || disposition === "page" ? "DOWN" : "RIGHT";
+
+/** The `side:` an author gave each top-level group that takes one. */
+function declaredSides(model: Model, view: View): Map<string, AttachSide> {
+  const sideKinds = new Set(view.sideKinds ?? []);
+  return new Map(
+    model.elements
+      .filter((element) => element.side && sideKinds.has(element.kind))
+      .map((element) => [element.id, element.side!.value]),
+  );
+}
+
+/**
+ * The band each `side:` along the reading axis asks for: the first band for
+ * `left` under `wide` (`top` under `tall`), the last for the opposite side —
+ * the bands actor groups and externals hold by default.
+ */
+function alongSideBands(model: Model, view: View, disposition: Disposition): Map<string, number> {
+  const [first, last] =
+    readingDirection(disposition) === "RIGHT" ? ["left", "right"] : ["top", "bottom"];
+  const bands = new Map<string, number>();
+  for (const [id, side] of declaredSides(model, view)) {
+    if (side === first) bands.set(id, 0);
+    else if (side === last) bands.set(id, 2);
+  }
+  return bands;
+}
+
+/** The `side:` across the reading axis, as `side-bands.ts` names it. */
+function crossSides(model: Model, view: View, direction: "RIGHT" | "DOWN"): Map<string, CrossSide> {
+  const [before, after] = direction === "RIGHT" ? ["top", "bottom"] : ["left", "right"];
+  const cross = new Map<string, CrossSide>();
+  for (const [id, side] of declaredSides(model, view)) {
+    if (side === before) cross.set(id, "before");
+    else if (side === after) cross.set(id, "after");
+  }
+  return cross;
+}
+
+/**
+ * Builds every graph of one layout and lays it out, seating the groups that sit
+ * across the reading axis (`aside`) back onto each result: the author's
+ * `side:`, unless the options name their own. Each such group is laid out once,
+ * on its own, in the other direction — a row under `wide`, a column under
+ * `tall` — and every candidate reuses that.
+ */
+function sideComposer(elk: ELK, ctx: GraphContext) {
+  const { model } = ctx;
+  const specOf = new WeakMap<ElkNode, { direction: "RIGHT" | "DOWN"; options: GraphOptions }>();
+  const groupLayouts = new Map<string, Promise<LaidOutNode>>();
+  const groupLayout = (id: string, direction: "RIGHT" | "DOWN") => {
+    const key = `${id}|${direction}`;
+    if (!groupLayouts.has(key)) {
+      const element = model.elements.find((candidate) => candidate.id === id)!;
+      const alone: GraphContext = { ...ctx, model: { ...model, elements: [element], flows: [] } };
+      const across = direction === "RIGHT" ? "DOWN" : "RIGHT";
+      groupLayouts.set(
+        key,
+        elk.layout(buildElkGraph(alone, across)) as unknown as Promise<LaidOutNode>,
+      );
+    }
+    return groupLayouts.get(key)!;
+  };
+  const compose = async (
+    laid: LaidOutNode,
+    spec: { direction: "RIGHT" | "DOWN"; options: GraphOptions },
+  ): Promise<LaidOutNode> => {
+    const aside = spec.options.aside!;
+    const turned = spec.direction === "DOWN";
+    const turn = (node: LaidOutNode) => (turned ? transposeLaidOut(node) : node);
+    const groups = await Promise.all(
+      [...aside].map(async ([id, side]) => ({
+        id,
+        side,
+        laidOut: turn(await groupLayout(id, spec.direction)),
+      })),
+    );
+    const reversed = elkReversedFlows(ctx, spec.options);
+    const flows: AsideFlow[] = model.flows
+      .filter((flow) => touchesAside(model, flow, aside))
+      .map((flow) => {
+        const fromAside = aside.has(rootAncestorOf(model, flow.from) ?? "");
+        const labels = elkFlowEdge(flow, ctx, reversed, model.style.flowLabelWrap).labels;
+        return {
+          id: flow.id,
+          groupEnd: fromAside ? flow.from : flow.to,
+          coreEnd: fromAside ? flow.to : flow.from,
+          outward: fromAside !== reversed.has(flow.id),
+          labels: labels.map((label) =>
+            turned ? { ...label, width: label.height, height: label.width } : label,
+          ),
+        };
+      });
+    return turn(composeAside(turn(laid), groups, flows));
+  };
+  return {
+    graph(direction: "RIGHT" | "DOWN", options?: GraphOptions): ElkNode {
+      const aside = options?.aside ?? crossSides(model, ctx.view, direction);
+      const merged = aside.size ? { ...options, aside } : options;
+      const graph = buildElkGraph(ctx, direction, merged);
+      if (aside.size) specOf.set(graph, { direction, options: merged! });
+      return graph;
+    },
+    async layout(graph: ElkNode): Promise<LaidOutNode> {
+      const laid = (await elk.layout(graph)) as unknown as LaidOutNode;
+      const spec = specOf.get(graph);
+      return spec ? compose(laid, spec) : laid;
+    },
+  };
+}
+
+/**
+ * Of the `slide` or `page` candidates, the one that fills its frame best — among
+ * those already the frame's shape, when any is — and the score it is judged on.
+ */
+function frameFitWinner(candidates: LaidOutNode[], disposition: Disposition) {
+  const preferWide = disposition === "slide";
+  const orientedLayouts = candidates
+    .map((layoutResult, index) => ({ layoutResult, index }))
+    .filter(({ layoutResult }) =>
+      preferWide
+        ? layoutResult.width >= layoutResult.height
+        : layoutResult.height >= layoutResult.width,
+    );
+  const viableLayouts = orientedLayouts.length
+    ? orientedLayouts
+    : candidates.map((layoutResult, index) => ({ layoutResult, index }));
+  const frameSize =
+    disposition === "slide" ? { width: 1280, height: 720 } : { width: 700, height: 1000 };
+  const fitScore = (layoutResult: { width: number; height: number }) =>
+    -Math.min(frameSize.width / layoutResult.width, frameSize.height / layoutResult.height);
+  const winner = viableLayouts.reduce((candidateA, candidateB) =>
+    fitScore(candidateA.layoutResult) <= fitScore(candidateB.layoutResult)
+      ? candidateA
+      : candidateB,
+  );
+  return { winner, fitScore };
+}
+
 /** A layout, and — for a view with flows back against its bands — the oriented other one. */
 interface LayoutChoice {
   scene: Scene;
-  oriented?: Scene;
+  /** The other layouts worth judging against it, in the order they are tried. */
+  alternatives: Scene[];
 }
 
 async function chooseLayout(model: Model, view: View, orient = true): Promise<LayoutChoice> {
-  const elk = await getElk();
+  const rawElk = await getElk();
   const businessObjectName = new Map(model.businessObjects.map((bo) => [bo.id, bo.name]));
   const numbered = model.style.flowText === "numbered";
   const compact = model.style.compact;
@@ -4003,9 +4172,17 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
       scale: fontScale,
     },
     businessObjectName,
+    sideBand: alongSideBands(model, view, disposition),
   };
+  const sides = sideComposer(rawElk, graphContext);
   const makeGraph = (direction: "RIGHT" | "DOWN", options?: GraphOptions): ElkNode =>
-    buildElkGraph(graphContext, direction, options);
+    sides.graph(direction, options);
+  // Every layout goes through here, so a drawing with groups seated across the
+  // reading axis gets them back on every candidate, density and port retry
+  // included.
+  const elk: ELK = Object.assign(Object.create(rawElk) as ELK, {
+    layout: (graph: ElkNode) => sides.layout(graph) as Promise<ElkNode>,
+  });
 
   const kindOf = new Map(indexElementsById(model.elements));
 
@@ -4072,26 +4249,9 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
     const laidOutSpecs = await Promise.all(
       graphSpecs.map((spec) => layoutGraph(spec.direction, spec.options)),
     );
-    const candidates = laidOutSpecs.map((laidOut) => laidOut.result);
-    const preferWide = disposition === "slide";
-    const orientedLayouts = candidates
-      .map((layoutResult, index) => ({ layoutResult, index }))
-      .filter(({ layoutResult }) =>
-        preferWide
-          ? layoutResult.width >= layoutResult.height
-          : layoutResult.height >= layoutResult.width,
-      );
-    const viableLayouts = orientedLayouts.length
-      ? orientedLayouts
-      : candidates.map((layoutResult, index) => ({ layoutResult, index }));
-    const frameSize =
-      disposition === "slide" ? { width: 1280, height: 720 } : { width: 700, height: 1000 };
-    const fitScore = (layoutResult: { width: number; height: number }) =>
-      -Math.min(frameSize.width / layoutResult.width, frameSize.height / layoutResult.height);
-    const winner = viableLayouts.reduce((candidateA, candidateB) =>
-      fitScore(candidateA.layoutResult) <= fitScore(candidateB.layoutResult)
-        ? candidateA
-        : candidateB,
+    const { winner, fitScore } = frameFitWinner(
+      laidOutSpecs.map((laidOut) => laidOut.result),
+      disposition,
     );
     result = winner.layoutResult;
     winnerDirection = graphSpecs[winner.index].direction;
@@ -4111,7 +4271,7 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
         // no-op on it by design (`folded`), but the call keeps the two pipelines
         // structurally identical.
         optimiseRoutes(folded, titleBoxesOf(folded, model), true);
-        return { scene: folded };
+        return { scene: folded, alternatives: [] };
       }
     }
   } else {
@@ -4161,14 +4321,73 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
     });
   };
   const authored = await refine(base, winnerOptions);
-  if (!orient || aspectTarget || !orientable(graphContext)) return { scene: authored };
-  // The same graph with its backward flows handed forward (`elkReversedFlows`).
-  // Neither layout wins every drawing, so both are finished and the ladder picks.
-  const oriented = await layoutGraph(winnerDirection, { bandOriented: true })
-    .then(({ result: laidOut, options }) =>
-      refine(sceneFromResult(laidOut, Date.now() - startTime, options), options),
-    )
-    // A candidate elk cannot lay out is simply not a candidate.
-    .catch(() => null);
-  return { scene: authored, oriented: oriented ?? undefined };
+  if (!orient || aspectTarget) return { scene: authored, alternatives: [] };
+  // Other layouts of the same diagram, each finished like the first; the gate
+  // picks among them once they are rendered (`finishLayout`): backward flows
+  // handed forward (`elkReversedFlows`), then groups whose counterparts sit far
+  // across the drawing seated across the reading axis, facing them
+  // (`side-bands.ts`). A candidate elk cannot lay out is not a candidate.
+  const bandOriented = orientable(graphContext);
+  const aside = facingSides(authored, model, view, winnerDirection);
+  const specs: (GraphOptions | false | undefined)[] = [
+    bandOriented && { bandOriented },
+    aside && { bandOriented, aside },
+  ];
+  const alternatives: Scene[] = [];
+  for (const spec of specs.filter((option): option is GraphOptions => !!option)) {
+    const finished = await layoutGraph(winnerDirection, spec)
+      .then(({ result: laidOut, options: used }) =>
+        refine(sceneFromResult(laidOut, Date.now() - startTime, used), used),
+      )
+      .catch(() => null);
+    if (finished) alternatives.push(finished);
+  }
+  return { scene: authored, alternatives };
+}
+
+/**
+ * Where a human architect would seat each actor group and external that the
+ * author left to cairn, given where the first layout put its counterparts:
+ * still in its band when they sit near that edge, but across the reading axis —
+ * above or below a `wide` drawing, left or right of a `tall` one — when they
+ * sit more than half the drawing away, so its flows reach them without crossing
+ * it. A group from the first band takes the near side (`before`: top, or
+ * left) and one from the last band the far side (`after`: bottom, or right),
+ * the way the bands already order them — actor groups and externals.
+ * `undefined` when no group would move, so there is no candidate to build.
+ */
+function facingSides(
+  scene: Scene,
+  model: Model,
+  view: View,
+  direction: "RIGHT" | "DOWN",
+): Map<string, CrossSide> | undefined {
+  const sideKinds = new Set(view.sideKinds ?? []);
+  const declared = declaredSides(model, view);
+  const along = (box: Box) => (direction === "RIGHT" ? box.x : box.y);
+  const extent = (box: Box) => (direction === "RIGHT" ? box.width : box.height);
+  const nodeOf = new Map(scene.nodes.map((node) => [node.id, node]));
+  const sides = crossSides(model, view, direction);
+  let moved = false;
+  for (const element of model.elements) {
+    if (!sideKinds.has(element.kind) || declared.has(element.id)) continue;
+    const box = nodeOf.get(element.id);
+    if (!box) continue;
+    const members = new Set(subtreeIds(element));
+    const reach = model.flows
+      .filter((flow) => members.has(flow.from) !== members.has(flow.to))
+      .map((flow) => nodeOf.get(members.has(flow.from) ? flow.to : flow.from))
+      .filter((node): node is SceneNode => node !== undefined)
+      .map((node) => along(node) + extent(node) / 2);
+    if (!reach.length) continue;
+    const faces = reach.reduce((sum, at) => sum + at, 0) / reach.length;
+    // The band its kind holds says which edge it starts from.
+    const first = (view.partitions[element.kind] ?? 0) === 0;
+    const distance = first ? faces - (along(box) + extent(box)) : along(box) - faces;
+    const span = direction === "RIGHT" ? scene.width : scene.height;
+    if (distance <= span / 2) continue;
+    sides.set(element.id, first ? "before" : "after");
+    moved = true;
+  }
+  return moved ? sides : undefined;
 }

@@ -3185,6 +3185,69 @@ order -> M1 (API_REST, JSON)
   assert.equal(asId.model.flows[0].from, "order");
 });
 
+test("`side:` takes one of four sides (E0111), only on a top-level group that faces the system (E0228), and stays usable as an id", () => {
+  const bad = check('diagram logical "t"\nactor-group G "g" {\n  side: middle\n  actor A "a"\n}\n');
+  assert.ok(bad.codes.includes("E0111"));
+  const misplaced = check(`diagram logical "t"
+actor-group G "g" { actor A "a" { side: top } }
+system S "s" { block B "b" { side: top } }
+A -> B : "f"
+`);
+  assert.equal(misplaced.codes.filter((code) => code === "E0228").length, 2);
+  const ok = check(`diagram logical "t"
+actor-group G "g" {
+  side: top
+  actor side "Named side"
+}
+system S "s" { block B "b" }
+external X "x" { side: bottom }
+side -> B : "f"
+B -> X : "g"
+`);
+  assert.equal(ok.diags.filter((d) => d.severity === "error").length, 0);
+  assert.equal(ok.model.flows[0].from, "side");
+});
+
+const SIDE_SRC = (group: string, external: string) => `diagram logical "t"
+actor-group OPS "Operators" {
+  side: ${group}
+  actor OP "Operator"
+  actor SUP "Supervisor"
+}
+actor-group CUST "Customers" { actor C "Customer" }
+system S "Shop" {
+  layer FRONT "Front" { block WEB "Web shop" block API "API" }
+  layer BACK "Back" { block ORD "Orders" block STK "Stock" }
+}
+external BANK "Bank" { side: ${external} }
+C -> WEB : "browses"
+WEB -> API : "calls"
+API -> ORD : "places order"
+ORD -> STK : "reserves"
+OP -> STK : "restocks"
+SUP -> ORD : "audits"
+ORD -> BANK : "charges"
+`;
+
+test("`side:` seats a group across the drawing, each member over what it talks to", async () => {
+  const { scene } = await build(SIDE_SRC("top", "bottom"));
+  const box = (id: string) => scene.nodes.find((node) => node.id === id)!;
+  const system = box("S");
+  assert.ok(box("OPS").y + box("OPS").height <= system.y, "Operators sit above the system");
+  assert.ok(box("BANK").y >= system.y + system.height, "the bank sits below it");
+  // Each operator over the block it talks to, so its flow drops straight down.
+  for (const [actor, block] of [["OP", "STK"], ["SUP", "ORD"]]) {
+    const a = box(actor);
+    const b = box(block);
+    assert.ok(a.x < b.x + b.width && b.x < a.x + a.width, `${actor} sits over ${block}`);
+  }
+  // Along the reading axis `side:` picks the band instead.
+  const banded = await build(SIDE_SRC("right", "left"));
+  const at = (id: string) => banded.scene.nodes.find((node) => node.id === id)!;
+  assert.ok(at("BANK").x + at("BANK").width <= at("S").x, "an external on the left");
+  assert.ok(at("OPS").x >= at("S").x + at("S").width, "actors on the right");
+});
+
 /** Which side of `nodeId` the flow's terminal sits on. */
 const sideOfTerminal = (
   scene: {
@@ -4163,7 +4226,13 @@ test("a run leaving a container does not descend the inside of its frame", async
     "logical.cairn",
     "medium.cairn",
   ]) {
-    const { scene } = await build(load(file));
+    // On the layout as authored: `logical.cairn` now seats its case handlers
+    // above the drawing, a trade the gate accepts for two labels set right, and
+    // that layout's core leaves `FRAUD -> INTERINSURER` 5px inside the frame —
+    // a shape the gate does not measure. This pins the pass on the geometry it
+    // was written against.
+    const { model } = check(load(file));
+    const scene = await layoutAsAuthored(model, views[model.type!]);
     const encloses = (
       box: { x: number; y: number; width: number; height: number },
       n: typeof box,

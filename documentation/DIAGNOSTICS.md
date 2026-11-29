@@ -37,6 +37,7 @@ Errors block a build; warnings are printed but do not (unless `--strict` is set)
 | E0106 | error | `order:` value is not a whole number ≥ 0 |
 | E0109 | error | `offset:` / `label-offset:` is not a pair of whole numbers (`offset: 40, -20`), or `segment-offset:` is not a run number of 1 or more and a whole delta (`segment-offset: 2, -18`) |
 | E0110 | error | `size:` is not a pair of whole numbers (`size: 120, 40`) |
+| E0111 | error | `side:` is not one of `left`, `top`, `right`, `bottom` |
 | E0200 / E0201 | error | Unknown diagram type / element kind (with did-you-mean) |
 | E0202 | error | Duplicate identifier (flat ID namespace, shared with business objects) |
 | E0203 | error | Flow without a label |
@@ -46,6 +47,7 @@ Errors block a build; warnings are printed but do not (unless `--strict` is set)
 | E0223 | error | Unknown suffix on a flow endpoint — neither a side nor a role (`A.middle -> B`) |
 | E0224 | error | Endpoint role without a queue at the other end of the flow (`A.producer -> B`) |
 | E0225 | error | A flow's queue endpoint carries both a declared side and a role (`A.producer -> Q.right`) |
+| E0228 | error | `side:` on an element that does not take one — only top-level actor groups and externals, in the logical and application views |
 | E0227 | error | One flow endpoint names two attachment sides or two roles (`A.top.bottom`) — a side and a role do accumulate (`A.producer.top`) |
 | E0226 | error | `size:` on something not drawn as a container — a kind that is not one, or a container kind holding nothing (both are plain boxes sized by their own label) |
 | E0240 | error | Infrastructure flow without a protocol (required in this view, even when the label is omitted) |
