@@ -171,6 +171,37 @@ function auditRouteRepairs(deps: {
   resettle: () => void;
 }): void {
   const { scene, labels, titles, offOwnRun, pierced, stolen, labelsSeated, resettle } = deps;
+  // A recorded route whose ends no longer sit on their boxes is not one to go
+  // back to: a pass after the repair moved the boxes (compaction does), and the
+  // record did not move with them. Reverted, it starts inside a box and runs out
+  // through its side — and the profile, which skips a flow whose ends are
+  // unseated, scores that as free. `logical-archi`'s oriented layout put
+  // `COM_CTR -> OBS` straight through `COM_CTR` that way.
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const seatOf = (point: { x: number; y: number }) =>
+    leaves.find((node) => {
+      const inX = point.x >= node.x - 1 && point.x <= node.x + node.width + 1;
+      const inY = point.y >= node.y - 1 && point.y <= node.y + node.height + 1;
+      const onSide =
+        Math.abs(point.x - node.x) <= 1 ||
+        Math.abs(point.x - node.x - node.width) <= 1 ||
+        Math.abs(point.y - node.y) <= 1 ||
+        Math.abs(point.y - node.y - node.height) <= 1;
+      return inX && inY && onSide;
+    });
+  for (const edge of scene.edges) {
+    const before = edge.repairedFrom;
+    if (!before || edge.pts.length < 2) continue;
+    const sameSeat = (was: { x: number; y: number }, now: { x: number; y: number }) => {
+      const seat = seatOf(now);
+      return !seat || seat === seatOf(was);
+    };
+    if (
+      !sameSeat(before[0], edge.pts[0]) ||
+      !sameSeat(before[before.length - 1], edge.pts[edge.pts.length - 1])
+    )
+      edge.repairedFrom = undefined;
+  }
   const repaired = scene.edges.filter((edge) => edge.repairedFrom);
   if (!repaired.length) return;
 

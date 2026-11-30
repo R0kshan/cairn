@@ -40,6 +40,7 @@ import {
 } from "./edge-tidy.ts";
 import { inspect, type Profile } from "./readability.ts";
 import { anchorFlowLabels } from "./label-anchor.ts";
+import { makeRoomForLabels } from "./label-room.ts";
 import { TIER, drawingDefects } from "./drawing-defects.ts";
 import { type AsideFlow, type CrossSide, composeAside, transposeLaidOut } from "./side-bands.ts";
 import { subtreeIds, indexElementsById } from "./element-tree.ts";
@@ -3721,8 +3722,12 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
   // `logical/page` kept and cost it four crossings. The labels of the flows it
   // moved are seated again on what moved.
   const level = (candidate: Scene) => {
-    if (levelJoggedSeats(candidate))
-      anchorFlowLabels(candidate, titleBoxesOf(candidate, model), false, true);
+    const titles = titleBoxesOf(candidate, model);
+    if (levelJoggedSeats(candidate)) anchorFlowLabels(candidate, titles, false, true);
+    // A run passing under another flow's label, moved out from under it when
+    // that is free (`label-room.ts`). Here for the same reason: it moves runs,
+    // and inside the passes every choice downstream read the moved ones.
+    makeRoomForLabels(candidate, titles, model);
     return candidate;
   };
   let scene = level(choice.scene);
@@ -3893,6 +3898,9 @@ function applyAuthorPositioning(scene: Scene, model: Model): void {
 async function gateCounts(scene: Scene, model: Model, view: View): Promise<Map<string, number>> {
   const { render } = await import("./svg-render.ts");
   const copy = structuredClone(scene);
+  // Judged as laid out, not as the author nudged it: a `label-offset:` goes on
+  // the winner afterwards, and must never decide which layout wins (§17).
+  for (const edge of copy.edges) for (const label of edge.labels) label.offset = undefined;
   shiftIntoCanvas(copy);
   fitCanvas(copy);
   const { overlapsAfter } = render(model, view, copy);
@@ -4328,10 +4336,14 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
   // across the drawing seated across the reading axis, facing them
   // (`side-bands.ts`). A candidate elk cannot lay out is not a candidate.
   const bandOriented = orientable(graphContext);
-  const aside = facingSides(authored, model, view, winnerDirection);
+  const aside = facingSides(authored, model, view, { direction: winnerDirection });
+  const bolder = facingSides(authored, model, view, { direction: winnerDirection, bold: true });
+  const sameSides = (a?: Map<string, CrossSide>, b?: Map<string, CrossSide>) =>
+    a?.size === b?.size && [...(a ?? [])].every(([id, side]) => b?.get(id) === side);
   const specs: (GraphOptions | false | undefined)[] = [
     bandOriented && { bandOriented },
     aside && { bandOriented, aside },
+    bolder && !sameSides(aside, bolder) && { bandOriented, aside: bolder },
   ];
   const alternatives: Scene[] = [];
   for (const spec of specs.filter((option): option is GraphOptions => !!option)) {
@@ -4360,7 +4372,7 @@ function facingSides(
   scene: Scene,
   model: Model,
   view: View,
-  direction: "RIGHT" | "DOWN",
+  { direction, bold = false }: { direction: "RIGHT" | "DOWN"; bold?: boolean },
 ): Map<string, CrossSide> | undefined {
   const sideKinds = new Set(view.sideKinds ?? []);
   const declared = declaredSides(model, view);
@@ -4385,7 +4397,12 @@ function facingSides(
     const first = (view.partitions[element.kind] ?? 0) === 0;
     const distance = first ? faces - (along(box) + extent(box)) : along(box) - faces;
     const span = direction === "RIGHT" ? scene.width : scene.height;
-    if (distance <= span / 2) continue;
+    // Far: its flows cross most of the drawing to reach what they talk to.
+    // Spread (`bold`): what it talks to runs along a third of the drawing or
+    // more, so no end of it is near — the side facing the whole stretch is.
+    const far = distance > span / 2;
+    const spread = reach.length >= 3 && Math.max(...reach) - Math.min(...reach) > span / 3;
+    if (!far && !(bold && spread)) continue;
     sides.set(element.id, first ? "before" : "after");
     moved = true;
   }

@@ -8,8 +8,8 @@
 <text x="32" y="367" font-size="13" font-weight="bold" fill="#17202c">Care and oversight</text>
 <rect x="383" y="22" width="1419" height="572" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
 <text x="393" y="40" font-size="13" font-weight="bold" fill="#17202c">Patient portal information system</text>
-<rect x="417" y="188.5" width="475" height="229" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
-<text x="427" y="206.5" font-size="13" font-weight="bold" fill="#17202c">Access and consent</text>
+<rect x="414" y="188.5" width="478" height="229" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
+<text x="424" y="206.5" font-size="13" font-weight="bold" fill="#17202c">Access and consent</text>
 <rect x="1115.4285714285716" y="112.83333333333331" width="425" height="190" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
 <text x="1125.4285714285716" y="130.83333333333331" font-size="13" font-weight="bold" fill="#17202c">Medical record</text>
 <rect x="1077" y="459.5" width="694" height="125.5" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
@@ -77,35 +77,35 @@
 <rect x="2001" y="276" width="110" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
 <text x="2056" y="296.25" font-size="12.5" text-anchor="middle" fill="#17202c">Public-health</text>
 <text x="2056" y="310.75" font-size="12.5" text-anchor="middle" fill="#17202c">registry</text>
-<path d="M 95 246 L 265.75 246 L 265.75 267.5 L 436.5 267.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 95 241.8 L 125 241.8 L 125 249.8 L 436.5 250" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 544.5 250.25 L 737 250.25" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 95 259.8 L 197 260 L 197 284 L 727 284 L 727 262.25 L 737 262.25" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 95 148.5 L 790.5 148.5 L 790.5 226.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 95 253.8 L 115 253.8 L 115 259.8 L 197 260 L 197 284 L 727 284 L 727 262.25 L 737 262.25" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 95 166.5 L 135 166.5 L 135 216 L 214 216 A 5 5 0 0 1 224 216 L 727 216 L 727 238.25 L 737 238.25" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 880 242.16666666666666 L 904 242.16666666666669 L 904 49 L 1955 49 L 1955 166 L 2001 166" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 880 257.83333333333337 L 914 257.83333333333337 L 914 100.5 L 1065 100.5 L 1065 139.83333333333331 L 1410.4285714285716 139.83333333333331 L 1410.4285714285716 228.83333333333331 L 1420.4285714285716 228.83333333333331" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 89 273 L 89 300.5 L 433.5 300.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 547.5 310.1666666666667 L 924 310.1666666666667 L 924 111.5 L 1055 111.5 L 1055 150.83333333333331 L 1400.4285714285716 150.83333333333331 L 1400.4285714285716 240.83333333333331 L 1420.4285714285716 240.83333333333331" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 95 265.8 L 105 265.8 L 105 333 L 328 333 L 328 310 L 433.5 310.1666666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 547.5 310.1666666666667 L 953 310.1666666666667 L 953 111.5 L 1055 111.5 L 1055 150.83333333333331 L 1400.4285714285716 150.83333333333331 L 1400.4285714285716 240.83333333333331 L 1420.4285714285716 240.83333333333331" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1528.4285714285716 232.74999999999997 L 2001 232.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 138 497 L 368 497 L 368 439 L 899 439 A 5 5 0 0 1 909 439 L 1065 439 L 1065 252.33333333333331 L 1127.4285714285716 252.33333333333331" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1235.4285714285716 252.83333333333331 L 1420.4285714285716 252.83333333333331" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 95 229.8 L 219 230 L 219 167 L 368 167 L 368 178 L 785.5 178 A 5 5 0 0 1 795.5 178 L 899 178 A 5 5 0 0 1 909 178 L 909 178 A 5 5 0 0 1 919 178 L 919 178 A 5 5 0 0 1 929 178 L 1127.4285714285716 178" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 95 229.8 L 219 230 L 219 167 L 368 167 L 368 178 L 899 178 A 5 5 0 0 1 909 178 L 909 178 A 5 5 0 0 1 919 178 L 948 178 A 5 5 0 0 1 958 178 L 1127.4285714285716 178" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1127.4285714285716 193.16666666666666 L 1055 193.16666666666663 L 1055 427.5 L 909 427.5 A 5 5 0 0 0 899 427.5 L 358 427.5 L 358 465 L 183 465 L 183 479 L 138 479" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1474.4285714285716 264.0833333333333 L 1474.4285714285716 385 L 1070 385 A 5 5 0 0 0 1060 385 L 1060 385 A 5 5 0 0 0 1050 385 L 909 385 A 5 5 0 0 0 899 385 L 555 385" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 432 408.5 L 138 408.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 426 377.16666666666663 L 348 377 L 348 430 L 170 430 L 170 419 L 138 419.3333333333333" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 138 397.6666666666667 L 338 398 L 338 326 L 433.5 325.83333333333337" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 547.5 325.83333333333337 L 904 325.83333333333337 L 904 541.5 L 1089 541.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1197 541.5 L 1359 541.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1495 559 L 1519 559 L 1519 531.8333333333334 L 1651 531.8333333333334" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 138 588.5 L 1627 588.5 L 1627 549.3333333333334 L 1651 549.3333333333334" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1495 541.5 L 1651 541.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 138 588.5 L 1647 588.5 L 1647 549.3333333333334 L 1651 549.3333333333334" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1759 549.3333333333334 L 1817 549 L 1817 300 L 2001 300" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="214.25" y="249.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Open an account</text>
+<text x="176.5" y="253.15" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Open an account</text>
 <text x="640.75" y="253.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Enrol a second factor</text>
-<text x="197" y="273.875" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Sign in</text>
-<rect x="143.5" y="281.875" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="197" y="292.875" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Verified identity</text>
-<text x="442.75" y="151.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Sign in on behalf</text>
-<rect x="389.25" y="159.75" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="442.75" y="170.75" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Verified identity</text>
+<text x="252.5" y="287.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Sign in</text>
+<rect x="199" y="295.25" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="252.5" y="306.25" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Verified identity</text>
+<text x="312" y="219.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Sign in on behalf</text>
+<rect x="258.5" y="227.25" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="312" y="238.25" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Verified identity</text>
 <text x="1429.5" y="45" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Verify the claimed</text>
 <text x="1429.5" y="59.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">identity</text>
 <rect x="1376" y="67.5" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
@@ -113,14 +113,14 @@
 <text x="914" y="182.41666666666669" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Verified access</text>
 <rect x="860.5" y="190.41666666666669" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="914" y="201.41666666666669" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Verified identity</text>
-<text x="31" y="296.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Grant or withdraw</text>
-<text x="31" y="311" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">consent</text>
-<rect x="4" y="319" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="31" y="330" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Consent</text>
-<text x="735.75" y="306.1666666666667" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Applicable</text>
-<text x="735.75" y="320.6666666666667" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">sharing rules</text>
-<rect x="708.75" y="328.6666666666667" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="735.75" y="339.6666666666667" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Consent</text>
+<text x="105" y="299.2" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Grant or withdraw</text>
+<text x="105" y="313.7" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">consent</text>
+<rect x="78" y="321.7" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="105" y="332.7" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Consent</text>
+<text x="953" y="280.1666666666667" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Applicable</text>
+<text x="953" y="294.6666666666667" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">sharing rules</text>
+<rect x="926" y="302.6666666666667" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="953" y="313.6666666666667" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Consent</text>
 <text x="1683.5714285714287" y="235.875" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Fetch the care history</text>
 <rect x="1638.0714285714287" y="243.875" width="91" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="1683.5714285714287" y="254.875" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Medical record</text>
@@ -133,7 +133,7 @@
 <text x="293.5" y="170.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Book a consultation</text>
 <text x="270.5" y="468.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Notify the practitioner</text>
 <text x="812.3571428571429" y="388.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Log every access</text>
-<text x="285" y="411.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Access reports</text>
+<text x="259" y="433.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Access reports</text>
 <text x="338" y="365.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Audit the consent base</text>
 <text x="904" y="470.58333333333337" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Consented</text>
 <text x="904" y="485.08333333333337" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">population only</text>
@@ -143,10 +143,10 @@
 <text x="1278" y="552" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">traits</text>
 <rect x="1224.5" y="560" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="1278" y="571" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Anonymised cohort</text>
-<text x="1585" y="535.0833333333334" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Anonymised cohort</text>
-<rect x="1531.5" y="543.0833333333334" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="1585" y="554.0833333333334" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Anonymised cohort</text>
-<text x="882.5" y="591.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Run a study</text>
+<text x="1573" y="544.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Anonymised cohort</text>
+<rect x="1519.5" y="552.75" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="1573" y="563.75" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Anonymised cohort</text>
+<text x="892.5" y="591.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Run a study</text>
 <text x="1909" y="303.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Publish aggregates</text>
 <line x1="20" y1="641" x2="2138" y2="641" stroke="#e6e9ee" stroke-width="1"/>
 <text x="20" y="663" font-size="11" font-weight="bold" fill="#3a4553">BUSINESS OBJECTS</text>

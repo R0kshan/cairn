@@ -1812,7 +1812,7 @@ const LEAVING_CLEAR = 8;
  * slide is also held inside the face's own span, so the endpoint cannot come to
  * rest past the corner it belongs to.
  */
-function terminalHolds(
+export function terminalHolds(
   edge: SceneEdge,
   move: { i: number; vertical: boolean; target: number },
   leaves: SceneNode[],
@@ -2430,6 +2430,27 @@ function trySwapSeats(
   }
 }
 
+/** Does any run of `pts` pass through the inside of a leaf box? */
+function entersLeaf(pts: Point[], leaves: SceneNode[]): boolean {
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    const [x0, x1] = [Math.min(a.x, b.x), Math.max(a.x, b.x)];
+    const [y0, y1] = [Math.min(a.y, b.y), Math.max(a.y, b.y)];
+    if (
+      leaves.some(
+        (node) =>
+          x1 > node.x + 1 &&
+          x0 < node.x + node.width - 1 &&
+          y1 > node.y + 1 &&
+          y0 < node.y + node.height - 1,
+      )
+    )
+      return true;
+  }
+  return false;
+}
+
 /** The guards every swap shape has to clear, and the write when it does. */
 function applySwap(
   scene: Scene,
@@ -2445,6 +2466,11 @@ function applySwap(
     if (swapAddsCrossings(scene, pair, { a: aCandidate, b: bCandidate })) return false;
     // No new hugs on either route.
     if (wouldHug(aCandidate, leaves) || wouldHug(bCandidate, leaves)) return false;
+    // Nor a run into a box: the swapped seat moves the run beside it, and on a
+    // node stacked right under the shared face that run lands inside the next
+    // box — `logical-archi`'s oriented layout put `COM_CTR -> OBS` 10px into
+    // `CFG_SYS` that way. `throughBox` is must-be-zero.
+    if (entersLeaf(aCandidate, leaves) || entersLeaf(bCandidate, leaves)) return false;
     // And neither may come to rest on top of a third flow. `readability.ts` calls
     // this `merge:` and rates it tier 0, but nothing consults it here — the swap
     // has its own private tests — so a swap could ship the one defect the sweep

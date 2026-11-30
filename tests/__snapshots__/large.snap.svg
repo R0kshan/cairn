@@ -141,20 +141,20 @@
 <path d="M 1740 460.3 L 1745 460.3 A 5 5 0 0 1 1755 460.3 L 1755 460.3 A 5 5 0 0 1 1765 460.3 L 1937 460.3 L 1937 293.8 L 2041 293.8 L 2041 294.9 L 2071 294.9" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1740 401.2 L 1750 401.2 L 1750 470.3 L 1755 470.3 A 5 5 0 0 1 1765 470.3 L 1814 470.3 L 1814 507.3 L 1947 507.3 L 1947 303.1 L 2071 303.1" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1740 346.4 L 1760 346.4 L 1760 480.3 L 1804 480.3 L 1804 619.8 L 1997 619.8 L 1997 433.3 L 2071 433.3" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1740 476 L 1750 476 L 1750 490.3 L 1794 490.3 L 1794 630.8 L 2007 630.8 L 2007 449 L 2071 449" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1740 476 L 1750 476 L 1750 490.3 L 1794 490.3 L 1794 630.8 L 2043 630.8 L 2043 449 L 2071 449" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 2143 464.7 L 2143 793.2 L 1611 793.2 A 5 5 0 0 0 1601 793.2 L 1395 793.2 A 5 5 0 0 0 1385 793.2 L 1385 793.2 A 5 5 0 0 0 1375 793.2 L 1375 793.2 A 5 5 0 0 0 1365 793.2 L 1365 793.2 A 5 5 0 0 0 1355 793.2 L 1345 793.2 A 5 5 0 0 0 1335 793.2 L 1089 793.2 A 5 5 0 0 0 1079 793.2 L 1074 793.2" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 2173 283.7 L 2173 263 L 2287 263" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 2349 304 L 2349 1011.7 L 1606 1011.7 L 1606 351.7 L 1632 351.7" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 2179 391.7 L 2203 391.7 L 2203 648.4 L 2148 648.4 A 5 5 0 0 0 2138 648.4 L 2130 648.4 A 5 5 0 0 0 2120 648.4 L 1611 648.4 A 5 5 0 0 0 1601 648.4 L 1395 648.4 A 5 5 0 0 0 1385 648.4 L 1385 648.4 A 5 5 0 0 0 1375 648.4 L 1375 648.4 A 5 5 0 0 0 1365 648.4 L 1365 648.4 A 5 5 0 0 0 1355 648.4 L 1089 648.4 A 5 5 0 0 0 1079 648.4 L 1074 648.4" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 2125 464.7 L 2125 690.7 L 1611 690.7 A 5 5 0 0 0 1601 690.7 L 1395 690.7 A 5 5 0 0 0 1385 690.7 L 1385 690.7 A 5 5 0 0 0 1375 690.7 L 1375 690.7 A 5 5 0 0 0 1365 690.7 L 1365 690.7 A 5 5 0 0 0 1355 690.7 L 1089 690.7 A 5 5 0 0 0 1079 690.7 L 1002 690.7 L 1002 702.7" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1074 714.5 L 1084 714.5 L 1084 625.7 L 1172 625.7" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1282 609.1 L 1370 609 L 1370 996 L 1601 996 A 5 5 0 0 1 1611 996 L 2344 996 A 5 5 0 0 1 2354 996 L 3096 996 A 5 5 0 0 1 3106 996 L 3287 995.7" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1282 609.1 L 1370 609 L 1370 996 L 1375 996 A 5 5 0 0 1 1385 996 L 1601 996 A 5 5 0 0 1 1611 996 L 2344 996 A 5 5 0 0 1 2354 996 L 3096 996 A 5 5 0 0 1 3106 996 L 3106 996 A 5 5 0 0 1 3116 996 L 3287 995.7" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 3287 1011.3 L 3263 1011 L 3263 1061 L 3106 1061 A 5 5 0 0 0 3096 1061 L 1360 1061 L 1360 625 L 1282 624.7" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1074 738.5 L 1084 738.5 L 1084 957.7 L 371 957.7 L 371 572.2 L 397 572.2" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 507 590.2 L 542 590.2 A 5 5 0 0 1 552 590.2 L 729 590.2 L 729 641.4" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 144 690.5 L 366 690.5 A 5 5 0 0 1 376 690.5 L 669 690.5 L 669 664.9 L 693 664.9" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 507 566.2 L 527 566.2 L 527 553.3 L 835 553.3 L 835 482.3 L 1390 482 L 1390 976 L 1601 976 A 5 5 0 0 1 1611 976 L 2344 976 A 5 5 0 0 1 2354 976 L 3091 976 L 3091 885 L 3096 885 A 5 5 0 0 1 3106 885 L 3224 885 L 3224 929 L 3287 928.7" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 3287 950 L 3111 950 L 3111 986 L 3106 986 A 5 5 0 0 0 3096 986 L 2354 986 A 5 5 0 0 0 2344 986 L 1611 986 A 5 5 0 0 0 1601 986 L 1380 986 L 1380 493 L 845 493.3 L 845 564.3 L 537 564.3 L 537 578.2 L 507 578.2" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 3287 950 L 3111 950 L 3111 1035.3 L 3106 1035.3 A 5 5 0 0 0 3096 1035.3 L 1380 1035.3 L 1380 493 L 845 493.3 L 845 564.3 L 537 564.3 L 537 578.2 L 507 578.2" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 507 554.2 L 517 554.2 L 517 542.3 L 825 542.3 L 825 471.3 L 1400 471 L 1400 587 L 1601 587 A 5 5 0 0 1 1611 587 L 1789 587 A 5 5 0 0 1 1799 587 L 1799 587 A 5 5 0 0 1 1809 587 L 1987 587.3 L 1987 374.2 L 2071 374.2" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 144 587.5 L 339 587.5 L 339 639 L 366 639 A 5 5 0 0 1 376 639 L 398 639.2" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 506 639.2 L 547 639.2 L 547 575.3 L 825 575.3 L 825 729.4 L 966 729.4" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -189,8 +189,8 @@
 <text x="1880.5" y="503.3" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Browse the</text>
 <text x="1880.5" y="517.8" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">store offer</text>
 <text x="1900.5" y="623.1" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Build the cart</text>
-<text x="1794" y="556.6" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Synchronized</text>
-<text x="1794" y="571.1" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">mobile cart</text>
+<text x="2043" y="535.9" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Synchronized</text>
+<text x="2043" y="550.4" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">mobile cart</text>
 <text x="1853.3" y="789.2" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Apply current</text>
 <text x="1853.3" y="803.7" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">offers</text>
 <text x="2230" y="259" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Browsing</text>
@@ -207,10 +207,10 @@
 <text x="1128" y="636.2" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">request</text>
 <rect x="1101" y="644.2" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="1128" y="655.2" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Payment</text>
-<text x="1370" y="798.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Payment authorization</text>
-<text x="1370" y="813" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and capture</text>
-<rect x="1343" y="821" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="1370" y="832" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Payment</text>
+<text x="2772.3" y="991.8" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Payment authorization</text>
+<text x="2772.3" y="1006.3" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and capture</text>
+<rect x="2745.3" y="1014.3" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="2772.3" y="1025.3" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Payment</text>
 <text x="2311.5" y="1057" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Transaction</text>
 <text x="2311.5" y="1071.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">status</text>
 <text x="727.5" y="953.7" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Fulfilment</text>
