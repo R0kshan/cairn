@@ -2281,14 +2281,59 @@ function straightRunsOf(pts: Point[]): { vertical: boolean; at: number; lo: numb
 /** Which way a label's own flow runs where the label sits — the axis a foreign
  *  run has to share to read as a second line under the words (§4j). */
 function labelAxisVertical(edge: SceneEdge, label: SceneLabel): boolean | null {
+  // `straightRunsOf` without the allocation — this runs for every label of every
+  // flow, for every lane a repair weighs. A run only counts where it starts: a
+  // collinear segment after it extends that run, as `straightRunsOf` merges it.
   const cx = label.x + label.width / 2;
   const cy = label.y + label.height / 2;
-  let best: { vertical: boolean; distance: number } | null = null;
-  for (const run of straightRunsOf(edge.pts)) {
-    const distance = run.vertical ? Math.abs(cx - run.at) : Math.abs(cy - run.at);
-    if (!best || distance < best.distance) best = { vertical: run.vertical, distance };
+  const pts = edge.pts;
+  let best: boolean | null = null;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  let lastVertical: boolean | null = null;
+  let lastAt = 0;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    const vertical = Math.abs(a.x - b.x) < ORTHOGONAL_EPSILON;
+    if (vertical === Math.abs(a.y - b.y) < ORTHOGONAL_EPSILON) continue;
+    const at = vertical ? a.x : a.y;
+    if (lastVertical === vertical && Math.abs(lastAt - at) < ORTHOGONAL_EPSILON) continue;
+    lastVertical = vertical;
+    lastAt = at;
+    const distance = vertical ? Math.abs(cx - at) : Math.abs(cy - at);
+    if (best === null || distance < bestDistance) {
+      best = vertical;
+      bestDistance = distance;
+    }
   }
-  return best?.vertical ?? null;
+  return best;
+}
+
+/**
+ * Other flows' labels lying *along* a lane's span, on the lane's axis — the ones
+ * `laneBeyond`'s clear lane must not pass under. One seated on a run across the
+ * lane is passed under for a few pixels, which is not §4j and not worth a lane;
+ * blocking on those re-seated labels all over the corpus.
+ */
+function labelsAlong(
+  scene: Scene,
+  ownId: string,
+  search: { spanLo: number; spanHi: number; vertical: boolean },
+): SceneLabel[] {
+  const { spanLo, spanHi, vertical } = search;
+  const found: SceneLabel[] = [];
+  for (const other of scene.edges) {
+    if (other.id === ownId) continue;
+    for (const label of other.labels) {
+      if (!label.width || !label.height) continue;
+      const alongLo = vertical ? label.x : label.y;
+      const alongHi = alongLo + (vertical ? label.width : label.height);
+      if (!(alongLo < spanHi && spanLo < alongHi)) continue;
+      if (labelAxisVertical(other, label) !== !vertical) continue;
+      found.push(label);
+    }
+  }
+  return found;
 }
 
 /**
@@ -2305,10 +2350,28 @@ function labelAxisVertical(edge: SceneEdge, label: SceneLabel): boolean | null {
 function straddledLabels(pts: Point[], scene: Scene, skip: ReadonlySet<string>): Set<string> {
   const hit = new Set<string>();
   const runs = straightRunsOf(pts);
+  // A label clear of everything this route spans cannot be straddled by it.
+  let minX = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  for (const point of pts) {
+    minX = Math.min(minX, point.x);
+    maxX = Math.max(maxX, point.x);
+    minY = Math.min(minY, point.y);
+    maxY = Math.max(maxY, point.y);
+  }
   for (const other of scene.edges) {
     if (skip.has(other.id) || other.pts.length < 2) continue;
     for (const [index, label] of other.labels.entries()) {
       if (!label.width || !label.height) continue;
+      if (
+        label.x > maxX ||
+        label.x + label.width < minX ||
+        label.y > maxY ||
+        label.y + label.height < minY
+      )
+        continue;
       const vertical = labelAxisVertical(other, label);
       if (vertical === null) continue;
       const lo = vertical ? label.x : label.y;
@@ -2335,8 +2398,9 @@ function routeStraddlesLabels(pts: Point[], scene: Scene, ownId: string): boolea
 /** Do these two routes have parallel runs lying on each other — sweep
  *  `coincident`, `readability.ts`'s `merge:` (gap under 3px over more than 8). */
 function routesMerge(one: Point[], two: Point[]): boolean {
+  const theirs = straightRunsOf(two);
   return straightRunsOf(one).some((a) =>
-    straightRunsOf(two).some(
+    theirs.some(
       (b) =>
         a.vertical === b.vertical &&
         Math.abs(a.at - b.at) < 3 &&
@@ -4058,9 +4122,11 @@ function unweaveSeatFree(
   for (const other of scene.edges) {
     if (other.id === edge.id || other.pts.length < 2) continue;
     for (const p of [other.pts[0], other.pts[other.pts.length - 1]]) {
+      // The distance first: it is one subtraction, and finding the side a
+      // terminal sits on walks every leaf.
+      if (Math.abs((vertical ? p.y : p.x) - at) >= MIN_ATTACH_GAP) continue;
       const s = sideOf(p, leaves);
-      if (s?.node !== seat.node || s.side !== seat.side) continue;
-      if (Math.abs((vertical ? p.y : p.x) - at) < MIN_ATTACH_GAP) return false;
+      if (s?.node === seat.node && s.side === seat.side) return false;
     }
   }
   return true;
@@ -4806,6 +4872,51 @@ const CHANNEL_STEP = 24;
 /** Room a lane keeps from whatever it clears — past `HUG_CLEAR`, so the two never read as one line. */
 const CHANNEL_CLEAR = 10;
 
+/** Something a lane may not cross, on the lane's axis (`laneBeyond`). */
+interface LaneBlock {
+  alongLo: number;
+  alongHi: number;
+  acrossLo: number;
+  acrossHi: number;
+}
+
+/**
+ * Every leaf, container and title a lane may not cross, for a flow between
+ * `own`'s nodes, as blocks on the lane's axis (`laneBeyond`). The boxes do not
+ * move while routes are optimised, so each set is built once per pair of ends
+ * and axis.
+ */
+function boxBlocksFor(
+  inspector: ReturnType<typeof inspect>,
+  titleBoxes: TitleBox[],
+): (own: Set<string>, vertical: boolean) => LaneBlock[] {
+  const cache = new Map<string, LaneBlock[]>();
+  return (own, vertical) => {
+    const key = `${vertical}|${[...own].join("|")}`;
+    const hit = cache.get(key);
+    if (hit) return hit;
+    const blocks: LaneBlock[] = [];
+    const push = (x: number, y: number, w: number, h: number) =>
+      blocks.push(
+        vertical
+          ? { alongLo: x, alongHi: x + w, acrossLo: y, acrossHi: y + h }
+          : { alongLo: y, alongHi: y + h, acrossLo: x, acrossHi: x + w },
+      );
+    for (const leaf of inspector.leaves)
+      if (!own.has(leaf.id)) push(leaf.x, leaf.y, leaf.width, leaf.height);
+    for (const box of inspector.boxes) {
+      // §4h: a container holding one of this flow's endpoints is not an
+      // obstacle — passing through it is how the flow leaves at all.
+      const inside = inspector.holds.get(box.id)!;
+      if (own.has(box.id) || [...own].some((id) => inside.has(id))) continue;
+      push(box.x, box.y, box.width, box.height);
+    }
+    for (const band of titleBoxes) push(band.x, band.y, band.width, band.height);
+    cache.set(key, blocks);
+    return blocks;
+  };
+}
+
 function createLaneModel(deps: {
   scene: Scene;
   inspector: ReturnType<typeof inspect>;
@@ -4856,12 +4967,6 @@ function createLaneModel(deps: {
    * uses, since these are other flows' routes and an accepted move changes
    * them.
    */
-  interface LaneBlock {
-    alongLo: number;
-    alongHi: number;
-    acrossLo: number;
-    acrossHi: number;
-  }
   const runBlockCache = new Map<string, { at: number; blocks: LaneBlock[] }>();
   const parallelRunBlocks = (edge: SceneEdge, vertical: boolean): LaneBlock[] => {
     const key = `${edge.id}|${vertical}`;
@@ -4914,6 +5019,7 @@ function createLaneModel(deps: {
    * Iterative because clearing one obstacle exposes the next; bounded by the
    * obstacle count and monotone. `null` when the drawing leaves no room.
    */
+  const boxBlocks = boxBlocksFor(inspector, titleBoxes);
   const laneBeyond = (
     search: LaneSearch,
     subject: RouteSubject,
@@ -4929,23 +5035,21 @@ function createLaneModel(deps: {
       acrossLo: number;
       acrossHi: number;
     }
+    // Only what lies along `span` can stand in the lane's way; anything else is
+    // never a hit, so it is not collected.
     const blocks: Block[] = [];
-    const push = (x: number, y: number, w: number, h: number) =>
+    const push = (x: number, y: number, w: number, h: number) => {
+      const alongLo = vertical ? x : y;
+      const alongHi = alongLo + (vertical ? w : h);
+      if (!(alongLo < spanHi && spanLo < alongHi)) return;
       blocks.push(
         vertical
-          ? { alongLo: x, alongHi: x + w, acrossLo: y, acrossHi: y + h }
-          : { alongLo: y, alongHi: y + h, acrossLo: x, acrossHi: x + w },
+          ? { alongLo, alongHi, acrossLo: y, acrossHi: y + h }
+          : { alongLo, alongHi, acrossLo: x, acrossHi: x + w },
       );
-    for (const leaf of inspector.leaves)
-      if (!own.has(leaf.id)) push(leaf.x, leaf.y, leaf.width, leaf.height);
-    for (const box of inspector.boxes) {
-      // §4h: a container holding one of this flow's endpoints is not an
-      // obstacle — passing through it is how the flow leaves at all.
-      const inside = inspector.holds.get(box.id)!;
-      if (own.has(box.id) || [...own].some((id) => inside.has(id))) continue;
-      push(box.x, box.y, box.width, box.height);
-    }
-    for (const band of titleBoxes) push(band.x, band.y, band.width, band.height);
+    };
+    for (const block of boxBlocks(own, vertical))
+      if (block.alongLo < spanHi && spanLo < block.alongHi) blocks.push(block);
     // The `clear` lane avoids another flow's words as well as its runs. A
     // container's title is already an obstacle here for the reason a label is: a
     // corridor laid under text reads as a second line through it (§4e for a
@@ -4961,28 +5065,16 @@ function createLaneModel(deps: {
     // Its own labels are not obstacles: they are re-anchored to whatever route it
     // ends up with, so where they sit now says nothing.
     if (clearRuns) {
-      for (const other of scene.edges) {
-        if (other.id === edge.id) continue;
-        for (const label of other.labels) {
-          if (!label.width || !label.height) continue;
-          // Only a label lying *along* this corridor. One seated on a run across
-          // it is passed under for a few pixels, which is not §4j and not worth a
-          // lane; blocking on those re-seated labels all over the corpus.
-          if (labelAxisVertical(other, label) !== !vertical) continue;
-          push(label.x, label.y, label.width, label.height);
-        }
-      }
-      for (const block of parallelRunBlocks(edge, vertical)) blocks.push(block);
+      for (const label of labelsAlong(scene, edge.id, search))
+        push(label.x, label.y, label.width, label.height);
+      for (const block of parallelRunBlocks(edge, vertical))
+        if (block.alongLo < spanHi && spanLo < block.alongHi) blocks.push(block);
     }
 
     let lane = search.start;
     for (let guard = 0; guard <= blocks.length; guard++) {
       const hit = blocks.find(
-        (block) =>
-          block.alongLo < spanHi &&
-          spanLo < block.alongHi &&
-          lane > block.acrossLo - CHANNEL_CLEAR &&
-          lane < block.acrossHi + CHANNEL_CLEAR,
+        (block) => lane > block.acrossLo - CHANNEL_CLEAR && lane < block.acrossHi + CHANNEL_CLEAR,
       );
       if (!hit) return lane;
       lane = before ? hit.acrossLo - CHANNEL_CLEAR : hit.acrossHi + CHANNEL_CLEAR;
