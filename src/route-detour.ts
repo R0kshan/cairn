@@ -1086,6 +1086,33 @@ function shiftAboveOrigin(scene: Scene): void {
   }
 }
 
+/** How many times the route `pts` crosses the routes of `others`, at right angles. */
+function crossingsAgainst(pts: { x: number; y: number }[], others: SceneEdge[]): number {
+  const inside = (value: number, p: number, q: number) =>
+    value > Math.min(p, q) + 0.5 && value < Math.max(p, q) - 0.5;
+  let count = 0;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [a, b] = [pts[i], pts[i + 1]];
+    const vertical = Math.abs(a.x - b.x) < 0.5;
+    for (const other of others)
+      for (let j = 0; j + 1 < other.pts.length; j++) {
+        const [c, d] = [other.pts[j], other.pts[j + 1]];
+        if (vertical === Math.abs(c.x - d.x) < 0.5) continue;
+        const [v, h] = vertical
+          ? [
+              [a, b],
+              [c, d],
+            ]
+          : [
+              [c, d],
+              [a, b],
+            ];
+        if (inside(v[0].x, h[0].x, h[1].x) && inside(h[0].y, v[0].y, v[1].y)) count++;
+      }
+  }
+  return count;
+}
+
 function resizeScene(scene: Scene): void {
   let maxX = 0;
   let maxY = 0;
@@ -1112,8 +1139,9 @@ export function rerouteDetours(
   scene: Scene,
   model: Model,
   numbered: boolean,
-  titleBoxes: TitleBox[] = [],
+  options: { titleBoxes?: TitleBox[]; crossingFree?: boolean } = {},
 ): void {
+  const titleBoxes = options.titleBoxes ?? [];
   const candidates = detourCandidates(scene, model);
   if (!candidates.length) return;
 
@@ -1139,11 +1167,36 @@ export function rerouteDetours(
   const bottomLaneY = laneOffsets(lanes, bottomPlans, 1, channel.maxNodeBottom);
   const topLaneY = laneOffsets(lanes, topPlans, -1, channel.minNodeTop);
 
+  const before = new Map(
+    plans.map(({ edge }) => [
+      edge.id,
+      {
+        pts: edge.pts.map((point) => ({ ...point })),
+        labels: edge.labels.map((label) => ({ ...label })),
+        detour: edge.detour,
+      },
+    ]),
+  );
   for (const plan of plans) {
     if (isTop(plan)) emitTopRoute(plan, topLaneY.get(plan.edge.id)!, numbered);
     else if (isBottom(plan)) emitBottomRoute(plan, bottomLaneY.get(plan.edge.id)!, numbered);
   }
+  // `crossingFree`: a channel shortens a wrap-around, which the ladder scores
+  // at tier 3; a crossing is tier 2. So a reroute that crosses more flows than
+  // elk's route did is put back. Asked for on the oriented layouts, whose
+  // backward flows already run forward: there the channels crossed what elk
+  // had routed around — 141 crossings across the benchmark's 45 views.
+  const putBack = new Set<Plan>();
+  for (const plan of options.crossingFree ? plans : []) {
+    const kept = before.get(plan.edge.id)!;
+    const others = scene.edges.filter((edge) => edge !== plan.edge);
+    if (crossingsAgainst(plan.edge.pts, others) <= crossingsAgainst(kept.pts, others)) continue;
+    plan.edge.pts = kept.pts;
+    plan.edge.labels = kept.labels;
+    plan.edge.detour = kept.detour;
+    putBack.add(plan);
+  }
 
-  if (topPlans.length) shiftAboveOrigin(scene);
+  if (topPlans.some((plan) => !putBack.has(plan))) shiftAboveOrigin(scene);
   resizeScene(scene);
 }

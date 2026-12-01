@@ -980,6 +980,14 @@ interface GraphOptions {
    */
   bandOriented?: boolean;
   /**
+   * Keep a backward flow on elk's route around the drawing when the channel
+   * `route-detour.ts` would give it crosses more flows (`crossingFree`). Asked
+   * for on one oriented candidate: once the backward flows run forward, most
+   * channels cross what elk had routed clear. The candidates without it stay,
+   * so the gate always has them to fall back on.
+   */
+  crossingFreeDetours?: boolean;
+  /**
    * Top-level groups laid out apart from the rest and seated across the
    * reading axis — above or below a `wide` drawing, beside a `tall` one
    * (`side-bands.ts`). They and their flows are left out of the graph elk sees.
@@ -3369,7 +3377,12 @@ export function airOutContainers(scene: Scene): void {
 function runGeometryPasses(
   scene: Scene,
   model: Model,
-  options: { numbered: boolean; sideways: boolean; laneOf?: Map<string, number> },
+  options: {
+    numbered: boolean;
+    sideways: boolean;
+    laneOf?: Map<string, number>;
+    crossingFreeDetours?: boolean;
+  },
 ): void {
   const { numbered, sideways } = options;
   if (options.laneOf) snapLanes(scene, options.laneOf, sideways ? "y" : "x");
@@ -3378,7 +3391,10 @@ function runGeometryPasses(
   // same pass with the scene mirrored across the diagonal.
   const titleBoxes = titleBoxesOf(scene, model);
   if (sideways) transpose(scene, titleBoxes);
-  rerouteDetours(scene, model, numbered, titleBoxes);
+  rerouteDetours(scene, model, numbered, {
+    titleBoxes,
+    crossingFree: options.crossingFreeDetours ?? false,
+  });
   if (sideways) transpose(scene, titleBoxes);
 
   // `rerouteDetours` shifts the whole scene when a top-channel lane sits above
@@ -4231,6 +4247,7 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
       numbered,
       sideways: disposition === "page" || disposition === "tall",
       laneOf: lanes ? laneOf : undefined,
+      crossingFreeDetours: laidOutWith?.crossingFreeDetours ?? false,
     });
     return scene;
   };
@@ -4330,23 +4347,15 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
   };
   const authored = await refine(base, winnerOptions);
   if (!orient || aspectTarget) return { scene: authored, alternatives: [] };
-  // Other layouts of the same diagram, each finished like the first; the gate
-  // picks among them once they are rendered (`finishLayout`): backward flows
-  // handed forward (`elkReversedFlows`), then groups whose counterparts sit far
-  // across the drawing seated across the reading axis, facing them
-  // (`side-bands.ts`). A candidate elk cannot lay out is not a candidate.
-  const bandOriented = orientable(graphContext);
-  const aside = facingSides(authored, model, view, { direction: winnerDirection });
-  const bolder = facingSides(authored, model, view, { direction: winnerDirection, bold: true });
-  const sameSides = (a?: Map<string, CrossSide>, b?: Map<string, CrossSide>) =>
-    a?.size === b?.size && [...(a ?? [])].every(([id, side]) => b?.get(id) === side);
-  const specs: (GraphOptions | false | undefined)[] = [
-    bandOriented && { bandOriented },
-    aside && { bandOriented, aside },
-    bolder && !sameSides(aside, bolder) && { bandOriented, aside: bolder },
-  ];
+  // Other layouts of the same diagram (`alternativeSpecs`), each finished like
+  // the first; the gate picks among them once they are rendered
+  // (`finishLayout`). A candidate elk cannot lay out is not a candidate.
+  const specs = alternativeSpecs(authored, model, view, {
+    direction: winnerDirection,
+    bandOriented: orientable(graphContext),
+  });
   const alternatives: Scene[] = [];
-  for (const spec of specs.filter((option): option is GraphOptions => !!option)) {
+  for (const spec of specs) {
     const finished = await layoutGraph(winnerDirection, spec)
       .then(({ result: laidOut, options: used }) =>
         refine(sceneFromResult(laidOut, Date.now() - startTime, used), used),
@@ -4355,6 +4364,32 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
     if (finished) alternatives.push(finished);
   }
   return { scene: authored, alternatives };
+}
+
+/**
+ * The other layouts worth finishing for the gate: backward flows handed forward
+ * (`elkReversedFlows`), with and without channels that cross what elk routed
+ * clear (`crossingFreeDetours`); then groups whose counterparts sit far across
+ * the drawing, seated across the reading axis facing them (`side-bands.ts`).
+ */
+function alternativeSpecs(
+  authored: Scene,
+  model: Model,
+  view: View,
+  layout: { direction: "RIGHT" | "DOWN"; bandOriented: boolean },
+): GraphOptions[] {
+  const { direction, bandOriented } = layout;
+  const aside = facingSides(authored, model, view, { direction });
+  const bolder = facingSides(authored, model, view, { direction, bold: true });
+  const sameSides = (a?: Map<string, CrossSide>, b?: Map<string, CrossSide>) =>
+    a?.size === b?.size && [...(a ?? [])].every(([id, side]) => b?.get(id) === side);
+  const specs: (GraphOptions | false | undefined)[] = [
+    bandOriented && { bandOriented },
+    bandOriented && { bandOriented, crossingFreeDetours: true },
+    aside && { bandOriented, aside },
+    bolder && !sameSides(aside, bolder) && { bandOriented, aside: bolder },
+  ];
+  return specs.filter((option): option is GraphOptions => !!option);
 }
 
 /**

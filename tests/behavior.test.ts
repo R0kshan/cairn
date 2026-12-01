@@ -1657,7 +1657,13 @@ test("flows are orthogonal and never share an attachment point", async () => {
 // the enclosing span the deeper lane — a nested pair has a crossing-free
 // arrangement, so any crossing here is a routing bug, not geometry.
 test("flows sharing a node side do not cross each other (logical-archi)", async () => {
-  const { model, scene, overlapsAfter } = await build(load("logical-archi.cairn"));
+  // On the layout as authored, where elk's wrap-arounds and the channels this
+  // pins exist: the default for this view is now an oriented layout with
+  // neither (4 crossings instead of 16).
+  const { model } = check(load("logical-archi.cairn"));
+  const view = views[model.type!];
+  const scene = await layoutAsAuthored(model, view);
+  const { overlapsAfter } = render(model, view, scene);
   assert.equal(overlapsAfter, 0);
   const siblings = model.flows.filter((f) => f.from === "COLLECT" && f.to === "SUIV_FLUX");
   assert.equal(siblings.length, 2, "fixture must keep two COLLECT→SUIV_FLUX flows");

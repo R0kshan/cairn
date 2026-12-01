@@ -191,6 +191,38 @@ Still blocking, mostly: one remaining label per drawing on the oriented
 layouts of `large-fr`, `logical-helios-fr`, `architecture-logique`, which the
 ladder ranks above any number of crossings.
 
+## Study: what it would take to match the reference engine
+
+The reference engine's source is public (MPL-2.0), so its approach can be read, and
+the benchmark can mix the two engines.
+
+- **The gap is placement, not routing.** Routing cairn's own placement with
+  the reference engine's router gives *more* crossings (472) than cairn's routing (404).
+- **It sits in dense views.** The 15 views with 20 flows or more hold 124 of
+  the 173 extra crossings.
+- **The reference engine places differently by design.** It places each container's children
+  freely in 2D, pulling connected boxes together, then compacts; it tries three
+  seeds and keeps the best by a score dominated by crossings. Its drawings take
+  2.5–3.6× cairn's area and are square (median width/height 1.09 against
+  cairn's 2.46). cairn bands by role and ranks labels above crossings.
+- **Cheap elk settings help little once a layout is finished.** Other seeds and
+  Coffman–Graham layering cut elk's own crossings by a fifth to a quarter on
+  the worst views, but cairn's geometry passes undo most of it, at 2–6× the
+  layout time. Not kept.
+- **The channel pass was adding crossings.** `route-detour.ts` moves each flow
+  elk routes around the drawing into a channel. On the oriented layouts, most
+  of those channels crossed what elk had routed clear: +141 crossings across
+  the benchmark. An oriented candidate now keeps elk's route when the channel
+  would cross more flows (`crossingFreeDetours`); the gate picks.
+
+Result: corpus crossings 3944 → 3793, gate green. On the benchmark,
+`logical-archi` goes from 16 crossings to 4 (reference: 0).
+
+What would close the rest — the dense views — is cairn's own placement: free
+placement inside each container with the bands as strong preferences, and a
+router of its own. A project of its own; see the options in the reply that
+started it.
+
 ## Risks
 
 - Prop. 1 and prop. 2 change most snapshots. They should land behind the

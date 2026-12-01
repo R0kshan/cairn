@@ -59,7 +59,7 @@ infrastructure.cairn  dim:1385x486 n:20 e:13 ov:0  geom:4490c00e872b color:53331
 large-fr.cairn  dim:3889x1445 n:47 e:42 ov:0  geom:ff359710cb49 color:59a033bd004f text:e9f7720010f7
 large-numbered.cairn  dim:2891x1086 n:47 e:42 ov:0  geom:bc6af1113e6b color:ec1973797263 text:4f40f40b947e
 large.cairn  dim:3430x1194 n:47 e:42 ov:0  geom:56169a04cdd4 color:59a033bd004f text:160ff12476e5
-logical-archi.cairn  dim:1638x776 n:26 e:17 ov:0  geom:ee9dea7f1e0a color:7fbd814cd857 text:c3d520475ecf
+logical-archi.cairn  dim:1736x870 n:26 e:17 ov:0  geom:934dab0d1960 color:7fbd814cd857 text:c3d520475ecf
 logical-fr.cairn  dim:2149x548 n:23 e:19 ov:0  geom:71769325606c color:d962b7ddc1c3 text:dc87bf6a31bb
 logical-security.cairn  dim:2158x631 n:25 e:21 ov:0  geom:370e223e53a9 color:23d684b4e51d text:4077c8715eda
 logical.cairn  dim:2195x493 n:23 e:19 ov:0  geom:b9420b44e10d color:d962b7ddc1c3 text:489c31dd404b
