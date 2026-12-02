@@ -276,6 +276,27 @@ Where the reference engine still leads, and why:
 
 The next step is label seating on these candidates, not more placement.
 
+### Label seating
+
+Labels the gate still charges are now re-seated by the gate itself
+(`label-reseat.ts`): each tries the seats along its own flow, a try is a
+render, and a seat is kept only if the rendered drawing passes the gate's rule
+for a label gain. A kept seat is pinned, so the renderer's re-anchor and
+settler leave it while its route stands. The settler, when it must move a
+label, now first tries on-line seats with no other flow under the words. A
+re-seated layout ships only if it is no regression against the layout chosen
+without re-seating, and crosses no more flows.
+
+Corpus: labels with a flow under their words 136 → 101, crossings unchanged
+(3618). Benchmark: labels crossed 12 → 9 (reference 31), crossings unchanged (331).
+It costs about 1.5 s on `large`.
+
+It does not unblock the three views above. Their alternative layouts keep a
+label the renderer cannot seat on its line: a 300px caption on runs shorter
+than it (`logical-helios-fr`), a single-run flow whose every seat touches a
+neighbour (`application-tech-stack-large`). What would: wrapping a caption to
+the longest run its flow has, which changes label sizes before layout.
+
 ## Risks
 
 - Prop. 1 and prop. 2 change most snapshots. They should land behind the

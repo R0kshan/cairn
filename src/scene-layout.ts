@@ -41,8 +41,9 @@ import {
 import { inspect, type Profile } from "./readability.ts";
 import { anchorFlowLabels } from "./label-anchor.ts";
 import { makeRoomForLabels } from "./label-room.ts";
+import { reseatLabels } from "./label-reseat.ts";
 import { spreadNearParallels } from "./run-spread.ts";
-import { drawingDefects, judgeChanges } from "./drawing-defects.ts";
+import { type DrawingDefect, drawingDefects, judgeChanges } from "./drawing-defects.ts";
 import { type AsideFlow, type CrossSide, composeAside, transposeLaidOut } from "./side-bands.ts";
 import { subtreeIds, indexElementsById } from "./element-tree.ts";
 
@@ -97,6 +98,12 @@ export interface SceneLabel extends Box {
    * neither on the line nor under it. 0 for a chips-only label.
    */
   textH: number;
+  /**
+   * A seat the readability gate chose for this label (`label-reseat.ts`), kept
+   * by every re-anchor while its flow's route is the one it was chosen on.
+   * Relative to the route's first point, so moving the whole drawing keeps it.
+   */
+  pinned?: { dx: number; dy: number; route: string };
 }
 export interface SceneEdge {
   id: string;
@@ -3814,15 +3821,40 @@ function levelCandidate(candidate: Scene, model: Model): Scene {
 }
 
 async function finishLayout(model: Model, view: View, choice: LayoutChoice): Promise<Scene> {
-  const level = (candidate: Scene) => levelCandidate(candidate, model);
-  let scene = level(choice.scene);
-  // Judged before the author's hints go on, so that a hint never changes which
-  // layout wins (§17) — the same rule `segment-offset:` already keeps.
-  for (const alternative of choice.alternatives) {
-    if (alternative.sizeBound && !keepsSize(scene, alternative.scene)) continue;
-    const candidate = level(alternative.scene);
-    if (await prefersCandidate(scene, candidate, { model, view })) scene = candidate;
-  }
+  // Every candidate twice: as levelled, and with its labels re-seated where
+  // the gate prefers (`polishCandidate`). Judged before the author's hints go
+  // on, so that a hint never changes which layout wins (§17) — the same rule
+  // `segment-offset:` already keeps.
+  const finished: Polished[] = [];
+  for (const [index, scene] of [choice.scene, ...choice.alternatives.map((a) => a.scene)].entries())
+    finished.push({
+      ...(await polishCandidate(scene, model, view)),
+      sizeBound: index > 0 && choice.alternatives[index - 1].sizeBound,
+    });
+  // The gate picks among the levelled ones as it always has, and among the
+  // re-seated ones. A pick among the re-seated ones ships only if it charges
+  // nothing the gate's rule would call a regression against the other: one
+  // label re-seated can tip which candidate wins, and the gate compares the
+  // drawing kind by kind, not by the path the choice took.
+  const pick = (use: (entry: Polished) => Judged): Judged => {
+    let best = use(finished[0]);
+    for (const entry of finished.slice(1)) {
+      const next = use(entry);
+      if (entry.sizeBound && !keepsSize(best.scene, next.scene)) continue;
+      if (prefersCounts(best.counts, next.counts)) best = next;
+    }
+    return best;
+  };
+  const levelled = pick((entry) => entry.levelled);
+  const reseated = pick((entry) => entry.reseated);
+  // Nor may it cross more flows: a label gain may pay for a crossing by the
+  // gate's rule, but the crossings this layout gained are not to be spent on
+  // seating labels.
+  const crossings = (judged: Judged) => judged.counts.get("crossings") ?? 0;
+  const scene =
+    noRegression(levelled.counts, reseated.counts) && crossings(reseated) <= crossings(levelled)
+      ? reseated.scene
+      : levelled.scene;
   applyAuthorPositioning(scene, model);
   // The last pass that moves anything, and after the hints: a translation cannot
   // change what any pass above decided, and seating the drawing at the margin
@@ -3982,6 +4014,14 @@ function applyAuthorPositioning(scene: Scene, model: Model): void {
  * needs it the other way round.
  */
 async function gateCounts(scene: Scene, model: Model, view: View): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  for (const { kind } of await gateDefects(scene, model, view))
+    counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  return counts;
+}
+
+/** What the readability gate charges `scene`, defect by defect (`gateCounts`). */
+async function gateDefects(scene: Scene, model: Model, view: View): Promise<DrawingDefect[]> {
   const { render } = await import("./svg-render.ts");
   const copy = structuredClone(scene);
   // Judged as laid out, not as the author nudged it: a `label-offset:` goes on
@@ -3990,10 +4030,52 @@ async function gateCounts(scene: Scene, model: Model, view: View): Promise<Map<s
   shiftIntoCanvas(copy);
   fitCanvas(copy);
   const { overlapsAfter } = render(model, view, copy);
-  const counts = new Map<string, number>();
-  for (const { kind } of drawingDefects(copy, model, overlapsAfter))
-    counts.set(kind, (counts.get(kind) ?? 0) + 1);
-  return counts;
+  const found = drawingDefects(copy, model, overlapsAfter);
+  return found;
+}
+
+/** A finished candidate, with what the gate charges it (`gateCounts`). */
+interface Judged {
+  scene: Scene;
+  counts: Map<string, number>;
+}
+
+/** A candidate as levelled and as re-seated (`polishCandidate`). */
+interface Polished {
+  levelled: Judged;
+  reseated: Judged;
+  sizeBound: boolean;
+}
+
+/**
+ * A candidate levelled (`levelCandidate`), and a copy of it whose labels the
+ * gate still charges are moved to better seats on their own flows
+ * (`label-reseat.ts`) — judged rendered, as the gate judges. Last: it moves no
+ * run.
+ */
+async function polishCandidate(
+  candidate: Scene,
+  model: Model,
+  view: View,
+): Promise<Omit<Polished, "sizeBound">> {
+  levelCandidate(candidate, model);
+  const counted = (defects: DrawingDefect[]) => {
+    const counts = new Map<string, number>();
+    for (const { kind } of defects) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    return counts;
+  };
+  const levelledDefects = await gateDefects(candidate, model, view);
+  const reseated = structuredClone(candidate);
+  const reseatedDefects = await reseatLabels(reseated, {
+    titleBoxes: titleBoxesOf(reseated, model),
+    model,
+    judge: (scene) => gateDefects(scene, model, view),
+    initial: levelledDefects,
+  });
+  return {
+    levelled: { scene: candidate, counts: counted(levelledDefects) },
+    reseated: { scene: reseated, counts: counted(reseatedDefects) },
+  };
 }
 
 /**
@@ -4019,13 +4101,26 @@ async function prefersCandidate(
     before.delete(kind);
     after.delete(kind);
   }
-  const changes = [...new Set([...before.keys(), ...after.keys()])].map((kind) => ({
+  return prefersCounts(before, after);
+}
+
+/** The kinds that changed between two drawings' counts, and by how much. */
+const changesBetween = (before: Map<string, number>, after: Map<string, number>) =>
+  [...new Set([...before.keys(), ...after.keys()])].map((kind) => ({
     kind,
     delta: (after.get(kind) ?? 0) - (before.get(kind) ?? 0),
   }));
+
+/** `prefersCandidate`, on counts already measured. */
+function prefersCounts(before: Map<string, number>, after: Map<string, number>): boolean {
   // `overlaps`, the one kind the ladder does not tier, is a must-be-zero.
-  const { unpaid, gainedAt } = judgeChanges(changes, 0);
+  const { unpaid, gainedAt } = judgeChanges(changesBetween(before, after), 0);
   return !unpaid.length && gainedAt <= CROSSING_TIER;
+}
+
+/** Would the gate let `after` replace `before`: nothing rose that nothing paid for? */
+function noRegression(before: Map<string, number>, after: Map<string, number>): boolean {
+  return !judgeChanges(changesBetween(before, after), 0).unpaid.length;
 }
 
 /**

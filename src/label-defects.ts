@@ -128,6 +128,20 @@ const straddledBy = (
 };
 
 /**
+ * The foreign run passing parallel under the words of a label seated on its
+ * own flow (§4j), or `""` — `labelStraddled`'s test, for the renderer's
+ * settler to avoid the seats the gate charges.
+ */
+export function straddlerOf(
+  label: Box & { textH: number },
+  own: { id: string; pts: Point[] },
+  edges: { id: string; pts: Point[] }[],
+): string {
+  const host = hostRunOf(label, own.pts);
+  return host === null ? "" : straddledBy(label, host, own.id, edges);
+}
+
+/**
  * Every label defect in `scene`. `labelPositionOf` says where the author asked
  * a flow's label to sit — `labelOffLine` is charged only for `on-line`.
  */
