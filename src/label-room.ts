@@ -31,26 +31,26 @@ const ROUNDS = 2;
 
 type Snapshot = { pts: { x: number; y: number }[][]; labels: { x: number; y: number }[][] };
 
-const snapshot = (scene: Scene): Snapshot => ({
+export const snapshot = (scene: Scene): Snapshot => ({
   pts: scene.edges.map((edge) => edge.pts.map((point) => ({ ...point }))),
   labels: scene.edges.map((edge) => edge.labels.map((label) => ({ x: label.x, y: label.y }))),
 });
 
-const restore = (scene: Scene, saved: Snapshot) => {
+export const restore = (scene: Scene, saved: Snapshot) => {
   for (const [index, edge] of scene.edges.entries()) {
     edge.pts = saved.pts[index].map((point) => ({ ...point }));
     for (const [k, label] of edge.labels.entries()) Object.assign(label, saved.labels[index][k]);
   }
 };
 
-interface GateState {
+export interface GateState {
   /** Every defect the readability gate counts, by kind (`drawing-defects.ts`). */
   counts: Map<string, number>;
   /** The tier-0 defects other than labels, by what they name. */
   serious: Set<string>;
 }
 
-function gateState(scene: Scene, model: Model): GateState {
+export function gateState(scene: Scene, model: Model): GateState {
   const counts = new Map<string, number>();
   const serious = new Set<string>();
   for (const { kind, detail } of drawingDefects(scene, model, 0)) {
@@ -60,7 +60,7 @@ function gateState(scene: Scene, model: Model): GateState {
   return { counts, serious };
 }
 
-const LABEL_KINDS = [
+export const LABEL_KINDS = [
   "labelAdrift",
   "labelPierced",
   "labelOrphan",
@@ -162,7 +162,7 @@ function hostRun(edge: SceneEdge, label: SceneLabel, vertical: boolean): number 
  * either side only stretch or shrink — never fold back over themselves or
  * vanish — and a terminal stays on its box?
  */
-function movable(
+export function movable(
   edge: SceneEdge,
   move: { i: number; vertical: boolean; target: number },
   leaves: Scene["nodes"],

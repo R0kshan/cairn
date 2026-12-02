@@ -391,11 +391,15 @@ one worse, and every total still falls. This catches that — and applies the sa
 tier rule:
 
 ```js
-if (bestGain < item.tier) trades.push(...)   // accepted: paid for by a better tier
-else regressions.push(...)                   // fails
+if (bestGain < tier) paid.push(...)                        // a better tier paid
+else if (tier > 0 && netOf(tier) < 0) paid.push(...)       // its own tier fell in total
+else unpaid.push(...)                                      // fails
 ```
 
-Strict `<`, so a tier-0 gain cannot pay for a tier-0 loss.
+(`judgeChanges` in `src/drawing-defects.ts`, which the layout's own candidate
+choice applies too.) Strict `<`, and no same-tier trade at tier 0, so nothing
+pays for a tier-0 loss. Above tier 0 a tier may trade within itself when its
+total falls: ten fewer crossings pay for one more near-parallel pair.
 
 `--only=` and `--shard=i/n` restrict the matrix. Partial runs report the rates
 without gating them — a rate over part of the corpus cannot judge a corpus-wide

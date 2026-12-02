@@ -41,7 +41,8 @@ import {
 import { inspect, type Profile } from "./readability.ts";
 import { anchorFlowLabels } from "./label-anchor.ts";
 import { makeRoomForLabels } from "./label-room.ts";
-import { TIER, drawingDefects } from "./drawing-defects.ts";
+import { spreadNearParallels } from "./run-spread.ts";
+import { drawingDefects, judgeChanges } from "./drawing-defects.ts";
 import { type AsideFlow, type CrossSide, composeAside, transposeLaidOut } from "./side-bands.ts";
 import { subtreeIds, indexElementsById } from "./element-tree.ts";
 
@@ -993,6 +994,13 @@ interface GraphOptions {
    * (`side-bands.ts`). They and their flows are left out of the graph elk sees.
    */
   aside?: ReadonlyMap<string, CrossSide>;
+  /**
+   * cairn's own order for the top-level elements of each band along the reading
+   * axis (`arrangement`): every flow between two of them is handed to elk
+   * running forward in this order, so a queue two backends share sits between
+   * them instead of past both. Implies `bandOriented`.
+   */
+  arrangement?: ReadonlyMap<string, number>;
 }
 
 /**
@@ -1282,8 +1290,33 @@ function laidOutReversed(flow: Model["flows"][number]): boolean {
  */
 function elkReversedFlows(ctx: GraphContext, options?: GraphOptions): Set<string> {
   const reversed = new Set(ctx.model.flows.filter(laidOutReversed).map((flow) => flow.id));
-  if (!options?.bandOriented) return reversed;
-  return orientAgainstBands(ctx, reversed);
+  if (!options?.bandOriented && !options?.arrangement) return reversed;
+  const oriented = orientAgainstBands(ctx, reversed);
+  return options.arrangement ? orientAlong(ctx, oriented, options.arrangement) : oriented;
+}
+
+/**
+ * `reversed`, with every flow between two arranged top-level elements turned to
+ * run forward in `rank` — later rank, later along the reading axis. A flow
+ * inside one element, or touching one the arrangement leaves out, keeps the
+ * orientation it had.
+ */
+function orientAlong(
+  ctx: GraphContext,
+  reversed: Set<string>,
+  rank: ReadonlyMap<string, number>,
+): Set<string> {
+  const { model } = ctx;
+  const toggled = new Set(reversed);
+  for (const flow of model.flows) {
+    const { sources, targets } = elkEnds(flow, reversed);
+    const from = rank.get(rootAncestorOf(model, sources[0]) ?? "");
+    const to = rank.get(rootAncestorOf(model, targets[0]) ?? "");
+    if (from === undefined || to === undefined || from <= to) continue;
+    if (toggled.has(flow.id)) toggled.delete(flow.id);
+    else toggled.add(flow.id);
+  }
+  return toggled;
 }
 
 /**
@@ -1348,6 +1381,31 @@ function hubFlowSides(model: Model, view: View): Map<string, DerivedSides> {
     if (sides.to || sides.from) derived.set(flow.id, sides);
   }
   return derived;
+}
+
+/**
+ * The queue caps `hubFlowSides` read off the arrows, turned to face the other
+ * end where an arranged layout hands the flow to elk the other way round
+ * (`arrangement`): a producer seated past its queue meets the near cap, as
+ * `DSL_SPEC.md` says a cap is a preference. A cap a role names stays — that one
+ * the author asked for. Without `reversed`, the caps as derived.
+ */
+function facingCaps(
+  derived: Map<string, DerivedSides>,
+  model: Model,
+  reversed: ReadonlySet<string> | undefined,
+): Map<string, DerivedSides> {
+  if (!reversed) return derived;
+  const mirror = (side: AttachSide | undefined): AttachSide | undefined =>
+    side === "left" ? "right" : side === "right" ? "left" : side;
+  const faced = new Map(derived);
+  for (const flow of model.flows) {
+    const sides = derived.get(flow.id);
+    if (!sides || !reversed.has(flow.id) || laidOutReversed(flow)) continue;
+    if (flow.fromRole || flow.toRole) continue;
+    faced.set(flow.id, { from: mirror(sides.from), to: mirror(sides.to) });
+  }
+  return faced;
 }
 
 /**
@@ -1557,7 +1615,9 @@ function buildElkGraph(
     applyDeclaredPorts(
       graph,
       model,
-      options?.hubPorts === false ? new Map() : hubFlowSides(model, view),
+      options?.hubPorts === false
+        ? new Map()
+        : facingCaps(hubFlowSides(model, view), model, options?.arrangement ? reversed : undefined),
       reversed,
     );
   }
@@ -3731,27 +3791,37 @@ export async function layoutAsAuthored(model: Model, view: View): Promise<Scene>
   return finishLayout(model, view, await chooseLayout(model, view, false));
 }
 
+/**
+ * The last moves on a candidate before the gate judges it (`finishLayout`).
+ *
+ * The kinks left where elk spaced a side's ports and its runs differently.
+ * Here, after every choice the geometry passes make, because it moves seats
+ * and those choices read them: inside the passes it changed which candidate
+ * `logical/page` kept and cost it four crossings. The labels of the flows it
+ * moved are seated again on what moved.
+ */
+function levelCandidate(candidate: Scene, model: Model): Scene {
+  const titles = titleBoxesOf(candidate, model);
+  if (levelJoggedSeats(candidate)) anchorFlowLabels(candidate, titles, false, true);
+  // A run passing under another flow's label, moved out from under it when
+  // that is free (`label-room.ts`). Here for the same reason: it moves runs,
+  // and inside the passes every choice downstream read the moved ones.
+  makeRoomForLabels(candidate, titles, model);
+  // Two runs elk laid a corridor's spacing apart, which the gate reads as one
+  // line (`run-spread.ts`): here for the same reason, on the settled geometry.
+  spreadNearParallels(candidate, titles, model);
+  return candidate;
+}
+
 async function finishLayout(model: Model, view: View, choice: LayoutChoice): Promise<Scene> {
-  // The kinks left where elk spaced a side's ports and its runs differently.
-  // Here, after every choice the geometry passes make, because it moves seats
-  // and those choices read them: inside the passes it changed which candidate
-  // `logical/page` kept and cost it four crossings. The labels of the flows it
-  // moved are seated again on what moved.
-  const level = (candidate: Scene) => {
-    const titles = titleBoxesOf(candidate, model);
-    if (levelJoggedSeats(candidate)) anchorFlowLabels(candidate, titles, false, true);
-    // A run passing under another flow's label, moved out from under it when
-    // that is free (`label-room.ts`). Here for the same reason: it moves runs,
-    // and inside the passes every choice downstream read the moved ones.
-    makeRoomForLabels(candidate, titles, model);
-    return candidate;
-  };
+  const level = (candidate: Scene) => levelCandidate(candidate, model);
   let scene = level(choice.scene);
   // Judged before the author's hints go on, so that a hint never changes which
   // layout wins (§17) — the same rule `segment-offset:` already keeps.
   for (const alternative of choice.alternatives) {
-    const candidate = level(alternative);
-    if (await prefersCandidate(scene, candidate, model, view)) scene = candidate;
+    if (alternative.sizeBound && !keepsSize(scene, alternative.scene)) continue;
+    const candidate = level(alternative.scene);
+    if (await prefersCandidate(scene, candidate, { model, view })) scene = candidate;
   }
   applyAuthorPositioning(scene, model);
   // The last pass that moves anything, and after the hints: a translation cannot
@@ -3930,8 +4000,9 @@ async function gateCounts(scene: Scene, model: Model, view: View): Promise<Map<s
  * Does the oriented layout replace the authored one? Both are rendered and
  * measured exactly as the readability gate measures them, and the oriented one
  * must pass the gate's per-drawing rule against the authored one — a kind may
- * grow only where a kind in a more important tier shrank — and win at
- * `CROSSING_TIER` or above. Judging the scenes before the renderer, or on the
+ * grow only where a kind in a more important tier shrank, or its own tier fell
+ * in total (`judgeChanges`) — and win at `CROSSING_TIER` or above. `ignore`
+ * leaves kinds out of the comparison. Judging the scenes before the renderer, or on the
  * ladder's model of them, misled both ways: `logical-helios-fr` took the
  * oriented layout with a label the settler then moved into another flow, and
  * `logical/tall` took it for a label the settler would have rescued.
@@ -3939,20 +4010,43 @@ async function gateCounts(scene: Scene, model: Model, view: View): Promise<Map<s
 async function prefersCandidate(
   authored: Scene,
   oriented: Scene,
-  model: Model,
-  view: View,
+  judged: { model: Model; view: View; ignore?: readonly string[] },
 ): Promise<boolean> {
+  const { model, view, ignore = [] } = judged;
   const before = await gateCounts(authored, model, view);
   const after = await gateCounts(oriented, model, view);
+  for (const kind of ignore) {
+    before.delete(kind);
+    after.delete(kind);
+  }
   const changes = [...new Set([...before.keys(), ...after.keys()])].map((kind) => ({
-    // `overlaps`, the one kind the ladder does not tier, is a must-be-zero.
-    tier: TIER[kind] ?? 0,
+    kind,
     delta: (after.get(kind) ?? 0) - (before.get(kind) ?? 0),
   }));
-  const gainedAt = Math.min(...changes.filter((c) => c.delta < 0).map((c) => c.tier));
-  if (changes.some((c) => c.delta > 0 && c.tier <= gainedAt)) return false;
-  return gainedAt <= CROSSING_TIER;
+  // `overlaps`, the one kind the ladder does not tier, is a must-be-zero.
+  const { unpaid, gainedAt } = judgeChanges(changes, 0);
+  return !unpaid.length && gainedAt <= CROSSING_TIER;
 }
+
+/**
+ * Is `candidate` no bigger than `reference`, the layout as authored: neither
+ * side of the canvas more than `SIZE_SLACK` longer. A layout that buys its
+ * crossings with a wider or taller page prints its words smaller.
+ */
+function keepsSize(reference: Scene, candidate: Scene): boolean {
+  const canvas = (scene: Scene) => {
+    const copy = structuredClone(scene);
+    shiftIntoCanvas(copy);
+    fitCanvas(copy);
+    return copy;
+  };
+  const was = canvas(reference);
+  const now = canvas(candidate);
+  return now.width <= was.width * SIZE_SLACK && now.height <= was.height * SIZE_SLACK;
+}
+
+/** How much longer a side of the canvas may get for a better layout (`keepsSize`). */
+const SIZE_SLACK = 1.1;
 
 /** What a whole-layout choice is judged on: the ladder plus the gate's blind spots. */
 function wholeLayoutProfile(candidate: Scene, model: Model): Profile {
@@ -4160,7 +4254,18 @@ function frameFitWinner(candidates: LaidOutNode[], disposition: Disposition) {
 interface LayoutChoice {
   scene: Scene;
   /** The other layouts worth judging against it, in the order they are tried. */
-  alternatives: Scene[];
+  alternatives: Alternative[];
+}
+
+/** Another layout of the same drawing, for the gate to choose (`finishLayout`). */
+interface Alternative {
+  scene: Scene;
+  /**
+   * Laid out in cairn's own order (`arrangement`), and so held to the size of
+   * the layout it would replace (`keepsSize`): the layouts cairn chose before
+   * it had one are not.
+   */
+  sizeBound: boolean;
 }
 
 async function chooseLayout(model: Model, view: View, orient = true): Promise<LayoutChoice> {
@@ -4311,7 +4416,10 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
     let options = startOptions;
     if (!aspectTarget && nodeCoverage(base) < DENSE_ENOUGH) {
       // The density candidates keep the orientation the layout won with.
-      const orientation: GraphOptions = { bandOriented: options?.bandOriented };
+      const orientation: GraphOptions = {
+        bandOriented: options?.bandOriented,
+        ...(options?.arrangement ? { arrangement: options.arrangement } : {}),
+      };
       const denser = await denserLayout(base, {
         layout: (spec) =>
           elk.layout(makeGraph(winnerDirection, { ...spec, ...orientation })) as Promise<unknown>,
@@ -4345,25 +4453,236 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
       },
     });
   };
-  const authored = await refine(base, winnerOptions);
-  if (!orient || aspectTarget) return { scene: authored, alternatives: [] };
+  if (!orient || aspectTarget)
+    return { scene: await refine(base, winnerOptions), alternatives: [] };
+  // A drawing this busy cannot afford to finish every candidate: each costs a
+  // few full layouts (`refine`). Its candidates are compared as elk and the
+  // geometry passes leave them, by the gate's own rule, and only the one that
+  // wins is finished.
+  const many = model.flows.length >= MANY_FLOWS;
+  const authored = many ? base : await refine(base, winnerOptions);
   // Other layouts of the same diagram (`alternativeSpecs`), each finished like
   // the first; the gate picks among them once they are rendered
   // (`finishLayout`). A candidate elk cannot lay out is not a candidate.
   const specs = alternativeSpecs(authored, model, view, {
     direction: winnerDirection,
     bandOriented: orientable(graphContext),
+    context: graphContext.view.partitionByOrder ? undefined : graphContext,
   });
-  const alternatives: Scene[] = [];
-  for (const spec of specs) {
-    const finished = await layoutGraph(winnerDirection, spec)
-      .then(({ result: laidOut, options: used }) =>
-        refine(sceneFromResult(laidOut, Date.now() - startTime, used), used),
-      )
-      .catch(() => null);
-    if (finished) alternatives.push(finished);
+  return finishCandidates({
+    model,
+    view,
+    specs,
+    authored: { scene: authored, options: winnerOptions, finished: !many },
+    lay: async (spec) => {
+      const laidOut = await layoutGraph(winnerDirection, spec).catch(() => null);
+      if (!laidOut) return null;
+      const scene = sceneFromResult(laidOut.result, Date.now() - startTime, laidOut.options);
+      return { scene, options: laidOut.options };
+    },
+    refine,
+  });
+}
+
+/**
+ * The candidate layouts of `specs`, finished for the gate (`finishLayout`) —
+ * or, when the authored one is not finished yet (`MANY_FLOWS`), compared as
+ * they come out of the geometry passes and only the winner finished. A
+ * candidate elk cannot lay out is not a candidate.
+ */
+async function finishCandidates(job: {
+  model: Model;
+  view: View;
+  specs: GraphOptions[];
+  authored: { scene: Scene; options: GraphOptions | undefined; finished: boolean };
+  lay: (spec: GraphOptions) => Promise<{ scene: Scene; options: GraphOptions | undefined } | null>;
+  refine: (scene: Scene, options: GraphOptions | undefined) => Promise<Scene>;
+}): Promise<LayoutChoice> {
+  const { model, view, specs, authored, lay, refine } = job;
+  if (authored.finished) {
+    const alternatives: Alternative[] = [];
+    for (const spec of specs) {
+      const start = await lay(spec);
+      if (!start) continue;
+      const scene = await refine(start.scene, start.options);
+      alternatives.push({ scene, sizeBound: !!spec.arrangement });
+    }
+    return { scene: authored.scene, alternatives };
   }
-  return { scene: authored, alternatives };
+  // Judged levelled, as the winner will be (`levelCandidate`), on a copy.
+  const judged = (scene: Scene) => levelCandidate(structuredClone(scene), model);
+  // The layouts cairn chose among before it had its own order, and the ones
+  // laid out in that order, each narrowed to its best; both bests are finished,
+  // and the gate chooses between them as it would between any two.
+  let best = { ...authored, judged: judged(authored.scene) };
+  let arranged: typeof best | undefined;
+  for (const spec of specs) {
+    const start = await lay(spec);
+    if (!start) continue;
+    const current = spec.arrangement ? arranged : best;
+    if (spec.arrangement && !keepsSize(best.scene, start.scene)) continue;
+    const startJudged = judged(start.scene);
+    if (current && !(await prefersCandidate(current.judged, startJudged, { model, view })))
+      continue;
+    if (spec.arrangement) arranged = { ...start, finished: false, judged: startJudged };
+    else best = { ...start, finished: false, judged: startJudged };
+  }
+  // The authored layout is finished too: what the geometry passes leave of
+  // its labels is not what finishing it does, and it is the layout every
+  // other one has to beat.
+  const scene = await refine(authored.scene, authored.options);
+  const alternatives: Alternative[] = [];
+  if (best.scene !== authored.scene)
+    alternatives.push({ scene: await refine(best.scene, best.options), sizeBound: false });
+  if (arranged && (await prefersCandidate(best.judged, arranged.judged, { model, view })))
+    alternatives.push({ scene: await refine(arranged.scene, arranged.options), sizeBound: true });
+  return { scene, alternatives };
+}
+
+/**
+ * Flows from which a drawing's candidate layouts are compared before they are
+ * finished rather than after (`chooseLayout`). Finishing all of them took the
+ * corpus's 42-flow drawings past a minute; the next largest has 30 flows and
+ * finishes every candidate in under 25 seconds.
+ */
+const MANY_FLOWS = 40;
+
+/**
+ * cairn's own order for the top-level elements along the reading axis: within
+ * each band, the order that keeps the flows between them shortest, counted in
+ * places — a flow spanning two places crosses whatever sits in between. A flow
+ * to another band pulls its end toward that band's edge. Local search by moving
+ * one element at a time, from the order the authored layout drew, so a drawing
+ * already arranged stays as it is; ties keep that order.
+ *
+ * The drawing keeps its size: elk lays the flows out forward, so the longest
+ * chain of elements they run through, measured by the room each takes along the
+ * axis in the authored layout, is how long the drawing gets — and no move may
+ * make it longer than the authored order's.
+ *
+ * Ranks run band by band, so the bands keep their order. `undefined` when the
+ * flows would reach elk oriented as the band-oriented layout already hands them
+ * — there is no new layout to try.
+ */
+function arrangement(
+  authored: Scene,
+  ctx: GraphContext,
+  direction: "RIGHT" | "DOWN",
+): Map<string, number> | undefined {
+  const { model, view } = ctx;
+  const nodeOf = new Map(authored.nodes.map((node) => [node.id, node]));
+  const along = (id: string) => {
+    const node = nodeOf.get(id);
+    if (!node) return 0;
+    return direction === "RIGHT" ? node.x + node.width / 2 : node.y + node.height / 2;
+  };
+  const extent = (id: string) => {
+    const node = nodeOf.get(id);
+    if (!node) return 0;
+    return direction === "RIGHT" ? node.width : node.height;
+  };
+  const bandOf = new Map(
+    model.elements.map((element, index) => [
+      element.id,
+      ctx.sideBand.get(element.id) ?? elkPartitionOf(element, index, view, ctx.ingressExternal),
+    ]),
+  );
+  const links: [string, string][] = [];
+  for (const flow of model.flows) {
+    const from = rootAncestorOf(model, flow.from);
+    const to = rootAncestorOf(model, flow.to);
+    if (from && to && from !== to) links.push([from, to]);
+  }
+  const order = model.elements
+    .map((element, index) => ({ id: element.id, index }))
+    .sort(
+      (a, b) =>
+        bandOf.get(a.id)! - bandOf.get(b.id)! || along(a.id) - along(b.id) || a.index - b.index,
+    )
+    .map(({ id }) => id);
+  const arranged = arrangeOrder(order, links, bandOf, extent);
+  const rank = new Map(arranged.map((id, index) => [id, index]));
+  const banded = elkReversedFlows(ctx, { bandOriented: true });
+  const oriented = elkReversedFlows(ctx, { arrangement: rank });
+  const same = banded.size === oriented.size && [...banded].every((id) => oriented.has(id));
+  return same ? undefined : rank;
+}
+
+/**
+ * `order`, reordered by moving one element at a time inside its band while the
+ * summed span of `links` falls and the longest chain (`chainLength`) does not
+ * grow past the starting order's.
+ */
+function arrangeOrder(
+  order: string[],
+  links: [string, string][],
+  bandOf: ReadonlyMap<string, number>,
+  extent: (id: string) => number,
+): string[] {
+  // Ranks run band by band, so a flow to another band pulls its end toward
+  // that band's edge by the same measure.
+  const span = (candidate: string[]) => {
+    const at = new Map(candidate.map((id, index) => [id, index]));
+    let total = 0;
+    for (const [a, b] of links) {
+      const pa = at.get(a);
+      const pb = at.get(b);
+      if (pa === undefined || pb === undefined) continue;
+      total += Math.abs(pa - pb);
+    }
+    return total;
+  };
+  const budget = chainLength(order, links, extent);
+  let current = [...order];
+  let best = span(current);
+  for (let round = 0; round < 4 * order.length; round++) {
+    let improved = false;
+    for (let from = 0; from < current.length; from++)
+      for (let to = 0; to < current.length; to++) {
+        if (to === from) continue;
+        const trial = [...current];
+        const [moved] = trial.splice(from, 1);
+        trial.splice(to, 0, moved);
+        // A move may not carry an element out of its band.
+        const lo = Math.min(from, to);
+        const hi = Math.max(from, to);
+        if (current.slice(lo, hi + 1).some((id) => bandOf.get(id) !== bandOf.get(moved))) continue;
+        const cost = span(trial);
+        if (cost >= best || chainLength(trial, links, extent) > budget) continue;
+        best = cost;
+        current = trial;
+        improved = true;
+      }
+    if (!improved) break;
+  }
+  return current;
+}
+
+/**
+ * The longest chain of elements the flows run through when each is handed to
+ * elk running forward in `order`, each element counting the room it takes.
+ */
+function chainLength(
+  order: string[],
+  links: [string, string][],
+  extent: (id: string) => number,
+): number {
+  const at = new Map(order.map((id, index) => [id, index]));
+  const after = new Map<string, string[]>();
+  for (const [a, b] of links) {
+    const pa = at.get(a);
+    const pb = at.get(b);
+    if (pa === undefined || pb === undefined) continue;
+    const [first, second] = pa < pb ? [a, b] : [b, a];
+    after.set(first, [...(after.get(first) ?? []), second]);
+  }
+  const reach = new Map<string, number>();
+  for (const id of [...order].reverse())
+    reach.set(
+      id,
+      extent(id) + Math.max(0, ...(after.get(id) ?? []).map((next) => reach.get(next)!)),
+    );
+  return Math.max(0, ...reach.values());
 }
 
 /**
@@ -4376,9 +4695,10 @@ function alternativeSpecs(
   authored: Scene,
   model: Model,
   view: View,
-  layout: { direction: "RIGHT" | "DOWN"; bandOriented: boolean },
+  layout: { direction: "RIGHT" | "DOWN"; bandOriented: boolean; context?: GraphContext },
 ): GraphOptions[] {
   const { direction, bandOriented } = layout;
+  const arranged = layout.context && arrangement(authored, layout.context, direction);
   const aside = facingSides(authored, model, view, { direction });
   const bolder = facingSides(authored, model, view, { direction, bold: true });
   const sameSides = (a?: Map<string, CrossSide>, b?: Map<string, CrossSide>) =>
@@ -4388,6 +4708,10 @@ function alternativeSpecs(
     bandOriented && { bandOriented, crossingFreeDetours: true },
     aside && { bandOriented, aside },
     bolder && !sameSides(aside, bolder) && { bandOriented, aside: bolder },
+    // Last, so that the layout they are held to the size of (`keepsSize`) is the
+    // one cairn would have chosen without them.
+    arranged && { arrangement: arranged },
+    arranged && (aside ?? bolder) && { arrangement: arranged, aside: aside ?? bolder },
   ];
   return specs.filter((option): option is GraphOptions => !!option);
 }

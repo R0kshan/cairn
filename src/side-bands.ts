@@ -196,6 +196,9 @@ export function composeAside(
     }
     return undefined;
   };
+  // What a drop from the channel to a block must not run through: every block
+  // of the drawing, at its seat.
+  const obstacles = [...boxes.values()].map((box) => ({ ...box, x: box.x + dx, y: box.y + dy }));
   for (const side of ["before", "after"] as const) {
     const sideFlows = flows
       .map((flow) => ({
@@ -216,15 +219,14 @@ export function composeAside(
           ? rowEdge + CHANNEL / 2 + rank * LANE
           : rowEdge - CHANNEL / 2 - rank * LANE;
       const startX = centreX(from!);
-      const endX = centreX(to!);
       const start = { x: startX, y: side === "before" ? from!.y + from!.height : from!.y };
-      const end = { x: endX, y: side === "before" ? to!.y : to!.y + to!.height };
+      const { x: dropX, tail } = clearApproach(to!, lane, side, obstacles);
       const route =
-        Math.abs(startX - endX) < 1
-          ? [start, { x: startX, y: end.y }]
-          : [start, { x: startX, y: lane }, { x: endX, y: lane }, end];
+        Math.abs(startX - dropX) < 1 && tail.length === 1
+          ? [start, { x: startX, y: tail[0].y }]
+          : [start, { x: startX, y: lane }, { x: dropX, y: lane }, ...tail];
       const pts = flow.outward ? route : [...route].reverse();
-      const mid = (startX + endX) / 2;
+      const mid = (startX + dropX) / 2;
       edges.push({
         id: flow.id,
         container: "root",
@@ -257,6 +259,67 @@ export function composeAside(
 }
 
 const centreX = (box: Rect) => box.x + box.width / 2;
+
+/** Room kept between a drop and a block it passes, and from a block's corner. */
+const DROP_CLEAR = 12;
+
+/**
+ * How a flow comes down (or up) from its lane in the channel to the block it
+ * meets, without running through another block on the way: straight into the
+ * near face at the first clear column, centre first; else down beside the block
+ * and into its side. A container holding the block is no obstacle — the flow
+ * has to enter it. `x` is where the route leaves the lane; `tail` the rest of
+ * the route after that, ending on the block.
+ */
+function clearApproach(
+  to: Rect,
+  lane: number,
+  side: CrossSide,
+  obstacles: Rect[],
+): { x: number; tail: { x: number; y: number }[] } {
+  const holds = (outer: Rect, inner: Rect) =>
+    outer.x <= inner.x + 0.5 &&
+    outer.y <= inner.y + 0.5 &&
+    outer.x + outer.width >= inner.x + inner.width - 0.5 &&
+    outer.y + outer.height >= inner.y + inner.height - 0.5;
+  const blocking = obstacles.filter((box) => !holds(box, to));
+  const vertical = (x: number, y1: number, y2: number) =>
+    !blocking.some(
+      (box) =>
+        box.x - 1 < x &&
+        x < box.x + box.width + 1 &&
+        box.y < Math.max(y1, y2) &&
+        Math.min(y1, y2) < box.y + box.height,
+    );
+  const horizontal = (y: number, x1: number, x2: number) =>
+    !blocking.some(
+      (box) =>
+        box.y - 1 < y &&
+        y < box.y + box.height + 1 &&
+        box.x < Math.max(x1, x2) &&
+        Math.min(x1, x2) < box.x + box.width,
+    );
+  const face = side === "before" ? to.y : to.y + to.height;
+  const centre = centreX(to);
+  const columns = [centre];
+  for (let step = 8; step < to.width / 2 - DROP_CLEAR; step += 8)
+    columns.push(centre - step, centre + step);
+  for (const x of columns) if (vertical(x, lane, face)) return { x, tail: [{ x, y: face }] };
+  const middle = to.y + to.height / 2;
+  for (const [x, edge] of [
+    [to.x - DROP_CLEAR, to.x],
+    [to.x + to.width + DROP_CLEAR, to.x + to.width],
+  ])
+    if (vertical(x, lane, middle) && horizontal(middle, x, edge))
+      return {
+        x,
+        tail: [
+          { x, y: middle },
+          { x: edge, y: middle },
+        ],
+      };
+  return { x: centre, tail: [{ x: centre, y: face }] };
+}
 
 /**
  * The group with each member seated over what it talks to, in that order, so

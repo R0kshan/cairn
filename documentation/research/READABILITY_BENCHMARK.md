@@ -223,6 +223,59 @@ placement inside each container with the bands as strong preferences, and a
 router of its own. A project of its own; see the options in the reply that
 started it.
 
+## Status: cairn's own order
+
+The study pointed at placement. cairn now proposes one order of its own for
+the top-level blocks of each band: the order that keeps the flows between them
+shortest, from the order elk drew, without letting the longest chain of blocks
+grow. Every flow is handed to elk running forward in that order, and a queue's
+cap faces the producer that ends up past it. A queue two backends share then
+sits between them instead of past both. It is one more candidate; the gate
+chooses.
+
+Three rules came with it, decided with the project owner:
+
+- **Same-tier trades.** A tier may trade within itself when its total falls:
+  ten fewer crossings pay for one more near-parallel pair. Never at tier 0.
+  The layout's choice and the sweep share the rule (`judgeChanges`).
+- **Today's size.** A layout in cairn's order may not make either side of the
+  canvas more than 10% longer than the layout it would replace.
+- **~30 s per drawing.** The optimiser's scans were made 2.4× faster, with
+  byte-identical output. Drawings with 40 flows or more compare their
+  candidates before finishing them and finish at most three.
+
+Also new: a pass that spreads runs elk laid 9px apart (`run-spread.ts`), and
+side-band flows that drop beside a block instead of through it.
+
+| Benchmark (45 views)  | before | now | Ref. |
+| --------------------- | -----: | --: | ---: |
+| Flow crossings        |    388 | 331 |  231 |
+| Labels crossed        |     12 |  12 |   31 |
+| Overlapping text      |      0 |   0 |    2 |
+| Canvas area (median)  |   0.87 | 0.87 | 3.15 |
+
+| View                               | before | now | Ref. |
+| ---------------------------------- | -----: | --: | ---: |
+| large                              |     68 |  45 |   46 |
+| large-numbered                     |     68 |  45 |   46 |
+| application-tech-stack-large-dense |     15 |   4 |    3 |
+
+Corpus crossings 3793 → 3618, gate green. `large` builds in 29 s, down from
+61 s.
+
+Where the reference engine still leads, and why:
+
+- `large-fr` (87 / 44): the arranged layout has 48 crossings but one more
+  label with a run under its words; labels rank above crossings.
+- `application-tech-stack-large` (19 / 3): the arranged layout with 3
+  crossings is 35% wider. Refused by the size rule.
+- `logical-helios-fr` (18 / 4): an oriented layout with 5 crossings leaves a
+  long label pierced by a flow.
+- `architecture-applicative` and `architecture-logique` carry author hints, so
+  cairn keeps their layout as authored.
+
+The next step is label seating on these candidates, not more placement.
+
 ## Risks
 
 - Prop. 1 and prop. 2 change most snapshots. They should land behind the

@@ -31,7 +31,7 @@ import { validate } from "../src/validator.ts";
 import { layout } from "../src/scene-layout.ts";
 import { render } from "../src/svg-render.ts";
 import { views } from "../src/views.ts";
-import { TIER, drawingDefects } from "../src/drawing-defects.ts";
+import { TIER, drawingDefects, judgeChanges } from "../src/drawing-defects.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DISPOSITIONS = ["wide", "slide", "page", "tall"] as const;
@@ -525,7 +525,9 @@ if (!emitJson) {
    * to pass by making it refuse the fixes it exists to perform.
    *
    * A regression at tier N is therefore accepted only when the same drawing
-   * improved at a tier that matters more. Tier 0 has nothing above it, so nothing
+   * improved at a tier that matters more, or when tier N itself fell in total —
+   * ten fewer crossings pay for one more near-parallel pair (`judgeChanges`).
+   * Tier 0 has nothing above it and trades nothing within itself, so nothing
    * ever buys a tier 0 regression — metrics in MUST_BE_ZERO are checked
    * separately and unconditionally; those with ceiling rates (throughContainer,
    * labelPierced, titleStruck) are also tier 0 but gated by their ceilings.
@@ -542,22 +544,19 @@ if (!emitJson) {
       if ([...mine.values()].some((count) => count > 0)) unknown.push(tag);
       continue;
     }
-    const worse: { kind: string; line: string; tier: number }[] = [];
-    let bestGain = Number.POSITIVE_INFINITY;
-    for (const kind of allKinds) {
-      const now = mine.get(kind) ?? 0;
-      const was = floor.get(kind) ?? 0;
-      const tier = TIER[kind] ?? 4;
-      if (now > was) worse.push({ kind, line: `${tag}: ${kind} ${was} -> ${now}`, tier });
-      else if (now < was) {
-        improvements.push(`${tag}: ${kind} ${was} -> ${now}`);
-        bestGain = Math.min(bestGain, tier);
-      }
-    }
-    for (const item of worse) {
-      if (bestGain < item.tier) trades.push(`${item.line} (paid for a tier ${bestGain} gain)`);
-      else regressions.push(item.line);
-    }
+    const line = (kind: string) =>
+      `${tag}: ${kind} ${floor.get(kind) ?? 0} -> ${mine.get(kind) ?? 0}`;
+    const changes = allKinds.map((kind) => ({
+      kind,
+      delta: (mine.get(kind) ?? 0) - (floor.get(kind) ?? 0),
+    }));
+    for (const { kind, delta } of changes) if (delta < 0) improvements.push(line(kind));
+    const { unpaid, paid } = judgeChanges(changes, 4);
+    for (const { kind, by, tier } of paid)
+      trades.push(
+        `${line(kind)} (paid for a tier ${by} ${by === tier ? "net gain in its own tier" : "gain"})`,
+      );
+    for (const { kind } of unpaid) regressions.push(line(kind));
   }
   if (regressions.length) {
     console.log(`\nper-drawing regressions vs baseline (${regressions.length}):`);

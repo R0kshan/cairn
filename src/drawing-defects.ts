@@ -14,7 +14,8 @@ import type { Scene, SceneNode } from "./scene-layout.ts";
 /**
  * How much each defect costs the reader — the readability ladder's tiers, as
  * the sweep's per-drawing gate applies them: a drawing may get worse on one
- * kind only by getting better on a kind in a lower-numbered tier.
+ * kind only by getting better on a kind in a lower-numbered tier, or when its
+ * own tier fell in total (`judgeChanges`).
  */
 export const TIER: Record<string, number> = {
   diagonal: 0,
@@ -110,6 +111,50 @@ interface Measure {
   V: Run[];
   H: Run[];
   seats: Map<string, { at: number; far: number; id: string }[]>;
+}
+
+/**
+ * How one drawing's defect counts changed, judged by the ladder: which rises
+ * nothing paid for, and what paid for the others.
+ *
+ * A kind may grow when a kind in a more important tier shrank — or when its
+ * own tier shrank in total: ten fewer crossings pay for one more pair of
+ * near-parallel runs, both tier 2. Never at tier 0: nothing buys information
+ * destroyed, not even other information destroyed.
+ *
+ * `fallbackTier` is the tier of a kind `TIER` does not list.
+ */
+export function judgeChanges(
+  changes: { kind: string; delta: number }[],
+  fallbackTier: number,
+): {
+  /** The rises nothing paid for, with the tier each sits at. */
+  unpaid: { kind: string; tier: number }[];
+  /** The rises paid for, with the tier of what paid. */
+  paid: { kind: string; tier: number; by: number }[];
+  /** The most important tier something improved at: a kind, or a tier's total. */
+  gainedAt: number;
+} {
+  const tierOf = (kind: string) => TIER[kind] ?? fallbackTier;
+  const net = new Map<number, number>();
+  for (const { kind, delta } of changes)
+    net.set(tierOf(kind), (net.get(tierOf(kind)) ?? 0) + delta);
+  const shrank = changes.filter((change) => change.delta < 0).map((change) => tierOf(change.kind));
+  const bestKind = Math.min(...shrank);
+  const unpaid: { kind: string; tier: number }[] = [];
+  const paid: { kind: string; tier: number; by: number }[] = [];
+  for (const { kind, delta } of changes) {
+    if (delta <= 0) continue;
+    const tier = tierOf(kind);
+    if (bestKind < tier) paid.push({ kind, tier, by: bestKind });
+    else if (tier > 0 && (net.get(tier) ?? 0) < 0) paid.push({ kind, tier, by: tier });
+    else unpaid.push({ kind, tier });
+  }
+  const netGains = [...net].filter(([, total]) => total < 0).map(([tier]) => tier);
+  const risen = new Set(changes.filter((c) => c.delta > 0).map((c) => tierOf(c.kind)));
+  // A tier whose kinds both rose and fell gained only if its total fell.
+  const gains = shrank.filter((tier) => !risen.has(tier) || netGains.includes(tier));
+  return { unpaid, paid, gainedAt: Math.min(...gains) };
 }
 
 /** One defect: its kind (a `TIER` key) and what the sweep prints for it. */
