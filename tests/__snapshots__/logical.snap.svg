@@ -1,165 +1,165 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2112 796" font-family="Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2195 741" font-family="Helvetica,Arial,sans-serif">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 <path d="M0,0 L10,5 L0,10 z" fill="#5a6675"/></marker></defs>
-<rect width="2112" height="796" fill="#ffffff"/>
-<rect x="10" y="80" width="159" height="164" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="20" y="98" font-size="13" font-weight="bold" fill="#17202c">Policyholders</text>
-<rect x="47" y="255" width="97" height="271" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="57" y="273" font-size="13" font-weight="bold" fill="#17202c">Case handlers</text>
-<rect x="334" y="50" width="1516" height="320.5" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
-<text x="344" y="68" font-size="13" font-weight="bold" fill="#17202c">Claims information system</text>
-<rect x="345" y="88" width="175" height="217" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
-<text x="355" y="106" font-size="13" font-weight="bold" fill="#17202c">Claim reporting</text>
-<rect x="696" y="167.5" width="710" height="183" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
-<text x="706" y="185.5" font-size="13" font-weight="bold" fill="#17202c">Claim investigation</text>
-<rect x="1437" y="221.3" width="402" height="111" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
-<text x="1447" y="239.3" font-size="13" font-weight="bold" fill="#17202c">Claim settlement</text>
-<rect x="1950" y="92" width="138" height="217" rx="6" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="1960" y="110" font-size="13" font-weight="bold" fill="#17202c">External systems</text>
-<circle cx="96.3" cy="117" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<path d="M 85.3 139 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<text x="96.3" y="151" font-size="11" text-anchor="middle" fill="#20364c">Policyholder</text>
-<circle cx="88" cy="191" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<path d="M 77 213 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<text x="88" y="225" font-size="11" text-anchor="middle" fill="#20364c">Involved third party</text>
-<circle cx="100" cy="292" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<path d="M 89 314 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<text x="100" y="326" font-size="11" text-anchor="middle" fill="#20364c">Claims</text>
-<text x="100" y="337" font-size="11" text-anchor="middle" fill="#20364c">handler</text>
-<circle cx="97" cy="377" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<path d="M 86 399 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<text x="97" y="411" font-size="11" text-anchor="middle" fill="#20364c">Appointed</text>
-<text x="97" y="422" font-size="11" text-anchor="middle" fill="#20364c">expert</text>
-<circle cx="94" cy="462" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<path d="M 83 484 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<text x="94" y="496" font-size="11" text-anchor="middle" fill="#20364c">Settlement</text>
-<text x="94" y="507" font-size="11" text-anchor="middle" fill="#20364c">supervisor</text>
-<rect x="378.5" y="182" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="432.5" y="202.3" font-size="12.5" text-anchor="middle" fill="#17202c">Online</text>
-<text x="432.5" y="216.8" font-size="12.5" text-anchor="middle" fill="#17202c">reporting</text>
-<rect x="378.5" y="249" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="432.5" y="269.3" font-size="12.5" text-anchor="middle" fill="#17202c">Phone</text>
-<text x="432.5" y="283.8" font-size="12.5" text-anchor="middle" fill="#17202c">reporting</text>
-<rect x="357" y="115" width="151" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="432.5" y="135.3" font-size="12.5" text-anchor="middle" fill="#17202c">Supporting-document</text>
-<text x="432.5" y="149.8" font-size="12.5" text-anchor="middle" fill="#17202c">collection</text>
-<rect x="1028" y="265.3" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1082" y="285.6" font-size="12.5" text-anchor="middle" fill="#17202c">Claim-file</text>
-<text x="1082" y="300.1" font-size="12.5" text-anchor="middle" fill="#17202c">management</text>
-<rect x="708" y="273.2" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="762" y="293.4" font-size="12.5" text-anchor="middle" fill="#17202c">Assessment</text>
-<text x="762" y="307.9" font-size="12.5" text-anchor="middle" fill="#17202c">tracking</text>
-<rect x="1286" y="210.5" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1340" y="230.7" font-size="12.5" text-anchor="middle" fill="#17202c">Fraud</text>
-<text x="1340" y="245.2" font-size="12.5" text-anchor="middle" fill="#17202c">detection</text>
-<rect x="1449" y="273.2" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1503" y="293.4" font-size="12.5" text-anchor="middle" fill="#17202c">Compensation</text>
-<text x="1503" y="307.9" font-size="12.5" text-anchor="middle" fill="#17202c">calculation</text>
-<rect x="1719" y="265.3" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1773" y="285.6" font-size="12.5" text-anchor="middle" fill="#17202c">Payment</text>
-<text x="1773" y="300.1" font-size="12.5" text-anchor="middle" fill="#17202c">scheduling</text>
-<rect x="1962" y="253" width="117" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="2020.5" y="273.3" font-size="12.5" text-anchor="middle" fill="#17202c">Banking system</text>
-<text x="2020.5" y="287.8" font-size="12.5" text-anchor="middle" fill="#17202c">(transfers)</text>
-<rect x="1965.5" y="186" width="110" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="2020.5" y="206.3" font-size="12.5" text-anchor="middle" fill="#17202c">Inter-insurer</text>
-<text x="2020.5" y="220.8" font-size="12.5" text-anchor="middle" fill="#17202c">files</text>
-<rect x="1962" y="119" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="2016" y="139.3" font-size="12.5" text-anchor="middle" fill="#17202c">Group</text>
-<text x="2016" y="153.8" font-size="12.5" text-anchor="middle" fill="#17202c">ECM</text>
-<path d="M 140.3 143 L 181 143 L 181 206 L 378.5 206" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 157 208 L 181 208 L 181 273 L 378.5 273" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 140.3 116 L 248.7 116 L 248.7 138.5 L 357 138.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 508 138.5 L 1077 138.5 A 5 5 0 0 1 1087 138.5 L 1962 138.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 486.5 205.5 L 1064 205.5 L 1064 265.3" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 486.5 272.5 L 532 272.5 L 532 216.5 L 1008 216.5 L 1008 270.8 L 1028 270.8" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1100 265.3 L 1100 234 L 1286 234" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1394 234 L 1418 234 L 1418 209.5 L 1965.5 209.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1965.5 192 L 1340 192 L 1340 210.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1028 306.8 L 816 306.8" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 132 399.5 L 684 399.5 L 684 296.7 L 708 296.7" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 816 294.8 L 1028 294.8" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 132 314.5 L 674 314.5 L 674 227.5 L 998 227.5 L 998 282.8 L 1028 282.8" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1136 289.1 L 1449 289.1" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1503 320.2 L 1503 466.5 L 132 466.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 132 484.5 L 1521 484.5 L 1521 320.2" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1557 288.8 L 1719 288.8" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1827 271.3 L 1931.5 271.3 L 1931.5 294 L 1962 294" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1082 265.3 L 1082 40 L 136.3 40 L 136.3 107" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="279.8" y="209.3" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Report a claim</text>
-<rect x="258.3" y="217.3" width="43" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="279.8" y="228.3" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Claim</text>
-<text x="260.9" y="276.3" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Report involvement</text>
-<text x="194.5" y="112" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Upload photos</text>
-<text x="194.5" y="126.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and documents</text>
-<text x="1235" y="141.8" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Archive documents</text>
-<text x="630.9" y="180.8" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Open the case file</text>
-<rect x="598.9" y="188.8" width="64" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="630.9" y="199.8" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Case file</text>
-<text x="770" y="212.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Open the case file</text>
-<text x="770" y="227" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(phone channel)</text>
-<text x="1193" y="230" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Systematic check</text>
-<text x="1193" y="244.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">at opening</text>
-<text x="1794.9" y="205.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Query claims-history</text>
-<text x="1794.9" y="220" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">files</text>
-<text x="1652.8" y="188" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Policyholder</text>
-<text x="1652.8" y="202.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">history</text>
-<text x="1099" y="330.8" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Assessment mission</text>
-<text x="1099" y="345.3" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">if damage &gt; threshold</text>
-<text x="408" y="395.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Submit assessment</text>
-<text x="408" y="410" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">report</text>
-<rect x="354.5" y="418" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="408" y="429" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Assessment report</text>
-<text x="922" y="290.8" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Assessment</text>
-<text x="922" y="305.3" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">conclusions</text>
-<rect x="868.5" y="313.3" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="922" y="324.3" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Assessment report</text>
-<text x="606.5" y="310.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Investigation and</text>
-<text x="606.5" y="325" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">management decisions</text>
-<text x="1292.5" y="285.1" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Approved items</text>
-<text x="1292.5" y="299.6" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">for pricing</text>
-<text x="503.8" y="462.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Approval request</text>
-<text x="503.8" y="477" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">beyond delegation</text>
-<text x="826.5" y="480.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Approval or</text>
-<text x="826.5" y="495" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">reasoned refusal</text>
-<text x="1638" y="292.1" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Compensation order</text>
-<rect x="1598" y="300.1" width="80" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="1638" y="311.1" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Compensation</text>
-<text x="1882.9" y="274.6" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">SEPA transfer</text>
-<rect x="1842.9" y="282.6" width="80" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="1882.9" y="293.6" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Compensation</text>
-<text x="178.3" y="36" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Notify steps</text>
-<text x="178.3" y="50.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and decision</text>
-<line x1="20" y1="558" x2="2092" y2="558" stroke="#e6e9ee" stroke-width="1"/>
-<text x="20" y="580" font-size="11" font-weight="bold" fill="#3a4553">BUSINESS OBJECTS</text>
-<rect x="150" y="570" width="43" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="171.5" y="581" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Claim</text>
-<text x="203" y="581" font-size="10" fill="#79828f">— damaging event reported by a policyholder</text>
-<rect x="150" y="594" width="64" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="182" y="605" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Case file</text>
-<text x="224" y="605" font-size="10" fill="#79828f">— file opened to investigate a claim</text>
-<rect x="150" y="618" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="203.5" y="629" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Assessment report</text>
-<text x="267" y="629" font-size="10" fill="#79828f">— quantified conclusions of the appointed expert</text>
-<rect x="150" y="642" width="80" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="190" y="653" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Compensation</text>
-<text x="240" y="653" font-size="10" fill="#79828f">— amount approved and paid to the policyholder</text>
-<rect x="150" y="666" width="96" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="198" y="677" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Business object</text>
-<text x="256" y="677" font-size="10" fill="#79828f">carried by the flow</text>
-<line x1="20" y1="704" x2="2092" y2="704" stroke="#e6e9ee" stroke-width="1"/>
-<text x="20" y="726" font-size="11" font-weight="bold" fill="#3a4553">LEGEND</text>
-<rect x="150" y="716" width="26" height="14" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
-<text x="182" y="727" font-size="10" fill="#17202c">Actor group</text>
-<rect x="272" y="716" width="26" height="14" rx="3" fill="#fbf4e9" stroke="#c17d1c"/>
-<text x="304" y="727" font-size="10" fill="#17202c">System</text>
-<rect x="368" y="716" width="26" height="14" rx="3" fill="#f6f4fb" stroke="#cf9f2f"/>
-<text x="400" y="727" font-size="10" fill="#17202c">Layer</text>
-<rect x="458" y="716" width="26" height="14" rx="3" fill="#ffffff" stroke="#48546a"/>
-<text x="490" y="727" font-size="10" fill="#17202c">Functional block</text>
-<rect x="606" y="716" width="26" height="14" rx="3" fill="#f4eff8" stroke="#8659a6" stroke-dasharray="5 3"/>
-<text x="638" y="727" font-size="10" fill="#17202c">External system</text>
-<line x1="150" y1="746" x2="176" y2="746" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="182" y="750" font-size="10" fill="#17202c">Functional flow (label = exchanged data)</text>
-<text x="150" y="774" font-size="10" fill="#17202c" font-style="italic">Claim files are retained for 10 years (legal obligation)</text>
+<rect width="2195" height="741" fill="#ffffff"/>
+<rect x="10" y="191" width="159" height="164" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="20" y="209" font-size="13" font-weight="bold" fill="#17202c">Policyholders</text>
+<rect x="334" y="156" width="1529" height="303.2" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
+<text x="344" y="174" font-size="13" font-weight="bold" fill="#17202c">Claims information system</text>
+<rect x="345" y="194" width="175" height="220" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
+<text x="355" y="212" font-size="13" font-weight="bold" fill="#17202c">Claim reporting</text>
+<rect x="686" y="273.5" width="690" height="176.7" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
+<text x="696" y="291.5" font-size="13" font-weight="bold" fill="#17202c">Claim investigation</text>
+<rect x="1450" y="319.2" width="402" height="101" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
+<text x="1460" y="337.2" font-size="13" font-weight="bold" fill="#17202c">Claim settlement</text>
+<rect x="2045" y="252" width="138" height="217" rx="6" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="2055" y="270" font-size="13" font-weight="bold" fill="#17202c">External systems</text>
+<rect x="705" y="12" width="861" height="104" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="715" y="30" font-size="13" font-weight="bold" fill="#17202c">Case handlers</text>
+<circle cx="113" cy="228" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<path d="M 102 250 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<text x="113" y="262" font-size="11" text-anchor="middle" fill="#20364c">Policyholder</text>
+<circle cx="88" cy="302" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<path d="M 77 324 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<text x="88" y="336" font-size="11" text-anchor="middle" fill="#20364c">Involved third party</text>
+<rect x="378.5" y="288" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="432.5" y="308.3" font-size="12.5" text-anchor="middle" fill="#17202c">Online</text>
+<text x="432.5" y="322.8" font-size="12.5" text-anchor="middle" fill="#17202c">reporting</text>
+<rect x="378.5" y="355" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="432.5" y="375.3" font-size="12.5" text-anchor="middle" fill="#17202c">Phone</text>
+<text x="432.5" y="389.8" font-size="12.5" text-anchor="middle" fill="#17202c">reporting</text>
+<rect x="357" y="221" width="151" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="432.5" y="241.3" font-size="12.5" text-anchor="middle" fill="#17202c">Supporting-document</text>
+<text x="432.5" y="255.8" font-size="12.5" text-anchor="middle" fill="#17202c">collection</text>
+<rect x="998" y="354" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="1052" y="374.3" font-size="12.5" text-anchor="middle" fill="#17202c">Claim-file</text>
+<text x="1052" y="388.8" font-size="12.5" text-anchor="middle" fill="#17202c">management</text>
+<rect x="698" y="361.8" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="752" y="382.1" font-size="12.5" text-anchor="middle" fill="#17202c">Assessment</text>
+<text x="752" y="396.6" font-size="12.5" text-anchor="middle" fill="#17202c">tracking</text>
+<rect x="1256" y="380.7" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="1310" y="400.9" font-size="12.5" text-anchor="middle" fill="#17202c">Fraud</text>
+<text x="1310" y="415.4" font-size="12.5" text-anchor="middle" fill="#17202c">detection</text>
+<rect x="1462" y="346.2" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="1516" y="366.4" font-size="12.5" text-anchor="middle" fill="#17202c">Compensation</text>
+<text x="1516" y="380.9" font-size="12.5" text-anchor="middle" fill="#17202c">calculation</text>
+<rect x="1732" y="346.2" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="1786" y="366.4" font-size="12.5" text-anchor="middle" fill="#17202c">Payment</text>
+<text x="1786" y="380.9" font-size="12.5" text-anchor="middle" fill="#17202c">scheduling</text>
+<rect x="2057" y="346" width="117" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="2115.5" y="366.3" font-size="12.5" text-anchor="middle" fill="#17202c">Banking system</text>
+<text x="2115.5" y="380.8" font-size="12.5" text-anchor="middle" fill="#17202c">(transfers)</text>
+<rect x="2057" y="413" width="110" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="2112" y="433.3" font-size="12.5" text-anchor="middle" fill="#17202c">Inter-insurer</text>
+<text x="2112" y="447.8" font-size="12.5" text-anchor="middle" fill="#17202c">files</text>
+<rect x="2057" y="279" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="2111" y="299.3" font-size="12.5" text-anchor="middle" fill="#17202c">Group</text>
+<text x="2111" y="313.8" font-size="12.5" text-anchor="middle" fill="#17202c">ECM</text>
+<circle cx="1052" cy="49" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<path d="M 1041 71 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<text x="1052" y="83" font-size="11" text-anchor="middle" fill="#20364c">Claims</text>
+<text x="1052" y="94" font-size="11" text-anchor="middle" fill="#20364c">handler</text>
+<circle cx="752" cy="49" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<path d="M 741 71 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<text x="752" y="83" font-size="11" text-anchor="middle" fill="#20364c">Appointed</text>
+<text x="752" y="94" font-size="11" text-anchor="middle" fill="#20364c">expert</text>
+<circle cx="1516" cy="49" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<path d="M 1505 71 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<text x="1516" y="83" font-size="11" text-anchor="middle" fill="#20364c">Settlement</text>
+<text x="1516" y="94" font-size="11" text-anchor="middle" fill="#20364c">supervisor</text>
+<path d="M 157 258.5 L 181 258.5 L 181 312 L 378.5 312" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 157 319 L 181 319 L 181 379 L 378.5 379" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 157 245 L 357 245" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 508 244.5 L 609 244.5 A 5 5 0 0 1 619 244.5 L 669 244.5 A 5 5 0 0 1 679 244.5 L 1047 244.5 A 5 5 0 0 1 1057 244.5 L 1597 244.5 A 5 5 0 0 1 1607 244.5 L 1654 244.5 A 5 5 0 0 1 1664 244.5 L 2010 244.5 L 2010 303 L 2057 303" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 486.5 311.5 L 609 311.5 A 5 5 0 0 1 619 311.5 L 978 311.5 L 978 371.5 L 998 371.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 480.5 402 L 480.5 426 L 1034 426 L 1034 401" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1070 401 L 1070 421.7 L 1256 421.7" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1328 427.7 L 1328 454 L 2057 454" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 2057 430.2 L 1398 430.2 L 1398 396.3 L 1364 396.3" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 998 395.5 L 978 395.5 L 978 395.5 L 806 395.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 806 383.5 L 998 383.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1106 377.5 L 1130 377.5 L 1130 352.2 L 1462 352.2" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1570 387.2 L 1732 387.2" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1840 369.7 L 2057 369.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 998 359.5 L 988 359.5 L 988 300.5 L 674 300.5 L 674 183 L 619 183 A 5 5 0 0 0 609 183 L 181 183 L 181 232 L 157 232" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 717 89.5 L 614 89.5 L 614 402.8 L 698 402.8" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1052 104 L 1052 354" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1570 352.2 L 1602 352.2 L 1602 89.5 L 1554 89.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1554 71.5 L 1659 71.5 L 1659 369.7 L 1570 369.7" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="279.8" y="315.3" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Report a claim</text>
+<rect x="258.3" y="323.3" width="43" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="279.8" y="334.3" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Claim</text>
+<text x="260.9" y="382.3" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Report involvement</text>
+<text x="257" y="241" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Upload photos</text>
+<text x="257" y="255.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and documents</text>
+<text x="1259" y="247.8" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Archive documents</text>
+<text x="778.4" y="314.8" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Open the case file</text>
+<rect x="746.4" y="322.8" width="64" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="778.4" y="333.8" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Case file</text>
+<text x="757.3" y="422" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Open the case file</text>
+<text x="757.3" y="436.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(phone channel)</text>
+<text x="1163" y="417.7" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Systematic check</text>
+<text x="1163" y="432.2" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">at opening</text>
+<text x="1544" y="450" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Query claims-history</text>
+<text x="1544" y="464.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">files</text>
+<text x="1799.4" y="426.2" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Policyholder</text>
+<text x="1799.4" y="440.7" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">history</text>
+<text x="892" y="391.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Assessment mission</text>
+<text x="892" y="406" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">if damage &gt; threshold</text>
+<text x="902" y="335.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Assessment</text>
+<text x="902" y="350" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">conclusions</text>
+<rect x="848.5" y="358" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="902" y="369" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Assessment report</text>
+<text x="1296" y="348.2" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Approved items</text>
+<text x="1296" y="362.7" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">for pricing</text>
+<text x="1651" y="390.4" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Compensation order</text>
+<rect x="1611" y="398.4" width="80" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="1651" y="409.4" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Compensation</text>
+<text x="1948.5" y="372.8" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">SEPA transfer</text>
+<rect x="1908.5" y="380.8" width="80" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="1948.5" y="391.8" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Compensation</text>
+<text x="223" y="179" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Notify steps</text>
+<text x="223" y="193.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and decision</text>
+<text x="614" y="263.8" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Submit assessment</text>
+<text x="614" y="278.3" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">report</text>
+<rect x="560.5" y="286.3" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="614" y="297.3" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Assessment report</text>
+<text x="1052" y="213.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Investigation and</text>
+<text x="1052" y="228" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">management decisions</text>
+<text x="1602" y="142.2" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Approval request</text>
+<text x="1602" y="156.7" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">beyond delegation</text>
+<text x="1659" y="205.1" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Approval or</text>
+<text x="1659" y="219.6" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">reasoned refusal</text>
+<line x1="20" y1="503" x2="2175" y2="503" stroke="#e6e9ee" stroke-width="1"/>
+<text x="20" y="525" font-size="11" font-weight="bold" fill="#3a4553">BUSINESS OBJECTS</text>
+<rect x="150" y="515" width="43" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="171.5" y="526" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Claim</text>
+<text x="203" y="526" font-size="10" fill="#79828f">— damaging event reported by a policyholder</text>
+<rect x="150" y="539" width="64" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="182" y="550" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Case file</text>
+<text x="224" y="550" font-size="10" fill="#79828f">— file opened to investigate a claim</text>
+<rect x="150" y="563" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="203.5" y="574" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Assessment report</text>
+<text x="267" y="574" font-size="10" fill="#79828f">— quantified conclusions of the appointed expert</text>
+<rect x="150" y="587" width="80" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="190" y="598" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Compensation</text>
+<text x="240" y="598" font-size="10" fill="#79828f">— amount approved and paid to the policyholder</text>
+<rect x="150" y="611" width="96" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="198" y="622" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Business object</text>
+<text x="256" y="622" font-size="10" fill="#79828f">carried by the flow</text>
+<line x1="20" y1="649" x2="2175" y2="649" stroke="#e6e9ee" stroke-width="1"/>
+<text x="20" y="671" font-size="11" font-weight="bold" fill="#3a4553">LEGEND</text>
+<rect x="150" y="661" width="26" height="14" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
+<text x="182" y="672" font-size="10" fill="#17202c">Actor group</text>
+<rect x="272" y="661" width="26" height="14" rx="3" fill="#fbf4e9" stroke="#c17d1c"/>
+<text x="304" y="672" font-size="10" fill="#17202c">System</text>
+<rect x="368" y="661" width="26" height="14" rx="3" fill="#f6f4fb" stroke="#cf9f2f"/>
+<text x="400" y="672" font-size="10" fill="#17202c">Layer</text>
+<rect x="458" y="661" width="26" height="14" rx="3" fill="#ffffff" stroke="#48546a"/>
+<text x="490" y="672" font-size="10" fill="#17202c">Functional block</text>
+<rect x="606" y="661" width="26" height="14" rx="3" fill="#f4eff8" stroke="#8659a6" stroke-dasharray="5 3"/>
+<text x="638" y="672" font-size="10" fill="#17202c">External system</text>
+<line x1="150" y1="691" x2="176" y2="691" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="182" y="695" font-size="10" fill="#17202c">Functional flow (label = exchanged data)</text>
+<text x="150" y="719" font-size="10" fill="#17202c" font-style="italic">Claim files are retained for 10 years (legal obligation)</text>
 </svg>

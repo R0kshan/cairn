@@ -44,6 +44,12 @@ export interface View {
    */
   logoKinds?: string[];
   /**
+   * Kinds whose top-level instances take `side:` — the groups that face the
+   * system from outside, which a view seats on one side of the drawing. A view
+   * without the field takes no `side:` at all.
+   */
+  sideKinds?: string[];
+  /**
    * Kinds that enter the drawing from the ingress edge, ahead of every banded
    * element. Only consulted by a view that bands by declaration order
    * (`partitionByOrder`); a view that omits the field seats its actors there,
@@ -183,6 +189,7 @@ const logicalView: View = {
   flowTechRecommended: null,
   businessObjects: true,
   partitions: { "actor-group": 0, system: 1, security: 1, external: 2 },
+  sideKinds: ["actor-group", "external"],
   flowLabelRequired: {
     code: "E0203",
     message: "flow without a label",
@@ -318,6 +325,7 @@ const applicationView: View = {
     zoneKinds: ["application", "system"],
     columns: ["num", "source", "dest", "proto", "nature"],
   },
+  sideKinds: ["actor-group", "external"],
   partitions: {
     "actor-group": 0,
     system: 1,

@@ -34,6 +34,7 @@ Scaffold a file with `cairn new` — `-L` logical, `-A` application,
 
 **Positioning controls, one line each:**
 [`order:`](#order-n--reading-order) reading order ·
+[`side:`](#side-lefttoprightbottom--which-side-of-the-drawing) which side of the drawing ·
 [`offset:`](#offset-dx-dy--nudge-an-element) move an element ·
 [`size:`](#size-dw-dh--resize-a-container) resize a container ·
 [`label-offset:`](#label-offset-dx-dy--nudge-a-flows-label) move a flow label ·
@@ -364,6 +365,7 @@ is opt-in; a file using none of them renders exactly as it always did.
 | Control | Where it goes | Moves |
 |---|---|---|
 | `order: <n>` | element body | where the element sits in the reading order |
+| `side: <left\|top\|right\|bottom>` | actor-group or external body | which side of the drawing it sits on |
 | `offset: <dx>, <dy>` | element body | the element, in pixels |
 | `size: <dw>, <dh>` | container body | how much room the container has, in pixels |
 | `label-offset: <dx>, <dy>` | flow inline block | that flow's label |
@@ -399,6 +401,33 @@ actor-group STAFF "Payment actors" {
   actor AUDITOR  "Compliance auditor" { order: 2 }
 }
 ```
+
+#### `side: <left|top|right|bottom>` — which side of the drawing
+
+Seats an actor group or an external on one side of the drawing, as it is read,
+facing the blocks it talks to (logical and application views). Not one of the
+four sides is **E0111**; on any other element, or on a group nested in
+another, **E0228**.
+
+```cairn
+actor-group OPS "Operators" {
+  side: top
+  actor OPERATOR "Operator"
+}
+external BANK "Bank" { side: bottom }
+```
+
+- **Without it, cairn chooses** the way an architect would: actor groups on
+  the left (or the top), externals on the right (or the bottom). A group whose
+  counterparts sit more than half the drawing away is tried across the drawing,
+  facing them, and kept there only if the drawing reads better.
+- **Along the reading axis it picks the band** — `left`/`right` under
+  `wide`/`slide`, `top`/`bottom` under `tall`/`page` — so an external can be
+  seated on the left with the actors.
+- **Across the axis it seats the group in a row of its own**, above or below
+  a `wide` drawing (beside a `tall` one), each member over what it talks to.
+  A `slide` that cairn folds into rows to fit the frame keeps the group in its
+  band.
 
 #### `offset: <dx>, <dy>` — nudge an element
 

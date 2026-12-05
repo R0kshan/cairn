@@ -1,165 +1,165 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2149 796" font-family="Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2358 743" font-family="Helvetica,Arial,sans-serif">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 <path d="M0,0 L10,5 L0,10 z" fill="#5a6675"/></marker></defs>
-<rect width="2149" height="796" fill="#ffffff"/>
-<rect x="10" y="80" width="122" height="164" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="20" y="98" font-size="13" font-weight="bold" fill="#17202c">Assurés</text>
-<rect x="16" y="255" width="116" height="271" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="26" y="273" font-size="13" font-weight="bold" fill="#17202c">Gestionnaires</text>
-<rect x="336" y="50" width="1529" height="320.5" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
-<text x="346" y="68" font-size="13" font-weight="bold" fill="#17202c">Système d'information sinistres</text>
-<rect x="347" y="88" width="189" height="217" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
-<text x="357" y="106" font-size="13" font-weight="bold" fill="#17202c">Déclaration</text>
-<rect x="640" y="167.5" width="752" height="183" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
-<text x="650" y="185.5" font-size="13" font-weight="bold" fill="#17202c">Instruction</text>
-<rect x="1423" y="221.33333333333331" width="431" height="111" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
-<text x="1433" y="239.33333333333331" font-size="13" font-weight="bold" fill="#17202c">Indemnisation</text>
-<rect x="1975" y="92" width="152" height="217" rx="6" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="1985" y="110" font-size="13" font-weight="bold" fill="#17202c">Systèmes externes</text>
-<circle cx="75.66666666666666" cy="117" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<path d="M 64.66666666666666 139 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<text x="75.66666666666666" y="151" font-size="11" text-anchor="middle" fill="#20364c">Assuré</text>
-<circle cx="69.5" cy="191" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<path d="M 58.5 213 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<text x="69.5" y="225" font-size="11" text-anchor="middle" fill="#20364c">Tiers impliqué</text>
-<circle cx="76" cy="292" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<path d="M 65 314 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<text x="76" y="326" font-size="11" text-anchor="middle" fill="#20364c">Gestionnaire</text>
-<text x="76" y="337" font-size="11" text-anchor="middle" fill="#20364c">de sinistres</text>
-<circle cx="88" cy="377" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<path d="M 77 399 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<text x="88" y="411" font-size="11" text-anchor="middle" fill="#20364c">Expert</text>
-<text x="88" y="422" font-size="11" text-anchor="middle" fill="#20364c">mandaté</text>
-<circle cx="72.5" cy="462" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<path d="M 61.5 484 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<text x="72.5" y="496" font-size="11" text-anchor="middle" fill="#20364c">Responsable</text>
-<text x="72.5" y="507" font-size="11" text-anchor="middle" fill="#20364c">indemnisation</text>
-<rect x="387.5" y="182" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="441.5" y="202.25" font-size="12.5" text-anchor="middle" fill="#17202c">Déclaration</text>
-<text x="441.5" y="216.75" font-size="12.5" text-anchor="middle" fill="#17202c">en ligne</text>
-<rect x="387.5" y="249" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="441.5" y="269.25" font-size="12.5" text-anchor="middle" fill="#17202c">Déclaration</text>
-<text x="441.5" y="283.75" font-size="12.5" text-anchor="middle" fill="#17202c">téléphonique</text>
-<rect x="359" y="115" width="165" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="441.5" y="135.25" font-size="12.5" text-anchor="middle" fill="#17202c">Collecte des</text>
-<text x="441.5" y="149.75" font-size="12.5" text-anchor="middle" fill="#17202c">pièces justificatives</text>
-<rect x="959" y="265.3333333333333" width="131" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1024.5" y="285.5833333333333" font-size="12.5" text-anchor="middle" fill="#17202c">Gestion du</text>
-<text x="1024.5" y="300.0833333333333" font-size="12.5" text-anchor="middle" fill="#17202c">dossier sinistre</text>
-<rect x="652" y="273.16666666666663" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="706" y="293.41666666666663" font-size="12.5" text-anchor="middle" fill="#17202c">Suivi</text>
-<text x="706" y="307.91666666666663" font-size="12.5" text-anchor="middle" fill="#17202c">d'expertise</text>
-<rect x="1272" y="210.49999999999997" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1326" y="230.74999999999997" font-size="12.5" text-anchor="middle" fill="#17202c">Détection</text>
-<text x="1326" y="245.24999999999997" font-size="12.5" text-anchor="middle" fill="#17202c">de fraude</text>
-<rect x="1435" y="273.16666666666663" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1489" y="293.41666666666663" font-size="12.5" text-anchor="middle" fill="#17202c">Calcul de</text>
-<text x="1489" y="307.91666666666663" font-size="12.5" text-anchor="middle" fill="#17202c">l'indemnité</text>
-<rect x="1725" y="265.3333333333333" width="117" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1783.5" y="285.5833333333333" font-size="12.5" text-anchor="middle" fill="#17202c">Ordonnancement</text>
-<text x="1783.5" y="300.0833333333333" font-size="12.5" text-anchor="middle" fill="#17202c">des paiements</text>
-<rect x="1987" y="253" width="131" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="2052.5" y="273.25" font-size="12.5" text-anchor="middle" fill="#17202c">Système bancaire</text>
-<text x="2052.5" y="287.75" font-size="12.5" text-anchor="middle" fill="#17202c">(virements)</text>
-<rect x="1990.5" y="186" width="124" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="2052.5" y="206.25" font-size="12.5" text-anchor="middle" fill="#17202c">Fichiers</text>
-<text x="2052.5" y="220.75" font-size="12.5" text-anchor="middle" fill="#17202c">inter-assureurs</text>
-<rect x="1987" y="119" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="2041" y="139.25" font-size="12.5" text-anchor="middle" fill="#17202c">GED</text>
-<text x="2041" y="153.75" font-size="12.5" text-anchor="middle" fill="#17202c">du groupe</text>
-<path d="M 107.66666666666666 143 L 144 143 L 144 206 L 387.5 206" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 120 208 L 144 208 L 144 273 L 387.5 273" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 107.66666666666666 116 L 233.33333333333331 116 L 233.33333333333331 138.5 L 359 138.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 524 138.5 L 1019.5 138.5 A 5 5 0 0 1 1029.5 138.5 L 1987 138.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 495.5 205.5 L 1006.5 205.5 L 1006.5 265.3333333333333" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 495.5 272.5 L 548 272.5 L 548 216.5 L 939 216.5 L 939 270.8333333333333 L 959 270.8333333333333" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1042.5 265.3333333333333 L 1042.5 233.99999999999997 L 1272 233.99999999999997" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1380 233.99999999999997 L 1404 233.99999999999997 L 1404 209.5 L 1990.5 209.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1990.5 192 L 1326 192 L 1326 210.49999999999997" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 959 306.8333333333333 L 760 306.8333333333333" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 120 399.5 L 628 399.5 L 628 296.66666666666663 L 652 296.66666666666663" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 760 294.8333333333333 L 959 294.8333333333333" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 120 314.5 L 618 314.5 L 618 227.5 L 929 227.5 L 929 282.8333333333333 L 959 282.8333333333333" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1090 289.0833333333333 L 1435 289.0833333333333" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1489 320.16666666666663 L 1489 466.5 L 120 466.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 120 484.5 L 1507 484.5 L 1507 320.16666666666663" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1543 288.8333333333333 L 1725 288.8333333333333" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1842 271.3333333333333 L 1956.5 271.3333333333333 L 1956.5 294 L 1987 294" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1024.5 265.3333333333333 L 1024.5 40 L 91.66666666666666 40 L 91.66666666666666 107" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="265.75" y="209.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Déclarer un sinistre</text>
-<rect x="236.25" y="217.25" width="59" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="265.75" y="228.25" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Sinistre</text>
-<text x="245.125" y="276.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Déclarer son implication</text>
-<text x="170.5" y="112" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Téléverser photos</text>
-<text x="170.5" y="126.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">et documents</text>
-<text x="1255.5" y="141.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Archiver les documents</text>
-<text x="1006.5" y="238.66666666666666" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Ouvrir le dossier</text>
-<rect x="979.5" y="246.66666666666663" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="1006.5" y="257.66666666666663" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Dossier</text>
-<text x="743.5" y="212.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Ouvrir le dossier</text>
-<text x="743.5" y="227" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(canal téléphonique)</text>
-<text x="1157.25" y="229.99999999999997" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Contrôle systématique</text>
-<text x="1157.25" y="244.49999999999997" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">à l'ouverture</text>
-<text x="1697.25" y="205.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Interroger les fichiers</text>
-<text x="1697.25" y="220" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">d'antécédents</text>
-<text x="1364.5" y="188" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Antécédents</text>
-<text x="1364.5" y="202.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">de l'assuré</text>
-<text x="1023.5" y="330.8333333333333" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Mission d'expertise</text>
-<text x="1023.5" y="345.3333333333333" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">si dommage &gt; seuil</text>
-<text x="374" y="395.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Remettre le rapport</text>
-<text x="374" y="410" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">d'expertise</text>
-<rect x="315" y="418" width="118" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="374" y="429" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Rapport d'expertise</text>
-<text x="859.5" y="290.8333333333333" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Conclusions</text>
-<text x="859.5" y="305.3333333333333" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">d'expertise</text>
-<rect x="800.5" y="313.3333333333333" width="118" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="859.5" y="324.3333333333333" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Rapport d'expertise</text>
-<text x="278.25" y="310.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Instruction et</text>
-<text x="278.25" y="325" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">décisions de gestion</text>
-<text x="1262.5" y="285.0833333333333" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Éléments validés</text>
-<text x="1262.5" y="299.5833333333333" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">pour chiffrage</text>
-<text x="489.75" y="462.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Demande d'accord</text>
-<text x="489.75" y="477" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">hors délégation</text>
-<text x="813.5" y="480.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Accord ou</text>
-<text x="813.5" y="495" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">refus motivé</text>
-<text x="1634" y="292.0833333333333" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Ordre d'indemnisation</text>
-<rect x="1602" y="300.0833333333333" width="64" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="1634" y="311.0833333333333" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Indemnité</text>
-<text x="1911.5" y="274.5833333333333" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Virement SEPA</text>
-<rect x="1879.5" y="282.5833333333333" width="64" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="1911.5" y="293.5833333333333" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Indemnité</text>
-<text x="143.16666666666669" y="36" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Notifier étapes</text>
-<text x="143.16666666666669" y="50.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">et décision</text>
-<line x1="20" y1="558" x2="2129" y2="558" stroke="#e6e9ee" stroke-width="1"/>
-<text x="20" y="580" font-size="11" font-weight="bold" fill="#3a4553">OBJETS MÉTIER</text>
-<rect x="150" y="570" width="59" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="179.5" y="581" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Sinistre</text>
-<text x="219" y="581" font-size="10" fill="#79828f">— événement dommageable déclaré par un assuré</text>
-<rect x="150" y="594" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="177" y="605" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Dossier</text>
-<text x="214" y="605" font-size="10" fill="#79828f">— dossier ouvert pour instruire un sinistre</text>
-<rect x="150" y="618" width="118" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="209" y="629" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Rapport d'expertise</text>
-<text x="278" y="629" font-size="10" fill="#79828f">— conclusions chiffrées de l'expert mandaté</text>
-<rect x="150" y="642" width="64" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="182" y="653" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Indemnité</text>
-<text x="224" y="653" font-size="10" fill="#79828f">— montant validé et versé à l'assuré</text>
-<rect x="150" y="666" width="80" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="190" y="677" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Objet métier</text>
-<text x="240" y="677" font-size="10" fill="#79828f">porté par le flux</text>
-<line x1="20" y1="704" x2="2129" y2="704" stroke="#e6e9ee" stroke-width="1"/>
-<text x="20" y="726" font-size="11" font-weight="bold" fill="#3a4553">LÉGENDE</text>
-<rect x="150" y="716" width="26" height="14" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
-<text x="182" y="727" font-size="10" fill="#17202c">Groupe d'acteurs</text>
-<rect x="298" y="716" width="26" height="14" rx="3" fill="#fbf4e9" stroke="#c17d1c"/>
-<text x="330" y="727" font-size="10" fill="#17202c">Système</text>
-<rect x="399" y="716" width="26" height="14" rx="3" fill="#f6f4fb" stroke="#cf9f2f"/>
-<text x="431" y="727" font-size="10" fill="#17202c">Couche</text>
-<rect x="495" y="716" width="26" height="14" rx="3" fill="#ffffff" stroke="#48546a"/>
-<text x="527" y="727" font-size="10" fill="#17202c">Bloc fonctionnel</text>
-<rect x="643" y="716" width="26" height="14" rx="3" fill="#f4eff8" stroke="#8659a6" stroke-dasharray="5 3"/>
-<text x="675" y="727" font-size="10" fill="#17202c">Système externe</text>
-<line x1="150" y1="746" x2="176" y2="746" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="182" y="750" font-size="10" fill="#17202c">Flux fonctionnel (libellé = données échangées)</text>
-<text x="150" y="774" font-size="10" fill="#17202c" font-style="italic">Les dossiers sinistres sont conservés 10 ans (obligation légale)</text>
+<rect width="2358" height="743" fill="#ffffff"/>
+<rect x="10" y="33" width="149" height="164" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="20" y="51" font-size="13" font-weight="bold" fill="#17202c">Assurés</text>
+<rect x="46" y="208" width="116" height="271" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="56" y="226" font-size="13" font-weight="bold" fill="#17202c">Gestionnaires</text>
+<rect x="380" y="22" width="1691" height="340.8809523809524" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
+<text x="390" y="40" font-size="13" font-weight="bold" fill="#17202c">Système d'information sinistres</text>
+<rect x="391" y="49" width="189" height="217" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
+<text x="401" y="67" font-size="13" font-weight="bold" fill="#17202c">Déclaration</text>
+<rect x="706" y="139.5" width="759" height="183" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
+<text x="716" y="157.5" font-size="13" font-weight="bold" fill="#17202c">Instruction</text>
+<rect x="1629" y="252.8809523809524" width="431" height="101" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
+<text x="1639" y="270.8809523809524" font-size="13" font-weight="bold" fill="#17202c">Indemnisation</text>
+<rect x="2196" y="101" width="152" height="217" rx="6" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="2206" y="119" font-size="13" font-weight="bold" fill="#17202c">Systèmes externes</text>
+<circle cx="88" cy="144" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<path d="M 77 166 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<text x="88" y="178" font-size="11" text-anchor="middle" fill="#20364c">Assuré</text>
+<circle cx="69.5" cy="70" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<path d="M 58.5 92 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<text x="69.5" y="104" font-size="11" text-anchor="middle" fill="#20364c">Tiers impliqué</text>
+<circle cx="106" cy="245" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<path d="M 95 267 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<text x="106" y="279" font-size="11" text-anchor="middle" fill="#20364c">Gestionnaire</text>
+<text x="106" y="290" font-size="11" text-anchor="middle" fill="#20364c">de sinistres</text>
+<circle cx="118" cy="330" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<path d="M 107 352 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<text x="118" y="364" font-size="11" text-anchor="middle" fill="#20364c">Expert</text>
+<text x="118" y="375" font-size="11" text-anchor="middle" fill="#20364c">mandaté</text>
+<circle cx="102.5" cy="415" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<path d="M 91.5 437 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<text x="102.5" y="449" font-size="11" text-anchor="middle" fill="#20364c">Responsable</text>
+<text x="102.5" y="460" font-size="11" text-anchor="middle" fill="#20364c">indemnisation</text>
+<rect x="431.5" y="210" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="485.5" y="230.25" font-size="12.5" text-anchor="middle" fill="#17202c">Déclaration</text>
+<text x="485.5" y="244.75" font-size="12.5" text-anchor="middle" fill="#17202c">en ligne</text>
+<rect x="431.5" y="143" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="485.5" y="163.25" font-size="12.5" text-anchor="middle" fill="#17202c">Déclaration</text>
+<text x="485.5" y="177.75" font-size="12.5" text-anchor="middle" fill="#17202c">téléphonique</text>
+<rect x="403" y="76" width="165" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="485.5" y="96.25" font-size="12.5" text-anchor="middle" fill="#17202c">Collecte des</text>
+<text x="485.5" y="110.75" font-size="12.5" text-anchor="middle" fill="#17202c">pièces justificatives</text>
+<rect x="1032" y="236.21428571428572" width="131" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="1097.5" y="256.4642857142857" font-size="12.5" text-anchor="middle" fill="#17202c">Gestion du</text>
+<text x="1097.5" y="270.9642857142857" font-size="12.5" text-anchor="middle" fill="#17202c">dossier sinistre</text>
+<rect x="715" y="245.16666666666669" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="769" y="265.4166666666667" font-size="12.5" text-anchor="middle" fill="#17202c">Suivi</text>
+<text x="769" y="279.9166666666667" font-size="12.5" text-anchor="middle" fill="#17202c">d'expertise</text>
+<rect x="1345" y="210.54761904761907" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="1399" y="230.79761904761907" font-size="12.5" text-anchor="middle" fill="#17202c">Détection</text>
+<text x="1399" y="245.29761904761907" font-size="12.5" text-anchor="middle" fill="#17202c">de fraude</text>
+<rect x="1641" y="279.8809523809524" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="1695" y="300.1309523809524" font-size="12.5" text-anchor="middle" fill="#17202c">Calcul de</text>
+<text x="1695" y="314.6309523809524" font-size="12.5" text-anchor="middle" fill="#17202c">l'indemnité</text>
+<rect x="1931" y="279.8809523809524" width="117" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="1989.5" y="300.1309523809524" font-size="12.5" text-anchor="middle" fill="#17202c">Ordonnancement</text>
+<text x="1989.5" y="314.6309523809524" font-size="12.5" text-anchor="middle" fill="#17202c">des paiements</text>
+<rect x="2208" y="262" width="131" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="2273.5" y="282.25" font-size="12.5" text-anchor="middle" fill="#17202c">Système bancaire</text>
+<text x="2273.5" y="296.75" font-size="12.5" text-anchor="middle" fill="#17202c">(virements)</text>
+<rect x="2208" y="195" width="124" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="2270" y="215.25" font-size="12.5" text-anchor="middle" fill="#17202c">Fichiers</text>
+<text x="2270" y="229.75" font-size="12.5" text-anchor="middle" fill="#17202c">inter-assureurs</text>
+<rect x="2208" y="128" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="2262" y="148.25" font-size="12.5" text-anchor="middle" fill="#17202c">GED</text>
+<text x="2262" y="162.75" font-size="12.5" text-anchor="middle" fill="#17202c">du groupe</text>
+<path d="M 120 161 L 275.75 161 L 275.75 216 L 431.5 216" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 120 87 L 365 87 L 365 167 L 431.5 167" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 120 147.5 L 174 147.5 L 174 100 L 360 100 A 5 5 0 0 1 370 100 L 403 100" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 568 99.5 L 2173 99.5 L 2173 152 L 2208 152" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 539.5 233.5 L 592 233.49999999999997 L 592 177.5 L 1012 177.5 L 1012 241.71428571428572 L 1032 241.71428571428572" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 539.5 166.5 L 1079.5 166.5 L 1079.5 236.21428571428572" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1115.5 236.21428571428572 L 1115.5 216.54761904761907 L 1345 216.54761904761907" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1453 249 L 2184 249 L 2184 218.5 L 2208 218.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 2208 201 L 1869 201 L 1869 234.04761904761907 L 1453 234.04761904761907" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1079.5 283.2142857142857 L 1079.5 316.1666666666667 L 817 316.1666666666667 L 817 292.1666666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 150 334.5 L 721 334.5 L 721 292.1666666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 823 251.16666666666669 L 847 251.16666666666669 L 847 277.7142857142857 L 1032 277.7142857142857" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 150 287 L 681 287 L 681 199.5 L 992 199.5 L 992 265.7142857142857 L 1032 265.7142857142857" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1163 267.54761904761904 L 1477 267.54761904761904 L 1477 291.6309523809524 L 1641 291.6309523809524" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1641 315.6309523809524 L 1617 315.6309523809524 L 1617 448 L 150 448.3333333333333" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 150 464 L 1659 464 L 1659 326.8809523809524" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1749 303.3809523809524 L 1931 303.3809523809524" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 2048 303.3809523809524 L 2152.25 303.3809523809524 L 2208 303" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1032 253.71428571428572 L 1002 253.71428571428572 L 1002 188.5 L 671 188.5 L 671 276 L 333 276 L 333 241 L 174 241 L 174 178 L 120 178" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="275.75" y="191.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Déclarer un sinistre</text>
+<rect x="246.25" y="199.75" width="59" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="275.75" y="210.75" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Sinistre</text>
+<text x="242.5" y="90.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Déclarer son implication</text>
+<text x="288.5" y="110" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Téléverser photos</text>
+<text x="288.5" y="124.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">et documents</text>
+<text x="1370.5" y="102.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Archiver les documents</text>
+<text x="802" y="180.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Ouvrir le dossier</text>
+<rect x="775" y="188.75" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="802" y="199.75" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Dossier</text>
+<text x="1079.5" y="191.23809523809524" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Ouvrir le dossier</text>
+<text x="1079.5" y="205.73809523809524" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(canal téléphonique)</text>
+<text x="1230.25" y="212.54761904761907" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Contrôle systématique</text>
+<text x="1230.25" y="227.04761904761907" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">à l'ouverture</text>
+<text x="1962.5" y="245" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Interroger les fichiers</text>
+<text x="1962.5" y="259.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">d'antécédents</text>
+<text x="1973" y="197" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Antécédents</text>
+<text x="1973" y="211.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">de l'assuré</text>
+<text x="1079.5" y="312.1666666666667" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Mission d'expertise</text>
+<text x="1079.5" y="326.6666666666667" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">si dommage &gt; seuil</text>
+<text x="546" y="330.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Remettre le rapport</text>
+<text x="546" y="345" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">d'expertise</text>
+<rect x="487" y="353" width="118" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="546" y="364" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Rapport d'expertise</text>
+<text x="923.75" y="273.7142857142857" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Conclusions</text>
+<text x="923.75" y="288.2142857142857" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">d'expertise</text>
+<rect x="864.75" y="296.2142857142857" width="118" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="923.75" y="307.2142857142857" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Rapport d'expertise</text>
+<text x="217.5" y="283" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Instruction et</text>
+<text x="217.5" y="297.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">décisions de gestion</text>
+<text x="1559" y="287.6309523809524" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Éléments validés</text>
+<text x="1559" y="302.1309523809524" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">pour chiffrage</text>
+<text x="657.3333333333334" y="444.16666666666663" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Demande d'accord</text>
+<text x="657.3333333333334" y="458.66666666666663" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">hors délégation</text>
+<text x="904.5" y="460" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Accord ou</text>
+<text x="904.5" y="474.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">refus motivé</text>
+<text x="1840" y="306.6309523809524" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Ordre d'indemnisation</text>
+<rect x="1808" y="314.6309523809524" width="64" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="1840" y="325.6309523809524" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Indemnité</text>
+<text x="2103.6875" y="306.6309523809524" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Virement SEPA</text>
+<rect x="2071.6875" y="314.6309523809524" width="64" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="2103.6875" y="325.6309523809524" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Indemnité</text>
+<text x="253.5" y="237" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Notifier étapes</text>
+<text x="253.5" y="251.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">et décision</text>
+<line x1="20" y1="505" x2="2338" y2="505" stroke="#e6e9ee" stroke-width="1"/>
+<text x="20" y="527" font-size="11" font-weight="bold" fill="#3a4553">OBJETS MÉTIER</text>
+<rect x="150" y="517" width="59" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="179.5" y="528" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Sinistre</text>
+<text x="219" y="528" font-size="10" fill="#79828f">— événement dommageable déclaré par un assuré</text>
+<rect x="150" y="541" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="177" y="552" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Dossier</text>
+<text x="214" y="552" font-size="10" fill="#79828f">— dossier ouvert pour instruire un sinistre</text>
+<rect x="150" y="565" width="118" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="209" y="576" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Rapport d'expertise</text>
+<text x="278" y="576" font-size="10" fill="#79828f">— conclusions chiffrées de l'expert mandaté</text>
+<rect x="150" y="589" width="64" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="182" y="600" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Indemnité</text>
+<text x="224" y="600" font-size="10" fill="#79828f">— montant validé et versé à l'assuré</text>
+<rect x="150" y="613" width="80" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="190" y="624" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Objet métier</text>
+<text x="240" y="624" font-size="10" fill="#79828f">porté par le flux</text>
+<line x1="20" y1="651" x2="2338" y2="651" stroke="#e6e9ee" stroke-width="1"/>
+<text x="20" y="673" font-size="11" font-weight="bold" fill="#3a4553">LÉGENDE</text>
+<rect x="150" y="663" width="26" height="14" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
+<text x="182" y="674" font-size="10" fill="#17202c">Groupe d'acteurs</text>
+<rect x="298" y="663" width="26" height="14" rx="3" fill="#fbf4e9" stroke="#c17d1c"/>
+<text x="330" y="674" font-size="10" fill="#17202c">Système</text>
+<rect x="399" y="663" width="26" height="14" rx="3" fill="#f6f4fb" stroke="#cf9f2f"/>
+<text x="431" y="674" font-size="10" fill="#17202c">Couche</text>
+<rect x="495" y="663" width="26" height="14" rx="3" fill="#ffffff" stroke="#48546a"/>
+<text x="527" y="674" font-size="10" fill="#17202c">Bloc fonctionnel</text>
+<rect x="643" y="663" width="26" height="14" rx="3" fill="#f4eff8" stroke="#8659a6" stroke-dasharray="5 3"/>
+<text x="675" y="674" font-size="10" fill="#17202c">Système externe</text>
+<line x1="150" y1="693" x2="176" y2="693" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="182" y="697" font-size="10" fill="#17202c">Flux fonctionnel (libellé = données échangées)</text>
+<text x="150" y="721" font-size="10" fill="#17202c" font-style="italic">Les dossiers sinistres sont conservés 10 ans (obligation légale)</text>
 </svg>

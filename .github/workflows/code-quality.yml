@@ -26,15 +26,16 @@ jobs:
             echo "$out" | grep -q "label overlaps: 0" || { echo "OVERLAP REGRESSION: $f -> $out"; exit 1; }
           done
 
-  # Whether the PR's drawings read better or worse than its base branch. This is
-  # NOT a gate: `npm test` already runs the sweep, which blocks any regression
-  # against the recorded floor. What that cannot say is whether a change is an
-  # *improvement* — the floor is a committed file and lags the working tree, so a
-  # PR that fixes ten drawings looks identical to one that does nothing. This
-  # reports the difference and never fails the build, because a change can be
-  # neutral or a shade worse on a rate while being right (see the ladder's trade
-  # rule in documentation/READABILITY_METRICS.md) and only a human should weigh
-  # that.
+  # Whether the PR's drawings read better or worse than its base branch. The
+  # verdict is NOT a gate: `npm test` already runs the sweep, which blocks any
+  # regression against the recorded floor. What that cannot say is whether a
+  # change is an *improvement* — the floor is a committed file and lags the
+  # working tree, so a PR that fixes ten drawings looks identical to one that
+  # does nothing. A WORSE verdict (exit 2) is reported as a warning, because a
+  # change can be neutral or a shade worse on a rate while being right (see the
+  # ladder's trade rule in documentation/READABILITY_METRICS.md) and only a
+  # human should weigh that. A score that could not be computed at all (any
+  # other non-zero exit) fails the job: a crash is not a verdict.
   readability:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -52,13 +53,24 @@ jobs:
         env:
           BASE: origin/${{ github.event.pull_request.base.ref }}
         run: |
+          # Run the script directly, not through `npm run`, so its exit code
+          # reaches this step as it is.
+          status=0
+          node --experimental-strip-types scripts/readability-score.ts --base="$BASE" \
+            > score.txt 2>&1 || status=$?
           {
             echo '### Readability vs `'"$BASE"'`'
             echo
             echo '```'
-            npm run readability --silent -- --base="$BASE" 2>&1 || true
+            cat score.txt
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
+          case "$status" in
+            0) ;;
+            2) echo "::warning title=Readability::Worse than $BASE on a tier rate — see the job summary." ;;
+            *) echo "::error title=Readability::The score could not be computed (exit $status)."
+               exit "$status" ;;
+          esac
 
   # Proves the bun-COMPILED binary actually runs (Node tests can't — see scripts/smoke-binary.sh). 
   # Builds only the host target for speed; the release workflow builds all five platforms.

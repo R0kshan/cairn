@@ -479,6 +479,15 @@ function besideRunSeats(
   return out;
 }
 
+/**
+ * A route's shape, wherever the drawing has moved it: each point relative to
+ * the first. What a pinned seat (`SceneLabel.pinned`) is checked against.
+ */
+export function routeShape(pts: { x: number; y: number }[]): string {
+  const [first] = pts;
+  return pts.map((point) => `${point.x - first.x},${point.y - first.y}`).join(" ");
+}
+
 /** Finds where `label` should sit on `edge`, and mutates it there. Returns
  *  `null` when the label is empty or its route has no viable host segment —
  *  the caller then leaves it unseated. */
@@ -489,6 +498,13 @@ function seatLabelOnRoute(
 ): SeatedLabel | null {
   const { leaves, overlaps, coversNode, straddledSeat } = ctx;
   if (!label.width || !label.height) return null;
+  // A seat the gate chose stays while the route it was chosen on does.
+  if (label.pinned && label.pinned.route === routeShape(edge.pts)) {
+    label.x = edge.pts[0].x + label.pinned.dx;
+    label.y = edge.pts[0].y + label.pinned.dy;
+    const at = { x: label.x, y: label.y };
+    return { label, edge, from: at, own: 0, alternatives: [], besideRun: () => [], done: true };
+  }
   const own = boxToPolylineSq(label, edge.pts);
   // *Every* label is seated on its run — there is no "close enough".
   // Skipping labels already within a few px left them where elk parks them,
@@ -616,7 +632,10 @@ function preferClearBorders(ctx: LabelSeatContext, seated: SeatedLabel[]): void 
     if (host < 0) continue;
     const from = { x: label.x, y: label.y };
     let best = { ...from };
-    let bestCount = countBorders({ ...from, width: label.width, height: label.height }, label.textH);
+    let bestCount = countBorders(
+      { ...from, width: label.width, height: label.height },
+      label.textH,
+    );
     if (!bestCount) continue;
     for (const candidate of slideSeats(label, edge, host)) {
       if (coversNode(candidate)) continue;

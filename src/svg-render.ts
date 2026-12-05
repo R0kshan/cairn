@@ -27,7 +27,8 @@ import type { Scene, SceneNode, SceneEdge, SceneLabel } from "./scene-layout.ts"
 import { compactVertical, fitCanvas } from "./compact.ts";
 import { airOutContainers } from "./scene-layout.ts";
 import { labelsSeated } from "./edge-tidy.ts";
-import { anchorFlowLabels } from "./label-anchor.ts";
+import { anchorFlowLabels, routeShape } from "./label-anchor.ts";
+import { straddlerOf } from "./label-defects.ts";
 import { titleBoxesOf } from "./route-detour.ts";
 import { segmentsCross } from "./edge-tidy.ts";
 import { inspect } from "./readability.ts";
@@ -171,6 +172,37 @@ function auditRouteRepairs(deps: {
   resettle: () => void;
 }): void {
   const { scene, labels, titles, offOwnRun, pierced, stolen, labelsSeated, resettle } = deps;
+  // A recorded route whose ends no longer sit on their boxes is not one to go
+  // back to: a pass after the repair moved the boxes (compaction does), and the
+  // record did not move with them. Reverted, it starts inside a box and runs out
+  // through its side — and the profile, which skips a flow whose ends are
+  // unseated, scores that as free. `logical-archi`'s oriented layout put
+  // `COM_CTR -> OBS` straight through `COM_CTR` that way.
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const seatOf = (point: { x: number; y: number }) =>
+    leaves.find((node) => {
+      const inX = point.x >= node.x - 1 && point.x <= node.x + node.width + 1;
+      const inY = point.y >= node.y - 1 && point.y <= node.y + node.height + 1;
+      const onSide =
+        Math.abs(point.x - node.x) <= 1 ||
+        Math.abs(point.x - node.x - node.width) <= 1 ||
+        Math.abs(point.y - node.y) <= 1 ||
+        Math.abs(point.y - node.y - node.height) <= 1;
+      return inX && inY && onSide;
+    });
+  for (const edge of scene.edges) {
+    const before = edge.repairedFrom;
+    if (!before || edge.pts.length < 2) continue;
+    const sameSeat = (was: { x: number; y: number }, now: { x: number; y: number }) => {
+      const seat = seatOf(now);
+      return !seat || seat === seatOf(was);
+    };
+    if (
+      !sameSeat(before[0], edge.pts[0]) ||
+      !sameSeat(before[before.length - 1], edge.pts[edge.pts.length - 1])
+    )
+      edge.repairedFrom = undefined;
+  }
   const repaired = scene.edges.filter((edge) => edge.repairedFrom);
   if (!repaired.length) return;
 
@@ -373,6 +405,10 @@ interface Seat {
 /** The two judgements and the two seat ladders every escape round consults. */
 interface Settler {
   collides: (label: SceneLabel) => boolean;
+  /** Is another flow running parallel under this label's words (§4j)? */
+  straddled: (label: SceneLabel) => boolean;
+  /** Is the label where the gate pinned it, on the route it was pinned on? */
+  pinnedHere: (label: SceneLabel) => boolean;
   attributableHere: (label: SceneLabel) => boolean;
   ownRunMidpoints: (label: SceneLabel) => Seat[];
   alongOwnRun: (label: SceneLabel) => Seat[];
@@ -390,12 +426,19 @@ interface Settler {
  */
 function settleOnOwnRun(s: Settler, label: SceneLabel): boolean {
   const onLineSeats = [...s.ownRunMidpoints(label), ...s.alongOwnRun(label)];
-  for (const wantAttributable of [true, false])
+  // First a seat with no other flow running under its words (§4j), the one
+  // tier-1 defect an on-line seat can still carry; then any attributable one.
+  for (const [wantAttributable, wantClear] of [
+    [true, true],
+    [true, false],
+    [false, false],
+  ])
     for (const seat of onLineSeats) {
       label.x = seat.x;
       label.y = seat.y;
       if (s.collides(label)) continue;
       if (wantAttributable && !s.attributableHere(label)) continue;
+      if (wantClear && s.straddled(label)) continue;
       return true;
     }
   return false;
@@ -449,6 +492,9 @@ function settleOneLabel(s: Settler, label: SceneLabel): void {
   // have created is reported as W0572 instead of silently moved away from.
   if (label.offset) return;
   if (!s.collides(label) && s.attributableHere(label)) return;
+  // A seat the readability gate chose (`label-reseat.ts`) was judged settled:
+  // it moves only to clear a collision.
+  if (!s.collides(label) && s.pinnedHere(label)) return;
   const origin: Seat = { x: label.x, y: label.y };
   if (settleOnOwnRun(s, label)) return;
   if (settleOffOwnRun(s, label, origin)) return;
@@ -996,6 +1042,19 @@ function createLabelSettler(deps: {
     attributableHere: (label) => {
       const own = offOwnRun(label);
       return own <= ADRIFT_SQ && !stolen(label, own) && !pierced(label);
+    },
+    straddled: (label) => {
+      const edge = ownRun.get(label);
+      return !!edge && straddlerOf(label, edge, scene.edges) !== "";
+    },
+    pinnedHere: (label) => {
+      const edge = ownRun.get(label);
+      if (!label.pinned || !edge || edge.pts.length < 2) return false;
+      if (label.pinned.route !== routeShape(edge.pts)) return false;
+      return (
+        Math.abs(label.x - edge.pts[0].x - label.pinned.dx) < 0.5 &&
+        Math.abs(label.y - edge.pts[0].y - label.pinned.dy) < 0.5
+      );
     },
     ownRunMidpoints,
     alongOwnRun,
