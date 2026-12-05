@@ -322,6 +322,36 @@ function auditRouteRepairs(deps: {
     return found;
   };
 
+  /**
+   * Runs of a moved flow lying on another flow's run — under 3px apart over
+   * more than 8, the gate's `coincident`, a must-be-zero. `breaches` cannot
+   * see them (`soloOnly`); only the moved flows can have gained one, so only
+   * they are counted.
+   */
+  const coincidences = (): Set<string> => {
+    const found = new Set<string>();
+    for (const edge of repaired)
+      for (const other of scene.edges) {
+        if (other === edge) continue;
+        for (let i = 0; i + 1 < edge.pts.length; i++)
+          for (let j = 0; j + 1 < other.pts.length; j++) {
+            const [a, b, c, d] = [edge.pts[i], edge.pts[i + 1], other.pts[j], other.pts[j + 1]];
+            const vertical = Math.abs(a.x - b.x) < 0.5;
+            if (vertical === Math.abs(a.y - b.y) < 0.5) continue;
+            if (vertical !== Math.abs(c.x - d.x) < 0.5 || Math.abs(c.y - d.y) < 0.5 === vertical)
+              continue;
+            const gap = vertical ? Math.abs(a.x - c.x) : Math.abs(a.y - c.y);
+            const [lo, hi] = vertical ? [a.y, b.y] : [a.x, b.x];
+            const [from, to] = vertical ? [c.y, d.y] : [c.x, d.x];
+            const shared =
+              Math.min(Math.max(lo, hi), Math.max(from, to)) -
+              Math.max(Math.min(lo, hi), Math.min(from, to));
+            if (gap < 3 && shared > 8) found.add(`${edge.id}~${other.id}`);
+          }
+      }
+    return found;
+  };
+
   /** Lexicographic by tier: one fewer tier-0 defect beats any number of tier-4 ones. */
   const lessDamaged = (a: number[], b: number[]): boolean => {
     for (let tier = 0; tier < 5; tier++) if (a[tier] !== b[tier]) return a[tier] < b[tier];
@@ -344,6 +374,7 @@ function auditRouteRepairs(deps: {
 
   const withRepair = stateHarm();
   const breachesWith = breaches();
+  const coincidentWith = coincidences();
   const repairedRoutes = repaired.map((edge) => edge.pts);
   const replacedRoutes = repaired.map((edge) => edge.repairedFrom!);
   /** Put the drawing into one keep/revert combination and settle it for real. */
@@ -357,6 +388,9 @@ function auditRouteRepairs(deps: {
   applyKeep(repaired.map(() => false));
   const withoutRepair = stateHarm();
   const breachesWithout = breaches();
+  // A route put back onto another flow's run is a promise the revert breaks: a
+  // later pass may have moved that run (`run-spread.ts`) since the repair.
+  const revertCoincides = [...coincidences()].some((key) => !coincidentWith.has(key));
   const broken = [...breachesWith].filter((key) => !breachesWithout.has(key));
   // Two finished drawings, judged the same way; the less damaged one ships. Last
   // point where geometry and labels have both settled, so the only place either
@@ -369,7 +403,8 @@ function auditRouteRepairs(deps: {
   // settling. An invariant the repair breaks and the revert does not is never
   // payable; everything below that is a trade.
   if (!broken.length) {
-    if (!lessDamaged(withoutRepair, withRepair)) applyKeep(repaired.map(() => true));
+    if (revertCoincides || !lessDamaged(withoutRepair, withRepair))
+      applyKeep(repaired.map(() => true));
     for (const edge of repaired) edge.repairedFrom = undefined;
     return;
   }

@@ -349,6 +349,10 @@ interface SpreadContext {
   levelled: Set<SceneEdge>;
   /** Every flow label, which a levelled stub must not cross. */
   labels: SceneLabel[];
+  /** Every container title band, which a levelled stub must not newly cross. */
+  titleBoxes: Box[];
+  /** Every flow, whose crossings a levelled stub must not add to. */
+  edges: SceneEdge[];
   runsExcept: (...edgeIds: string[]) => { horizontal: RunSpan[]; vertical: RunSpan[] };
   runHitsNode: (vertical: boolean, at: number, from: number, to: number) => boolean;
   runIsClear: (others: RunSpan[], at: number, from: number, to: number) => boolean;
@@ -512,6 +516,16 @@ function stubStaysClear(
     stub.y <= box.y + box.height &&
     box.y <= stub.y + stub.height;
   if (ctx.labels.some((label) => label.flowId !== member.edge.id && crosses(label))) return false;
+  // A container's name the stub did not cross where elk seated it.
+  const at = vertical ? terminal.y : terminal.x;
+  const was: Box = vertical ? { ...stub, y: at } : { ...stub, x: at };
+  // Strictly inside: a stub along a title band's edge does not strike it.
+  const hits = (line: Box, box: Box) =>
+    line.x < box.x + box.width &&
+    box.x < line.x + line.width &&
+    line.y < box.y + box.height &&
+    box.y < line.y + line.height;
+  if (ctx.titleBoxes.some((title) => hits(stub, title) && !hits(was, title))) return false;
   const own = sideOf(terminal, ctx.leaves)?.node;
   return !ctx.leaves.some((node) => {
     if (node === own) return false;
@@ -521,6 +535,16 @@ function stubStaysClear(
       : Math.min(to, node.y + node.height) - Math.max(from, node.y);
     return shared > 24 && sides.some((side) => Math.abs(side - target) < 3);
   });
+}
+
+/** How many times `pts` crosses or touches `others` (`segmentsCross`, as the router counts). */
+function crossingCount(pts: Point[], others: SceneEdge[]): number {
+  let count = 0;
+  for (let i = 0; i + 1 < pts.length; i++)
+    for (const other of others)
+      for (let j = 0; j + 1 < other.pts.length; j++)
+        if (segmentsCross(pts[i], pts[i + 1], other.pts[j], other.pts[j + 1])) count++;
+  return count;
 }
 
 /** Two terminals closer than this on one side share a seat — the ladder's tier 0. */
@@ -554,7 +578,17 @@ function seatLevelWithRuns(
         Math.sign(other.along - target) === Math.sign(other.along - member.along),
     );
     if (!fits || !stubStaysClear(ctx, member, vertical, target)) continue;
+    // Removing the kink must not cross a flow the kinked route did not.
+    const { edge } = member;
+    const rest = ctx.edges.filter((other) => other !== edge);
+    const kept = edge.pts.map((point) => ({ ...point }));
+    const before = crossingCount(edge.pts, rest);
     shiftAttachment(ctx, member, { target, vertical, relaxed: false, siblings: members });
+    if (crossingCount(edge.pts, rest) > before) {
+      for (const [index, point] of edge.pts.entries()) Object.assign(point, kept[index]);
+      member.along = vertical ? kept[member.terminal].y : kept[member.terminal].x;
+      continue;
+    }
     if (Math.abs(member.along - target) < 0.01) ctx.levelled.add(member.edge);
   }
 }
@@ -635,12 +669,12 @@ export function spreadAttachments(scene: Scene): void {
  * sent `application-logistique-fr` from 18 crossings to 25 through the choices
  * made downstream.
  */
-export function levelJoggedSeats(scene: Scene): boolean {
-  return attachmentPass(scene, true);
+export function levelJoggedSeats(scene: Scene, titleBoxes: Box[] = []): boolean {
+  return attachmentPass(scene, true, titleBoxes);
 }
 
 /** Returns whether it seated any terminal level with its run. */
-function attachmentPass(scene: Scene, levelJogs: boolean): boolean {
+function attachmentPass(scene: Scene, levelJogs: boolean, titleBoxes: Box[] = []): boolean {
   const leaves = scene.nodes.filter((node) => !node.container);
   if (!leaves.length) return false;
   const runsExcept = (...edgeIds: string[]) => {
@@ -710,6 +744,8 @@ function attachmentPass(scene: Scene, levelJogs: boolean): boolean {
     labels: scene.edges.flatMap((edge) =>
       edge.labels.filter((label) => label.width && label.height),
     ),
+    titleBoxes,
+    edges: scene.edges,
     runsExcept,
     runHitsNode,
     runIsClear,

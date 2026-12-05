@@ -3242,7 +3242,10 @@ test("`side:` seats a group across the drawing, each member over what it talks t
   assert.ok(box("OPS").y + box("OPS").height <= system.y, "Operators sit above the system");
   assert.ok(box("BANK").y >= system.y + system.height, "the bank sits below it");
   // Each operator over the block it talks to, so its flow drops straight down.
-  for (const [actor, block] of [["OP", "STK"], ["SUP", "ORD"]]) {
+  for (const [actor, block] of [
+    ["OP", "STK"],
+    ["SUP", "ORD"],
+  ]) {
     const a = box(actor);
     const b = box(block);
     assert.ok(a.x < b.x + b.width && b.x < a.x + a.width, `${actor} sits over ${block}`);
@@ -4226,19 +4229,21 @@ test("an arrowhead crossing into a container is not drawn on its border", async 
  */
 test("a run leaving a container does not descend the inside of its frame", async () => {
   const LEAVING_REACH = 6;
-  for (const file of [
-    "dispositions/infrastructure-large-page.cairn",
-    "dispositions/infrastructure-large-wide.cairn",
-    "logical.cairn",
-    "medium.cairn",
-  ]) {
-    // On the layout as authored: `logical.cairn` now seats its case handlers
-    // above the drawing, a trade the gate accepts for two labels set right, and
-    // that layout's core leaves `FRAUD -> INTERINSURER` 5px inside the frame —
-    // a shape the gate does not measure. This pins the pass on the geometry it
-    // was written against.
+  for (const [file, asAuthored] of [
+    ["dispositions/infrastructure-large-page.cairn", false],
+    ["dispositions/infrastructure-large-wide.cairn", false],
+    ["logical.cairn", true],
+    ["medium.cairn", false],
+  ] as const) {
+    // The drawing as built, rendered. `logical.cairn` only on the layout as
+    // authored: its default seats the case handlers above the drawing, a trade
+    // the gate accepts for two labels set right, and that layout's core leaves
+    // `FRAUD -> INTERINSURER` 5px inside the frame — a shape the gate does not
+    // measure. This pins the pass on the geometry it was written against.
     const { model } = check(load(file));
-    const scene = await layoutAsAuthored(model, views[model.type!]);
+    const scene = asAuthored
+      ? await layoutAsAuthored(model, views[model.type!])
+      : (await build(load(file))).scene;
     const encloses = (
       box: { x: number; y: number; width: number; height: number },
       n: typeof box,

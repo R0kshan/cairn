@@ -1120,14 +1120,20 @@ function rootAncestorOf(model: Model, id: string): string | undefined {
  * leaves every partition exactly as it was — which is what keeps a diagram that
  * declares none byte-identical (§17).
  */
-function readingSlots(model: Model, view: View, ingressExternal: Set<string>): Map<string, number> {
+function readingSlots(
+  model: Model,
+  view: View,
+  bands: { ingressExternal: Set<string>; sideBand: ReadonlyMap<string, number> },
+): Map<string, number> {
   const slotOf = new Map<string, number>();
   if (!model.elements.some((element) => element.order)) return slotOf;
 
+  // Ranked in the band each element is emitted in (`elkPartition`), a `side:`
+  // override included, or two elements moved into one band share a slot.
   const bandOf = new Map(
     model.elements.map((element, index) => [
       element.id,
-      elkPartitionOf(element, index, view, ingressExternal),
+      bands.sideBand.get(element.id) ?? elkPartitionOf(element, index, view, bands.ingressExternal),
     ]),
   );
   const lowestOf = new Map<number, number>();
@@ -3720,8 +3726,18 @@ function markDeclaredTerminals(
   edges: SceneEdge[],
   model: Model,
   view: View,
-  laidOutWith: GraphOptions | undefined,
+  layout: { laidOutWith: GraphOptions | undefined; disposition: Disposition },
 ): void {
+  const { laidOutWith, disposition } = layout;
+  const aside = laidOutWith?.aside ?? crossSides(model, view, readingDirection(disposition));
+  // The end of a flow inside a group seated across the drawing is routed by
+  // `side-bands.ts` from the face toward the drawing, whatever side the author
+  // named: pinned only where that face is the side named.
+  const direction = readingDirection(disposition);
+  const kept = (id: string, side: { value: AttachSide } | undefined) => {
+    const across = aside.get(rootAncestorOf(model, id) ?? "");
+    return !across || !side || side.value === asideFace(across, direction);
+  };
   const hubPorts = laidOutWith?.hubPorts !== false;
   const declaredPorts = laidOutWith?.declaredPorts !== false;
   // A role counts as a pin, not as a derived side: it is written in the same
@@ -3748,8 +3764,12 @@ function markDeclaredTerminals(
           [
             flow.id,
             {
-              start: sidePin(flow.fromSide) || rolePin(flow.toRole?.value),
-              end: sidePin(flow.toSide) || rolePin(flow.fromRole?.value),
+              start:
+                (sidePin(flow.fromSide) || rolePin(flow.toRole?.value)) &&
+                kept(flow.from, flow.fromSide),
+              end:
+                (sidePin(flow.toSide) || rolePin(flow.fromRole?.value)) &&
+                kept(flow.to, flow.toSide),
             },
           ] as const,
       ),
@@ -3809,7 +3829,7 @@ export async function layoutAsAuthored(model: Model, view: View): Promise<Scene>
  */
 function levelCandidate(candidate: Scene, model: Model): Scene {
   const titles = titleBoxesOf(candidate, model);
-  if (levelJoggedSeats(candidate)) anchorFlowLabels(candidate, titles, false, true);
+  if (levelJoggedSeats(candidate, titles)) anchorFlowLabels(candidate, titles, false, true);
   // A run passing under another flow's label, moved out from under it when
   // that is free (`label-room.ts`). Here for the same reason: it moves runs,
   // and inside the passes every choice downstream read the moved ones.
@@ -3838,9 +3858,13 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
   // drawing kind by kind, not by the path the choice took.
   const pick = (use: (entry: Polished) => Judged): Judged => {
     let best = use(finished[0]);
+    // The size-bound ones come last, all held to the winner before them, so
+    // two of them cannot each add their slack to the other's.
+    let reference: Scene | undefined;
     for (const entry of finished.slice(1)) {
       const next = use(entry);
-      if (entry.sizeBound && !keepsSize(best.scene, next.scene)) continue;
+      if (entry.sizeBound) reference ??= best.scene;
+      if (reference && entry.sizeBound && !keepsSize(reference, next.scene)) continue;
       if (prefersCounts(best.counts, next.counts)) best = next;
     }
     return best;
@@ -4031,6 +4055,10 @@ async function gateDefects(scene: Scene, model: Model, view: View): Promise<Draw
   fitCanvas(copy);
   const { overlapsAfter } = render(model, view, copy);
   const found = drawingDefects(copy, model, overlapsAfter);
+  // The gate notes overlaps once; a candidate is charged each one, so going
+  // from one to three is not free.
+  for (let more = 1; more < overlapsAfter; more++)
+    found.push({ kind: "overlaps", detail: `${overlapsAfter}` });
   return found;
 }
 
@@ -4234,6 +4262,15 @@ function alongSideBands(model: Model, view: View, disposition: Disposition): Map
   return bands;
 }
 
+/**
+ * The face a member of a group seated across the drawing (`side-bands.ts`)
+ * leaves from, named as the diagram is read: the one toward the drawing.
+ */
+function asideFace(side: CrossSide, direction: "RIGHT" | "DOWN"): AttachSide {
+  if (direction === "RIGHT") return side === "before" ? "bottom" : "top";
+  return side === "before" ? "right" : "left";
+}
+
 /** The `side:` across the reading axis, as `side-bands.ts` names it. */
 function crossSides(model: Model, view: View, direction: "RIGHT" | "DOWN"): Map<string, CrossSide> {
   const [before, after] = direction === "RIGHT" ? ["top", "bottom"] : ["left", "right"];
@@ -4363,6 +4400,22 @@ interface Alternative {
   sizeBound: boolean;
 }
 
+/**
+ * What a layout's density candidates keep of the options it won with: its
+ * orientation and its detour policy. Not `aside`, on purpose: a denser trial
+ * lays the groups back in the core, a different layout the gate then judges as
+ * itself — scene and port pass both get it without `aside`, so it is what it
+ * says it is. Carried through, it cost `application-tech-stack-large-dense`
+ * eleven crossings and `application/tall` two.
+ */
+function keptThroughDensity(options: GraphOptions | undefined): GraphOptions {
+  return {
+    bandOriented: options?.bandOriented,
+    ...(options?.arrangement ? { arrangement: options.arrangement } : {}),
+    ...(options?.crossingFreeDetours ? { crossingFreeDetours: true } : {}),
+  };
+}
+
 async function chooseLayout(model: Model, view: View, orient = true): Promise<LayoutChoice> {
   const rawElk = await getElk();
   const businessObjectName = new Map(model.businessObjects.map((bo) => [bo.id, bo.name]));
@@ -4382,11 +4435,12 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
     ? computeIngressExternalElements(model)
     : new Set<string>();
 
+  const sideBand = alongSideBands(model, view, disposition);
   const graphContext: GraphContext = {
     model,
     view,
     ingressExternal: ingressExternalElements,
-    slotOf: readingSlots(model, view, ingressExternalElements),
+    slotOf: readingSlots(model, view, { ingressExternal: ingressExternalElements, sideBand }),
     compact,
     numbered,
     fonts: {
@@ -4396,7 +4450,7 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
       scale: fontScale,
     },
     businessObjectName,
-    sideBand: alongSideBands(model, view, disposition),
+    sideBand,
   };
   const sides = sideComposer(rawElk, graphContext);
   const makeGraph = (direction: "RIGHT" | "DOWN", options?: GraphOptions): ElkNode =>
@@ -4433,7 +4487,7 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
     // traversed in.
     const reversed = elkReversedFlows(graphContext, laidOutWith);
     for (const edge of edges) if (reversed.has(edge.id)) edge.pts.reverse();
-    markDeclaredTerminals(edges, model, view, laidOutWith);
+    markDeclaredTerminals(edges, model, view, { laidOutWith, disposition });
     stampLabelOffsets(edges, model);
 
     const scene: Scene = {
@@ -4483,7 +4537,8 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
     // What the spec laid out with, not what it asked for: hub ports elk refused
     // were retried without them.
     winnerOptions = laidOutSpecs[winner.index].options;
-    if (disposition === "slide") {
+    // Folding reads no `side:`, so a slide where the author set one is not folded.
+    if (disposition === "slide" && !declaredSides(model, view).size) {
       const folded = await foldedLayout(model, view, elk);
       if (folded && fitScore(result) >= fitScore(folded) * 1.1) {
         folded.layoutMs = Date.now() - startTime;
@@ -4510,11 +4565,7 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
     let base = start;
     let options = startOptions;
     if (!aspectTarget && nodeCoverage(base) < DENSE_ENOUGH) {
-      // The density candidates keep the orientation the layout won with.
-      const orientation: GraphOptions = {
-        bandOriented: options?.bandOriented,
-        ...(options?.arrangement ? { arrangement: options.arrangement } : {}),
-      };
+      const orientation = keptThroughDensity(options);
       const denser = await denserLayout(base, {
         layout: (spec) =>
           elk.layout(makeGraph(winnerDirection, { ...spec, ...orientation })) as Promise<unknown>,
@@ -4840,6 +4891,18 @@ function facingSides(
     const box = nodeOf.get(element.id);
     if (!box) continue;
     const members = new Set(subtreeIds(element));
+    // Seated across, its flows leave from the face toward the drawing: a group
+    // whose flows name another side at its end stays where that side is kept.
+    const face = asideFace(
+      (view.partitions[element.kind] ?? 0) === 0 ? "before" : "after",
+      direction,
+    );
+    const named = model.flows.some(
+      (flow) =>
+        (members.has(flow.from) && flow.fromSide && flow.fromSide.value !== face) ||
+        (members.has(flow.to) && flow.toSide && flow.toSide.value !== face),
+    );
+    if (named) continue;
     const reach = model.flows
       .filter((flow) => members.has(flow.from) !== members.has(flow.to))
       .map((flow) => nodeOf.get(members.has(flow.from) ? flow.to : flow.from))

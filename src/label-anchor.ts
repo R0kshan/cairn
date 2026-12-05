@@ -485,7 +485,10 @@ function besideRunSeats(
  */
 export function routeShape(pts: { x: number; y: number }[]): string {
   const [first] = pts;
-  return pts.map((point) => `${point.x - first.x},${point.y - first.y}`).join(" ");
+  // Rounded: moving the whole drawing by a fraction can change the last bit of
+  // a difference, and a pin must survive a pure translation.
+  const at = (value: number) => Math.round(value * 100) / 100;
+  return pts.map((point) => `${at(point.x - first.x)},${at(point.y - first.y)}`).join(" ");
 }
 
 /** Finds where `label` should sit on `edge`, and mutates it there. Returns
@@ -628,6 +631,8 @@ function preferClearBorders(ctx: LabelSeatContext, seated: SeatedLabel[]): void 
   const { coversNode, countBorders, straddledSeat, nearestOtherSq } = ctx;
   for (const entry of seated) {
     const { label, edge } = entry;
+    // A seat the gate pinned on this route stays (`SceneLabel.pinned`).
+    if (label.pinned?.route === routeShape(edge.pts)) continue;
     const host = hostSegment(label, edge);
     if (host < 0) continue;
     const from = { x: label.x, y: label.y };

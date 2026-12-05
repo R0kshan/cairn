@@ -19,6 +19,7 @@
  * and `ROUTING_IMPLEMENTATION.md` (the mechanism) before changing this file.
  */
 
+import { segmentsCross } from "./drawing-defects.ts";
 import type { Model } from "./models/ast.ts";
 import type { Scene, SceneEdge, SceneNode } from "./scene-layout.ts";
 import { fontSizes, measure } from "./text-metrics.ts";
@@ -1086,30 +1087,13 @@ function shiftAboveOrigin(scene: Scene): void {
   }
 }
 
-/** How many times the route `pts` crosses the routes of `others`, at right angles. */
+/** How many times the route `pts` crosses the routes of `others` — as the gate counts. */
 function crossingsAgainst(pts: { x: number; y: number }[], others: SceneEdge[]): number {
-  const inside = (value: number, p: number, q: number) =>
-    value > Math.min(p, q) + 0.5 && value < Math.max(p, q) - 0.5;
   let count = 0;
-  for (let i = 0; i + 1 < pts.length; i++) {
-    const [a, b] = [pts[i], pts[i + 1]];
-    const vertical = Math.abs(a.x - b.x) < 0.5;
+  for (let i = 0; i + 1 < pts.length; i++)
     for (const other of others)
-      for (let j = 0; j + 1 < other.pts.length; j++) {
-        const [c, d] = [other.pts[j], other.pts[j + 1]];
-        if (vertical === Math.abs(c.x - d.x) < 0.5) continue;
-        const [v, h] = vertical
-          ? [
-              [a, b],
-              [c, d],
-            ]
-          : [
-              [c, d],
-              [a, b],
-            ];
-        if (inside(v[0].x, h[0].x, h[1].x) && inside(h[0].y, v[0].y, v[1].y)) count++;
-      }
-  }
+      for (let j = 0; j + 1 < other.pts.length; j++)
+        if (segmentsCross(pts[i], pts[i + 1], other.pts[j], other.pts[j + 1])) count++;
   return count;
 }
 

@@ -235,6 +235,8 @@ let totalFlows = 0;
  * its debt is governed by the rates until `--update-baseline` records it.
  */
 const BASELINE_PATH = join(ROOT, "tests", "__snapshots__", "readability.baseline");
+/** The baseline row of a drawing recorded with no defect. */
+const CLEAN = "(clean)";
 const updateBaseline = process.argv.includes("--update-baseline");
 const baseline = new Map<string, Map<string, number>>();
 try {
@@ -242,6 +244,8 @@ try {
     if (!line.trim() || line.startsWith("#")) continue;
     const [tag, kind, count] = line.split("\t");
     if (!baseline.has(tag)) baseline.set(tag, new Map());
+    // A drawing recorded with no defect at all: gated, not new.
+    if (kind === CLEAN) continue;
     baseline.get(tag)!.set(kind, Number.parseInt(count, 10));
   }
 } catch {
@@ -598,15 +602,17 @@ if (!emitJson) {
       const mine = perDrawing.get(tag) ?? new Map<string, number>();
       const entry = new Map<string, number>();
       for (const [kind, count] of mine) if (count > 0) entry.set(kind, count);
-      if (entry.size) baseline.set(tag, entry);
-      else baseline.delete(tag);
+      // Kept when clean too, or its next defect would read as a new drawing's.
+      baseline.set(tag, entry);
     }
     const lines = [
       "# per-drawing defect floors — regenerate with: npm run sweep -- --update-baseline",
     ];
-    for (const tag of [...baseline.keys()].sort())
+    for (const tag of [...baseline.keys()].sort()) {
+      if (!baseline.get(tag)!.size) lines.push(`${tag}\t${CLEAN}\t0`);
       for (const kind of [...baseline.get(tag)!.keys()].sort())
         lines.push(`${tag}\t${kind}\t${baseline.get(tag)!.get(kind)}`);
+    }
     writeFileSync(BASELINE_PATH, `${lines.join("\n")}\n`);
     console.log(`\nbaseline updated for ${examples.length} swept drawing(s) → ${BASELINE_PATH}`);
   }

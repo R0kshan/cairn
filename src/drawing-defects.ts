@@ -82,14 +82,13 @@ const FAN_REACH = 48;
  * defect. Every segment is orthogonal here, so a proper crossing is always one
  * horizontal against one vertical and the point is exact.
  */
-const segmentsCross = (a1: Point, a2: Point, b1: Point, b2: Point): Point | null => {
+export const segmentsCross = (a1: Point, a2: Point, b1: Point, b2: Point): Point | null => {
   const side = (p: Point, q: Point, r: Point) =>
     (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
-  const d1 = side(b1, b2, a1) > 0;
-  const d2 = side(b1, b2, a2) > 0;
-  const d3 = side(a1, a2, b1) > 0;
-  const d4 = side(a1, a2, b2) > 0;
-  if (d1 === d2 || d3 === d4) return null;
+  // Opposite, non-zero sides on both pairs: an endpoint lying on the other
+  // segment is contact, not a crossing, whichever way either segment runs.
+  if (side(b1, b2, a1) * side(b1, b2, a2) >= 0) return null;
+  if (side(a1, a2, b1) * side(a1, a2, b2) >= 0) return null;
   const aVertical = Math.abs(a1.x - a2.x) < 0.5;
   return aVertical ? { x: a1.x, y: b1.y } : { x: b1.x, y: a1.y };
 };

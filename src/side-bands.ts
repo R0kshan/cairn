@@ -103,8 +103,10 @@ export function composeAside(
   flows: AsideFlow[],
 ): LaidOutNode {
   const boxes = absoluteBoxes(core);
-  const coreTop = Math.min(...(core.children ?? []).map((child) => child.y));
-  const coreBottom = Math.max(...(core.children ?? []).map((child) => child.y + child.height));
+  // With nothing left in the core, its own frame bounds the rows.
+  const blocks = core.children?.length ? core.children : [{ y: 0, height: core.height ?? 0 }];
+  const coreTop = Math.min(...blocks.map((child) => child.y ?? 0));
+  const coreBottom = Math.max(...blocks.map((child) => (child.y ?? 0) + (child.height ?? 0)));
   const centre = core.width / 2;
 
   // Each group faces the centre of the blocks it talks to, and a row keeps its
@@ -199,6 +201,12 @@ export function composeAside(
   // What a drop from the channel to a block must not run through: every block
   // of the drawing, at its seat.
   const obstacles = [...boxes.values()].map((box) => ({ ...box, x: box.x + dx, y: box.y + dy }));
+  // The groups' own members too: a flow between two of them drops past the rest.
+  for (const [groupId, map] of inside) {
+    const seat = seats.get(groupId)!;
+    for (const box of map.values())
+      obstacles.push({ ...box, x: box.x + seat.x + dx, y: box.y + seat.y + dy });
+  }
   for (const side of ["before", "after"] as const) {
     const sideFlows = flows
       .map((flow) => ({
@@ -220,7 +228,7 @@ export function composeAside(
           : rowEdge - CHANNEL / 2 - rank * LANE;
       const startX = centreX(from!);
       const start = { x: startX, y: side === "before" ? from!.y + from!.height : from!.y };
-      const { x: dropX, tail } = clearApproach(to!, lane, side, obstacles);
+      const { x: dropX, tail } = clearApproach(to!, lane, obstacles);
       const route =
         Math.abs(startX - dropX) < 1 && tail.length === 1
           ? [start, { x: startX, y: tail[0].y }]
@@ -274,7 +282,6 @@ const DROP_CLEAR = 12;
 function clearApproach(
   to: Rect,
   lane: number,
-  side: CrossSide,
   obstacles: Rect[],
 ): { x: number; tail: { x: number; y: number }[] } {
   const holds = (outer: Rect, inner: Rect) =>
@@ -299,7 +306,9 @@ function clearApproach(
         box.x < Math.max(x1, x2) &&
         Math.min(x1, x2) < box.x + box.width,
     );
-  const face = side === "before" ? to.y : to.y + to.height;
+  // The face toward the lane: a core block's near face, and for a flow between
+  // two members of one group, the member's face toward its own channel.
+  const face = lane < to.y + to.height / 2 ? to.y : to.y + to.height;
   const centre = centreX(to);
   const columns = [centre];
   for (let step = 8; step < to.width / 2 - DROP_CLEAR; step += 8)
@@ -372,7 +381,15 @@ function facingRow(
   // Each member centred over its counterparts where the gap allows, in
   // canvas x; then the whole row slid so the first member sits at `left`.
   const seated = new Map<string, number>();
-  let next = Number.NEGATIVE_INFINITY;
+  // Members with nothing to face ahead of the first that has one sit just
+  // before it, not at the far edge of the canvas.
+  const lead = wanted.findIndex((entry) => entry.face !== undefined);
+  let next =
+    lead > 0
+      ? wanted[lead].face! -
+        wanted[lead].member.width / 2 -
+        wanted.slice(0, lead).reduce((sum, entry) => sum + entry.member.width + gap, 0)
+      : Number.NEGATIVE_INFINITY;
   let first: number | undefined;
   for (const { member, face } of wanted) {
     const at = Math.max(face === undefined ? next : face - member.width / 2, next);

@@ -418,16 +418,20 @@ external BANK "Bank" { side: bottom }
 ```
 
 - **Without it, cairn chooses** the way an architect would: actor groups on
-  the left (or the top), externals on the right (or the bottom). A group whose
-  counterparts sit more than half the drawing away is tried across the drawing,
-  facing them, and kept there only if the drawing reads better.
+  the left (or the top), externals on the right (or the bottom). Under `wide`
+  and `tall`, a group whose counterparts sit more than half the drawing away is
+  tried across the drawing, facing them, and kept there only if the drawing
+  reads better; `page` and `slide` do not try it.
 - **Along the reading axis it picks the band** — `left`/`right` under
   `wide`/`slide`, `top`/`bottom` under `tall`/`page` — so an external can be
   seated on the left with the actors.
 - **Across the axis it seats the group in a row of its own**, above or below
   a `wide` drawing (beside a `tall` one), each member over what it talks to.
-  A `slide` that cairn folds into rows to fit the frame keeps the group in its
-  band.
+  Its flows leave each member from the face toward the drawing: an attachment
+  side named on that end (`OP.left -> …`) is kept only when it is that face,
+  and cairn never seats a group across on its own when its flows name another.
+  A `slide` with a `side:` on any group is never folded into rows to fit the
+  frame: folding would not keep the group on its side.
 
 #### `offset: <dx>, <dy>` — nudge an element
 

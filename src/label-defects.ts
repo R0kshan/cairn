@@ -86,10 +86,13 @@ const hostRunOf = (l: Box & { textH: number }, pts: Point[]): boolean | null => 
   let best = Number.POSITIVE_INFINITY;
   let vertical: boolean | null = null;
   for (let i = 0; i + 1 < pts.length; i++) {
+    const runVertical = Math.abs(pts[i].x - pts[i + 1].x) < 0.5;
+    // A repeated point has no axis to lend the label.
+    if (runVertical === Math.abs(pts[i].y - pts[i + 1].y) < 0.5) continue;
     const d = boxToSegmentSq(dot, pts[i], pts[i + 1]);
     if (d >= best) continue;
     best = d;
-    vertical = Math.abs(pts[i].x - pts[i + 1].x) < 0.5;
+    vertical = runVertical;
   }
   return best <= ON_LINE_SLACK * ON_LINE_SLACK ? vertical : null;
 };
@@ -120,6 +123,11 @@ const straddledBy = (
       if (runVertical === runHorizontal) continue; // zero-length or diagonal
       if (runVertical !== vertical) continue;
       if (boxToSegmentSq(l, a, b) > 0) continue;
+      // Along the run, it must reach into the label, not end on its edge.
+      const [from, to] = vertical ? [l.y, l.y + l.height] : [l.x, l.x + l.width];
+      const [runFrom, runTo] = vertical ? [a.y, b.y] : [a.x, b.x];
+      if (Math.min(to, Math.max(runFrom, runTo)) - Math.max(from, Math.min(runFrom, runTo)) <= 0)
+        continue;
       const at = vertical ? a.x : a.y;
       if (at > lo + 1 && at < hi - 1) return o.id;
     }
