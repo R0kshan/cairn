@@ -23,17 +23,30 @@
  */
 
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import type { Element } from "../src/models/ast.ts";
-import { parse } from "../src/parser.ts";
-import { validate } from "../src/validator.ts";
-import { layout } from "../src/scene-layout.ts";
-import { render } from "../src/svg-render.ts";
-import { views } from "../src/views.ts";
 import { TIER, drawingDefects, judgeChanges } from "../src/drawing-defects.ts";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+/**
+ * The checkout whose drawings are measured: its `examples/`, laid out and
+ * rendered by its own `src/`. This one by default. `--subject=<dir>` points the
+ * sweep at another checkout while the *ruler* — this file and the defect
+ * definitions it imports (`drawing-defects.ts` and what it uses) — stays this
+ * revision's: `readability-score.ts` measures an older revision that way. An
+ * older checkout need not have the ruler's modules at all; it only has to lay
+ * out and render.
+ */
+const ROOT = resolve(
+  process.argv.find((arg) => arg.startsWith("--subject="))?.slice("--subject=".length) ??
+    join(dirname(fileURLToPath(import.meta.url)), ".."),
+);
+const subject = (path: string) => import(pathToFileURL(join(ROOT, "src", path)).href);
+const { parse } = (await subject("parser.ts")) as typeof import("../src/parser.ts");
+const { validate } = (await subject("validator.ts")) as typeof import("../src/validator.ts");
+const { layout } = (await subject("scene-layout.ts")) as typeof import("../src/scene-layout.ts");
+const { render } = (await subject("svg-render.ts")) as typeof import("../src/svg-render.ts");
+const { views } = (await subject("views.ts")) as typeof import("../src/views.ts");
 const DISPOSITIONS = ["wide", "slide", "page", "tall"] as const;
 
 const MUST_BE_ZERO = [
