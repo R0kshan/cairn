@@ -8,6 +8,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { segmentsCross } from "../src/drawing-defects.ts";
+import { putBackUntilStable } from "../src/route-detour.ts";
 import { straddlerOf } from "../src/label-defects.ts";
 import { keepsShape, routeShape } from "../src/label-anchor.ts";
 import { soundestState } from "../src/svg-render.ts";
@@ -100,4 +101,12 @@ test("a blocked approach to a group member takes the way through fewest blocks",
   });
   // A clear column still wins, centre first.
   assert.deepEqual(clearApproach(to, 0, []), { x: 150, tail: [p(150, 100)] });
+});
+
+test("a reroute is rechecked after a later one is put back", () => {
+  // B is condemned outright; A only once B is back on its old route.
+  const restored = new Set<string>();
+  const worse = (item: string) => item === "B" || (item === "A" && restored.has("B"));
+  const putBack = putBackUntilStable(["A", "B"], worse, (item) => restored.add(item));
+  assert.deepEqual([...putBack].sort(), ["A", "B"]);
 });

@@ -1172,19 +1172,45 @@ export function rerouteDetours(
   // had routed around, adding crossings instead of saving them.
   // Each against elk's whole drawing: the other proposals are not what elk's
   // route was crossing.
-  const putBack = new Set<Plan>();
   const asElkRouted = (edge: SceneEdge) => ({ ...edge, pts: before.get(edge.id)?.pts ?? edge.pts });
-  for (const plan of options.crossingFree ? plans : []) {
-    const kept = before.get(plan.edge.id)!;
-    const others = scene.edges.filter((edge) => edge !== plan.edge);
-    const elkCrossings = crossingsAgainst(kept.pts, others.map(asElkRouted));
-    if (crossingsAgainst(plan.edge.pts, others) <= elkCrossings) continue;
-    plan.edge.pts = kept.pts;
-    plan.edge.labels = kept.labels;
-    plan.edge.detour = kept.detour;
-    putBack.add(plan);
-  }
+  const putBack = putBackUntilStable(
+    options.crossingFree ? plans : [],
+    (plan) => {
+      const others = scene.edges.filter((edge) => edge !== plan.edge);
+      const elkCrossings = crossingsAgainst(before.get(plan.edge.id)!.pts, others.map(asElkRouted));
+      return crossingsAgainst(plan.edge.pts, others) > elkCrossings;
+    },
+    (plan) => {
+      const kept = before.get(plan.edge.id)!;
+      plan.edge.pts = kept.pts;
+      plan.edge.labels = kept.labels;
+      plan.edge.detour = kept.detour;
+    },
+  );
 
   if (topPlans.some((plan) => !putBack.has(plan))) shiftAboveOrigin(scene);
   resizeScene(scene);
+}
+
+/**
+ * Puts back every item that `worse` condemns, until none left is: putting one
+ * back moves a route the others were judged against, so one pass can keep an
+ * item that the drawing it ships in condemns.
+ */
+export function putBackUntilStable<T>(
+  items: T[],
+  worse: (item: T) => boolean,
+  restore: (item: T) => void,
+): Set<T> {
+  const putBack = new Set<T>();
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (const item of items) {
+      if (putBack.has(item) || !worse(item)) continue;
+      restore(item);
+      putBack.add(item);
+      changed = true;
+    }
+  }
+  return putBack;
 }
