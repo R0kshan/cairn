@@ -279,7 +279,7 @@ const DROP_CLEAR = 12;
  * has to enter it. `x` is where the route leaves the lane; `tail` the rest of
  * the route after that, ending on the block.
  */
-function clearApproach(
+export function clearApproach(
   to: Rect,
   lane: number,
   obstacles: Rect[],
@@ -290,44 +290,50 @@ function clearApproach(
     outer.x + outer.width >= inner.x + inner.width - 0.5 &&
     outer.y + outer.height >= inner.y + inner.height - 0.5;
   const blocking = obstacles.filter((box) => !holds(box, to));
-  const vertical = (x: number, y1: number, y2: number) =>
-    !blocking.some(
+  /** The blocks a run passes through, clear of its sides by more than 1. */
+  const strikes = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+    const [mx, my] = Math.abs(a.x - b.x) < 0.5 ? [1, 0] : [0, 1];
+    return blocking.filter(
       (box) =>
-        box.x - 1 < x &&
-        x < box.x + box.width + 1 &&
-        box.y < Math.max(y1, y2) &&
-        Math.min(y1, y2) < box.y + box.height,
-    );
-  const horizontal = (y: number, x1: number, x2: number) =>
-    !blocking.some(
-      (box) =>
-        box.y - 1 < y &&
-        y < box.y + box.height + 1 &&
-        box.x < Math.max(x1, x2) &&
-        Math.min(x1, x2) < box.x + box.width,
-    );
+        box.x - mx < Math.max(a.x, b.x) &&
+        Math.min(a.x, b.x) < box.x + box.width + mx &&
+        box.y - my < Math.max(a.y, b.y) &&
+        Math.min(a.y, b.y) < box.y + box.height + my,
+    ).length;
+  };
   // The face toward the lane: a core block's near face, and for a flow between
   // two members of one group, the member's face toward its own channel.
   const face = lane < to.y + to.height / 2 ? to.y : to.y + to.height;
   const centre = centreX(to);
-  const columns = [centre];
-  for (let step = 8; step < to.width / 2 - DROP_CLEAR; step += 8)
-    columns.push(centre - step, centre + step);
-  for (const x of columns) if (vertical(x, lane, face)) return { x, tail: [{ x, y: face }] };
   const middle = to.y + to.height / 2;
+  const approaches = [{ x: centre, tail: [{ x: centre, y: face }] }];
+  for (let step = 8; step < to.width / 2 - DROP_CLEAR; step += 8)
+    for (const x of [centre - step, centre + step]) approaches.push({ x, tail: [{ x, y: face }] });
   for (const [x, edge] of [
     [to.x - DROP_CLEAR, to.x],
     [to.x + to.width + DROP_CLEAR, to.x + to.width],
   ])
-    if (vertical(x, lane, middle) && horizontal(middle, x, edge))
-      return {
-        x,
-        tail: [
-          { x, y: middle },
-          { x: edge, y: middle },
-        ],
-      };
-  return { x: centre, tail: [{ x: centre, y: face }] };
+    approaches.push({
+      x,
+      tail: [
+        { x, y: middle },
+        { x: edge, y: middle },
+      ],
+    });
+  // The first clear one; when every one is blocked, the one through fewest.
+  const struck = ({ x, tail }: (typeof approaches)[number]) =>
+    tail.reduce(
+      (sum, point, index) => sum + strikes(index ? tail[index - 1] : { x, y: lane }, point),
+      0,
+    );
+  let best = approaches[0];
+  let fewest = struck(best);
+  for (const approach of approaches.slice(1)) {
+    if (!fewest) break;
+    const count = struck(approach);
+    if (count < fewest) [best, fewest] = [approach, count];
+  }
+  return best;
 }
 
 /**

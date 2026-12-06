@@ -9,8 +9,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { segmentsCross } from "../src/drawing-defects.ts";
 import { straddlerOf } from "../src/label-defects.ts";
-import { routeShape } from "../src/label-anchor.ts";
-import { composeAside } from "../src/side-bands.ts";
+import { keepsShape, routeShape } from "../src/label-anchor.ts";
+import { soundestState } from "../src/svg-render.ts";
+import { clearApproach, composeAside } from "../src/side-bands.ts";
 import type { LaidOutNode } from "../src/scene-layout.ts";
 
 const p = (x: number, y: number) => ({ x, y });
@@ -40,7 +41,27 @@ test("a repeated route point lends the label no axis", () => {
 test("a pinned route keeps its shape when the drawing moves by a fraction", () => {
   const route = [p(0.1, 0.2), p(100.3, 0.2), p(100.3, 50.7)];
   const moved = route.map((point) => p(point.x + 13.37, point.y + 0.09));
-  assert.equal(routeShape(moved), routeShape(route));
+  assert.ok(keepsShape(routeShape(route), moved));
+  // At a rounding boundary: 16.005 - 3.9 and its translation round apart.
+  const edge = [p(3.9, 0), p(16.005, 0)];
+  assert.ok(
+    keepsShape(
+      routeShape(edge),
+      edge.map((point) => p(point.x + 4 - 3.9, point.y)),
+    ),
+  );
+  assert.ok(!keepsShape(routeShape(edge), [p(0, 0), p(12.2, 0)]));
+});
+
+test("the repair audit never trades a broken promise for less damage", () => {
+  const state = (promises: number, harm: number[]) => ({ keep: [], promises, harm });
+  const repaired = state(1, [0, 0, 0, 0, 0]);
+  const partial = state(0, [2, 0, 0, 0, 0]);
+  const reverted = state(1, [0, 0, 0, 0, 0]);
+  assert.equal(soundestState([repaired, partial, reverted]), partial);
+  // Equal promises: least damage, then the more-repaired state.
+  assert.equal(soundestState([state(0, [0, 1, 0, 0, 0]), state(0, [0, 0, 9, 0, 0])]).harm[2], 9);
+  assert.equal(soundestState([repaired, reverted]), repaired);
 });
 
 test("groups seated around an empty core get finite seats", () => {
@@ -66,4 +87,17 @@ test("groups seated around an empty core get finite seats", () => {
     assert.ok(Number.isFinite(child.x) && Number.isFinite(child.y), `${child.id} seat is finite`);
   }
   assert.ok(Number.isFinite(laid.width) && Number.isFinite(laid.height));
+});
+
+test("a blocked approach to a group member takes the way through fewest blocks", () => {
+  const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
+  const to = box(100, 100, 100, 40);
+  // Every column crosses two blocks, the left side two, the right side one.
+  const obstacles = [box(50, 40, 200, 20), box(90, 70, 120, 20), box(60, 70, 35, 60)];
+  assert.deepEqual(clearApproach(to, 0, obstacles), {
+    x: 212,
+    tail: [p(212, 120), p(200, 120)],
+  });
+  // A clear column still wins, centre first.
+  assert.deepEqual(clearApproach(to, 0, []), { x: 150, tail: [p(150, 100)] });
 });

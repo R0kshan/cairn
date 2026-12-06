@@ -103,7 +103,7 @@ export interface SceneLabel extends Box {
    * by every re-anchor while its flow's route is the one it was chosen on.
    * Relative to the route's first point, so moving the whole drawing keeps it.
    */
-  pinned?: { dx: number; dy: number; route: string };
+  pinned?: { dx: number; dy: number; route: { x: number; y: number }[] };
 }
 export interface SceneEdge {
   id: string;
@@ -3730,13 +3730,17 @@ function markDeclaredTerminals(
 ): void {
   const { laidOutWith, disposition } = layout;
   const aside = laidOutWith?.aside ?? crossSides(model, view, readingDirection(disposition));
-  // The end of a flow inside a group seated across the drawing is routed by
-  // `side-bands.ts` from the face toward the drawing, whatever side the author
-  // named: pinned only where that face is the side named.
+  // A flow to a group seated across the drawing is routed by `side-bands.ts`
+  // from the group's face toward the drawing into the core block's face toward
+  // the group, whatever sides the author named: pinned only where the face is
+  // the side named.
   const direction = readingDirection(disposition);
-  const kept = (id: string, side: { value: AttachSide } | undefined) => {
+  const kept = (id: string, otherId: string, side: { value: AttachSide } | undefined) => {
+    if (!side) return true;
     const across = aside.get(rootAncestorOf(model, id) ?? "");
-    return !across || !side || side.value === asideFace(across, direction);
+    if (across) return side.value === asideFace(across, direction);
+    const facing = aside.get(rootAncestorOf(model, otherId) ?? "");
+    return !facing || side.value === asideFace(facing === "before" ? "after" : "before", direction);
   };
   const hubPorts = laidOutWith?.hubPorts !== false;
   const declaredPorts = laidOutWith?.declaredPorts !== false;
@@ -3766,10 +3770,10 @@ function markDeclaredTerminals(
             {
               start:
                 (sidePin(flow.fromSide) || rolePin(flow.toRole?.value)) &&
-                kept(flow.from, flow.fromSide),
+                kept(flow.from, flow.to, flow.fromSide),
               end:
                 (sidePin(flow.toSide) || rolePin(flow.fromRole?.value)) &&
-                kept(flow.to, flow.toSide),
+                kept(flow.to, flow.from, flow.toSide),
             },
           ] as const,
       ),
@@ -4891,17 +4895,18 @@ function facingSides(
     const box = nodeOf.get(element.id);
     if (!box) continue;
     const members = new Set(subtreeIds(element));
-    // Seated across, its flows leave from the face toward the drawing: a group
-    // whose flows name another side at its end stays where that side is kept.
-    const face = asideFace(
-      (view.partitions[element.kind] ?? 0) === 0 ? "before" : "after",
-      direction,
-    );
-    const named = model.flows.some(
-      (flow) =>
-        (members.has(flow.from) && flow.fromSide && flow.fromSide.value !== face) ||
-        (members.has(flow.to) && flow.toSide && flow.toSide.value !== face),
-    );
+    // Seated across, its flows leave from the face toward the drawing and enter
+    // the core block's face toward the group: a group whose flows name another
+    // side at either end stays where that side is kept.
+    const across = (view.partitions[element.kind] ?? 0) === 0 ? "before" : "after";
+    const face = asideFace(across, direction);
+    const coreFace = asideFace(across === "before" ? "after" : "before", direction);
+    const named = model.flows.some((flow) => {
+      const [fromIn, toIn] = [members.has(flow.from), members.has(flow.to)];
+      const off = (inside: boolean, side: { value: AttachSide } | undefined) =>
+        !!side && side.value !== (inside ? face : coreFace);
+      return (fromIn || toIn) && (off(fromIn, flow.fromSide) || off(toIn, flow.toSide));
+    });
     if (named) continue;
     const reach = model.flows
       .filter((flow) => members.has(flow.from) !== members.has(flow.to))

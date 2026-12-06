@@ -427,9 +427,10 @@ external BANK "Bank" { side: bottom }
   seated on the left with the actors.
 - **Across the axis it seats the group in a row of its own**, above or below
   a `wide` drawing (beside a `tall` one), each member over what it talks to.
-  Its flows leave each member from the face toward the drawing: an attachment
-  side named on that end (`OP.left -> …`) is kept only when it is that face,
-  and cairn never seats a group across on its own when its flows name another.
+  Its flows leave each member from the face toward the drawing and enter the
+  other block from its face toward the group: an attachment side named on
+  either end (`OP.left -> STK.right`) is kept only when it is that face, and
+  cairn never seats a group across on its own when its flows name another.
   A `slide` with a `side:` on any group is never folded into rows to fit the
   frame: folding would not keep the group on its side.
 

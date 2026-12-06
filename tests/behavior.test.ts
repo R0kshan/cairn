@@ -3523,6 +3523,18 @@ test("a side and a role accumulate on one endpoint, in either order", async () =
   assert.equal(shadowed.model.flows[0].fromRole, undefined);
 });
 
+test("a flow from a group seated across is pinned at its core end only where it lands", async () => {
+  const { scene, model } = await build(
+    SIDE_SRC("top", "bottom").replace("OP -> STK :", "OP -> STK.left :"),
+  );
+  const flow = model.flows.find((candidate) => candidate.from === "OP")!;
+  assert.equal(flow.toSide?.value, "left");
+  const pinned = scene.edges.find((edge) => edge.id === flow.id)!.pinned;
+  const landed = sideOfTerminal(scene, flow.id, "STK", "finish");
+  // Never recorded as honoring a side it does not show.
+  assert.ok(!pinned?.end || landed === "left", `pinned at ${landed}`);
+});
+
 test("a derived queue side yields to an author pin, and is never pinned itself", async () => {
   const { scene, model } = await build(
     'diagram application "t"\napplication APP "App" {\n  module P1 "Producer one"\n  module C1 "Consumer one"\n}\nqueue Q "Events"\nP1 -> Q.bottom (MQ, JSON)\nQ -> C1 (MQ, JSON)\n',

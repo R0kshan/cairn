@@ -27,7 +27,7 @@ import type { Scene, SceneNode, SceneEdge, SceneLabel } from "./scene-layout.ts"
 import { compactVertical, fitCanvas } from "./compact.ts";
 import { airOutContainers } from "./scene-layout.ts";
 import { labelsSeated } from "./edge-tidy.ts";
-import { anchorFlowLabels, routeShape } from "./label-anchor.ts";
+import { anchorFlowLabels, keepsShape } from "./label-anchor.ts";
 import { straddlerOf } from "./label-defects.ts";
 import { titleBoxesOf } from "./route-detour.ts";
 import { segmentsCross } from "./edge-tidy.ts";
@@ -352,12 +352,6 @@ function auditRouteRepairs(deps: {
     return found;
   };
 
-  /** Lexicographic by tier: one fewer tier-0 defect beats any number of tier-4 ones. */
-  const lessDamaged = (a: number[], b: number[]): boolean => {
-    for (let tier = 0; tier < 5; tier++) if (a[tier] !== b[tier]) return a[tier] < b[tier];
-    return false;
-  };
-
   /**
    * The flow a breach key names — `diag:F04:1`, `leaf:F04~db`, `adrift:7` — so a
    * promise the batch broke can be charged to the repair that broke it instead
@@ -388,9 +382,14 @@ function auditRouteRepairs(deps: {
   applyKeep(repaired.map(() => false));
   const withoutRepair = stateHarm();
   const breachesWithout = breaches();
-  // A route put back onto another flow's run is a promise the revert breaks: a
-  // later pass may have moved that run (`run-spread.ts`) since the repair.
-  const revertCoincides = [...coincidences()].some((key) => !coincidentWith.has(key));
+  /**
+   * The must-be-zero promises the current state breaks: a breach the full
+   * revert does not have, or a run lying on another flow's that the repairs did
+   * not lay — a later pass (`run-spread.ts`) may have moved that run since.
+   */
+  const promisesBroken = () =>
+    [...breaches()].filter((key) => !breachesWithout.has(key)).length +
+    [...coincidences()].filter((key) => !coincidentWith.has(key)).length;
   const broken = [...breachesWith].filter((key) => !breachesWithout.has(key));
   // Two finished drawings, judged the same way; the less damaged one ships. Last
   // point where geometry and labels have both settled, so the only place either
@@ -400,14 +399,12 @@ function auditRouteRepairs(deps: {
   //
   // Ties keep the repair — the router proposes only ladder-positive moves, so an
   // equally-damaged repair is one whose gain this audit cannot see after
-  // settling. An invariant the repair breaks and the revert does not is never
-  // payable; everything below that is a trade.
-  if (!broken.length) {
-    if (revertCoincides || !lessDamaged(withoutRepair, withRepair))
-      applyKeep(repaired.map(() => true));
-    for (const edge of repaired) edge.repairedFrom = undefined;
-    return;
-  }
+  // settling. A broken promise is never payable by damage: fewest broken wins
+  // first, and every promise counts the same.
+  const states: AuditState[] = [
+    { keep: repaired.map(() => true), promises: broken.length, harm: withRepair },
+    { keep: repaired.map(() => false), promises: promisesBroken(), harm: withoutRepair },
+  ];
 
   // The veto is owed by the repair that broke the promise, not by the batch it
   // arrived in. `repaired` is every route this render moved, so an all-or-
@@ -415,25 +412,47 @@ function auditRouteRepairs(deps: {
   // (page and tall) one broken key discarded five repairs and put four runs back
   // across container names — a tier-0 §4e strike bought with nothing.
   //
-  // So revert only the flows the broken keys name, and judge what survives
-  // exactly as the whole-drawing comparison above judges: it ships only if it
-  // breaks no promise of its own and is no more damaged than the full revert.
-  // Keys naming a flow this pass never moved leave nothing to charge, and the
-  // full revert already applied stands.
+  // So also try reverting only the flows the broken keys name, judged the same
+  // way. Keys naming a flow this pass never moved leave nothing to charge.
   const blamed = new Set(broken.map(flowOfBreach).filter((id): id is string => id !== null));
   const keep = repaired.map((edge) => !blamed.has(edge.id));
+  let applied = states[1];
   if (keep.some(Boolean) && keep.some((kept) => !kept)) {
     applyKeep(keep);
-    const partly = stateHarm();
-    const stillBroken = [...breaches()].some((key) => !breachesWithout.has(key));
-    if (stillBroken || lessDamaged(withoutRepair, partly)) applyKeep(repaired.map(() => false));
+    applied = { keep, promises: promisesBroken(), harm: stateHarm() };
+    states.splice(1, 0, applied);
   }
-  // Whatever recovery chose, it may not lay a route back on another flow's run:
-  // when every option breaks a promise, the repairs the router chose stand.
-  if ([...coincidences()].some((key) => !coincidentWith.has(key)))
-    applyKeep(repaired.map(() => true));
+  const chosen = soundestState(states);
+  if (chosen !== applied) applyKeep(chosen.keep);
   for (const edge of repaired) edge.repairedFrom = undefined;
 }
+
+/** Lexicographic by tier: one fewer tier-0 defect beats any number of tier-4 ones. */
+const lessDamaged = (a: number[], b: number[]): boolean => {
+  for (let tier = 0; tier < 5; tier++) if (a[tier] !== b[tier]) return a[tier] < b[tier];
+  return false;
+};
+
+/** One keep/revert combination the repair audit measured. */
+export interface AuditState {
+  keep: boolean[];
+  /** Must-be-zero promises it breaks. */
+  promises: number;
+  /** Defects per tier. */
+  harm: number[];
+}
+
+/**
+ * The state to ship: fewest broken promises, then least damage; ties go to the
+ * earlier state, so list them most-repaired first.
+ */
+export const soundestState = (states: AuditState[]): AuditState =>
+  states.reduce((best, state) =>
+    state.promises < best.promises ||
+    (state.promises === best.promises && lessDamaged(state.harm, best.harm))
+      ? state
+      : best,
+  );
 
 /** A seat the settler may try, as the label's top-left corner. */
 interface Seat {
@@ -1089,7 +1108,7 @@ function createLabelSettler(deps: {
     pinnedHere: (label) => {
       const edge = ownRun.get(label);
       if (!label.pinned || !edge || edge.pts.length < 2) return false;
-      if (label.pinned.route !== routeShape(edge.pts)) return false;
+      if (!keepsShape(label.pinned.route, edge.pts)) return false;
       return (
         Math.abs(label.x - edge.pts[0].x - label.pinned.dx) < 0.5 &&
         Math.abs(label.y - edge.pts[0].y - label.pinned.dy) < 0.5

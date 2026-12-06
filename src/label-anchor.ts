@@ -483,12 +483,28 @@ function besideRunSeats(
  * A route's shape, wherever the drawing has moved it: each point relative to
  * the first. What a pinned seat (`SceneLabel.pinned`) is checked against.
  */
-export function routeShape(pts: { x: number; y: number }[]): string {
+export function routeShape(pts: { x: number; y: number }[]): { x: number; y: number }[] {
   const [first] = pts;
-  // Rounded: moving the whole drawing by a fraction can change the last bit of
-  // a difference, and a pin must survive a pure translation.
-  const at = (value: number) => Math.round(value * 100) / 100;
-  return pts.map((point) => `${at(point.x - first.x)},${at(point.y - first.y)}`).join(" ");
+  return pts.map((point) => ({ x: point.x - first.x, y: point.y - first.y }));
+}
+
+/**
+ * Whether `pts` still has the pinned `shape`. Within a hundredth, not exact: a
+ * pin must survive a pure translation, and moving the whole drawing by a
+ * fraction can change the last bit of a difference.
+ */
+export function keepsShape(
+  shape: { x: number; y: number }[],
+  pts: { x: number; y: number }[],
+): boolean {
+  const now = routeShape(pts);
+  return (
+    shape.length === now.length &&
+    shape.every(
+      (point, index) =>
+        Math.abs(point.x - now[index].x) < 0.01 && Math.abs(point.y - now[index].y) < 0.01,
+    )
+  );
 }
 
 /** Finds where `label` should sit on `edge`, and mutates it there. Returns
@@ -502,7 +518,7 @@ function seatLabelOnRoute(
   const { leaves, overlaps, coversNode, straddledSeat } = ctx;
   if (!label.width || !label.height) return null;
   // A seat the gate chose stays while the route it was chosen on does.
-  if (label.pinned && label.pinned.route === routeShape(edge.pts)) {
+  if (label.pinned && keepsShape(label.pinned.route, edge.pts)) {
     label.x = edge.pts[0].x + label.pinned.dx;
     label.y = edge.pts[0].y + label.pinned.dy;
     const at = { x: label.x, y: label.y };
@@ -632,7 +648,7 @@ function preferClearBorders(ctx: LabelSeatContext, seated: SeatedLabel[]): void 
   for (const entry of seated) {
     const { label, edge } = entry;
     // A seat the gate pinned on this route stays (`SceneLabel.pinned`).
-    if (label.pinned?.route === routeShape(edge.pts)) continue;
+    if (label.pinned && keepsShape(label.pinned.route, edge.pts)) continue;
     const host = hostSegment(label, edge);
     if (host < 0) continue;
     const from = { x: label.x, y: label.y };

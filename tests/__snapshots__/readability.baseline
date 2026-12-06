@@ -121,8 +121,8 @@ application-logistique-fr/slide	jog<=20	2
 application-logistique-fr/slide	jog<=6	1
 application-logistique-fr/slide	longDetour	2
 application-logistique-fr/slide	turnHeavy	6
-application-logistique-fr/tall	crossings	15
-application-logistique-fr/tall	turnHeavy	6
+application-logistique-fr/tall	crossings	18
+application-logistique-fr/tall	turnHeavy	5
 application-logistique-fr/wide	crossings	18
 application-logistique-fr/wide	jog<=20	2
 application-logistique-fr/wide	jog<=6	1
@@ -818,12 +818,10 @@ logical-security/slide	crossings	13
 logical-security/slide	jog<=20	1
 logical-security/slide	titleStruck	1
 logical-security/slide	turnHeavy	5
-logical-security/tall	attachAway	1
-logical-security/tall	crossings	29
+logical-security/tall	crossings	25
 logical-security/tall	fanTangle	1
 logical-security/tall	labelOffLine	1
 logical-security/tall	labelStraddled	2
-logical-security/tall	longDetour	1
 logical-security/tall	turnHeavy	3
 logical-security/wide	attachTight	1
 logical-security/wide	crossings	9
