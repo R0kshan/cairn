@@ -428,6 +428,10 @@ function auditRouteRepairs(deps: {
     const stillBroken = [...breaches()].some((key) => !breachesWithout.has(key));
     if (stillBroken || lessDamaged(withoutRepair, partly)) applyKeep(repaired.map(() => false));
   }
+  // Whatever recovery chose, it may not lay a route back on another flow's run:
+  // when every option breaks a promise, the repairs the router chose stand.
+  if ([...coincidences()].some((key) => !coincidentWith.has(key)))
+    applyKeep(repaired.map(() => true));
   for (const edge of repaired) edge.repairedFrom = undefined;
 }
 

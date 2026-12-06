@@ -1169,12 +1169,16 @@ export function rerouteDetours(
   // at tier 3; a crossing is tier 2. So a reroute that crosses more flows than
   // elk's route did is put back. Asked for on the oriented layouts, whose
   // backward flows already run forward: there the channels crossed what elk
-  // had routed around — 141 crossings across the benchmark's 45 views.
+  // had routed around, adding crossings instead of saving them.
+  // Each against elk's whole drawing: the other proposals are not what elk's
+  // route was crossing.
   const putBack = new Set<Plan>();
+  const asElkRouted = (edge: SceneEdge) => ({ ...edge, pts: before.get(edge.id)?.pts ?? edge.pts });
   for (const plan of options.crossingFree ? plans : []) {
     const kept = before.get(plan.edge.id)!;
     const others = scene.edges.filter((edge) => edge !== plan.edge);
-    if (crossingsAgainst(plan.edge.pts, others) <= crossingsAgainst(kept.pts, others)) continue;
+    const elkCrossings = crossingsAgainst(kept.pts, others.map(asElkRouted));
+    if (crossingsAgainst(plan.edge.pts, others) <= elkCrossings) continue;
     plan.edge.pts = kept.pts;
     plan.edge.labels = kept.labels;
     plan.edge.detour = kept.detour;
