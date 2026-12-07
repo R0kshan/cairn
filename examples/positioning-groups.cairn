@@ -1,0 +1,39 @@
+diagram application "Order platform — group sides"
+
+# `side:` seats an actor group or an external on one side of the drawing.
+# Operations sit above the modules they run, each actor over what it uses; the
+# payment provider sits below. Customers name no side and keep cairn's default.
+# See documentation/DSL_SPEC.md § side:
+
+actor-group CUSTOMERS "Customers" {
+  actor BUYER "Buyer"
+}
+
+actor-group OPS "Operations" {
+  side: top
+  actor MANAGER "Catalog manager"
+  actor SUPPORT "Support agent"
+}
+
+system SHOP "Order platform" {
+  application STORE "Web store" {
+    module SEARCH "Search"
+    module CATALOG "Catalog"
+  }
+  application ORDERS "Order management" {
+    module CHECKOUT "Checkout"
+    module TRACKING "Tracking"
+  }
+  datastore STOCK_DB "Stock"
+}
+
+external PSP "Payment\nprovider" { side: bottom }
+
+BUYER -> SEARCH (API_REST, JSON)
+SEARCH -> CATALOG (API_REST, JSON)
+CATALOG -> CHECKOUT (API_REST, JSON)
+CHECKOUT -> PSP (API_REST, JSON)
+CHECKOUT -> TRACKING (MQ, JSON)
+CHECKOUT -> STOCK_DB (JDBC)
+MANAGER -> CATALOG (API_REST, JSON)
+SUPPORT -> TRACKING (API_REST, JSON)
