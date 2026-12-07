@@ -299,7 +299,7 @@ export function clearApproach(
         Math.min(a.x, b.x) < box.x + box.width + mx &&
         box.y - my < Math.max(a.y, b.y) &&
         Math.min(a.y, b.y) < box.y + box.height + my,
-    ).length;
+    );
   };
   // The face toward the lane: a core block's near face, and for a flow between
   // two members of one group, the member's face toward its own channel.
@@ -321,11 +321,11 @@ export function clearApproach(
       ],
     });
   // The first clear one; when every one is blocked, the one through fewest.
+  // Distinct blocks over the whole approach: one struck by both runs counts once.
   const struck = ({ x, tail }: (typeof approaches)[number]) =>
-    tail.reduce(
-      (sum, point, index) => sum + strikes(index ? tail[index - 1] : { x, y: lane }, point),
-      0,
-    );
+    new Set(
+      tail.flatMap((point, index) => strikes(index ? tail[index - 1] : { x, y: lane }, point)),
+    ).size;
   let best = approaches[0];
   let fewest = struck(best);
   for (const approach of approaches.slice(1)) {

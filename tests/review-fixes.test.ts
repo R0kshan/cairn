@@ -99,6 +99,14 @@ test("a blocked approach to a group member takes the way through fewest blocks",
     x: 212,
     tail: [p(212, 120), p(200, 120)],
   });
+  // A block struck by both runs of a side approach counts once.
+  const twice = [
+    box(96, 40, 114, 10),
+    box(96, 70, 114, 10),
+    box(70, 90, 25, 40),
+    box(211, 90, 14, 40),
+  ];
+  assert.notEqual(clearApproach(to, 0, twice).x, 150);
   // A clear column still wins, centre first.
   assert.deepEqual(clearApproach(to, 0, []), { x: 150, tail: [p(150, 100)] });
 });

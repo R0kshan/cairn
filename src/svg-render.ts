@@ -346,7 +346,8 @@ function auditRouteRepairs(deps: {
             const shared =
               Math.min(Math.max(lo, hi), Math.max(from, to)) -
               Math.max(Math.min(lo, hi), Math.min(from, to));
-            if (gap < 3 && shared > 8) found.add(`${edge.id}~${other.id}`);
+            // One key per pair, however many of the two were repaired.
+            if (gap < 3 && shared > 8) found.add([edge.id, other.id].sort().join("~"));
           }
       }
     return found;
