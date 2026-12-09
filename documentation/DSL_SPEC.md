@@ -417,7 +417,7 @@ actor-group OPS "Operators" {
 external BANK "Bank" { side: bottom }
 ```
 
-Rendered in [`examples/positioning-groups.cairn`](../examples/positioning-groups.cairn).
+Rendered in [`examples/positioning-groups.cairn`](https://github.com/R0kshan/cairn/blob/main/examples/positioning-groups.cairn).
 
 - **Without it, cairn chooses** the way an architect would: actor groups on
   the left (or the top), externals on the right (or the bottom). Under `wide`
