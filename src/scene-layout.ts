@@ -44,7 +44,13 @@ import { makeRoomForLabels } from "./label-room.ts";
 import { reseatLabels } from "./label-reseat.ts";
 import { spreadNearParallels } from "./run-spread.ts";
 import { type DrawingDefect, drawingDefects, judgeChanges } from "./drawing-defects.ts";
-import { type AsideFlow, type CrossSide, composeAside, transposeLaidOut } from "./side-bands.ts";
+import {
+  type AsideFlow,
+  type CrossSide,
+  composeAside,
+  fitTitle,
+  transposeLaidOut,
+} from "./side-bands.ts";
 import { subtreeIds, indexElementsById } from "./element-tree.ts";
 
 /**
@@ -4305,7 +4311,9 @@ function sideComposer(elk: ELK, ctx: GraphContext) {
       const across = direction === "RIGHT" ? "DOWN" : "RIGHT";
       groupLayouts.set(
         key,
-        elk.layout(buildElkGraph(alone, across)) as unknown as Promise<LaidOutNode>,
+        (elk.layout(buildElkGraph(alone, across)) as unknown as Promise<LaidOutNode>).then(
+          (root) => ({ ...root, children: root.children?.map(fitTitle) }),
+        ),
       );
     }
     return groupLayouts.get(key)!;

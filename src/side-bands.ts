@@ -63,6 +63,24 @@ function absoluteBoxes(root: LaidOutNode, dx = 0, dy = 0, out = new Map<string, 
   return out;
 }
 
+/**
+ * The group widened to hold its title, members kept centred. Elk sizes a group
+ * laid out on its own to its members alone, so a long title over one narrow
+ * member ran out of the box — and off the canvas, for a group on the far side.
+ */
+export function fitTitle(group: LaidOutNode & { labels?: { width: number }[] }): LaidOutNode {
+  const members = group.children ?? [];
+  const title = group.labels?.[0]?.width ?? 0;
+  const pad = members.length ? Math.min(...members.map((member) => member.x)) : 0;
+  const shortBy = title + 2 * pad - group.width;
+  if (shortBy <= 0) return group;
+  return {
+    ...group,
+    width: group.width + shortBy,
+    children: members.map((member) => ({ ...member, x: member.x + shortBy / 2 })),
+  };
+}
+
 /** The same tree mirrored across the diagonal: `tall` is `wide` turned a quarter. */
 export function transposeLaidOut(node: LaidOutNode): LaidOutNode {
   const flip = (point: { x: number; y: number }) => ({ x: point.y, y: point.x });

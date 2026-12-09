@@ -12,7 +12,7 @@ import { putBackUntilStable } from "../src/route-detour.ts";
 import { straddlerOf } from "../src/label-defects.ts";
 import { keepsShape, routeShape } from "../src/label-anchor.ts";
 import { soundestState } from "../src/svg-render.ts";
-import { clearApproach, composeAside } from "../src/side-bands.ts";
+import { clearApproach, composeAside, fitTitle } from "../src/side-bands.ts";
 import type { LaidOutNode } from "../src/scene-layout.ts";
 
 const p = (x: number, y: number) => ({ x, y });
@@ -117,4 +117,23 @@ test("a reroute is rechecked after a later one is put back", () => {
   const worse = (item: string) => item === "B" || (item === "A" && restored.has("B"));
   const putBack = putBackUntilStable(["A", "B"], worse, (item) => restored.add(item));
   assert.deepEqual([...putBack].sort(), ["A", "B"]);
+});
+
+test("a group laid out on its own is wide enough for its title", () => {
+  const member = { id: "M", x: 9, y: 30, width: 64, height: 54 };
+  const group = {
+    id: "G",
+    x: 0,
+    y: 0,
+    width: 82,
+    height: 93,
+    children: [member],
+    labels: [{ width: 130 }],
+  };
+  const fitted = fitTitle(group);
+  assert.equal(fitted.width, 148);
+  // The member stays centred.
+  assert.equal(fitted.children![0].x, 9 + 33);
+  const short = { ...group, labels: [{ width: 40 }] };
+  assert.equal(fitTitle(short), short);
 });
