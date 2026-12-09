@@ -71,7 +71,7 @@ placement/queue-roles.cairn  dim:574x182 n:6 e:4 ov:0  geom:c8b39804c97e color:9
 placement/queue-sides.cairn  dim:601x182 n:6 e:4 ov:0  geom:36650cfc58dd color:fe599ff7de6b text:46221daea51e
 placement/reading-order.cairn  dim:516x223 n:6 e:4 ov:0  geom:7598928c88cf color:60851c0ca209 text:3d0eff13230c
 placement/sides.cairn  dim:1282x241 n:14 e:6 ov:0  geom:274b0d0f7a7e color:4d06ef3531ab text:fa3340e6308b
-positioning-groups.cairn  dim:1297x339 n:14 e:8 ov:0  geom:4a712f10c9da color:5a8dd2775544 text:2b848fbe3211
+positioning-groups.cairn  dim:1501x446 n:18 e:10 ov:0  geom:df982b632816 color:26968f0c4145 text:e03a16fe1da8
 positioning-sides.cairn  dim:1424x323 n:12 e:10 ov:0  geom:56f10f489c54 color:a2ca1ff5d080 text:4f25bcb657ce
 positioning.cairn  dim:1102x282 n:12 e:7 ov:0  geom:50dc66614573 color:c3d97904bacc text:6643f6b3a9ab
 small.cairn  dim:1181x280 n:12 e:6 ov:0  geom:53105e8c58ea color:b048c640e696 text:f052cb74382b

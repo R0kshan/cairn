@@ -893,10 +893,10 @@ placement/sides/slide	titleStruck	1
 placement/sides/tall	longDetour	1
 placement/sides/tall	turnHeavy	2
 placement/sides/wide	turnHeavy	1
-positioning-groups/page	crossings	1
-positioning-groups/slide	(clean)	0
-positioning-groups/tall	crossings	1
-positioning-groups/wide	(clean)	0
+positioning-groups/page	longDetour	1
+positioning-groups/slide	crossings	1
+positioning-groups/tall	longDetour	1
+positioning-groups/wide	crossings	1
 positioning-sides/page	crossings	3
 positioning-sides/page	turnHeavy	3
 positioning-sides/slide	crossings	4
