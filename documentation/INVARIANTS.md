@@ -115,8 +115,10 @@ built to trade — spending a turn to remove a crossing is the point of the ladd
 in §4 — so a gate that failed any drawing getting worse on any metric would fail
 every *correct* trade, and could only be passed by stopping the router doing its
 job. The baseline therefore applies the same five tiers: a drawing may get worse
-at tier N only if it improved at a tier that matters more, and the sweep reports
-those separately as accepted trades. Tier 0 has nothing above it, so nothing
+at tier N only if it improved at a tier that matters more, or if tier N itself
+fell in total — ten fewer crossings pay for one more near-parallel pair, both
+tier 2 — and the sweep reports those separately as accepted trades. Tier 0 has
+nothing above it and trades nothing within itself, so nothing
 ever buys a tier 0 regression — metrics in MUST_BE_ZERO are checked unconditionally,
 while tier-0 ratchets (throughContainer, titleStruck, labelPierced) are gated by their ceilings.
 [`internals/ROUTING.md`](internals/ROUTING.md) explains the

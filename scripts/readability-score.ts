@@ -25,7 +25,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { copyFileSync, rmSync } from "node:fs";
+import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -41,13 +41,28 @@ const args = process.argv.slice(2);
 const asJson = args.includes("--json");
 const base = args.find((arg) => arg.startsWith("--base="))?.slice("--base=".length) ?? "main";
 
-/** Measure one checkout. `--score-json` gates nothing, so a revision whose
- *  baseline file disagrees with its code still reports. */
-function measure(cwd: string): Score {
+/**
+ * Measure one checkout's drawings with this revision's sweep (`--subject`).
+ * `--score-json` gates nothing, so a revision whose baseline file disagrees
+ * with its code still reports. The sweep's errors go straight to stderr: a
+ * measurement that fails must say why, not only that it did.
+ */
+function measure(subject: string): Score {
   const raw = execFileSync(
     process.execPath,
-    ["--experimental-strip-types", join(cwd, "scripts", "sweep.ts"), "--jobs=auto", "--score-json"],
-    { cwd, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] },
+    [
+      "--experimental-strip-types",
+      join(ROOT, "scripts", "sweep.ts"),
+      "--jobs=auto",
+      "--score-json",
+      `--subject=${subject}`,
+    ],
+    {
+      cwd: ROOT,
+      encoding: "utf8",
+      maxBuffer: 256 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "inherit"],
+    },
   );
   return JSON.parse(raw) as Score;
 }
@@ -77,12 +92,11 @@ try {
     cwd: ROOT,
     stdio: "ignore",
   });
-  // One ruler, two subjects. `sweep.ts` carries every predicate itself and
-  // imports only `src/`, so dropping this revision's copy into the base checkout
-  // measures the base's *drawings* with this revision's *definitions*. Letting
-  // each side run its own sweep would compare two measurements taken with
-  // different instruments — and the base's would not know `--score-json` anyway.
-  copyFileSync(join(ROOT, "scripts", "sweep.ts"), join(worktree, "scripts", "sweep.ts"));
+  // One ruler, two subjects: this revision's sweep and defect definitions,
+  // run on the base checkout's drawings (`--subject`). Letting each side run
+  // its own sweep would compare two measurements taken with different
+  // instruments. Copying this sweep into the base checkout did not work either:
+  // it imports definitions from `src/` that an older revision may not have.
   baseScore = measure(worktree);
 } finally {
   rmSync(worktree, { recursive: true, force: true });
@@ -95,13 +109,20 @@ const afterRates = rates(headScore);
 const verdict = verdictOf(beforeRates, afterRates);
 
 /**
+ * The exit code of a WORSE verdict. Not 1: an uncaught error exits 1, and CI
+ * must tell a score that could not be computed — a failure — from one that
+ * came out worse, which a human weighs.
+ */
+const WORSE = 2;
+
+/**
  * `process.exitCode`, never `process.exit()`: stdout is asynchronous when it is a
  * pipe — which is what CI and `--json` are — and exiting outright drops whatever
  * has not reached the OS. Setting the code lets Node leave of its own accord once
  * the writes have drained. The `--json` payload carries both revisions'
  * per-drawing rows, so it is the one most likely to be cut.
  */
-const failed = () => (verdict && !verdict.better ? 1 : 0);
+const failed = () => (verdict && !verdict.better ? WORSE : 0);
 
 if (asJson) {
   console.log(
@@ -109,49 +130,49 @@ if (asJson) {
   );
   process.exitCode = failed();
 } else {
-
   const pad = (text: string, width: number) => text.padEnd(width);
   const sign = (delta: number) => (delta > 0 ? `+${delta.toFixed(3)}` : delta.toFixed(3));
 
   console.log(`readability: working tree vs ${base}`);
   console.log(
-  `  flows ${baseScore.totalFlows} -> ${headScore.totalFlows}   (rates are per 1000 flows)\n`,
+    `  flows ${baseScore.totalFlows} -> ${headScore.totalFlows}   (rates are per 1000 flows)\n`,
   );
   console.log(`  ${pad("tier", 6)}${pad(base, 12)}${pad("this", 12)}delta`);
   for (let tier = 0; tier < beforeRates.length; tier++) {
-  const delta = afterRates[tier] - beforeRates[tier];
-  const mark = Math.abs(delta) < 1e-9 ? " " : delta < 0 ? "↓" : "↑";
-  console.log(
-    `  ${pad(String(tier), 6)}${pad(beforeRates[tier].toFixed(3), 12)}${pad(
-      afterRates[tier].toFixed(3),
-      12,
-    )}${sign(delta)} ${mark}`,
-  );
+    const delta = afterRates[tier] - beforeRates[tier];
+    const mark = Math.abs(delta) < 1e-9 ? " " : delta < 0 ? "↓" : "↑";
+    console.log(
+      `  ${pad(String(tier), 6)}${pad(beforeRates[tier].toFixed(3), 12)}${pad(
+        afterRates[tier].toFixed(3),
+        12,
+      )}${sign(delta)} ${mark}`,
+    );
   }
 
   const kinds = [...new Set([...Object.keys(baseScore.totals), ...Object.keys(headScore.totals)])];
   const moved = kinds
-  .map((kind) => {
-    const was = ((baseScore.totals[kind] ?? 0) / baseScore.totalFlows) * 1000;
-    const now = ((headScore.totals[kind] ?? 0) / headScore.totalFlows) * 1000;
-    return { kind, was, now, delta: now - was };
-  })
-  .filter((row) => Math.abs(row.delta) > 1e-9)
-  .sort((a, b) => a.delta - b.delta);
+    .map((kind) => {
+      const was = ((baseScore.totals[kind] ?? 0) / baseScore.totalFlows) * 1000;
+      const now = ((headScore.totals[kind] ?? 0) / headScore.totalFlows) * 1000;
+      return { kind, was, now, delta: now - was };
+    })
+    .filter((row) => Math.abs(row.delta) > 1e-9)
+    .sort((a, b) => a.delta - b.delta);
 
   if (moved.length) {
-  console.log(`\n  per metric (rate per 1000 flows)`);
-  for (const row of moved)
-    console.log(
-      `  ${pad(row.kind, 18)}${pad(row.was.toFixed(3), 12)}${pad(row.now.toFixed(3), 12)}${sign(
-        row.delta,
-      )}`,
-    );
+    console.log(`\n  per metric (rate per 1000 flows)`);
+    for (const row of moved)
+      console.log(
+        `  ${pad(row.kind, 18)}${pad(row.was.toFixed(3), 12)}${pad(row.now.toFixed(3), 12)}${sign(
+          row.delta,
+        )}`,
+      );
   }
 
   console.log();
   if (!verdict) console.log("  = no change on any tier");
-  else if (verdict.better) console.log(`  BETTER — first difference at tier ${verdict.tier}, lower`);
+  else if (verdict.better)
+    console.log(`  BETTER — first difference at tier ${verdict.tier}, lower`);
   else console.log(`  WORSE — first difference at tier ${verdict.tier}, higher`);
 
   process.exitCode = failed();

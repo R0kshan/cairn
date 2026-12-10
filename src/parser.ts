@@ -357,6 +357,34 @@ function tryOrderEntry(p: Parser, parent: Element | null): boolean {
   return true;
 }
 
+/** `side: <left|top|right|bottom>` inside an element body. Backtracks when
+ *  `side` is not followed by a colon, so `side` stays usable as an id. Layout
+ *  like `order:`, not cosmetics — hence a statement of its own. */
+function trySideEntry(p: Parser, parent: Element | null): boolean {
+  const { matchToken, advance, reportCoded, save, restore, syncToNextLine } = p;
+  if (!parent || !matchToken("id", "side")) return false;
+  const mark = save();
+  const keyToken = advance();
+  if (!matchToken("colon")) {
+    restore(mark);
+    return false;
+  }
+  advance();
+  const valueToken = matchToken("id") ? advance() : null;
+  if (!valueToken || !(ATTACH_SIDES as string[]).includes(valueToken.text)) {
+    reportCoded(
+      "E0111",
+      "`side` expects `left`, `top`, `right` or `bottom`",
+      (valueToken ?? keyToken).span,
+      "e.g. `side: top` — the side of the drawing this element sits on",
+    );
+    syncToNextLine();
+    return true;
+  }
+  parent.side = { value: valueToken.text as AttachSide, span: valueToken.span };
+  return true;
+}
+
 /**
  * A `dx, dy` pair of whole numbers. The lexer has no sign: `-` is an id
  * character, so `-20` arrives as an `id` token whose text happens to be a
@@ -725,7 +753,7 @@ export function parse(src: string): { model: Model; diags: Diagnostic[] } {
       return;
     }
     if (tryStyleBlock(parent)) return;
-    if (tryOrderEntry(parser, parent)) return;
+    if (tryOrderEntry(parser, parent) || trySideEntry(parser, parent)) return;
     if (tryOffsetEntry(parser, parent) || trySizeEntry(parser, parent)) return;
     if (tryLogoEntry(parser, parent)) return;
     if (!parent && tryLegendBlock(parser)) return;

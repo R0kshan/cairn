@@ -27,7 +27,8 @@ import type { Scene, SceneNode, SceneEdge, SceneLabel } from "./scene-layout.ts"
 import { compactVertical, fitCanvas } from "./compact.ts";
 import { airOutContainers } from "./scene-layout.ts";
 import { labelsSeated } from "./edge-tidy.ts";
-import { anchorFlowLabels } from "./label-anchor.ts";
+import { anchorFlowLabels, keepsShape } from "./label-anchor.ts";
+import { straddlerOf } from "./label-defects.ts";
 import { titleBoxesOf } from "./route-detour.ts";
 import { segmentsCross } from "./edge-tidy.ts";
 import { inspect } from "./readability.ts";
@@ -171,6 +172,37 @@ function auditRouteRepairs(deps: {
   resettle: () => void;
 }): void {
   const { scene, labels, titles, offOwnRun, pierced, stolen, labelsSeated, resettle } = deps;
+  // A recorded route whose ends no longer sit on their boxes is not one to go
+  // back to: a pass after the repair moved the boxes (compaction does), and the
+  // record did not move with them. Reverted, it starts inside a box and runs out
+  // through its side — and the profile, which skips a flow whose ends are
+  // unseated, scores that as free. `logical-archi`'s oriented layout put
+  // `COM_CTR -> OBS` straight through `COM_CTR` that way.
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const seatOf = (point: { x: number; y: number }) =>
+    leaves.find((node) => {
+      const inX = point.x >= node.x - 1 && point.x <= node.x + node.width + 1;
+      const inY = point.y >= node.y - 1 && point.y <= node.y + node.height + 1;
+      const onSide =
+        Math.abs(point.x - node.x) <= 1 ||
+        Math.abs(point.x - node.x - node.width) <= 1 ||
+        Math.abs(point.y - node.y) <= 1 ||
+        Math.abs(point.y - node.y - node.height) <= 1;
+      return inX && inY && onSide;
+    });
+  for (const edge of scene.edges) {
+    const before = edge.repairedFrom;
+    if (!before || edge.pts.length < 2) continue;
+    const sameSeat = (was: { x: number; y: number }, now: { x: number; y: number }) => {
+      const seat = seatOf(now);
+      return !seat || seat === seatOf(was);
+    };
+    if (
+      !sameSeat(before[0], edge.pts[0]) ||
+      !sameSeat(before[before.length - 1], edge.pts[edge.pts.length - 1])
+    )
+      edge.repairedFrom = undefined;
+  }
   const repaired = scene.edges.filter((edge) => edge.repairedFrom);
   if (!repaired.length) return;
 
@@ -290,10 +322,35 @@ function auditRouteRepairs(deps: {
     return found;
   };
 
-  /** Lexicographic by tier: one fewer tier-0 defect beats any number of tier-4 ones. */
-  const lessDamaged = (a: number[], b: number[]): boolean => {
-    for (let tier = 0; tier < 5; tier++) if (a[tier] !== b[tier]) return a[tier] < b[tier];
-    return false;
+  /**
+   * Runs of a moved flow lying on another flow's run — under 3px apart over
+   * more than 8, the gate's `coincident`, a must-be-zero. `breaches` cannot
+   * see them (`soloOnly`); only the moved flows can have gained one, so only
+   * they are counted.
+   */
+  const coincidences = (): Set<string> => {
+    const found = new Set<string>();
+    for (const edge of repaired)
+      for (const other of scene.edges) {
+        if (other === edge) continue;
+        for (let i = 0; i + 1 < edge.pts.length; i++)
+          for (let j = 0; j + 1 < other.pts.length; j++) {
+            const [a, b, c, d] = [edge.pts[i], edge.pts[i + 1], other.pts[j], other.pts[j + 1]];
+            const vertical = Math.abs(a.x - b.x) < 0.5;
+            if (vertical === Math.abs(a.y - b.y) < 0.5) continue;
+            if (vertical !== Math.abs(c.x - d.x) < 0.5 || Math.abs(c.y - d.y) < 0.5 === vertical)
+              continue;
+            const gap = vertical ? Math.abs(a.x - c.x) : Math.abs(a.y - c.y);
+            const [lo, hi] = vertical ? [a.y, b.y] : [a.x, b.x];
+            const [from, to] = vertical ? [c.y, d.y] : [c.x, d.x];
+            const shared =
+              Math.min(Math.max(lo, hi), Math.max(from, to)) -
+              Math.max(Math.min(lo, hi), Math.min(from, to));
+            // One key per pair, however many of the two were repaired.
+            if (gap < 3 && shared > 8) found.add([edge.id, other.id].sort().join("~"));
+          }
+      }
+    return found;
   };
 
   /**
@@ -312,6 +369,7 @@ function auditRouteRepairs(deps: {
 
   const withRepair = stateHarm();
   const breachesWith = breaches();
+  const coincidentWith = coincidences();
   const repairedRoutes = repaired.map((edge) => edge.pts);
   const replacedRoutes = repaired.map((edge) => edge.repairedFrom!);
   /** Put the drawing into one keep/revert combination and settle it for real. */
@@ -325,6 +383,14 @@ function auditRouteRepairs(deps: {
   applyKeep(repaired.map(() => false));
   const withoutRepair = stateHarm();
   const breachesWithout = breaches();
+  /**
+   * The must-be-zero promises the current state breaks: a breach the full
+   * revert does not have, or a run lying on another flow's that the repairs did
+   * not lay — a later pass (`run-spread.ts`) may have moved that run since.
+   */
+  const promisesBroken = () =>
+    [...breaches()].filter((key) => !breachesWithout.has(key)).length +
+    [...coincidences()].filter((key) => !coincidentWith.has(key)).length;
   const broken = [...breachesWith].filter((key) => !breachesWithout.has(key));
   // Two finished drawings, judged the same way; the less damaged one ships. Last
   // point where geometry and labels have both settled, so the only place either
@@ -334,13 +400,12 @@ function auditRouteRepairs(deps: {
   //
   // Ties keep the repair — the router proposes only ladder-positive moves, so an
   // equally-damaged repair is one whose gain this audit cannot see after
-  // settling. An invariant the repair breaks and the revert does not is never
-  // payable; everything below that is a trade.
-  if (!broken.length) {
-    if (!lessDamaged(withoutRepair, withRepair)) applyKeep(repaired.map(() => true));
-    for (const edge of repaired) edge.repairedFrom = undefined;
-    return;
-  }
+  // settling. A broken promise is never payable by damage: fewest broken wins
+  // first, and every promise counts the same.
+  const states: AuditState[] = [
+    { keep: repaired.map(() => true), promises: broken.length, harm: withRepair },
+    { keep: repaired.map(() => false), promises: promisesBroken(), harm: withoutRepair },
+  ];
 
   // The veto is owed by the repair that broke the promise, not by the batch it
   // arrived in. `repaired` is every route this render moved, so an all-or-
@@ -348,21 +413,47 @@ function auditRouteRepairs(deps: {
   // (page and tall) one broken key discarded five repairs and put four runs back
   // across container names — a tier-0 §4e strike bought with nothing.
   //
-  // So revert only the flows the broken keys name, and judge what survives
-  // exactly as the whole-drawing comparison above judges: it ships only if it
-  // breaks no promise of its own and is no more damaged than the full revert.
-  // Keys naming a flow this pass never moved leave nothing to charge, and the
-  // full revert already applied stands.
+  // So also try reverting only the flows the broken keys name, judged the same
+  // way. Keys naming a flow this pass never moved leave nothing to charge.
   const blamed = new Set(broken.map(flowOfBreach).filter((id): id is string => id !== null));
   const keep = repaired.map((edge) => !blamed.has(edge.id));
+  let applied = states[1];
   if (keep.some(Boolean) && keep.some((kept) => !kept)) {
     applyKeep(keep);
-    const partly = stateHarm();
-    const stillBroken = [...breaches()].some((key) => !breachesWithout.has(key));
-    if (stillBroken || lessDamaged(withoutRepair, partly)) applyKeep(repaired.map(() => false));
+    applied = { keep, promises: promisesBroken(), harm: stateHarm() };
+    states.splice(1, 0, applied);
   }
+  const chosen = soundestState(states);
+  if (chosen !== applied) applyKeep(chosen.keep);
   for (const edge of repaired) edge.repairedFrom = undefined;
 }
+
+/** Lexicographic by tier: one fewer tier-0 defect beats any number of tier-4 ones. */
+const lessDamaged = (a: number[], b: number[]): boolean => {
+  for (let tier = 0; tier < 5; tier++) if (a[tier] !== b[tier]) return a[tier] < b[tier];
+  return false;
+};
+
+/** One keep/revert combination the repair audit measured. */
+export interface AuditState {
+  keep: boolean[];
+  /** Must-be-zero promises it breaks. */
+  promises: number;
+  /** Defects per tier. */
+  harm: number[];
+}
+
+/**
+ * The state to ship: fewest broken promises, then least damage; ties go to the
+ * earlier state, so list them most-repaired first.
+ */
+export const soundestState = (states: AuditState[]): AuditState =>
+  states.reduce((best, state) =>
+    state.promises < best.promises ||
+    (state.promises === best.promises && lessDamaged(state.harm, best.harm))
+      ? state
+      : best,
+  );
 
 /** A seat the settler may try, as the label's top-left corner. */
 interface Seat {
@@ -373,6 +464,10 @@ interface Seat {
 /** The two judgements and the two seat ladders every escape round consults. */
 interface Settler {
   collides: (label: SceneLabel) => boolean;
+  /** Is another flow running parallel under this label's words (§4j)? */
+  straddled: (label: SceneLabel) => boolean;
+  /** Is the label where the gate pinned it, on the route it was pinned on? */
+  pinnedHere: (label: SceneLabel) => boolean;
   attributableHere: (label: SceneLabel) => boolean;
   ownRunMidpoints: (label: SceneLabel) => Seat[];
   alongOwnRun: (label: SceneLabel) => Seat[];
@@ -390,12 +485,19 @@ interface Settler {
  */
 function settleOnOwnRun(s: Settler, label: SceneLabel): boolean {
   const onLineSeats = [...s.ownRunMidpoints(label), ...s.alongOwnRun(label)];
-  for (const wantAttributable of [true, false])
+  // First a seat with no other flow running under its words (§4j), the one
+  // tier-1 defect an on-line seat can still carry; then any attributable one.
+  for (const [wantAttributable, wantClear] of [
+    [true, true],
+    [true, false],
+    [false, false],
+  ])
     for (const seat of onLineSeats) {
       label.x = seat.x;
       label.y = seat.y;
       if (s.collides(label)) continue;
       if (wantAttributable && !s.attributableHere(label)) continue;
+      if (wantClear && s.straddled(label)) continue;
       return true;
     }
   return false;
@@ -449,6 +551,9 @@ function settleOneLabel(s: Settler, label: SceneLabel): void {
   // have created is reported as W0572 instead of silently moved away from.
   if (label.offset) return;
   if (!s.collides(label) && s.attributableHere(label)) return;
+  // A seat the readability gate chose (`label-reseat.ts`) was judged settled:
+  // it moves only to clear a collision.
+  if (!s.collides(label) && s.pinnedHere(label)) return;
   const origin: Seat = { x: label.x, y: label.y };
   if (settleOnOwnRun(s, label)) return;
   if (settleOffOwnRun(s, label, origin)) return;
@@ -996,6 +1101,19 @@ function createLabelSettler(deps: {
     attributableHere: (label) => {
       const own = offOwnRun(label);
       return own <= ADRIFT_SQ && !stolen(label, own) && !pierced(label);
+    },
+    straddled: (label) => {
+      const edge = ownRun.get(label);
+      return !!edge && straddlerOf(label, edge, scene.edges) !== "";
+    },
+    pinnedHere: (label) => {
+      const edge = ownRun.get(label);
+      if (!label.pinned || !edge || edge.pts.length < 2) return false;
+      if (!keepsShape(label.pinned.route, edge.pts)) return false;
+      return (
+        Math.abs(label.x - edge.pts[0].x - label.pinned.dx) < 0.5 &&
+        Math.abs(label.y - edge.pts[0].y - label.pinned.dy) < 0.5
+      );
     },
     ownRunMidpoints,
     alongOwnRun,

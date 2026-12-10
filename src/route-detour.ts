@@ -19,6 +19,7 @@
  * and `ROUTING_IMPLEMENTATION.md` (the mechanism) before changing this file.
  */
 
+import { segmentsCross } from "./drawing-defects.ts";
 import type { Model } from "./models/ast.ts";
 import type { Scene, SceneEdge, SceneNode } from "./scene-layout.ts";
 import { fontSizes, measure } from "./text-metrics.ts";
@@ -1086,6 +1087,16 @@ function shiftAboveOrigin(scene: Scene): void {
   }
 }
 
+/** How many times the route `pts` crosses the routes of `others` — as the gate counts. */
+function crossingsAgainst(pts: { x: number; y: number }[], others: SceneEdge[]): number {
+  let count = 0;
+  for (let i = 0; i + 1 < pts.length; i++)
+    for (const other of others)
+      for (let j = 0; j + 1 < other.pts.length; j++)
+        if (segmentsCross(pts[i], pts[i + 1], other.pts[j], other.pts[j + 1])) count++;
+  return count;
+}
+
 function resizeScene(scene: Scene): void {
   let maxX = 0;
   let maxY = 0;
@@ -1112,8 +1123,9 @@ export function rerouteDetours(
   scene: Scene,
   model: Model,
   numbered: boolean,
-  titleBoxes: TitleBox[] = [],
+  options: { titleBoxes?: TitleBox[]; crossingFree?: boolean } = {},
 ): void {
+  const titleBoxes = options.titleBoxes ?? [];
   const candidates = detourCandidates(scene, model);
   if (!candidates.length) return;
 
@@ -1139,11 +1151,66 @@ export function rerouteDetours(
   const bottomLaneY = laneOffsets(lanes, bottomPlans, 1, channel.maxNodeBottom);
   const topLaneY = laneOffsets(lanes, topPlans, -1, channel.minNodeTop);
 
+  const before = new Map(
+    plans.map(({ edge }) => [
+      edge.id,
+      {
+        pts: edge.pts.map((point) => ({ ...point })),
+        labels: edge.labels.map((label) => ({ ...label })),
+        detour: edge.detour,
+      },
+    ]),
+  );
   for (const plan of plans) {
     if (isTop(plan)) emitTopRoute(plan, topLaneY.get(plan.edge.id)!, numbered);
     else if (isBottom(plan)) emitBottomRoute(plan, bottomLaneY.get(plan.edge.id)!, numbered);
   }
+  // `crossingFree`: a channel shortens a wrap-around, which the ladder scores
+  // at tier 3; a crossing is tier 2. So a reroute that crosses more flows than
+  // elk's route did is put back. Asked for on the oriented layouts, whose
+  // backward flows already run forward: there the channels crossed what elk
+  // had routed around, adding crossings instead of saving them.
+  // Each against elk's whole drawing: the other proposals are not what elk's
+  // route was crossing.
+  const asElkRouted = (edge: SceneEdge) => ({ ...edge, pts: before.get(edge.id)?.pts ?? edge.pts });
+  const putBack = putBackUntilStable(
+    options.crossingFree ? plans : [],
+    (plan) => {
+      const others = scene.edges.filter((edge) => edge !== plan.edge);
+      const elkCrossings = crossingsAgainst(before.get(plan.edge.id)!.pts, others.map(asElkRouted));
+      return crossingsAgainst(plan.edge.pts, others) > elkCrossings;
+    },
+    (plan) => {
+      const kept = before.get(plan.edge.id)!;
+      plan.edge.pts = kept.pts;
+      plan.edge.labels = kept.labels;
+      plan.edge.detour = kept.detour;
+    },
+  );
 
-  if (topPlans.length) shiftAboveOrigin(scene);
+  if (topPlans.some((plan) => !putBack.has(plan))) shiftAboveOrigin(scene);
   resizeScene(scene);
+}
+
+/**
+ * Puts back every item that `worse` condemns, until none left is: putting one
+ * back moves a route the others were judged against, so one pass can keep an
+ * item that the drawing it ships in condemns.
+ */
+export function putBackUntilStable<T>(
+  items: T[],
+  worse: (item: T) => boolean,
+  restore: (item: T) => void,
+): Set<T> {
+  const putBack = new Set<T>();
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (const item of items) {
+      if (putBack.has(item) || !worse(item)) continue;
+      restore(item);
+      putBack.add(item);
+      changed = true;
+    }
+  }
+  return putBack;
 }

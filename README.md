@@ -202,6 +202,26 @@ SCORING.top -> TRIAGE.top (API_REST, JSON)   # a backward flow, pinned both ends
 
 <p align="center"><img src="examples/positioning-sides.svg" alt="Flow attachment sides" width="760"></p>
 
+**Group sides** — `side:` seats an actor group or an external on one side of
+the drawing: `left`, `top`, `right` or `bottom`. Seated across, each member
+sits facing what it talks to. From
+[`examples/positioning-groups.cairn`](examples/positioning-groups.cairn), one
+group per side:
+
+```cairn
+actor-group OPS "Operations" {
+  side: top
+  actor MANAGER "Catalog manager"
+  actor SUPPORT "Support agent"
+}
+actor-group FINANCE "Finance" {
+  side: bottom
+  actor ACCOUNTANT "Accountant"
+}
+```
+
+<p align="center"><img src="examples/positioning-groups.svg" alt="Four actor groups, one on each side of the drawing" width="760"></p>
+
 **Element ordering** — `order:` is a statement in the element's own body, not a
 `style` entry. Lower comes first along the disposition's reading direction: left
 to right in `wide`/`slide`, top to bottom in `tall`/`page`. From

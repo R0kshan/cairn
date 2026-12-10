@@ -479,6 +479,34 @@ function besideRunSeats(
   return out;
 }
 
+/**
+ * A route's shape, wherever the drawing has moved it: each point relative to
+ * the first. What a pinned seat (`SceneLabel.pinned`) is checked against.
+ */
+export function routeShape(pts: { x: number; y: number }[]): { x: number; y: number }[] {
+  const [first] = pts;
+  return pts.map((point) => ({ x: point.x - first.x, y: point.y - first.y }));
+}
+
+/**
+ * Whether `pts` still has the pinned `shape`. Within a hundredth, not exact: a
+ * pin must survive a pure translation, and moving the whole drawing by a
+ * fraction can change the last bit of a difference.
+ */
+export function keepsShape(
+  shape: { x: number; y: number }[],
+  pts: { x: number; y: number }[],
+): boolean {
+  const now = routeShape(pts);
+  return (
+    shape.length === now.length &&
+    shape.every(
+      (point, index) =>
+        Math.abs(point.x - now[index].x) < 0.01 && Math.abs(point.y - now[index].y) < 0.01,
+    )
+  );
+}
+
 /** Finds where `label` should sit on `edge`, and mutates it there. Returns
  *  `null` when the label is empty or its route has no viable host segment —
  *  the caller then leaves it unseated. */
@@ -489,6 +517,13 @@ function seatLabelOnRoute(
 ): SeatedLabel | null {
   const { leaves, overlaps, coversNode, straddledSeat } = ctx;
   if (!label.width || !label.height) return null;
+  // A seat the gate chose stays while the route it was chosen on does.
+  if (label.pinned && keepsShape(label.pinned.route, edge.pts)) {
+    label.x = edge.pts[0].x + label.pinned.dx;
+    label.y = edge.pts[0].y + label.pinned.dy;
+    const at = { x: label.x, y: label.y };
+    return { label, edge, from: at, own: 0, alternatives: [], besideRun: () => [], done: true };
+  }
   const own = boxToPolylineSq(label, edge.pts);
   // *Every* label is seated on its run — there is no "close enough".
   // Skipping labels already within a few px left them where elk parks them,
@@ -612,11 +647,16 @@ function preferClearBorders(ctx: LabelSeatContext, seated: SeatedLabel[]): void 
   const { coversNode, countBorders, straddledSeat, nearestOtherSq } = ctx;
   for (const entry of seated) {
     const { label, edge } = entry;
+    // A seat the gate pinned on this route stays (`SceneLabel.pinned`).
+    if (label.pinned && keepsShape(label.pinned.route, edge.pts)) continue;
     const host = hostSegment(label, edge);
     if (host < 0) continue;
     const from = { x: label.x, y: label.y };
     let best = { ...from };
-    let bestCount = countBorders({ ...from, width: label.width, height: label.height }, label.textH);
+    let bestCount = countBorders(
+      { ...from, width: label.width, height: label.height },
+      label.textH,
+    );
     if (!bestCount) continue;
     for (const candidate of slideSeats(label, edge, host)) {
       if (coversNode(candidate)) continue;

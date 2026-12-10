@@ -20,6 +20,7 @@ import type { Scene, SceneEdge, SceneLabel, SceneNode } from "./scene-layout.ts"
 import { inspect, ladderVerdict } from "./readability.ts";
 import type { Profile } from "./readability.ts";
 import {
+  type Box,
   type Point,
   type TitleBox,
   MIN_ATTACH_GAP,
@@ -62,6 +63,13 @@ const SNAP = 6;
  * guarded and iterated to a fixpoint, not a bigger number.
  */
 const JOG_SNAP = 6;
+/**
+ * The longest jog before a terminal that `levelJoggedSeats` seats away. Wider
+ * than `JOG_SNAP` because it moves only the seat, along a side whose siblings
+ * it keeps clear of — not a run that could land on another flow. 20 is the
+ * sweep's longest `jog`.
+ */
+const ARRIVAL_JOG = 20;
 /** Keep attachments off the corners — squeezed toward `MIN_SIDE_INSET` when a
  *  side has to seat more flows than it comfortably holds. */
 const SIDE_INSET = 6;
@@ -335,6 +343,16 @@ interface Attachment {
 /** What every separation step reads: the scene's runs and the merge guards. */
 interface SpreadContext {
   leaves: SceneNode[];
+  /** Only seat jogged terminals level with their runs (`levelJoggedSeats`). */
+  levelJogs: boolean;
+  /** The flows that pass seated level with their run. */
+  levelled: Set<SceneEdge>;
+  /** Every flow label, which a levelled stub must not cross. */
+  labels: SceneLabel[];
+  /** Every container title band, which a levelled stub must not newly cross. */
+  titleBoxes: Box[];
+  /** Every flow, whose crossings a levelled stub must not add to. */
+  edges: SceneEdge[];
   runsExcept: (...edgeIds: string[]) => { horizontal: RunSpan[]; vertical: RunSpan[] };
   runHitsNode: (vertical: boolean, at: number, from: number, to: number) => boolean;
   runIsClear: (others: RunSpan[], at: number, from: number, to: number) => boolean;
@@ -444,10 +462,140 @@ function shiftAttachment(ctx: SpreadContext, member: Attachment, move: SpreadMov
   member.along = target;
 }
 
+/**
+ * Where the flow's run actually arrives, when it reaches its terminal through a
+ * jog of at most `JOG_SNAP`: elk spaces the runs into a side at its own edge
+ * spacing and seats the ports at another, and the difference is left as a
+ * one-to-six-pixel kink just before the arrowhead. Seating the terminal level
+ * with the run removes the kink without touching the run. `undefined` when the
+ * terminal stub already continues its run.
+ */
+function arrivalAlong(member: Attachment, vertical: boolean): number | undefined {
+  const { edge, terminal, neighbour } = member;
+  const step = neighbour - terminal;
+  const before = neighbour + step;
+  const runStart = before + step;
+  if (runStart < 0 || runStart >= edge.pts.length) return undefined;
+  const [jogFrom, jogTo, runFrom] = [edge.pts[neighbour], edge.pts[before], edge.pts[runStart]];
+  const coordinate = (point: Point) => (vertical ? point.y : point.x);
+  const jog = Math.abs(coordinate(jogTo) - coordinate(jogFrom));
+  if (jog < ORTHOGONAL_EPSILON || jog > ARRIVAL_JOG) return undefined;
+  // The jog runs along the side, and the run before it runs parallel to the stub.
+  const jogAlongSide = vertical
+    ? Math.abs(jogTo.x - jogFrom.x) < ORTHOGONAL_EPSILON
+    : Math.abs(jogTo.y - jogFrom.y) < ORTHOGONAL_EPSILON;
+  const runLevel = Math.abs(coordinate(runFrom) - coordinate(jogTo)) < ORTHOGONAL_EPSILON;
+  return jogAlongSide && runLevel ? coordinate(jogTo) : undefined;
+}
+
+/**
+ * Would the terminal stub, moved to `target`, stay off every label and every
+ * other leaf's border? The renderer audits a repaired flow by its labels and
+ * puts the old route back when the new one costs one, so a stub laid across a
+ * neighbour's words bought `application-tech-stack/slide` its kink back and
+ * two turns with it; one laid along a box side is a `sideHug` (gap < 3 over
+ * more than 24px, the sweep's rule).
+ */
+function stubStaysClear(
+  ctx: SpreadContext,
+  member: Attachment,
+  vertical: boolean,
+  target: number,
+): boolean {
+  const terminal = member.edge.pts[member.terminal];
+  const neighbour = member.edge.pts[member.neighbour];
+  // The stub runs across the side: horizontal on an east/west side.
+  const from = vertical ? Math.min(terminal.x, neighbour.x) : Math.min(terminal.y, neighbour.y);
+  const to = vertical ? Math.max(terminal.x, neighbour.x) : Math.max(terminal.y, neighbour.y);
+  const stub: Box = vertical
+    ? { x: from, y: target, width: to - from, height: 0 }
+    : { x: target, y: from, width: 0, height: to - from };
+  const crosses = (box: Box) =>
+    stub.x <= box.x + box.width &&
+    box.x <= stub.x + stub.width &&
+    stub.y <= box.y + box.height &&
+    box.y <= stub.y + stub.height;
+  if (ctx.labels.some((label) => label.flowId !== member.edge.id && crosses(label))) return false;
+  // A container's name the stub did not cross where elk seated it.
+  const at = vertical ? terminal.y : terminal.x;
+  const was: Box = vertical ? { ...stub, y: at } : { ...stub, x: at };
+  // Strictly inside: a stub along a title band's edge does not strike it.
+  const hits = (line: Box, box: Box) =>
+    line.x < box.x + box.width &&
+    box.x < line.x + line.width &&
+    line.y < box.y + box.height &&
+    box.y < line.y + line.height;
+  if (ctx.titleBoxes.some((title) => hits(stub, title) && !hits(was, title))) return false;
+  const own = sideOf(terminal, ctx.leaves)?.node;
+  return !ctx.leaves.some((node) => {
+    if (node === own) return false;
+    const sides = vertical ? [node.y, node.y + node.height] : [node.x, node.x + node.width];
+    const shared = vertical
+      ? Math.min(to, node.x + node.width) - Math.max(from, node.x)
+      : Math.min(to, node.y + node.height) - Math.max(from, node.y);
+    return shared > 24 && sides.some((side) => Math.abs(side - target) < 3);
+  });
+}
+
+/** How many times `pts` crosses or touches `others` (`segmentsCross`, as the router counts). */
+function crossingCount(pts: Point[], others: SceneEdge[]): number {
+  let count = 0;
+  for (let i = 0; i + 1 < pts.length; i++)
+    for (const other of others)
+      for (let j = 0; j + 1 < other.pts.length; j++)
+        if (segmentsCross(pts[i], pts[i + 1], other.pts[j], other.pts[j + 1])) count++;
+  return count;
+}
+
+/** Two terminals closer than this on one side share a seat — the ladder's tier 0. */
+const SHARED_SEAT = 6;
+
+/**
+ * Seat each terminal that reaches its side through a jog level with its run
+ * (`arrivalAlong`), where the side has room: the new seat keeps every sibling
+ * as far away as `MIN_ATTACH_GAP`, or as its nearest one already is on a
+ * crowded side, and the order along the side is unchanged. Only the jogged
+ * terminal moves — a sibling that is already straight stays where it is.
+ */
+function seatLevelWithRuns(
+  ctx: SpreadContext,
+  members: Attachment[],
+  vertical: boolean,
+  span: { low: number; high: number },
+): void {
+  const { low, high } = span;
+  for (const member of members) {
+    const target = arrivalAlong(member, vertical);
+    if (target === undefined || target < low || target > high) continue;
+    const others = members.filter((other) => other !== member);
+    const nearest = Math.min(...others.map((other) => Math.abs(other.along - member.along)));
+    // Never closer than two seats may ever sit (`attachShared`), however
+    // crowded the side already was.
+    const keeps = Math.max(SHARED_SEAT, Math.min(MIN_ATTACH_GAP, nearest));
+    const fits = others.every(
+      (other) =>
+        Math.abs(other.along - target) >= keeps &&
+        Math.sign(other.along - target) === Math.sign(other.along - member.along),
+    );
+    if (!fits || !stubStaysClear(ctx, member, vertical, target)) continue;
+    // Removing the kink must not cross a flow the kinked route did not.
+    const { edge } = member;
+    const rest = ctx.edges.filter((other) => other !== edge);
+    const kept = edge.pts.map((point) => ({ ...point }));
+    const before = crossingCount(edge.pts, rest);
+    shiftAttachment(ctx, member, { target, vertical, relaxed: false, siblings: members });
+    if (crossingCount(edge.pts, rest) > before) {
+      for (const [index, point] of edge.pts.entries()) Object.assign(point, kept[index]);
+      member.along = vertical ? kept[member.terminal].y : kept[member.terminal].x;
+      continue;
+    }
+    if (Math.abs(member.along - target) < 0.01) ctx.levelled.add(member.edge);
+  }
+}
+
 /** Spread one node side's attachments until each keeps `MIN_ATTACH_GAP`. */
 function spreadSide(ctx: SpreadContext, group: AttachGroup): void {
   const { node, side, members } = group;
-  if (members.length < 2) return;
   const vertical = side === "east" || side === "west";
   for (const member of members)
     member.along = vertical
@@ -466,6 +614,12 @@ function spreadSide(ctx: SpreadContext, group: AttachGroup): void {
       memberA.along - memberB.along ||
       parseInt(memberA.edge.id.slice(1), 10) - parseInt(memberB.edge.id.slice(1), 10),
   );
+  const low = start + inset;
+  const high = start + length - inset;
+  if (ctx.levelJogs) {
+    seatLevelWithRuns(ctx, members, vertical, { low, high });
+    return;
+  }
   if (
     members.every(
       (member, index) => index === 0 || member.along - members[index - 1].along >= MIN_ATTACH_GAP,
@@ -473,7 +627,7 @@ function spreadSide(ctx: SpreadContext, group: AttachGroup): void {
   )
     return;
 
-  const wanted = wantedAlongs(members, start + inset, start + length - inset);
+  const wanted = wantedAlongs(members, low, high);
 
   // Two passes. The first keeps every guard; the second runs only for flows
   // still sharing a point afterwards, and drops the parallel-run guard for
@@ -504,8 +658,25 @@ function spreadSide(ctx: SpreadContext, group: AttachGroup): void {
  * A side already compliant is skipped, so this converges rather than churns.
  */
 export function spreadAttachments(scene: Scene): void {
+  attachmentPass(scene, false);
+}
+
+/**
+ * Seat each terminal that reaches its side through a jog of up to `ARRIVAL_JOG`
+ * level with its run (`seatLevelWithRuns`), and nothing else. Its own pass, run
+ * once on the chosen layout: every pass that routes, and every choice between
+ * layouts, reads seats, and moving them earlier — inside `spreadAttachments` —
+ * sent `application-logistique-fr` from 18 crossings to 25 through the choices
+ * made downstream.
+ */
+export function levelJoggedSeats(scene: Scene, titleBoxes: Box[] = []): boolean {
+  return attachmentPass(scene, true, titleBoxes);
+}
+
+/** Returns whether it seated any terminal level with its run. */
+function attachmentPass(scene: Scene, levelJogs: boolean, titleBoxes: Box[] = []): boolean {
   const leaves = scene.nodes.filter((node) => !node.container);
-  if (!leaves.length) return;
+  if (!leaves.length) return false;
   const runsExcept = (...edgeIds: string[]) => {
     const horizontal: { lo: number; hi: number; at: number }[] = [];
     const vertical: { lo: number; hi: number; at: number }[] = [];
@@ -566,13 +737,31 @@ export function spreadAttachments(scene: Scene): void {
   // Separating a two-point flow moves both of its ends, so a later side can
   // undo the spacing an earlier one just set. A couple of passes settles it;
   // a side already compliant is skipped, so this converges rather than churns.
-  const ctx: SpreadContext = { leaves, runsExcept, runHitsNode, runIsClear };
+  const ctx: SpreadContext = {
+    leaves,
+    levelJogs,
+    levelled: new Set(),
+    labels: scene.edges.flatMap((edge) =>
+      edge.labels.filter((label) => label.width && label.height),
+    ),
+    titleBoxes,
+    edges: scene.edges,
+    runsExcept,
+    runHitsNode,
+    runIsClear,
+  };
   const sortedKeys = [...groups.keys()].sort();
-  for (let round = 0; round < 3; round++)
+  for (let round = 0; round < (levelJogs ? 1 : 3); round++)
     for (const key of sortedKeys) spreadSide(ctx, groups.get(key)!);
 
+  // A terminal seated level with its run (`arrivalAlong`) leaves the jog as a
+  // zero-length segment and its bends in line: drop them, for those flows only.
+  for (const edge of ctx.levelled) while (dropStraightPoint(edge.pts));
   // A separation move can tilt a jog that straightening had to leave in place.
-  for (const edge of scene.edges) if (edge.pts.length >= 2) enforceOrthogonal(edge);
+  // Levelling moves only the flows it seats, and touches nothing else.
+  for (const edge of levelJogs ? ctx.levelled : scene.edges)
+    if (edge.pts.length >= 2) enforceOrthogonal(edge);
+  return ctx.levelled.size > 0;
 }
 
 /**
@@ -1659,7 +1848,7 @@ const LEAVING_CLEAR = 8;
  * slide is also held inside the face's own span, so the endpoint cannot come to
  * rest past the corner it belongs to.
  */
-function terminalHolds(
+export function terminalHolds(
   edge: SceneEdge,
   move: { i: number; vertical: boolean; target: number },
   leaves: SceneNode[],
@@ -1842,7 +2031,11 @@ export function reseatAwayTerminals(scene: Scene, titleBoxes: TitleBox[] = []): 
   const frameOf = (node: SceneNode): SceneNode | null => {
     let held: SceneNode | null = null;
     for (const box of scene.nodes)
-      if (box !== node && holds(node, box) && (!held || box.width * box.height < held.width * held.height))
+      if (
+        box !== node &&
+        holds(node, box) &&
+        (!held || box.width * box.height < held.width * held.height)
+      )
         held = box;
     return held;
   };
@@ -2124,14 +2317,59 @@ function straightRunsOf(pts: Point[]): { vertical: boolean; at: number; lo: numb
 /** Which way a label's own flow runs where the label sits — the axis a foreign
  *  run has to share to read as a second line under the words (§4j). */
 function labelAxisVertical(edge: SceneEdge, label: SceneLabel): boolean | null {
+  // `straightRunsOf` without the allocation — this runs for every label of every
+  // flow, for every lane a repair weighs. A run only counts where it starts: a
+  // collinear segment after it extends that run, as `straightRunsOf` merges it.
   const cx = label.x + label.width / 2;
   const cy = label.y + label.height / 2;
-  let best: { vertical: boolean; distance: number } | null = null;
-  for (const run of straightRunsOf(edge.pts)) {
-    const distance = run.vertical ? Math.abs(cx - run.at) : Math.abs(cy - run.at);
-    if (!best || distance < best.distance) best = { vertical: run.vertical, distance };
+  const pts = edge.pts;
+  let best: boolean | null = null;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  let lastVertical: boolean | null = null;
+  let lastAt = 0;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    const vertical = Math.abs(a.x - b.x) < ORTHOGONAL_EPSILON;
+    if (vertical === Math.abs(a.y - b.y) < ORTHOGONAL_EPSILON) continue;
+    const at = vertical ? a.x : a.y;
+    if (lastVertical === vertical && Math.abs(lastAt - at) < ORTHOGONAL_EPSILON) continue;
+    lastVertical = vertical;
+    lastAt = at;
+    const distance = vertical ? Math.abs(cx - at) : Math.abs(cy - at);
+    if (best === null || distance < bestDistance) {
+      best = vertical;
+      bestDistance = distance;
+    }
   }
-  return best?.vertical ?? null;
+  return best;
+}
+
+/**
+ * Other flows' labels lying *along* a lane's span, on the lane's axis — the ones
+ * `laneBeyond`'s clear lane must not pass under. One seated on a run across the
+ * lane is passed under for a few pixels, which is not §4j and not worth a lane;
+ * blocking on those re-seated labels all over the corpus.
+ */
+function labelsAlong(
+  scene: Scene,
+  ownId: string,
+  search: { spanLo: number; spanHi: number; vertical: boolean },
+): SceneLabel[] {
+  const { spanLo, spanHi, vertical } = search;
+  const found: SceneLabel[] = [];
+  for (const other of scene.edges) {
+    if (other.id === ownId) continue;
+    for (const label of other.labels) {
+      if (!label.width || !label.height) continue;
+      const alongLo = vertical ? label.x : label.y;
+      const alongHi = alongLo + (vertical ? label.width : label.height);
+      if (!(alongLo < spanHi && spanLo < alongHi)) continue;
+      if (labelAxisVertical(other, label) !== !vertical) continue;
+      found.push(label);
+    }
+  }
+  return found;
 }
 
 /**
@@ -2148,10 +2386,28 @@ function labelAxisVertical(edge: SceneEdge, label: SceneLabel): boolean | null {
 function straddledLabels(pts: Point[], scene: Scene, skip: ReadonlySet<string>): Set<string> {
   const hit = new Set<string>();
   const runs = straightRunsOf(pts);
+  // A label clear of everything this route spans cannot be straddled by it.
+  let minX = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  for (const point of pts) {
+    minX = Math.min(minX, point.x);
+    maxX = Math.max(maxX, point.x);
+    minY = Math.min(minY, point.y);
+    maxY = Math.max(maxY, point.y);
+  }
   for (const other of scene.edges) {
     if (skip.has(other.id) || other.pts.length < 2) continue;
     for (const [index, label] of other.labels.entries()) {
       if (!label.width || !label.height) continue;
+      if (
+        label.x > maxX ||
+        label.x + label.width < minX ||
+        label.y > maxY ||
+        label.y + label.height < minY
+      )
+        continue;
       const vertical = labelAxisVertical(other, label);
       if (vertical === null) continue;
       const lo = vertical ? label.x : label.y;
@@ -2175,12 +2431,12 @@ function routeStraddlesLabels(pts: Point[], scene: Scene, ownId: string): boolea
   return straddledLabels(pts, scene, new Set([ownId])).size > 0;
 }
 
-
 /** Do these two routes have parallel runs lying on each other — sweep
  *  `coincident`, `readability.ts`'s `merge:` (gap under 3px over more than 8). */
 function routesMerge(one: Point[], two: Point[]): boolean {
+  const theirs = straightRunsOf(two);
   return straightRunsOf(one).some((a) =>
-    straightRunsOf(two).some(
+    theirs.some(
       (b) =>
         a.vertical === b.vertical &&
         Math.abs(a.at - b.at) < 3 &&
@@ -2262,9 +2518,37 @@ function trySwapSeats(
     if (!shape.a || !shape.b) continue;
     // The mutual crossing must go away.
     if (crossingsOf(shape.a, shape.b) > 0) continue;
-    if (applySwap(scene, pair, { match, next: { a: shape.a, b: shape.b }, moved: shape.moved }, leaves))
+    if (
+      applySwap(
+        scene,
+        pair,
+        { match, next: { a: shape.a, b: shape.b }, moved: shape.moved },
+        leaves,
+      )
+    )
       return;
   }
+}
+
+/** Does any run of `pts` pass through the inside of a leaf box? */
+function entersLeaf(pts: Point[], leaves: SceneNode[]): boolean {
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    const [x0, x1] = [Math.min(a.x, b.x), Math.max(a.x, b.x)];
+    const [y0, y1] = [Math.min(a.y, b.y), Math.max(a.y, b.y)];
+    if (
+      leaves.some(
+        (node) =>
+          x1 > node.x + 1 &&
+          x0 < node.x + node.width - 1 &&
+          y1 > node.y + 1 &&
+          y0 < node.y + node.height - 1,
+      )
+    )
+      return true;
+  }
+  return false;
 }
 
 /** The guards every swap shape has to clear, and the write when it does. */
@@ -2279,57 +2563,68 @@ function applySwap(
   const aCandidate = next.a;
   const bCandidate = next.b;
   {
-  if (swapAddsCrossings(scene, pair, { a: aCandidate, b: bCandidate })) return false;
-  // No new hugs on either route.
-  if (wouldHug(aCandidate, leaves) || wouldHug(bCandidate, leaves)) return false;
-  // And neither may come to rest on top of a third flow. `readability.ts` calls
-  // this `merge:` and rates it tier 0, but nothing consults it here — the swap
-  // has its own private tests — so a swap could ship the one defect the sweep
-  // will not trade for (`coincident`, must be zero). It stayed at zero by luck:
-  // steering the repair away from label straddles was enough to break it, and
-  // `F09~F19` landed 2px apart on all three `infrastructure-large` dispositions.
-  if (swapMerges(scene, pair, { a: aCandidate, b: bCandidate })) return false;
-  // A moved lane is a long run carried across the drawing, so it also answers
-  // for the words it comes to rest along. Same blind spot as `merge:` above and
-  // the same answer: `readability.ts` has no straddle predicate, so nothing
-  // upstream weighs one — `logical-archi` picked up four and
-  // `application-tech-stack-large-dense` three before this went in. Only on the
-  // moved lane: charging the plain seat swap for it as well refused swaps that
-  // have been clearing crossings all along, and cost the corpus 0.602 of them
-  // per 1000 flows.
-  //
-  // By identity, not by presence: a route already straddling one label may not
-  // pick up a second, and a bare "does it straddle anything" test reads both
-  // states as `true` and waves that through. The set may only shrink.
-  //
-  // How many, plus the identities of the labels that are *not* moving. The
-  // count is the part that holds: this runs before the final anchor, so the two
-  // swapped flows' own labels are about to be re-seated onto whatever route they
-  // end up with and where they sit now says little. On `small/tall` the pair
-  // lands briefly on each other's words and the settler lifts them straight off
-  // — one straddle traded for one, which the drawing then has neither of. On
-  // `logical-archi` the same shape grows the count 0 -> 1, and the four
-  // straddles that swap leaves behind are real.
-  const swapped = new Set([A.id, B.id]);
-  const gained = (pts: Point[], edge: SceneEdge) => {
-    const own = new Set([edge.id]);
-    if (straddledLabels(pts, scene, own).size > straddledLabels(edge.pts, scene, own).size)
-      return true;
-    // And a stranger's words may not be exchanged for another stranger's: those
-    // labels are not the ones this swap re-seats, so their identities mean
-    // exactly what they say.
-    const was = straddledLabels(edge.pts, scene, swapped);
-    for (const key of straddledLabels(pts, scene, swapped)) if (!was.has(key)) return true;
-    return false;
-  };
-  if (swap.moved && (gained(aCandidate, A) || gained(bCandidate, B))) return false;
-  const aNewSeat = seatWithAlong(aCandidate[match.aIdx === 0 ? 0 : aCandidate.length - 1], leaves);
-  const bNewSeat = seatWithAlong(bCandidate[match.bIdx === 0 ? 0 : bCandidate.length - 1], leaves);
-  if (!aNewSeat || !bNewSeat) return false;
-  if (swapSeatsCollide(scene, pair, [aNewSeat, bNewSeat], leaves)) return false;
-  A.pts = aCandidate;
-  B.pts = bCandidate;
-  return true;
+    if (swapAddsCrossings(scene, pair, { a: aCandidate, b: bCandidate })) return false;
+    // No new hugs on either route.
+    if (wouldHug(aCandidate, leaves) || wouldHug(bCandidate, leaves)) return false;
+    // Nor a run into a box: the swapped seat moves the run beside it, and on a
+    // node stacked right under the shared face that run lands inside the next
+    // box — `logical-archi`'s oriented layout put `COM_CTR -> OBS` 10px into
+    // `CFG_SYS` that way. `throughBox` is must-be-zero.
+    if (entersLeaf(aCandidate, leaves) || entersLeaf(bCandidate, leaves)) return false;
+    // And neither may come to rest on top of a third flow. `readability.ts` calls
+    // this `merge:` and rates it tier 0, but nothing consults it here — the swap
+    // has its own private tests — so a swap could ship the one defect the sweep
+    // will not trade for (`coincident`, must be zero). It stayed at zero by luck:
+    // steering the repair away from label straddles was enough to break it, and
+    // `F09~F19` landed 2px apart on all three `infrastructure-large` dispositions.
+    if (swapMerges(scene, pair, { a: aCandidate, b: bCandidate })) return false;
+    // A moved lane is a long run carried across the drawing, so it also answers
+    // for the words it comes to rest along. Same blind spot as `merge:` above and
+    // the same answer: `readability.ts` has no straddle predicate, so nothing
+    // upstream weighs one — `logical-archi` picked up four and
+    // `application-tech-stack-large-dense` three before this went in. Only on the
+    // moved lane: charging the plain seat swap for it as well refused swaps that
+    // have been clearing crossings all along, and cost the corpus 0.602 of them
+    // per 1000 flows.
+    //
+    // By identity, not by presence: a route already straddling one label may not
+    // pick up a second, and a bare "does it straddle anything" test reads both
+    // states as `true` and waves that through. The set may only shrink.
+    //
+    // How many, plus the identities of the labels that are *not* moving. The
+    // count is the part that holds: this runs before the final anchor, so the two
+    // swapped flows' own labels are about to be re-seated onto whatever route they
+    // end up with and where they sit now says little. On `small/tall` the pair
+    // lands briefly on each other's words and the settler lifts them straight off
+    // — one straddle traded for one, which the drawing then has neither of. On
+    // `logical-archi` the same shape grows the count 0 -> 1, and the four
+    // straddles that swap leaves behind are real.
+    const swapped = new Set([A.id, B.id]);
+    const gained = (pts: Point[], edge: SceneEdge) => {
+      const own = new Set([edge.id]);
+      if (straddledLabels(pts, scene, own).size > straddledLabels(edge.pts, scene, own).size)
+        return true;
+      // And a stranger's words may not be exchanged for another stranger's: those
+      // labels are not the ones this swap re-seats, so their identities mean
+      // exactly what they say.
+      const was = straddledLabels(edge.pts, scene, swapped);
+      for (const key of straddledLabels(pts, scene, swapped)) if (!was.has(key)) return true;
+      return false;
+    };
+    if (swap.moved && (gained(aCandidate, A) || gained(bCandidate, B))) return false;
+    const aNewSeat = seatWithAlong(
+      aCandidate[match.aIdx === 0 ? 0 : aCandidate.length - 1],
+      leaves,
+    );
+    const bNewSeat = seatWithAlong(
+      bCandidate[match.bIdx === 0 ? 0 : bCandidate.length - 1],
+      leaves,
+    );
+    if (!aNewSeat || !bNewSeat) return false;
+    if (swapSeatsCollide(scene, pair, [aNewSeat, bNewSeat], leaves)) return false;
+    A.pts = aCandidate;
+    B.pts = bCandidate;
+    return true;
   }
 }
 
@@ -2387,8 +2682,7 @@ export function straightenCarriedRuns(
         other.pts.length >= 2 &&
         [other.pts[0], other.pts[other.pts.length - 1]].some(
           (end) =>
-            Math.abs(end.x - seat.x) < MIN_ATTACH_GAP &&
-            Math.abs(end.y - seat.y) < MIN_ATTACH_GAP,
+            Math.abs(end.x - seat.x) < MIN_ATTACH_GAP && Math.abs(end.y - seat.y) < MIN_ATTACH_GAP,
         ),
     );
 
@@ -3864,9 +4158,11 @@ function unweaveSeatFree(
   for (const other of scene.edges) {
     if (other.id === edge.id || other.pts.length < 2) continue;
     for (const p of [other.pts[0], other.pts[other.pts.length - 1]]) {
+      // The distance first: it is one subtraction, and finding the side a
+      // terminal sits on walks every leaf.
+      if (Math.abs((vertical ? p.y : p.x) - at) >= MIN_ATTACH_GAP) continue;
       const s = sideOf(p, leaves);
-      if (s?.node !== seat.node || s.side !== seat.side) continue;
-      if (Math.abs((vertical ? p.y : p.x) - at) < MIN_ATTACH_GAP) return false;
+      if (s?.node === seat.node && s.side === seat.side) return false;
     }
   }
   return true;
@@ -4612,6 +4908,51 @@ const CHANNEL_STEP = 24;
 /** Room a lane keeps from whatever it clears — past `HUG_CLEAR`, so the two never read as one line. */
 const CHANNEL_CLEAR = 10;
 
+/** Something a lane may not cross, on the lane's axis (`laneBeyond`). */
+interface LaneBlock {
+  alongLo: number;
+  alongHi: number;
+  acrossLo: number;
+  acrossHi: number;
+}
+
+/**
+ * Every leaf, container and title a lane may not cross, for a flow between
+ * `own`'s nodes, as blocks on the lane's axis (`laneBeyond`). The boxes do not
+ * move while routes are optimised, so each set is built once per pair of ends
+ * and axis.
+ */
+function boxBlocksFor(
+  inspector: ReturnType<typeof inspect>,
+  titleBoxes: TitleBox[],
+): (own: Set<string>, vertical: boolean) => LaneBlock[] {
+  const cache = new Map<string, LaneBlock[]>();
+  return (own, vertical) => {
+    const key = `${vertical}|${[...own].join("|")}`;
+    const hit = cache.get(key);
+    if (hit) return hit;
+    const blocks: LaneBlock[] = [];
+    const push = (x: number, y: number, w: number, h: number) =>
+      blocks.push(
+        vertical
+          ? { alongLo: x, alongHi: x + w, acrossLo: y, acrossHi: y + h }
+          : { alongLo: y, alongHi: y + h, acrossLo: x, acrossHi: x + w },
+      );
+    for (const leaf of inspector.leaves)
+      if (!own.has(leaf.id)) push(leaf.x, leaf.y, leaf.width, leaf.height);
+    for (const box of inspector.boxes) {
+      // §4h: a container holding one of this flow's endpoints is not an
+      // obstacle — passing through it is how the flow leaves at all.
+      const inside = inspector.holds.get(box.id)!;
+      if (own.has(box.id) || [...own].some((id) => inside.has(id))) continue;
+      push(box.x, box.y, box.width, box.height);
+    }
+    for (const band of titleBoxes) push(band.x, band.y, band.width, band.height);
+    cache.set(key, blocks);
+    return blocks;
+  };
+}
+
 function createLaneModel(deps: {
   scene: Scene;
   inspector: ReturnType<typeof inspect>;
@@ -4662,12 +5003,6 @@ function createLaneModel(deps: {
    * uses, since these are other flows' routes and an accepted move changes
    * them.
    */
-  interface LaneBlock {
-    alongLo: number;
-    alongHi: number;
-    acrossLo: number;
-    acrossHi: number;
-  }
   const runBlockCache = new Map<string, { at: number; blocks: LaneBlock[] }>();
   const parallelRunBlocks = (edge: SceneEdge, vertical: boolean): LaneBlock[] => {
     const key = `${edge.id}|${vertical}`;
@@ -4720,6 +5055,7 @@ function createLaneModel(deps: {
    * Iterative because clearing one obstacle exposes the next; bounded by the
    * obstacle count and monotone. `null` when the drawing leaves no room.
    */
+  const boxBlocks = boxBlocksFor(inspector, titleBoxes);
   const laneBeyond = (
     search: LaneSearch,
     subject: RouteSubject,
@@ -4735,23 +5071,21 @@ function createLaneModel(deps: {
       acrossLo: number;
       acrossHi: number;
     }
+    // Only what lies along `span` can stand in the lane's way; anything else is
+    // never a hit, so it is not collected.
     const blocks: Block[] = [];
-    const push = (x: number, y: number, w: number, h: number) =>
+    const push = (x: number, y: number, w: number, h: number) => {
+      const alongLo = vertical ? x : y;
+      const alongHi = alongLo + (vertical ? w : h);
+      if (!(alongLo < spanHi && spanLo < alongHi)) return;
       blocks.push(
         vertical
-          ? { alongLo: x, alongHi: x + w, acrossLo: y, acrossHi: y + h }
-          : { alongLo: y, alongHi: y + h, acrossLo: x, acrossHi: x + w },
+          ? { alongLo, alongHi, acrossLo: y, acrossHi: y + h }
+          : { alongLo, alongHi, acrossLo: x, acrossHi: x + w },
       );
-    for (const leaf of inspector.leaves)
-      if (!own.has(leaf.id)) push(leaf.x, leaf.y, leaf.width, leaf.height);
-    for (const box of inspector.boxes) {
-      // §4h: a container holding one of this flow's endpoints is not an
-      // obstacle — passing through it is how the flow leaves at all.
-      const inside = inspector.holds.get(box.id)!;
-      if (own.has(box.id) || [...own].some((id) => inside.has(id))) continue;
-      push(box.x, box.y, box.width, box.height);
-    }
-    for (const band of titleBoxes) push(band.x, band.y, band.width, band.height);
+    };
+    for (const block of boxBlocks(own, vertical))
+      if (block.alongLo < spanHi && spanLo < block.alongHi) blocks.push(block);
     // The `clear` lane avoids another flow's words as well as its runs. A
     // container's title is already an obstacle here for the reason a label is: a
     // corridor laid under text reads as a second line through it (§4e for a
@@ -4767,28 +5101,16 @@ function createLaneModel(deps: {
     // Its own labels are not obstacles: they are re-anchored to whatever route it
     // ends up with, so where they sit now says nothing.
     if (clearRuns) {
-      for (const other of scene.edges) {
-        if (other.id === edge.id) continue;
-        for (const label of other.labels) {
-          if (!label.width || !label.height) continue;
-          // Only a label lying *along* this corridor. One seated on a run across
-          // it is passed under for a few pixels, which is not §4j and not worth a
-          // lane; blocking on those re-seated labels all over the corpus.
-          if (labelAxisVertical(other, label) !== !vertical) continue;
-          push(label.x, label.y, label.width, label.height);
-        }
-      }
-      for (const block of parallelRunBlocks(edge, vertical)) blocks.push(block);
+      for (const label of labelsAlong(scene, edge.id, search))
+        push(label.x, label.y, label.width, label.height);
+      for (const block of parallelRunBlocks(edge, vertical))
+        if (block.alongLo < spanHi && spanLo < block.alongHi) blocks.push(block);
     }
 
     let lane = search.start;
     for (let guard = 0; guard <= blocks.length; guard++) {
       const hit = blocks.find(
-        (block) =>
-          block.alongLo < spanHi &&
-          spanLo < block.alongHi &&
-          lane > block.acrossLo - CHANNEL_CLEAR &&
-          lane < block.acrossHi + CHANNEL_CLEAR,
+        (block) => lane > block.acrossLo - CHANNEL_CLEAR && lane < block.acrossHi + CHANNEL_CLEAR,
       );
       if (!hit) return lane;
       lane = before ? hit.acrossLo - CHANNEL_CLEAR : hit.acrossHi + CHANNEL_CLEAR;

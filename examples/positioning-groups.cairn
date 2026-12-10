@@ -1,0 +1,50 @@
+diagram application "Order platform — group sides"
+
+# `side:` seats an actor group (or an external) on one side of the drawing.
+# One group per side here: each actor sits facing the module it uses.
+# See documentation/DSL_SPEC.md § side:
+
+actor-group CUSTOMERS "Customers" {
+  side: left
+  actor BUYER "Buyer"
+}
+
+actor-group OPS "Operations" {
+  side: top
+  actor MANAGER "Catalog manager"
+  actor SUPPORT "Support agent"
+}
+
+actor-group PARTNERS "Delivery partners" {
+  side: right
+  actor CARRIER "Carrier"
+}
+
+actor-group FINANCE "Finance" {
+  side: bottom
+  actor ACCOUNTANT "Accountant"
+}
+
+system SHOP "Order platform" {
+  application STORE "Web store" {
+    module SEARCH "Search"
+    module CATALOG "Catalog"
+  }
+  application ORDERS "Order management" {
+    module CHECKOUT "Checkout"
+    module BILLING "Billing"
+    module TRACKING "Tracking"
+  }
+  datastore STOCK_DB "Stock"
+}
+
+BUYER -> SEARCH (API_REST, JSON)
+SEARCH -> CATALOG (API_REST, JSON)
+CATALOG -> CHECKOUT (API_REST, JSON)
+CHECKOUT -> BILLING (MQ, JSON)
+CHECKOUT -> TRACKING (MQ, JSON)
+CHECKOUT -> STOCK_DB (JDBC)
+MANAGER -> CATALOG (API_REST, JSON)
+SUPPORT -> TRACKING (API_REST, JSON)
+CARRIER -> TRACKING (API_REST, JSON)
+ACCOUNTANT -> BILLING (API_REST, JSON)

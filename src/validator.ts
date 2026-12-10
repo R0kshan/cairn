@@ -41,6 +41,7 @@ export function validate(model: Model): Diagnostic[] {
     ...checkFlows(model, view),
     ...checkEndpointRoles(model, view),
     ...checkSizes(elements, view),
+    ...checkSides(elements, view),
     ...checkLogos(elements, view),
     ...checkBusinessObjects(model, view),
     ...checkMinimumCounts(elements, model, view),
@@ -120,6 +121,34 @@ function checkSizes(elements: Element[], view: View): Diagnostic[] {
         note: "a container's size is the room around what it holds — with no children there is no room to give",
         help: "put the elements it contains inside it, or drop the `size:` and nudge this one with `offset:`",
       });
+  }
+  return diagnostics;
+}
+
+/**
+ * `side:` seats a group that faces the system from outside on one side of the
+ * drawing. Only top-level instances of the kinds the view lists in `sideKinds`
+ * take one: anything else is placed by its flows, and a side on it would be a
+ * promise the layout has no band to keep.
+ */
+function checkSides(elements: Element[], view: View): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const sideKinds = view.sideKinds ?? [];
+  for (const element of elements) {
+    if (!element.side) continue;
+    if (sideKinds.includes(element.kind) && !element.parent) continue;
+    diagnostics.push({
+      code: "E0228",
+      severity: "error",
+      message: element.parent
+        ? `\`${element.id}\` sits inside \`${element.parent.id}\`, so it has no side of the drawing of its own`
+        : `\`${element.kind}\` does not take a \`side\``,
+      span: element.side.span,
+      note: sideKinds.length
+        ? `the \`${view.name}\` view accepts \`side\` on top-level: ${sideKinds.join(", ")}`
+        : `the \`${view.name}\` view seats its tiers in declaration order and takes no \`side\``,
+      help: "move it with `order:` or `offset:` instead",
+    });
   }
   return diagnostics;
 }

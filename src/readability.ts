@@ -222,8 +222,22 @@ interface Query {
 
 /** A route through a box, a container it does not belong to, or a name (§4e, §4h). */
 function scanDestroyed(ctx: Inspector, subj: Subject, profile: Profile): void {
-  const { leaves, boxes, holds, titleBoxes } = ctx;
+  const { holds, titleBoxes } = ctx;
   const { edge, pts, ends } = subj;
+  // Only a box the route's extent reaches can be struck by one of its runs, and
+  // a container holding one of its ends never is; filtered once, not per run.
+  const extent = boundsOf(pts);
+  const reached = (box: SceneNode) =>
+    extent.x1 < box.x + box.width - 1 &&
+    box.x + 1 < extent.x2 &&
+    extent.y1 < box.y + box.height - 1 &&
+    box.y + 1 < extent.y2;
+  const leaves = ctx.leaves.filter(reached);
+  const boxes = ctx.boxes.filter((box) => {
+    if (!reached(box)) return false;
+    const inside = holds.get(box.id)!;
+    return !ends.some((end) => end && inside.has(end.node.id));
+  });
   for (let index = 0; index + 1 < pts.length; index++) {
     const a = pts[index];
     const b = pts[index + 1];
@@ -242,8 +256,6 @@ function scanDestroyed(ctx: Inspector, subj: Subject, profile: Profile): void {
       )
         profile.set(`leaf:${edge.id}~${node.id}`, 0);
     for (const box of boxes) {
-      const inside = holds.get(box.id)!;
-      if (ends.some((end) => end && inside.has(end.node.id))) continue;
       if (
         x1 < box.x + box.width - 1 &&
         box.x + 1 < x2 &&
@@ -406,6 +418,17 @@ function scanArrowRoom(subj: Subject, profile: Profile): void {
 function scanBorderHugs(ctx: Inspector, subj: Subject, profile: Profile): void {
   const { edge, pts, ends } = subj;
   const mineNodes = [ends[0]?.node, ends[1]?.node];
+  // A leaf beyond the route's extent by HUG_CLEAR or more is hugged by none of
+  // its runs; filtered once, not per run.
+  const extent = boundsOf(pts);
+  const near = ctx.leaves.filter(
+    (box) =>
+      !mineNodes.includes(box) &&
+      box.x - HUG_CLEAR < extent.x2 &&
+      extent.x1 < box.x + box.width + HUG_CLEAR &&
+      box.y - HUG_CLEAR < extent.y2 &&
+      extent.y1 < box.y + box.height + HUG_CLEAR,
+  );
   for (let index = 0; index + 1 < pts.length; index++) {
     const a = pts[index];
     const b = pts[index + 1];
@@ -414,8 +437,7 @@ function scanBorderHugs(ctx: Inspector, subj: Subject, profile: Profile): void {
     const at = horizontal ? a.y : a.x;
     const lo = Math.min(horizontal ? a.x : a.y, horizontal ? b.x : b.y);
     const hi = Math.max(horizontal ? a.x : a.y, horizontal ? b.x : b.y);
-    for (const box of ctx.leaves) {
-      if (mineNodes.includes(box)) continue;
+    for (const box of near) {
       const along = horizontal ? [box.x, box.x + box.width] : [box.y, box.y + box.height];
       if (Math.min(hi, along[1]) - Math.max(lo, along[0]) < HUG_RUN) continue;
       const sides = horizontal ? [box.y, box.y + box.height] : [box.x, box.x + box.width];
@@ -581,6 +603,22 @@ export function inspect(scene: Scene, titleBoxes: TitleBox[] = []) {
     boundsFor: bounds.get,
   };
 
+  // What a route costs against the drawing's boxes alone depends on nothing but
+  // the route — the boxes do not move while this inspector lives — and an
+  // optimiser weighs the same route many times over: six times on average on
+  // `logical-archi`. Remembered per route, replayed in the order it was found.
+  const boxScans = new Map<string, [string, number][]>();
+  const againstBoxes = (key: string, profile: Profile, scan: (into: Profile) => void) => {
+    let found = boxScans.get(key);
+    if (!found) {
+      const into: Profile = new Map();
+      scan(into);
+      found = [...into];
+      boxScans.set(key, found);
+    }
+    for (const [defect, tier] of found) profile.set(defect, tier);
+  };
+
   /**
    * Every defect involving at least one of `ids`, with `overrides` standing in
    * for those edges' routes. Defects not touching `ids` cannot change, so they
@@ -593,6 +631,7 @@ export function inspect(scene: Scene, titleBoxes: TitleBox[] = []) {
    * disjoint key namespaces, so a solo key here appears in the full profile too
    * — same code, never a second predicate meaning *almost* this (§3).
    */
+
   const local = (ids: Set<string>, overrides: Map<string, Point[]>, soloOnly = false): Profile => {
     const profile: Profile = new Map();
     const query: Query = { ids, overrides, profile };
@@ -603,10 +642,12 @@ export function inspect(scene: Scene, titleBoxes: TitleBox[] = []) {
       if (pts.length < 2) continue;
       const subj: Subject = { edge, pts, ends: ctx.endsFor(edge, pts, overrides.has(edge.id)) };
 
-      scanDestroyed(ctx, subj, profile);
+      let route = edge.id;
+      for (const point of pts) route += `|${point.x},${point.y}`;
+      againstBoxes(`destroyed:${route}`, profile, (into) => scanDestroyed(ctx, subj, into));
       scanLabelSeats(ctx, subj, profile);
       scanArrowRoom(subj, profile);
-      scanBorderHugs(ctx, subj, profile);
+      againstBoxes(`hugs:${route}`, profile, (into) => scanBorderHugs(ctx, subj, into));
       scanEyeTravel(subj, profile);
 
       if (soloOnly) continue;

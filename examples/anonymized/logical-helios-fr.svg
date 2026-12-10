@@ -68,7 +68,7 @@
 <text x="2449" y="117" font-size="12.5" text-anchor="middle" fill="#17202c">SOCLE 2</text>
 <path d="M 200 94 L 1689.5 94 L 1689.5 121" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 200 314.5 L 608 314.5 L 608 263.6666666666667 L 1278 263.6666666666667 A 5 5 0 0 1 1288 263.6666666666667 L 1530 263.6666666666667 A 5 5 0 0 1 1540 263.6666666666667 L 1593 263.6666666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 200 128 L 1593 128" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 200 133.5 L 1593 133.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 200 229.5 L 608 229.5 L 608 252 L 1278 252 A 5 5 0 0 1 1288 252 L 1530 252 A 5 5 0 0 1 1540 252 L 1593 251.66666666666669" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 377 394 L 377 343.6666666666667 L 667 343.6666666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 387 598 L 598 598 L 598 360 L 932 360 A 5 5 0 0 1 942 360 L 1128 359.6666666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -76,7 +76,7 @@
 <path d="M 677.5 402.6666666666667 L 603 402.6666666666667 A 5 5 0 0 0 593 402.6666666666667 L 530.25 402.6666666666667 L 383 403" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1822 146.33333333333334 L 1838.3333333333333 146.33333333333334 A 5 5 0 0 1 1848.3333333333333 146.33333333333334 L 2328 146 L 2328 171 L 2373.5 171" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1707.5 219 L 1707.5 229 L 1838.3333333333333 229 A 5 5 0 0 1 1848.3333333333333 229 L 2373.5 229" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1817.3333333333333 316 L 1846 316 L 1846 487.16666666666674 L 1540 487.16666666666674 A 5 5 0 0 0 1530 487.16666666666674 L 942 487.16666666666674 A 5 5 0 0 0 932 487.16666666666674 L 832.5 487.16666666666674 A 5 5 0 0 0 822.5 487.16666666666674 L 642 487.16666666666674 L 642 419.6666666666667 L 788.5 419.6666666666667 L 788.5 409.6666666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1817.3333333333333 316 L 1852.3333333333333 316 L 1852.3333333333333 487.16666666666674 L 1540 487.16666666666674 A 5 5 0 0 0 1530 487.16666666666674 L 942 487.16666666666674 A 5 5 0 0 0 932 487.16666666666674 L 832.5 487.16666666666674 A 5 5 0 0 0 822.5 487.16666666666674 L 642 487.16666666666674 L 642 419.6666666666667 L 788.5 419.6666666666667 L 788.5 409.6666666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 899.5 402.6666666666667 L 932 402.6666666666667 A 5 5 0 0 1 942 402.6666666666667 L 1530 402.6666666666667 A 5 5 0 0 1 1540 402.6666666666667 L 1841.3333333333333 402.6666666666667 L 1841.3333333333333 329 L 1817.3333333333333 329" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 904 330.6666666666667 L 1283 330.6666666666667 L 1283 171.16666666666669 L 1530 171.16666666666669 A 5 5 0 0 1 1540 171.16666666666669 L 1707.5 171.16666666666669 L 1707.5 160" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 2449 94 L 2449 57 L 1843.3333333333333 57 L 1843.3333333333333 304 L 1817.3333333333333 304" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -84,19 +84,19 @@
 <path d="M 2427.5 306 L 2427.5 572.1666666666667 L 942 572.1666666666667 A 5 5 0 0 0 932 572.1666666666667 L 827.5 572.1666666666667 L 827.5 408.6666666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 2481.5 229 L 2526.5 229 A 5 5 0 0 1 2536.5 229 L 2547.5 229 L 2547.5 667.1666666666667 L 937 667.1666666666667 L 937 342.6666666666667 L 903 342.6666666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 899.5 380.1666666666667 L 932 380.1666666666667 A 5 5 0 0 1 942 380.1666666666667 L 1118 380.1666666666667 L 1118 372.33333333333337 L 1128 372.33333333333337" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="944.75" y="90" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Composer, recevoir et diffuser</text>
-<text x="944.75" y="104.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">les messages, et paramétrage</text>
-<rect x="878.25" y="112.5" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="905.25" y="123.5" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
-<rect x="936.25" y="112.5" width="75" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="973.75" y="123.5" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Paramétrage</text>
+<text x="1267.125" y="90" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Composer, recevoir et diffuser</text>
+<text x="1267.125" y="104.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">les messages, et paramétrage</text>
+<rect x="1200.625" y="112.5" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="1227.625" y="123.5" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
+<rect x="1258.625" y="112.5" width="75" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="1296.125" y="123.5" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Paramétrage</text>
 <text x="271" y="317.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Paramétrer le système</text>
 <rect x="233.5" y="325.75" width="75" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="271" y="336.75" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Paramétrage</text>
-<text x="1215.75" y="124" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Diffuser messages</text>
-<text x="1215.75" y="138.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">d'incident</text>
-<rect x="1188.75" y="146.5" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="1215.75" y="157.5" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
+<text x="896.5" y="129.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Diffuser messages</text>
+<text x="896.5" y="144" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">d'incident</text>
+<rect x="869.5" y="152" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="896.5" y="163" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
 <text x="404" y="218.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Commander mise hors/en </text>
 <text x="404" y="232.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">service d'un </text>
 <text x="404" y="247.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">équipement d'affichage</text>
@@ -110,20 +110,20 @@
 <text x="492.5" y="601.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Consulter</text>
 <rect x="468.5" y="609.25" width="48" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="492.5" y="620.25" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Charge</text>
-<text x="1243.625" y="61.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Alerter messages de provenance divers (agence, ALPHA)</text>
-<rect x="1216.625" y="69.25" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="1243.625" y="80.25" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
+<text x="953.75" y="61.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Alerter messages de provenance divers (agence, ALPHA)</text>
+<rect x="926.75" y="69.25" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="953.75" y="80.25" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
 <text x="456.625" y="406.08333333333337" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Alerter incohérence</text>
 <text x="2093.5" y="149.41666666666669" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Diffusion tps réel de messages d'incident sur les secteurs 1 et 2 </text>
 <rect x="2066.5" y="157.41666666666669" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="2093.5" y="168.41666666666669" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
 <text x="2040.5" y="225" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Export des données temps réel et </text>
 <text x="2040.5" y="239.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">configuration</text>
-<text x="1244" y="475.91666666666674" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Diffusion informations </text>
-<text x="1244" y="490.41666666666674" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">et messages de prochaines tournées </text>
-<text x="1244" y="504.91666666666674" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">saisies par l'informateur HELIOS du siège</text>
-<rect x="1217" y="512.9166666666667" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="1244" y="523.9166666666667" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
+<text x="1247.1666666666665" y="475.91666666666674" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Diffusion informations </text>
+<text x="1247.1666666666665" y="490.41666666666674" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">et messages de prochaines tournées </text>
+<text x="1247.1666666666665" y="504.91666666666674" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">saisies par l'informateur HELIOS du siège</text>
+<rect x="1220.1666666666665" y="512.9166666666667" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="1247.1666666666665" y="523.9166666666667" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
 <text x="1370.4166666666665" y="391.4166666666667" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Transmission des </text>
 <text x="1370.4166666666665" y="405.9166666666667" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">messages saisis par l'agent</text>
 <text x="1370.4166666666665" y="420.4166666666667" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round"> d'exploitation en agence</text>

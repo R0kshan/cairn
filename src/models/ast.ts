@@ -91,6 +91,13 @@ export interface Element {
    */
   order?: { value: number; span: Span };
   /**
+   * Author-declared side of the drawing this element sits on (`side: top`), as
+   * the diagram is read. Only on the kinds a view lists in `sideKinds` — the
+   * groups that face the system from outside it. Opt-in: an element without one
+   * sits on the side cairn chooses for it.
+   */
+  side?: { value: AttachSide; span: Span };
+  /**
    * Author-declared nudge from where the layout engine placed this element,
    * in canvas pixels (`offset: 40, -20`). A delta, never an absolute seat: elk
    * still lays the diagram out, so an offset element keeps moving with its
@@ -250,6 +257,10 @@ export const explanations: Record<string, string> = {
     '`logo:` takes either a built-in name (`logo: react`) or a quoted path to a file in the workspace (`logo: "./logos/acme.svg"`). A URL is refused on purpose: a diagram that fetches its logos stops being self-contained, leaks the reader\'s IP to whoever hosts them, and rots silently when the address dies — so cairn inlines a file instead of linking one.',
   E0106:
     "`order:` takes a whole number ≥ 0. On a top-level element it sets the reading order the disposition defines — left to right for `wide`/`slide`, top to bottom for `tall`/`page` — by banding the element inside its own layout partition, so it never crosses into another partition. Inside a container the axis flips: a child's layer belongs to the flows and elk honors no constraint that would change it, so there `order:` sorts the siblings that share a layer. Values need not be contiguous.",
+  E0111:
+    "`side:` takes one side of the drawing as it is read: `left`, `top`, `right` or `bottom`. It says where an actor group or an external sits relative to the system — left of it, above it, and so on — and cairn lays the rest of the drawing out around that. Without it, cairn chooses: actor groups on the left or top, externals on the right or bottom, each facing the blocks it talks to.",
+  E0228:
+    "`side:` on an element that does not take one. Only the groups that face the system from outside — the kinds a view lists for it, actor groups and externals in the logical and application views — can be seated on a side of the drawing. Everything else is placed by the flows; move it with `order:` or `offset:` instead.",
   E0107:
     'Unknown built-in logo. The built-in set is deliberately small — it covers common stack technologies, not every brand. Anything outside it is still reachable as a workspace file: `logo: "./logos/name.svg"`.',
   E0108:

@@ -50,6 +50,7 @@ const CANARIES = [
   "infrastructure-fr.cairn", // lang: fr on a smaller diagram
   "positioning.cairn", // `order:` on containers and leaves, pins, arrow glyphs
   "positioning-sides.cairn", // every attachment side, incl. a pinned backward flow
+  "positioning-groups.cairn", // `side:` on an actor group and an external
   "application-system-fr.cairn", // `system` boundary — fr legend on the dark theme
 ];
 
