@@ -40,6 +40,10 @@ export const TIER: Record<string, number> = {
   // paid for with a crossing (verified geometrically forced on logical-archi's
   // F02, where every re-side crosses F11's riser), never the reverse.
   sideHug: 1,
+  // A container's name running out of its frame loses the end of the name.
+  titleOverflow: 0,
+  // A label across a container's border: which side of the frame is it on?
+  labelOnFrame: 1,
   turnHeavy: 3,
   "jog<=6": 3,
   "jog<=20": 3,
@@ -166,7 +170,17 @@ export interface DrawingDefect {
  * Every defect in a rendered drawing. `overlaps` is the renderer's own count of
  * labels it could not keep apart (`render(...).overlapsAfter`).
  */
-export function drawingDefects(scene: Scene, model: Model, overlaps: number): DrawingDefect[] {
+export function drawingDefects(
+  scene: Scene,
+  model: Model,
+  overlaps: number,
+  /**
+   * Also measure what only the sweep reads so far (`scanTitlesAndFrames`). The
+   * layout's own judges leave it off: weighing it there re-picks layouts across
+   * the whole corpus, a change of its own to be measured.
+   */
+  frames = false,
+): DrawingDefect[] {
   const found: DrawingDefect[] = [];
   const flowLabelPos = new Map<string, string>();
   for (const f of model.flows) if (f.style?.label) flowLabelPos.set(f.id, f.style.label);
@@ -192,6 +206,7 @@ export function drawingDefects(scene: Scene, model: Model, overlaps: number): Dr
   scanCrossingsAndTitles(m);
   scanDeadBands(m);
   scanTerminals(m);
+  if (frames) scanTitlesAndFrames(m);
   return found;
 }
 
@@ -565,4 +580,39 @@ function scanTerminals(m: Measure): void {
     if (direct > 0 && len > 2.2 * direct && len - direct > 400)
       note("longDetour", `${e.id} ${flow!.from}->${flow!.to} r=${(len / direct).toFixed(1)}`);
   }
+}
+
+/**
+ * A container's name running out of its frame (`titleOverflow`), and a flow
+ * label laid across a container's border (`labelOnFrame`): the reader loses
+ * the end of the name, or cannot tell which side of the frame the label is on.
+ */
+function scanTitlesAndFrames(m: Measure): void {
+  const { scene, model, note } = m;
+  const containers = scene.nodes.filter((node) => node.container);
+  const bands = titleBoxesOf(scene, model);
+  containers.forEach((node, index) => {
+    // The band pads its text by 6px a side.
+    const textRight = bands[index].x + bands[index].width - 6;
+    if (textRight > node.x + node.width || textRight > scene.width)
+      note(
+        "titleOverflow",
+        `${node.id} title ends ${(textRight - node.x - node.width).toFixed(0)}px past its frame`,
+      );
+  });
+  for (const edge of scene.edges)
+    for (const label of edge.labels) {
+      if (!label.width || !label.height) continue;
+      const [x1, x2, y1, y2] = [label.x, label.x + label.width, label.y, label.y + label.height];
+      const across = (at: number, lo: number, hi: number) => lo + 1 < at && at < hi - 1;
+      for (const node of containers) {
+        const spansY = y1 < node.y + node.height && node.y < y2;
+        const spansX = x1 < node.x + node.width && node.x < x2;
+        if (
+          (spansY && (across(node.x, x1, x2) || across(node.x + node.width, x1, x2))) ||
+          (spansX && (across(node.y, y1, y2) || across(node.y + node.height, y1, y2)))
+        )
+          note("labelOnFrame", `${edge.id} label across ${node.id}'s frame`);
+      }
+    }
 }

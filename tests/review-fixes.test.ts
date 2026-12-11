@@ -7,7 +7,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { segmentsCross } from "../src/drawing-defects.ts";
+import { drawingDefects, segmentsCross } from "../src/drawing-defects.ts";
 import { putBackUntilStable } from "../src/route-detour.ts";
 import { straddlerOf } from "../src/label-defects.ts";
 import { keepsShape, routeShape } from "../src/label-anchor.ts";
@@ -136,4 +136,33 @@ test("a group laid out on its own is wide enough for its title", () => {
   assert.equal(fitted.children![0].x, 9 + 33);
   const short = { ...group, labels: [{ width: 40 }] };
   assert.equal(fitTitle(short), short);
+});
+
+test("the sweep sees a name past its frame and a label across a border", () => {
+  const node = (id: string, x: number, width: number, label: string) =>
+    ({ id, kind: "layer", label, container: true, x, y: 0, width, height: 120 }) as const;
+  const label = { flowId: "F01", text: "(HTTPS)", x: 90, y: 50, width: 60, height: 14 };
+  const scene = {
+    width: 400,
+    height: 200,
+    nodes: [
+      node("NARROW", 0, 60, "A name far wider than its frame"),
+      node("WIDE", 200, 180, "Short"),
+    ],
+    edges: [{ id: "F01", pts: [p(70, 60), p(230, 60)], labels: [label] }],
+    layoutMs: 0,
+  } as unknown as Parameters<typeof drawingDefects>[0];
+  const model = {
+    flows: [],
+    style: { font: { size: 12 }, flowLabel: "center" },
+  } as unknown as Parameters<typeof drawingDefects>[1];
+  const kinds = (frames: boolean) =>
+    drawingDefects(scene, model, 0, frames)
+      .map((defect) => defect.kind)
+      .filter((kind) => kind === "titleOverflow" || kind === "labelOnFrame");
+  assert.deepEqual(kinds(true).sort(), ["titleOverflow"]);
+  label.x = 170;
+  assert.deepEqual(kinds(true).sort(), ["labelOnFrame", "titleOverflow"]);
+  // The layout's own judges do not weigh them yet.
+  assert.deepEqual(kinds(false), []);
 });

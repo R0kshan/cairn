@@ -185,6 +185,13 @@ const CEILING_RATE: Record<string, number> = {
   // Halved again 0.0127 -> 0.0044 (49 -> 17) by the same clearance work that
   // raised the two ceilings above — the tier-1 win those trades paid for.
   sideHug: 0.0044,
+  // Measured from 2026-12 (113 over 5091 flow-instances): a container's name
+  // running past its frame, which elk never sized it for. Debt to clear, then
+  // an invariant.
+  titleOverflow: 0.0222,
+  // Measured from 2026-12 (642 over 5091): a flow label laid across a
+  // container's border.
+  labelOnFrame: 0.1262,
 };
 
 const totals: Record<string, number> = {};
@@ -314,7 +321,8 @@ async function sweepShard(shardIndex: number, shardCount: number): Promise<void>
         hits.push(`${kind.padEnd(13)} ${tag.padEnd(32)} ${msg}`);
       };
 
-      for (const defect of drawingDefects(scene, model, overlaps)) note(defect.kind, defect.detail);
+      for (const defect of drawingDefects(scene, model, overlaps, true))
+        note(defect.kind, defect.detail);
     }
   }
 }

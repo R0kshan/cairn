@@ -29,8 +29,8 @@ prints. This document is what those names refer to.
 
 They meet at one point: **a tier-0 defect is the kind of thing invariants are made
 of** — information destroyed — and every current `MUST_BE_ZERO` metric sits at
-tier 0. But the converse does not hold. Three tier-0 metrics
-(`throughContainer`, `titleStruck`, `labelPierced`) are *ratchets*, not
+tier 0. But the converse does not hold. Four tier-0 metrics
+(`throughContainer`, `titleStruck`, `titleOverflow`, `labelPierced`) are *ratchets*, not
 invariants, because the corpus has not reached zero yet. They are debt of the
 highest severity, not permission.
 
@@ -174,6 +174,13 @@ parked on top of it.
 Boxes are drawn first and titles carry no halo, so anything crossing one destroys
 the words. Charged for runs **and** labels.
 
+### `titleOverflow` · ratchet
+**What you see:** a container's name running out past its frame, or off the
+canvas.
+Elk sizes a container to its children, not to its name, so a long name over
+narrow members overflows. Measured by the sweep only; the layout does not yet
+weigh it when it picks a layout.
+
 ### `labelPierced` · ratchet
 **What you see:** a floating label with a stranger's flow line running through
 its words.
@@ -185,6 +192,11 @@ floating label with a second flow through it that leaves no cue at all.
 ---
 
 ## Tier 1 — attribution broken
+
+### `labelOnFrame` · ratchet
+**What you see:** a flow label laid across a layer's or zone's border.
+The reader cannot tell which side of the frame the label belongs to. Measured
+by the sweep only, like `titleOverflow`.
 
 ### `labelOrphan` · ratchet, ceiling 0
 **What you see:** a label sitting closer to a neighbouring flow than to its own.
