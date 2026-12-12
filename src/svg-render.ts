@@ -28,6 +28,7 @@ import { compactVertical, fitCanvas } from "./compact.ts";
 import { airOutContainers } from "./scene-layout.ts";
 import { labelsSeated } from "./edge-tidy.ts";
 import { anchorFlowLabels, keepsShape } from "./label-anchor.ts";
+import { roomOffFrames } from "./label-room.ts";
 import { straddlerOf } from "./label-defects.ts";
 import { titleBoxesOf } from "./route-detour.ts";
 import { segmentsCross } from "./edge-tidy.ts";
@@ -1797,6 +1798,9 @@ export function render(
   // the layout-stage pass never measured it against. Idempotent on geometry it
   // already cleared, so it is a no-op wherever nothing was reverted.
   airOutContainers(scene);
+  // Both moved labels and frames the last anchor never saw: take labels back
+  // off container outlines (`labelOnFrame`).
+  roomOffFrames(scene, titleBands, model);
   // Last word on the canvas size: settling moves labels, and a reverted repair
   // restores the route it replaced, so both can land outside the frame layout
   // sized. Before the bands are built, so the legend is laid out against the

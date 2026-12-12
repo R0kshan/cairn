@@ -281,7 +281,7 @@ const SLIDE_ROOM = 12;
 
 /** The halo the renderer paints around label text — a border inside this of the
     seat's edge is behind the halo, not through the words. */
-const BORDER_SLACK = 4;
+export const BORDER_SLACK = 4;
 
 const segmentIsVertical = (edge: SceneEdge, segment: number): boolean => {
   const a = edge.pts[segment];
@@ -671,7 +671,12 @@ function resolveLabelCollision(seated: SeatedLabel[], a: SeatedLabel, b: SeatedL
  * seat that clears strictly more borders while covering no node, taking no
  * neighbour's words, and staying unpierced and unstraddled.
  */
-function preferClearBorders(ctx: LabelSeatContext, seated: SeatedLabel[]): void {
+function preferClearBorders(
+  ctx: LabelSeatContext,
+  seated: SeatedLabel[],
+  /** Every label a move may not land on; `seated` when omitted. */
+  all: SeatedLabel[] = seated,
+): void {
   const { coversNode, countBorders, straddledSeat, nearestOtherSq, attributableAt } = ctx;
   for (const entry of seated) {
     const { label, edge } = entry;
@@ -710,9 +715,9 @@ function preferClearBorders(ctx: LabelSeatContext, seated: SeatedLabel[]): void 
       if (count >= bestCount) continue;
       // Never onto another label: the collision rounds above just finished
       // separating these, and a tidier border is not worth an overlap (§1).
-      const clash = seated.some(
+      const clash = all.some(
         (other) =>
-          other !== entry &&
+          other.label !== label &&
           candidate.x < other.label.x + other.label.width &&
           other.label.x < candidate.x + label.width &&
           candidate.y < other.label.y + other.label.height &&
@@ -725,6 +730,35 @@ function preferClearBorders(ctx: LabelSeatContext, seated: SeatedLabel[]): void 
     label.x = best.x;
     label.y = best.y;
   }
+}
+
+/**
+ * Steps every label off a container's outline where its route offers a clear
+ * seat, leaving all else where it is. For the renderer's last word: its settler
+ * and the frame passes after it move labels and frames the last anchor never
+ * saw, and re-anchoring there would undo what the settler just resolved. A seat
+ * an author placed (`label-offset`) is left alone (§17).
+ */
+export function clearFrames(scene: Scene, titleBoxes: TitleBox[]): void {
+  const ctx = createLabelSeatContext(scene, titleBoxes, true);
+  const seated = scene.edges.flatMap((edge) =>
+    edge.pts.length < 2
+      ? []
+      : edge.labels.map((label) => ({
+          label,
+          edge,
+          from: { x: label.x, y: label.y },
+          own: 0,
+          alternatives: [],
+          besideRun: () => [],
+          done: !!label.offset,
+        })),
+  );
+  preferClearBorders(
+    ctx,
+    seated.filter((entry) => !entry.done),
+    seated,
+  );
 }
 
 export function anchorFlowLabels(

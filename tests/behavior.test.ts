@@ -4320,6 +4320,20 @@ test("a run leaving a container does not descend the inside of its frame", async
  * crosses that one — which is why the preference has to count borders rather than
  * ask whether any is struck.
  */
+/**
+ * Where no seat on a label's route clears every frame, the renderer moves a run
+ * to make one (`roomOffFrames`). `small`'s *Send SMS reminder* sat across two
+ * outlines, its route squeezed between them.
+ */
+test("the renderer moves a run to take a label off a container frame", async () => {
+  const { scene } = await build(load("small.cairn"));
+  const containers = scene.nodes.filter((n) => n.container);
+  const struck = scene.edges.flatMap((e) =>
+    e.labels.filter((l) => framesThrough(l, containers).length).map((l) => l.text),
+  );
+  assert.deepEqual(struck, []);
+});
+
 test("a label slides along its run to cross fewer container outlines", async () => {
   const { scene } = await build(load("dispositions/infrastructure-large-page.cairn"));
   // By id, not by where it landed: a coordinate window silently starts matching

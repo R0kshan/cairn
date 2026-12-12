@@ -20,7 +20,7 @@
 import { TIER, drawingDefects } from "./drawing-defects.ts";
 import { terminalHolds } from "./edge-tidy.ts";
 import type { TitleBox } from "./geometry.ts";
-import { anchorFlowLabels } from "./label-anchor.ts";
+import { BORDER_SLACK, anchorFlowLabels, clearFrames, framesThrough } from "./label-anchor.ts";
 import type { Model } from "./models/ast.ts";
 import type { Scene, SceneEdge, SceneLabel } from "./scene-layout.ts";
 
@@ -50,10 +50,10 @@ export interface GateState {
   serious: Set<string>;
 }
 
-export function gateState(scene: Scene, model: Model): GateState {
+export function gateState(scene: Scene, model: Model, frames = false): GateState {
   const counts = new Map<string, number>();
   const serious = new Set<string>();
-  for (const { kind, detail } of drawingDefects(scene, model, 0)) {
+  for (const { kind, detail } of drawingDefects(scene, model, 0, frames)) {
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
     if ((TIER[kind] ?? 0) === 0 && !LABEL_KINDS.includes(kind)) serious.add(`${kind} ${detail}`);
   }
@@ -82,6 +82,68 @@ function freeGain(before: GateState, after: GateState): boolean {
   const labels = (state: GateState) =>
     LABEL_KINDS.reduce((sum, kind) => sum + (state.counts.get(kind) ?? 0), 0);
   return labels(after) < labels(before);
+}
+
+/**
+ * Takes labels off container frames (`labelOnFrame`): each to a clear seat on
+ * its route, then by moving a run — the label's own clear of an outline
+ * alongside it, or a foreign one out from under a clear seat. For the renderer's last word, on the drawing as it will ship —
+ * the layout stage cannot see what the renderer's repairs and settler then do
+ * to a moved run. A move is kept only if the gate (`drawing-defects.ts`) counts
+ * fewer labels on frames and not one more of anything else.
+ */
+export function roomOffFrames(scene: Scene, titleBoxes: TitleBox[], model: Model): void {
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const containers = scene.nodes.filter((node) => node.container);
+  let state = gateState(scene, model, true);
+  if (!state.counts.get("labelOnFrame")) return;
+  const fewerOnFrames = (now: GateState) =>
+    (now.counts.get("labelOnFrame") ?? 0) < (state.counts.get("labelOnFrame") ?? 0) &&
+    ![...now.counts].some(
+      ([kind, count]) => kind !== "labelOnFrame" && count > (state.counts.get(kind) ?? 0),
+    ) &&
+    ![...now.serious].some((defect) => !state.serious.has(defect));
+  // First the labels alone, stepped to a clear seat on their route.
+  const before = snapshot(scene);
+  clearFrames(scene, titleBoxes);
+  const stepped = gateState(scene, model, true);
+  if (fewerOnFrames(stepped)) state = stepped;
+  else restore(scene, before);
+  // Then a run moved to make one where the route has none.
+  for (let round = 0; round < ROUNDS; round++) {
+    let moved = false;
+    for (const edge of scene.edges)
+      for (const label of edge.labels) {
+        if (!label.width || !label.height || label.offset) continue;
+        if (!framesThrough(label, containers).length) continue;
+        for (const run of [...framesUnder(scene, edge, label), ...runsUnder(scene, edge, label)]) {
+          const kept = run.targets.some((target) => {
+            const move = { i: run.i, vertical: run.vertical, target };
+            if (!movable(run.edge, move, leaves)) return false;
+            const saved = snapshot(scene);
+            const axis = run.vertical ? "x" : "y";
+            const shift = target - run.edge.pts[run.i][axis];
+            // The labels seated on the moved run ride with it.
+            for (const own of run.edge.labels)
+              if (hostRun(run.edge, own, run.vertical) === run.i) own[axis] += shift;
+            for (const index of [run.i, run.i + 1]) run.edge.pts[index][axis] = target;
+            clearFrames(scene, titleBoxes);
+            const now = gateState(scene, model, true);
+            if (fewerOnFrames(now)) {
+              state = now;
+              return true;
+            }
+            restore(scene, saved);
+            return false;
+          });
+          if (kept) {
+            moved = true;
+            break;
+          }
+        }
+      }
+    if (!moved) break;
+  }
 }
 
 /** The foreign runs passing under `label`'s words, parallel to its own run. */
@@ -130,6 +192,36 @@ function runsUnder(scene: Scene, edge: SceneEdge, label: SceneLabel) {
       }
     }
   }
+  return found;
+}
+
+/**
+ * The label's own run, stepped clear of a container's outline that runs
+ * alongside it through the label (`labelOnFrame`): to either side of the
+ * outline, far enough that the label, centred on the run, clears it — the
+ * side the run is on first.
+ */
+function framesUnder(scene: Scene, edge: SceneEdge, label: SceneLabel) {
+  const found: { edge: SceneEdge; i: number; vertical: boolean; targets: number[] }[] = [];
+  for (const frame of framesThrough(
+    label,
+    scene.nodes.filter((node) => node.container),
+  ))
+    for (const vertical of [true, false]) {
+      const host = hostRun(edge, label, vertical);
+      if (host === null) continue;
+      const lo = vertical ? label.x : label.y;
+      const hi = lo + (vertical ? label.width : label.height);
+      const half = (hi - lo) / 2 + CLEAR + BORDER_SLACK;
+      const mine = vertical ? edge.pts[host].x : edge.pts[host].y;
+      for (const line of vertical
+        ? [frame.x, frame.x + frame.width]
+        : [frame.y, frame.y + frame.height]) {
+        if (line <= lo + BORDER_SLACK || line >= hi - BORDER_SLACK) continue;
+        const away = Math.sign(mine - line) || 1;
+        found.push({ edge, i: host, vertical, targets: [line + away * half, line - away * half] });
+      }
+    }
   return found;
 }
 
