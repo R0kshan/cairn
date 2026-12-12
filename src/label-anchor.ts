@@ -166,7 +166,7 @@ function createLabelSeatContext(
    * A preference, not a refusal (see `chooseSeat`): a label with no clear seat is
    * better on a border than off its own run.
    */
-  const countBorders = (box: Box, textH: number): number => {
+  const countBorders = (box: Box, _textH: number): number => {
     // Off until the last anchor. Every pass below the mid-pipeline one routes on
     // where labels are, so preferring a different seat there re-routes the
     // drawing for a cosmetic gain: it cost `large-numbered` nine crossings and
@@ -178,28 +178,7 @@ function createLabelSeatContext(
     // off for the whole corpus (`infrastructure-large-page`'s F08 kept a seat
     // across three frames with clear line above it).
     if (!final) return 0;
-    // The words, not the seat. Two corrections, both of which decide real seats:
-    // a label is drawn with a halo inside its box, so a border grazing the box's
-    // own edge never reaches the text (1px of the *Appointment booking system*
-    // edge was refusing the seat `small`'s F04 needs); and the text rows sit at
-    // the *top* of the box with chips below (`textLead`), so testing the whole
-    // height calls a border under the words a strike.
-    const words: Box = {
-      x: box.x + BORDER_SLACK,
-      y: box.y,
-      width: Math.max(0, box.width - 2 * BORDER_SLACK),
-      height: textH > 0 ? textH : box.height,
-    };
-    return containers.filter(
-      (node) =>
-        overlaps(words, node) &&
-        !(
-          words.x >= node.x &&
-          words.x + words.width <= node.x + node.width &&
-          words.y >= node.y &&
-          words.y + words.height <= node.y + node.height
-        ),
-    ).length;
+    return framesThrough(box, containers).length;
   };
   const strikesBorder = (box: Box, textH: number) => countBorders(box, textH) > 0;
   /**
@@ -261,6 +240,35 @@ function createLabelSeatContext(
     straddledSeat,
     attributableAt,
   };
+}
+
+/**
+ * The containers whose outline runs through a label (`labelOnFrame`): a frame
+ * that is neither wholly round the label nor wholly clear of it. The halo the
+ * renderer paints inside the box hides a stroke within `BORDER_SLACK` of its
+ * edge, so only the box inside that counts. The anchor and the sweep both read
+ * it here, so the seat chosen is the one the gate passes.
+ */
+export function framesThrough(box: Box, containers: SceneNode[]): SceneNode[] {
+  const inner = {
+    x: box.x + BORDER_SLACK,
+    y: box.y + BORDER_SLACK,
+    width: Math.max(0, box.width - 2 * BORDER_SLACK),
+    height: Math.max(0, box.height - 2 * BORDER_SLACK),
+  };
+  return containers.filter(
+    (node) =>
+      inner.x < node.x + node.width &&
+      node.x < inner.x + inner.width &&
+      inner.y < node.y + node.height &&
+      node.y < inner.y + inner.height &&
+      !(
+        inner.x >= node.x &&
+        inner.x + inner.width <= node.x + node.width &&
+        inner.y >= node.y &&
+        inner.y + inner.height <= node.y + node.height
+      ),
+  );
 }
 
 /** How far a seat may move to clear a container's outline. About a label's own

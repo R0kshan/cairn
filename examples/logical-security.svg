@@ -113,10 +113,10 @@
 <text x="914" y="182.41666666666669" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Verified access</text>
 <rect x="860.5" y="190.41666666666669" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="914" y="201.41666666666669" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Verified identity</text>
-<text x="105" y="299.2" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Grant or withdraw</text>
-<text x="105" y="313.7" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">consent</text>
-<rect x="78" y="321.7" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="105" y="332.7" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Consent</text>
+<text x="105" y="295.4" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Grant or withdraw</text>
+<text x="105" y="309.9" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">consent</text>
+<rect x="78" y="317.9" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="105" y="328.9" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Consent</text>
 <text x="953" y="280.1666666666667" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Applicable</text>
 <text x="953" y="294.6666666666667" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">sharing rules</text>
 <rect x="926" y="302.6666666666667" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>

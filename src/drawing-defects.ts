@@ -6,6 +6,7 @@
  * gate would (`scene-layout.ts`, `prefersOriented`). INVARIANTS §3: one
  * predicate, never a second one meaning *almost* this.
  */
+import { framesThrough } from "./label-anchor.ts";
 import { labelDefects } from "./label-defects.ts";
 import type { Model } from "./models/ast.ts";
 import { titleBoxesOf } from "./route-detour.ts";
@@ -601,18 +602,8 @@ function scanTitlesAndFrames(m: Measure): void {
       );
   });
   for (const edge of scene.edges)
-    for (const label of edge.labels) {
-      if (!label.width || !label.height) continue;
-      const [x1, x2, y1, y2] = [label.x, label.x + label.width, label.y, label.y + label.height];
-      const across = (at: number, lo: number, hi: number) => lo + 1 < at && at < hi - 1;
-      for (const node of containers) {
-        const spansY = y1 < node.y + node.height && node.y < y2;
-        const spansX = x1 < node.x + node.width && node.x < x2;
-        if (
-          (spansY && (across(node.x, x1, x2) || across(node.x + node.width, x1, x2))) ||
-          (spansX && (across(node.y, y1, y2) || across(node.y + node.height, y1, y2)))
-        )
+    for (const label of edge.labels)
+      if (label.width && label.height)
+        for (const node of framesThrough(label, containers))
           note("labelOnFrame", `${edge.id} label across ${node.id}'s frame`);
-      }
-    }
 }

@@ -189,9 +189,10 @@ const CEILING_RATE: Record<string, number> = {
   // running past its frame, which elk never sized it for. Debt to clear, then
   // an invariant.
   titleOverflow: 0.0222,
-  // Measured from 2026-12 (642 over 5091): a flow label laid across a
-  // container's border.
-  labelOnFrame: 0.1262,
+  // Measured from 2026-12: a flow label laid across a container's border. 642
+  // over 5091, 507 once the last anchor and the gate read the same test
+  // (`framesThrough`). Debt to clear, then an invariant.
+  labelOnFrame: 0.0996,
 };
 
 const totals: Record<string, number> = {};
