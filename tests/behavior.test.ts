@@ -30,6 +30,7 @@ import {
 import type { Element } from "../src/models/ast.ts";
 import { isLongDetour } from "../src/geometry.ts";
 import { segmentsCross } from "../src/edge-tidy.ts";
+import { framesThrough } from "../src/label-anchor.ts";
 import { nodeSize } from "../src/text-metrics.ts";
 import { render } from "../src/svg-render.ts";
 import { buildFlowMatrix, matrixCsv, matrixMd, matrixSvg } from "../src/flow-matrix.ts";
@@ -4022,14 +4023,12 @@ test("a flow label steps off a container's outline when a seat nearby is clear",
   assert.ok(ext, "EXT container missing");
   const label = scene.edges.flatMap((e) => e.labels).find((l) => l.text.includes("SMS reminder"));
   assert.ok(label, "F04 label missing");
-  // The text band, exactly as `strikesBorder` measures it.
-  const top = label.y;
-  const bottom = label.y + (label.textH > 0 ? label.textH : label.height);
-  assert.ok(
-    top >= ext.y + ext.height || bottom <= ext.y,
-    `label text ${top.toFixed(1)}..${bottom.toFixed(1)} still crosses EXT's ` +
-      `${ext.y.toFixed(0)}..${(ext.y + ext.height).toFixed(0)} outline`,
+  // Exactly as the anchor and the sweep measure it (`framesThrough`).
+  const struck = framesThrough(
+    label,
+    scene.nodes.filter((n) => n.container),
   );
+  assert.ok(!struck.includes(ext), "the label still crosses EXT's outline");
 });
 
 /**
@@ -4328,26 +4327,11 @@ test("a label slides along its run to cross fewer container outlines", async () 
   // would then pass without checking anything.
   const label = scene.edges.flatMap((e) => e.labels).find((l) => l.flowId === "F08");
   assert.ok(label, "F08's label missing");
-  const words = {
-    x: label.x + 4,
-    y: label.y,
-    width: Math.max(0, label.width - 8),
-    height: label.textH > 0 ? label.textH : label.height,
-  };
-  const struck = scene.nodes.filter((box) => {
-    if (!box.container) return false;
-    const overlaps =
-      words.x < box.x + box.width &&
-      box.x < words.x + words.width &&
-      words.y < box.y + box.height &&
-      box.y < words.y + words.height;
-    const inside =
-      words.x >= box.x &&
-      words.x + words.width <= box.x + box.width &&
-      words.y >= box.y &&
-      words.y + words.height <= box.y + box.height;
-    return overlaps && !inside;
-  });
+  // Exactly as the anchor and the sweep measure it (`framesThrough`).
+  const struck = framesThrough(
+    label,
+    scene.nodes.filter((box) => box.container),
+  );
   // One is unavoidable here; three is what it used to be.
   assert.ok(
     struck.length <= 1,

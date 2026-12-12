@@ -90,9 +90,9 @@
 <text x="1227.625" y="123.5" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
 <rect x="1258.625" y="112.5" width="75" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="1296.125" y="123.5" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Paramétrage</text>
-<text x="271" y="317.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Paramétrer le système</text>
-<rect x="233.5" y="325.75" width="75" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="271" y="336.75" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Paramétrage</text>
+<text x="279" y="317.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Paramétrer le système</text>
+<rect x="241.5" y="325.75" width="75" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="279" y="336.75" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Paramétrage</text>
 <text x="896.5" y="129.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Diffuser messages</text>
 <text x="896.5" y="144" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">d'incident</text>
 <rect x="869.5" y="152" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
@@ -110,9 +110,9 @@
 <text x="492.5" y="601.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Consulter</text>
 <rect x="468.5" y="609.25" width="48" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="492.5" y="620.25" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Charge</text>
-<text x="953.75" y="61.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Alerter messages de provenance divers (agence, ALPHA)</text>
-<rect x="926.75" y="69.25" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="953.75" y="80.25" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
+<text x="450" y="61.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Alerter messages de provenance divers (agence, ALPHA)</text>
+<rect x="423" y="69.25" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="450" y="80.25" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
 <text x="456.625" y="406.08333333333337" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Alerter incohérence</text>
 <text x="2093.5" y="149.41666666666669" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Diffusion tps réel de messages d'incident sur les secteurs 1 et 2 </text>
 <rect x="2066.5" y="157.41666666666669" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>

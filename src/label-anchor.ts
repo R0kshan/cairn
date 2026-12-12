@@ -315,6 +315,26 @@ function slideSeats(label: SceneLabel, edge: SceneEdge, segment: number): Box[] 
   );
 }
 
+/** Every seat along one segment, a few pixels apart, the box within the run. */
+function denseSeats(label: SceneLabel, edge: SceneEdge, segment: number): Box[] {
+  const a = edge.pts[segment];
+  const b = edge.pts[segment + 1];
+  const vertical = segmentIsVertical(edge, segment);
+  const span = vertical ? Math.abs(b.y - a.y) : Math.abs(b.x - a.x);
+  const room = Math.max(0, (span - (vertical ? label.height : label.width)) / 2);
+  const seats: Box[] = [];
+  for (let off = -room; off <= room; off += DENSE_STEP)
+    seats.push(
+      vertical
+        ? seatAt(label, (a.x + b.x) / 2, (a.y + b.y) / 2 + off)
+        : seatAt(label, (a.x + b.x) / 2 + off, (a.y + b.y) / 2),
+    );
+  return seats;
+}
+
+/** How far apart `denseSeats` are. */
+const DENSE_STEP = 4;
+
 /**
  * The seat this label takes, or null when every candidate is pierced.
  *
@@ -652,7 +672,7 @@ function resolveLabelCollision(seated: SeatedLabel[], a: SeatedLabel, b: SeatedL
  * neighbour's words, and staying unpierced and unstraddled.
  */
 function preferClearBorders(ctx: LabelSeatContext, seated: SeatedLabel[]): void {
-  const { coversNode, countBorders, straddledSeat, nearestOtherSq } = ctx;
+  const { coversNode, countBorders, straddledSeat, nearestOtherSq, attributableAt } = ctx;
   for (const entry of seated) {
     const { label, edge } = entry;
     // A seat the gate pinned on this route stays (`SceneLabel.pinned`).
@@ -666,10 +686,26 @@ function preferClearBorders(ctx: LabelSeatContext, seated: SeatedLabel[]): void 
       label.textH,
     );
     if (!bestCount) continue;
-    for (const candidate of slideSeats(label, edge, host)) {
+    // Its own run first, then the rest of the route, nearest seat first: a frame
+    // through the words is a defect the gate counts (`labelOnFrame`), worth a
+    // longer step than a nudge so long as the label still names its flow.
+    const candidates = edge.pts
+      .slice(1)
+      .flatMap((_, segment) =>
+        denseSeats(label, edge, segment).map((box) => ({ box, segment, off: segment !== host })),
+      )
+      .sort(
+        (a, b) =>
+          Number(a.off) - Number(b.off) ||
+          Math.abs(a.box.x - from.x) +
+            Math.abs(a.box.y - from.y) -
+            (Math.abs(b.box.x - from.x) + Math.abs(b.box.y - from.y)),
+      );
+    for (const { box: candidate, segment } of candidates) {
       if (coversNode(candidate)) continue;
-      if (straddledSeat(candidate, segmentIsVertical(edge, host), edge)) continue;
+      if (straddledSeat(candidate, segmentIsVertical(edge, segment), edge)) continue;
       if (nearestOtherSq(candidate, edge) <= PIERCE * PIERCE) continue;
+      if (!attributableAt(label, candidate, edge)) continue;
       const count = countBorders(candidate, label.textH);
       if (count >= bestCount) continue;
       // Never onto another label: the collision rounds above just finished

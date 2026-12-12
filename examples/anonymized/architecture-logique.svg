@@ -146,10 +146,10 @@
 <text x="310" y="385" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">portail</text>
 <rect x="280" y="393.28" width="60" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="310" y="405.58" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Dossier</text>
-<text x="1489.5" y="352.14" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Envoi du fichier des</text>
-<text x="1489.5" y="368.14" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">prestataires agréés</text>
-<rect x="1429.5" y="376.41999999999996" width="120" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="1489.5" y="388.71999999999997" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Prestataire agréé</text>
+<text x="1466.5" y="352.14" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Envoi du fichier des</text>
+<text x="1466.5" y="368.14" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">prestataires agréés</text>
+<rect x="1406.5" y="376.41999999999996" width="120" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="1466.5" y="388.71999999999997" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Prestataire agréé</text>
 <text x="1450" y="202" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Envoi du fichier des</text>
 <text x="1450" y="218" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">prestataires agréés à</text>
 <text x="1450" y="234" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">l'organisme</text>
@@ -164,10 +164,10 @@
 <text x="1455.5" y="628" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Envoi de courrier</text>
 <rect x="1422.5" y="636.28" width="66" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="1455.5" y="648.5799999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Courrier</text>
-<text x="112.5" y="610" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Alerte d'anomalie</text>
-<text x="112.5" y="626" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">restituée à l'opérateur</text>
-<rect x="52.5" y="634.28" width="120" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="112.5" y="646.5799999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Alerte d'anomalie</text>
+<text x="384.5" y="610" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Alerte d'anomalie</text>
+<text x="384.5" y="626" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">restituée à l'opérateur</text>
+<rect x="324.5" y="634.28" width="120" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="384.5" y="646.5799999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Alerte d'anomalie</text>
 <text x="1206.5" y="806.8399999999999" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Transmission des</text>
 <text x="1206.5" y="822.8399999999999" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">références et offre</text>
 <text x="1206.5" y="838.8399999999999" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">produits</text>
