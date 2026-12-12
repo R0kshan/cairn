@@ -132,7 +132,7 @@ export function roomOffFrames(scene: Scene, titleBoxes: TitleBox[], model: Model
         for (const run of [
           ...framesUnder(scene, edge, label),
           ...runsUnder(scene, edge, label),
-          ...clearSeatsUnder(scene, edge, label, containers, leaves),
+          ...clearSeatsUnder(scene, edge, label),
         ]) {
           const kept = run.targets.some((target) => {
             const move = { i: run.i, vertical: run.vertical, target };
@@ -168,13 +168,9 @@ export function roomOffFrames(scene: Scene, titleBoxes: TitleBox[], model: Model
  * every frame and box: moved, they leave the label a seat off the frame. A few
  * seats only, nearest first — each costs a gate count to judge.
  */
-function clearSeatsUnder(
-  scene: Scene,
-  edge: SceneEdge,
-  label: SceneLabel,
-  containers: Scene["nodes"],
-  leaves: Scene["nodes"],
-) {
+function clearSeatsUnder(scene: Scene, edge: SceneEdge, label: SceneLabel) {
+  const containers = scene.nodes.filter((node) => node.container);
+  const leaves = scene.nodes.filter((node) => !node.container);
   const seats = edge.pts
     .slice(1)
     .flatMap((_, segment) => denseSeats(label, edge, segment))
