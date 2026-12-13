@@ -8,11 +8,11 @@
 <text x="293" y="65" font-size="13" font-weight="bold" fill="#17202c">Staff</text>
 <rect x="108" y="209" width="342" height="437" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
 <text x="118" y="227" font-size="13" font-weight="bold" fill="#17202c">Appointment booking system</text>
-<rect x="156" y="241" width="129" height="83" rx="6" fill="#fdfaf0" stroke="#cf9f2f" stroke-width="1"/>
+<rect x="156" y="241" width="136" height="83" rx="6" fill="#fdfaf0" stroke="#cf9f2f" stroke-width="1"/>
 <text x="166" y="259" font-size="13" font-weight="bold" fill="#17202c">Booking channels</text>
 <rect x="203" y="411.5" width="238" height="220.5" rx="6" fill="#fdfaf0" stroke="#cf9f2f" stroke-width="1"/>
 <text x="213" y="429.5" font-size="13" font-weight="bold" fill="#17202c">Appointment management</text>
-<rect x="221" y="693" width="129" height="74" rx="6" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="221" y="693" width="136" height="74" rx="6" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="231" y="711" font-size="13" font-weight="bold" fill="#17202c">External systems</text>
 <circle cx="207" cy="59" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <path d="M 196 81 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>

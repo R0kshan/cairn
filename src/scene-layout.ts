@@ -281,6 +281,87 @@ interface NodeSizing {
 }
 
 /**
+ * The layout again, with every container whose name ran past its frame asked
+ * to be wide enough for it (`titleOverflow`). Elk sizes a container to its
+ * children, never to its name, and the size constraint alone changes how it
+ * lays a graph out — so it goes only on the containers that need it, and a
+ * graph with none is laid out once.
+ */
+export async function fittingTitles<T>(
+  graph: ElkNode,
+  layout: (graph: ElkNode) => Promise<T>,
+): Promise<T> {
+  /** Containers whose name runs past their frame, by how much. */
+  const shortOf = (laid: T) => {
+    const short = new Map<string, number>();
+    const walk = (node: LaidOutNode & { labels?: { width?: number }[] }) => {
+      for (const child of node.children ?? []) {
+        // The name starts 10px in (`titleBoxesOf`).
+        const needs = Math.ceil((child as typeof node).labels?.[0]?.width ?? 0) + 10;
+        if (child.children?.length && child.width < needs) short.set(child.id, needs - child.width);
+        walk(child);
+      }
+    };
+    walk(laid as unknown as LaidOutNode);
+    return short;
+  };
+  const first = await layout(graph);
+  let laid = first;
+  let short = shortOf(laid);
+  if (!short.size) return laid;
+  // Asked as right padding, which elk always honours: a minimum size on a
+  // container it applies after routing, leaving flows ending short of the
+  // member they were drawn to. What is still missing is asked for again, a few
+  // times at most.
+  const widened = structuredClone(graph);
+  for (let round = 0; round < FIT_ROUNDS && short.size; round++) {
+    const ask = (node: ElkNode) => {
+      for (const child of node.children ?? []) {
+        const missing = short.get(child.id);
+        const padding = String(child.layoutOptions?.["elk.padding"] ?? "");
+        if (missing && /right=(\d+(?:\.\d+)?)/.test(padding))
+          child.layoutOptions = {
+            ...child.layoutOptions,
+            "elk.padding": padding.replace(
+              /right=(\d+(?:\.\d+)?)/,
+              (_, right) => `right=${Math.ceil(Number(right) + missing)}`,
+            ),
+          };
+        ask(child);
+      }
+    };
+    ask(widened);
+    laid = await layout(widened);
+    short = shortOf(laid);
+  }
+  // A graph elk would not widen enough is left as it was: it changed the
+  // drawing without fixing the name. So is one it routed badly: widening a
+  // container can make elk hand back a slanted flow more, which the passes
+  // square off the member it was meant for.
+  return short.size || slanted(laid) > slanted(first) ? first : laid;
+}
+
+/** How many flows elk routed with a run neither straight across nor down. */
+function slanted(laid: unknown): number {
+  const count = (node: LaidOutNode): number =>
+    (node.edges ?? []).filter((edge) =>
+      (edge.sections ?? []).some((section) => {
+        const pts = [section.startPoint, ...(section.bendPoints ?? []), section.endPoint];
+        return pts.some(
+          (p, index) =>
+            index > 0 &&
+            Math.abs(p.x - pts[index - 1].x) >= 0.5 &&
+            Math.abs(p.y - pts[index - 1].y) >= 0.5,
+        );
+      }),
+    ).length + (node.children ?? []).reduce((sum, child) => sum + count(child), 0);
+  return count(laid as LaidOutNode);
+}
+
+/** How many times `fittingTitles` asks elk for the width a name needs. */
+const FIT_ROUNDS = 3;
+
+/**
  * Converts an `Element` (and its children, recursively) into elk's input node
  * shape. `root` marks a top-level element, whose own `order:` is a partition
  * band rather than an index inside a layer — its children still carry theirs.
@@ -4471,7 +4552,8 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
   // reading axis gets them back on every candidate, density and port retry
   // included.
   const elk: ELK = Object.assign(Object.create(rawElk) as ELK, {
-    layout: (graph: ElkNode) => sides.layout(graph) as Promise<ElkNode>,
+    layout: (graph: ElkNode) =>
+      fittingTitles(graph, (input) => sides.layout(input)) as Promise<ElkNode>,
   });
 
   const kindOf = new Map(indexElementsById(model.elements));

@@ -70,7 +70,7 @@
 <path d="M 157 258.5 L 181 258.5 L 181 312 L 378.5 312" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 157 319 L 181 319 L 181 379 L 378.5 379" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 157 245 L 357 245" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 508 244.5 L 609 244.5 A 5 5 0 0 1 619 244.5 L 669 244.5 A 5 5 0 0 1 679 244.5 L 1047 244.5 A 5 5 0 0 1 1057 244.5 L 1597 244.5 A 5 5 0 0 1 1607 244.5 L 1654 244.5 A 5 5 0 0 1 1664 244.5 L 2010 244.5 L 2010 303 L 2057 303" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 508 244.5 L 609 244.5 A 5 5 0 0 1 619 244.5 L 669 244.5 A 5 5 0 0 1 679 244.5 L 1047 244.5 A 5 5 0 0 1 1057 244.5 L 1585 244.5 A 5 5 0 0 1 1595 244.5 L 1654 244.5 A 5 5 0 0 1 1664 244.5 L 2010 244.5 L 2010 303 L 2057 303" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 486.5 311.5 L 609 311.5 A 5 5 0 0 1 619 311.5 L 978 311.5 L 978 371.5 L 998 371.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 480.5 402 L 480.5 426 L 1034 426 L 1034 401" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1070 401 L 1070 421.6666666666667 L 1256 421.6666666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -84,7 +84,7 @@
 <path d="M 998 359.5 L 988 359.5 L 988 300.5 L 674 300.5 L 674 183 L 619 183 A 5 5 0 0 0 609 183 L 181 183 L 181 232 L 157 232" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 717 89.5 L 614 89.5 L 614 402.8333333333333 L 698 402.8333333333333" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1052 104 L 1052 354" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1570 352.1666666666667 L 1602 352.1666666666667 L 1602 89.5 L 1554 89.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1570 352.1666666666667 L 1590 352.1666666666667 L 1590 89.5 L 1554 89.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1554 71.5 L 1659 71.5 L 1659 369.6666666666667 L 1570 369.6666666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <text x="279.75" y="315.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Report a claim</text>
 <rect x="258.25" y="323.25" width="43" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
@@ -126,8 +126,8 @@
 <text x="614" y="297.3333333333333" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Assessment report</text>
 <text x="1052" y="213.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Investigation and</text>
 <text x="1052" y="228" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">management decisions</text>
-<text x="1602" y="142.16666666666669" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Approval request</text>
-<text x="1602" y="156.66666666666669" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">beyond delegation</text>
+<text x="1590" y="138" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Approval request</text>
+<text x="1590" y="152.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">beyond delegation</text>
 <text x="1659" y="205.08333333333334" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Approval or</text>
 <text x="1659" y="219.58333333333334" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">reasoned refusal</text>
 <line x1="20" y1="503" x2="2175" y2="503" stroke="#e6e9ee" stroke-width="1"/>

@@ -739,8 +739,9 @@ function preferClearBorders(
  * Steps every label off a container's outline where its route offers a clear
  * seat, leaving all else where it is. For the renderer's last word: its settler
  * and the frame passes after it move labels and frames the last anchor never
- * saw, and re-anchoring there would undo what the settler just resolved. A seat
- * an author placed (`label-offset`) is left alone (§17).
+ * saw, and re-anchoring there would undo what the settler just resolved. Its
+ * caller withholds author nudges (`label-offset`) first, so a nudged label is
+ * moved exactly as it would be un-nudged (§17).
  */
 export function clearFrames(scene: Scene, titleBoxes: TitleBox[]): void {
   const ctx = createLabelSeatContext(scene, titleBoxes, true);
@@ -754,14 +755,9 @@ export function clearFrames(scene: Scene, titleBoxes: TitleBox[]): void {
           own: 0,
           alternatives: [],
           besideRun: () => [],
-          done: !!label.offset,
         })),
   );
-  preferClearBorders(
-    ctx,
-    seated.filter((entry) => !entry.done),
-    seated,
-  );
+  preferClearBorders(ctx, seated);
 }
 
 export function anchorFlowLabels(

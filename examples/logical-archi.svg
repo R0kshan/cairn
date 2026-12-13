@@ -1,165 +1,103 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1736 1050" font-family="Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1154 691" font-family="Helvetica,Arial,sans-serif">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 <path d="M0,0 L10,5 L0,10 z" fill="#5a6675"/></marker></defs>
-<rect width="1736" height="1050" fill="#ffffff"/>
-<rect x="10" y="589" width="159" height="271" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="20" y="607" font-size="13" font-weight="bold" fill="#17202c">Role group - Central zone</text>
-<rect x="17" y="282" width="122" height="101" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="27" y="300" font-size="13" font-weight="bold" fill="#17202c">Role group - Remote site</text>
-<rect x="84" y="22" width="174" height="249" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="94" y="40" font-size="13" font-weight="bold" fill="#17202c">External targets</text>
-<rect x="428" y="140" width="753" height="616" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
-<text x="438" y="158" font-size="13" font-weight="bold" fill="#17202c">Main infrastructure</text>
-<rect x="934" y="453" width="216" height="294" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
-<text x="944" y="471" font-size="13" font-weight="bold" fill="#17202c">Central control layer</text>
-<rect x="460" y="167" width="220" height="287" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
-<text x="470" y="185" font-size="13" font-weight="bold" fill="#17202c">Remote site layer</text>
-<rect x="1518" y="386" width="208" height="284" rx="6" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="1528" y="404" font-size="13" font-weight="bold" fill="#17202c">External resources</text>
-<circle cx="109.5" cy="711" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<path d="M 98.5 733 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<text x="109.5" y="745" font-size="11" text-anchor="middle" fill="#20364c">Control agent</text>
-<text x="109.5" y="756" font-size="11" text-anchor="middle" fill="#20364c">Main zone</text>
-<circle cx="97.5" cy="626" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<path d="M 86.5 648 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<text x="97.5" y="660" font-size="11" text-anchor="middle" fill="#20364c">Functional and</text>
-<text x="97.5" y="671" font-size="11" text-anchor="middle" fill="#20364c">technical manager</text>
-<circle cx="88" cy="796" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<path d="M 77 818 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<text x="88" y="830" font-size="11" text-anchor="middle" fill="#20364c">Resource technicians</text>
-<text x="88" y="841" font-size="11" text-anchor="middle" fill="#20364c">Main zone</text>
-<circle cx="76.5" cy="319" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<path d="M 65.5 341 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<text x="76.5" y="353" font-size="11" text-anchor="middle" fill="#20364c">Field operator</text>
-<text x="76.5" y="364" font-size="11" text-anchor="middle" fill="#20364c">Remote site</text>
-<circle cx="171" cy="144" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<path d="M 160 166 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<text x="171" y="178" font-size="11" text-anchor="middle" fill="#20364c">Concerned person</text>
-<circle cx="171" cy="218" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<path d="M 160 240 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<text x="171" y="252" font-size="11" text-anchor="middle" fill="#20364c">Passenger-service agent</text>
-<circle cx="171" cy="59" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<path d="M 160 81 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
-<text x="171" y="93" font-size="11" text-anchor="middle" fill="#20364c">Remote-site</text>
-<text x="171" y="104" font-size="11" text-anchor="middle" fill="#20364c">manager</text>
-<rect x="973" y="624" width="165" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1055.5" y="644.25" font-size="12.5" text-anchor="middle" fill="#17202c">Central communication</text>
-<text x="1055.5" y="658.75" font-size="12.5" text-anchor="middle" fill="#17202c">module</text>
-<rect x="1013" y="490" width="124" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1075" y="510.25" font-size="12.5" text-anchor="middle" fill="#17202c">Data processing</text>
-<text x="1075" y="524.75" font-size="12.5" text-anchor="middle" fill="#17202c">module</text>
-<rect x="974" y="691" width="158" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1053" y="711.25" font-size="12.5" text-anchor="middle" fill="#17202c">System configuration</text>
-<text x="1053" y="725.75" font-size="12.5" text-anchor="middle" fill="#17202c">module</text>
-<rect x="987.5" y="557" width="145" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1060" y="577.25" font-size="12.5" text-anchor="middle" fill="#17202c">Real-time activity</text>
-<text x="1060" y="591.75" font-size="12.5" text-anchor="middle" fill="#17202c">tracking block</text>
-<rect x="474.5" y="328" width="173" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="561" y="348.25" font-size="12.5" text-anchor="middle" fill="#17202c">Satellite coordination</text>
-<text x="561" y="362.75" font-size="12.5" text-anchor="middle" fill="#17202c">module</text>
-<rect x="472" y="261" width="151" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="547.5" y="281.25" font-size="12.5" text-anchor="middle" fill="#17202c">Local communication</text>
-<text x="547.5" y="295.75" font-size="12.5" text-anchor="middle" fill="#17202c">module</text>
-<rect x="471" y="395" width="180" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="561" y="415.25" font-size="12.5" text-anchor="middle" fill="#17202c">Satellite communication</text>
-<text x="561" y="429.75" font-size="12.5" text-anchor="middle" fill="#17202c">module</text>
-<rect x="472" y="194" width="117" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="530.5" y="214.25" font-size="12.5" text-anchor="middle" fill="#17202c">Remote display</text>
-<text x="530.5" y="228.75" font-size="12.5" text-anchor="middle" fill="#17202c">channels</text>
-<rect x="1530" y="413" width="131" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1595.5" y="433.25" font-size="12.5" text-anchor="middle" fill="#17202c">External display</text>
-<text x="1595.5" y="447.75" font-size="12.5" text-anchor="middle" fill="#17202c">infrastructure</text>
-<rect x="1530" y="614" width="138" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1599" y="634.25" font-size="12.5" text-anchor="middle" fill="#17202c">Third-party</text>
-<text x="1599" y="648.75" font-size="12.5" text-anchor="middle" fill="#17202c">broadcast network</text>
-<rect x="1530" y="480" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1584" y="500.25" font-size="12.5" text-anchor="middle" fill="#17202c">Data export</text>
-<text x="1584" y="514.75" font-size="12.5" text-anchor="middle" fill="#17202c">service</text>
-<rect x="1530" y="547" width="187" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1623.5" y="567.25" font-size="12.5" text-anchor="middle" fill="#17202c">External data-collection</text>
-<text x="1623.5" y="581.75" font-size="12.5" text-anchor="middle" fill="#17202c">infrastructure</text>
-<path d="M 157 727.5 L 899 727.5 L 899 716.6666666666666 L 934 716.6666666666666" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 157 648.5 L 413 648.5 L 413 706.6666666666666 L 974 706.6666666666666" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 973 665 L 418 665 A 5 5 0 0 0 408 665 L 181 665 L 181 715.5 L 157 715.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 157 818.5 L 919 818.5 L 919 722.3333333333334 L 974 722.3333333333334" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 473.5 351.5 L 423 351.5 L 141 351.5 L 127 351.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 127 330.6666666666667 L 264 331 L 264 285 L 472 285" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 258 147 L 413 147 L 413 218 L 472 218" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1138 665 L 1506 665 L 1506 637.5 L 1530 637.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1137 511.33333333333337 L 1530 511.33333333333337" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 986.5 572.5 L 899 572.5 L 899 364 L 700 364 A 5 5 0 0 0 690 364 L 648.5 364" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 648.5 352 L 695 352 L 695 588.5 L 986.5 588.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 622 442 L 622 635.25 L 973 635.25" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1530 570.5 L 1331.25 570.5 L 1331.25 598 L 1132.5 598" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1530 620 L 1162 620 L 1162 647.5 L 1138 647.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1530 436.5 L 1444 436.5 L 1444 340 L 648.5 340" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1530 495.6666666666667 L 1434 496 L 1434 432 L 904 432 A 5 5 0 0 0 894 432 L 705 432 L 705 410.66666666666663 L 700 410.66666666666663 A 5 5 0 0 0 690 410.66666666666663 L 651 410.66666666666663" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1530 553 L 1156.5 553 L 1156.5 580.5 L 1132.5 580.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="528" y="730.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Overall control</text>
-<text x="285" y="651.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Configure the system</text>
-<text x="577" y="661" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Alerts, notifications and</text>
-<text x="577" y="675.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">feeds from various sources</text>
-<text x="538" y="814.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Enable/disable</text>
-<text x="538" y="829" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">a display terminal</text>
-<text x="282" y="347.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Report of</text>
-<text x="282" y="362" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">anomalies and inconsistencies</text>
-<rect x="255" y="370" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="282" y="381" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Anomaly</text>
-<text x="348.25" y="273.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Write and broadcast</text>
-<text x="348.25" y="288.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">messages to central</text>
-<text x="348.25" y="302.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">control</text>
-<rect x="321.25" y="310.75" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="348.25" y="321.75" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
-<text x="335.5" y="150.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Consult</text>
-<text x="1322" y="653.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Real-time broadcast of</text>
-<text x="1322" y="668.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">disruption information</text>
-<text x="1322" y="682.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">to the relevant lines</text>
-<text x="1333.5" y="507.33333333333337" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Export of real-time</text>
-<text x="1333.5" y="521.8333333333334" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and configuration data</text>
-<text x="899" y="380.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Broadcast of information</text>
-<text x="899" y="395" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and messages about upcoming flows</text>
-<text x="899" y="409.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">entered by the central team</text>
-<text x="809.875" y="577.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Forward the</text>
-<text x="809.875" y="591.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">messages entered by staff</text>
-<text x="809.875" y="606.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">present on site</text>
-<rect x="782.875" y="614.25" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="809.875" y="625.25" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
-<text x="622" y="612.125" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Archive of</text>
-<text x="622" y="626.625" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">the messaging broadcast</text>
-<text x="622" y="641.125" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">locally at the remote site</text>
-<text x="1331.25" y="580.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Forward external</text>
-<text x="1331.25" y="594.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">collection data and events</text>
-<text x="1346" y="616" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Forward disruption messages</text>
-<text x="1346" y="630.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">from the requested transport networks</text>
-<text x="1046.25" y="328.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Forward the list of upcoming</text>
-<text x="1046.25" y="343.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">flows and the lead-vehicle identity</text>
-<text x="1046.25" y="357.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">for periodic control</text>
-<text x="1069.5" y="428" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Traffic notifications</text>
-<text x="1069.5" y="442.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and user messaging</text>
-<text x="1343.25" y="556.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Forward the associated missions and services</text>
-<line x1="20" y1="880" x2="1716" y2="880" stroke="#e6e9ee" stroke-width="1"/>
-<text x="20" y="902" font-size="11" font-weight="bold" fill="#3a4553">BUSINESS OBJECTS</text>
-<rect x="150" y="892" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="177" y="903" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
-<text x="214" y="903" font-size="10" fill="#79828f">— information message broadcast to sites and display channels</text>
-<rect x="150" y="916" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="177" y="927" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Anomaly</text>
-<text x="214" y="927" font-size="10" fill="#79828f">— incident or inconsistency reported on a site</text>
-<rect x="150" y="940" width="96" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="198" y="951" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Business object</text>
-<text x="256" y="951" font-size="10" fill="#79828f">carried by the flow</text>
-<line x1="20" y1="978" x2="1716" y2="978" stroke="#e6e9ee" stroke-width="1"/>
-<text x="20" y="1000" font-size="11" font-weight="bold" fill="#3a4553">LEGEND</text>
-<rect x="150" y="990" width="26" height="14" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
-<text x="182" y="1001" font-size="10" fill="#17202c">Actor group</text>
-<rect x="272" y="990" width="26" height="14" rx="3" fill="#fbf4e9" stroke="#c17d1c"/>
-<text x="304" y="1001" font-size="10" fill="#17202c">System</text>
-<rect x="368" y="990" width="26" height="14" rx="3" fill="#f6f4fb" stroke="#cf9f2f"/>
-<text x="400" y="1001" font-size="10" fill="#17202c">Layer</text>
-<rect x="458" y="990" width="26" height="14" rx="3" fill="#ffffff" stroke="#48546a"/>
-<text x="490" y="1001" font-size="10" fill="#17202c">Functional block</text>
-<rect x="606" y="990" width="26" height="14" rx="3" fill="#f4eff8" stroke="#8659a6" stroke-dasharray="5 3"/>
-<text x="638" y="1001" font-size="10" fill="#17202c">External system</text>
-<line x1="150" y1="1020" x2="176" y2="1020" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="182" y="1024" font-size="10" fill="#17202c">Functional flow (label = exchanged data)</text>
+<rect width="1154" height="691" fill="#ffffff"/>
+<rect x="10" y="282" width="191" height="101" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="20" y="300" font-size="13" font-weight="bold" fill="#17202c">Role group - Remote site</text>
+<rect x="92" y="22" width="174" height="249" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="102" y="40" font-size="13" font-weight="bold" fill="#17202c">External targets</text>
+<rect x="436" y="81" width="708" height="419.5" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
+<text x="446" y="99" font-size="13" font-weight="bold" fill="#17202c">Main infrastructure</text>
+<rect x="934" y="108" width="186" height="287" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
+<text x="944" y="126" font-size="13" font-weight="bold" fill="#17202c">Central control layer</text>
+<rect x="467" y="108" width="204" height="287" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
+<text x="477" y="126" font-size="13" font-weight="bold" fill="#17202c">Remote site layer</text>
+<circle cx="69.5" cy="319" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<path d="M 58.5 341 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<text x="69.5" y="353" font-size="11" text-anchor="middle" fill="#20364c">Field operator</text>
+<text x="69.5" y="364" font-size="11" text-anchor="middle" fill="#20364c">Remote site</text>
+<circle cx="179" cy="144" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<path d="M 168 166 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<text x="179" y="178" font-size="11" text-anchor="middle" fill="#20364c">Concerned person</text>
+<circle cx="179" cy="218" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<path d="M 168 240 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<text x="179" y="252" font-size="11" text-anchor="middle" fill="#20364c">Passenger-service agent</text>
+<circle cx="179" cy="59" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<path d="M 168 81 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
+<text x="179" y="93" font-size="11" text-anchor="middle" fill="#20364c">Remote-site</text>
+<text x="179" y="104" font-size="11" text-anchor="middle" fill="#20364c">manager</text>
+<rect x="946" y="135" width="165" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="1028.5" y="155.25" font-size="12.5" text-anchor="middle" fill="#17202c">Central communication</text>
+<text x="1028.5" y="169.75" font-size="12.5" text-anchor="middle" fill="#17202c">module</text>
+<rect x="966.5" y="269" width="124" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="1028.5" y="289.25" font-size="12.5" text-anchor="middle" fill="#17202c">Data processing</text>
+<text x="1028.5" y="303.75" font-size="12.5" text-anchor="middle" fill="#17202c">module</text>
+<rect x="949.5" y="202" width="158" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="1028.5" y="222.25" font-size="12.5" text-anchor="middle" fill="#17202c">System configuration</text>
+<text x="1028.5" y="236.75" font-size="12.5" text-anchor="middle" fill="#17202c">module</text>
+<rect x="956" y="336" width="145" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="1028.5" y="356.25" font-size="12.5" text-anchor="middle" fill="#17202c">Real-time activity</text>
+<text x="1028.5" y="370.75" font-size="12.5" text-anchor="middle" fill="#17202c">tracking block</text>
+<rect x="481.3333333333333" y="336" width="173" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="567.8333333333333" y="356.25" font-size="12.5" text-anchor="middle" fill="#17202c">Satellite coordination</text>
+<text x="567.8333333333333" y="370.75" font-size="12.5" text-anchor="middle" fill="#17202c">module</text>
+<rect x="479" y="202" width="151" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="554.5" y="222.25" font-size="12.5" text-anchor="middle" fill="#17202c">Local communication</text>
+<text x="554.5" y="236.75" font-size="12.5" text-anchor="middle" fill="#17202c">module</text>
+<rect x="479" y="269" width="180" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="569" y="289.25" font-size="12.5" text-anchor="middle" fill="#17202c">Satellite communication</text>
+<text x="569" y="303.75" font-size="12.5" text-anchor="middle" fill="#17202c">module</text>
+<rect x="479" y="135" width="117" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="537.5" y="155.25" font-size="12.5" text-anchor="middle" fill="#17202c">Remote display</text>
+<text x="537.5" y="169.75" font-size="12.5" text-anchor="middle" fill="#17202c">channels</text>
+<path d="M 481.3333333333333 351.66666666666663 L 120 351.66666666666663" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 120 323.5 L 299.5 323.5 L 299.5 243 L 479 243" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 266 147 L 479 147" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1028.5 383 L 1028.5 432 L 567.8333333333333 432 L 567.8333333333333 383" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 654.3333333333334 359.5 L 956 359.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 659 292.5 L 683 292.5 L 683 158.5 L 946 158.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="300.66666666666663" y="347.66666666666663" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Report of</text>
+<text x="300.66666666666663" y="362.16666666666663" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">anomalies and inconsistencies</text>
+<rect x="273.66666666666663" y="370.16666666666663" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="300.66666666666663" y="381.16666666666663" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Anomaly</text>
+<text x="372" y="231.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Write and broadcast</text>
+<text x="372" y="246.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">messages to central</text>
+<text x="372" y="260.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">control</text>
+<rect x="345" y="268.75" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="372" y="279.75" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
+<text x="372.5" y="150.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Consult</text>
+<text x="798.1666666666666" y="420.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Broadcast of information</text>
+<text x="798.1666666666666" y="435.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and messages about upcoming flows</text>
+<text x="798.1666666666666" y="449.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">entered by the central team</text>
+<text x="805.1666666666667" y="348.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Forward the</text>
+<text x="805.1666666666667" y="362.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">messages entered by staff</text>
+<text x="805.1666666666667" y="377.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">present on site</text>
+<rect x="778.1666666666667" y="385.25" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="805.1666666666667" y="396.25" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
+<text x="814.5" y="147.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Archive of</text>
+<text x="814.5" y="161.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">the messaging broadcast</text>
+<text x="814.5" y="176.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">locally at the remote site</text>
+<line x1="20" y1="521" x2="1134" y2="521" stroke="#e6e9ee" stroke-width="1"/>
+<text x="20" y="543" font-size="11" font-weight="bold" fill="#3a4553">BUSINESS OBJECTS</text>
+<rect x="150" y="533" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="177" y="544" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Message</text>
+<text x="214" y="544" font-size="10" fill="#79828f">— information message broadcast to sites and display channels</text>
+<rect x="150" y="557" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="177" y="568" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Anomaly</text>
+<text x="214" y="568" font-size="10" fill="#79828f">— incident or inconsistency reported on a site</text>
+<rect x="150" y="581" width="96" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="198" y="592" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Business object</text>
+<text x="256" y="592" font-size="10" fill="#79828f">carried by the flow</text>
+<line x1="20" y1="619" x2="1134" y2="619" stroke="#e6e9ee" stroke-width="1"/>
+<text x="20" y="641" font-size="11" font-weight="bold" fill="#3a4553">LEGEND</text>
+<rect x="150" y="631" width="26" height="14" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
+<text x="182" y="642" font-size="10" fill="#17202c">Actor group</text>
+<rect x="272" y="631" width="26" height="14" rx="3" fill="#fbf4e9" stroke="#c17d1c"/>
+<text x="304" y="642" font-size="10" fill="#17202c">System</text>
+<rect x="368" y="631" width="26" height="14" rx="3" fill="#f6f4fb" stroke="#cf9f2f"/>
+<text x="400" y="642" font-size="10" fill="#17202c">Layer</text>
+<rect x="458" y="631" width="26" height="14" rx="3" fill="#ffffff" stroke="#48546a"/>
+<text x="490" y="642" font-size="10" fill="#17202c">Functional block</text>
+<line x1="150" y1="661" x2="176" y2="661" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="182" y="665" font-size="10" fill="#17202c">Functional flow (label = exchanged data)</text>
 </svg>

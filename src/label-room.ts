@@ -93,6 +93,22 @@ function freeGain(before: GateState, after: GateState): boolean {
  * fewer labels on frames and not one more of anything else.
  */
 export function roomOffFrames(scene: Scene, titleBoxes: TitleBox[], model: Model): void {
+  // Author nudges withheld throughout, so each label is judged and moved where it
+  // would sit un-nudged: dragging a label moves the label and nothing else
+  // (INVARIANTS §17), so no route may move because of where a nudge put it.
+  const nudged = scene.edges.flatMap((edge) => edge.labels.filter((label) => label.offset));
+  for (const label of nudged) {
+    label.x -= label.offset!.dx;
+    label.y -= label.offset!.dy;
+  }
+  clearFramesByRoom(scene, titleBoxes, model);
+  for (const label of nudged) {
+    label.x += label.offset!.dx;
+    label.y += label.offset!.dy;
+  }
+}
+
+function clearFramesByRoom(scene: Scene, titleBoxes: TitleBox[], model: Model): void {
   const leaves = scene.nodes.filter((node) => !node.container);
   const containers = scene.nodes.filter((node) => node.container);
   let state = gateState(scene, model, true);
@@ -114,9 +130,13 @@ export function roomOffFrames(scene: Scene, titleBoxes: TitleBox[], model: Model
     let moved = false;
     for (const edge of scene.edges)
       for (const label of edge.labels) {
-        if (!label.width || !label.height || label.offset) continue;
+        if (!label.width || !label.height) continue;
         if (!framesThrough(label, containers).length) continue;
-        for (const run of [...framesUnder(scene, edge, label), ...runsUnder(scene, edge, label)]) {
+        for (const run of [
+          ...framesUnder(scene, edge, label),
+          ...runsUnder(scene, edge, label),
+          ...sideSteps(edge, label),
+        ]) {
           const kept = run.targets.some((target) => {
             const move = { i: run.i, vertical: run.vertical, target };
             if (!movable(run.edge, move, leaves)) return false;
@@ -224,6 +244,31 @@ function framesUnder(scene: Scene, edge: SceneEdge, label: SceneLabel) {
     }
   return found;
 }
+
+/**
+ * The label's own run stepped sideways, nearest first: a run that crosses a
+ * frame square-on keeps the label on the frame wherever it slides, and the
+ * seats either side of the frame are often taken by a flow running alongside.
+ * A step across can find the crossing a clear seat.
+ */
+function sideSteps(edge: SceneEdge, label: SceneLabel) {
+  const found: { edge: SceneEdge; i: number; vertical: boolean; targets: number[] }[] = [];
+  for (const vertical of [true, false]) {
+    const host = hostRun(edge, label, vertical);
+    if (host === null) continue;
+    const mine = vertical ? edge.pts[host].x : edge.pts[host].y;
+    found.push({
+      edge,
+      i: host,
+      vertical,
+      targets: SIDE_STEPS.flatMap((step) => [mine + step, mine - step]),
+    });
+  }
+  return found;
+}
+
+/** How far `sideSteps` tries a run either side of where it is. */
+const SIDE_STEPS = [12, 24, 36];
 
 /** The run of `edge` the label sits on, parallel to the axis given, if any. */
 function hostRun(edge: SceneEdge, label: SceneLabel, vertical: boolean): number | null {

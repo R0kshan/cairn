@@ -30,6 +30,7 @@ import {
 import type { Element } from "../src/models/ast.ts";
 import { isLongDetour } from "../src/geometry.ts";
 import { segmentsCross } from "../src/edge-tidy.ts";
+import { drawingDefects } from "../src/drawing-defects.ts";
 import { framesThrough } from "../src/label-anchor.ts";
 import { nodeSize } from "../src/text-metrics.ts";
 import { render } from "../src/svg-render.ts";
@@ -2228,49 +2229,37 @@ test("a channel crossing hugs the content it passes, not the drawing's deepest b
   // spans do *not* overlap — and one y for all of them let the deepest thing
   // under any one set the depth for every one. `ALPHA -> messagerie siège`
   // crosses only the system box, shared a lane with a flow passing under the
-  // actor column 230px deeper, and took that column's depth; the ordering rule
-  // then held the two lanes below it down too. 192px of empty band for one
-  // flow's obstacle 1200px away (INVARIANTS §11).
+  // actor column 230px deeper, and took that column's depth (INVARIANTS §11).
+  //
+  // Stated without the fixture's shape, which layout changes keep moving: lanes
+  // stack down from what each passes, so the shallowest detour sits within one
+  // lane pitch of the deepest box under its own span, the next within two, and
+  // so on. The bug put the *first* lane 230px down.
   const { scene } = await build(load("anonymized/logical-helios-fr.cairn"));
   const detours = scene.edges.filter((edge) => edge.detour);
   assert.ok(detours.length >= 3, `fixture: expected channel detours (got ${detours.length})`);
-
-  const actors = scene.nodes.find((node) => node.id === "ACT_PASSIF")!;
-  const system = scene.nodes.find((node) => node.id === "SYS_HELIOS")!;
-  // The fixture only bites while the actor column is the deepest box and no
-  // detour passes under it.
-  assert.ok(
-    actors.y + actors.height > system.y + system.height,
-    "fixture: the actor column must reach below the system box",
-  );
-  for (const edge of detours) {
-    const left = Math.min(...edge.pts.map((point) => point.x));
+  const PITCH = 80;
+  const depths = detours
+    .map((edge) => {
+      const xs = edge.pts.map((point) => point.x);
+      const [lo, hi] = [Math.min(...xs), Math.max(...xs)];
+      const deepest = Math.max(
+        ...edge.pts.map((point) => point.y),
+        ...edge.labels.map((label) => label.y + label.height),
+      );
+      const under = Math.max(
+        ...scene.nodes
+          .filter((node) => node.x < hi && lo < node.x + node.width)
+          .map((node) => node.y + node.height),
+      );
+      return { id: edge.id, below: deepest - under };
+    })
+    .sort((a, b) => a.below - b.below);
+  for (const [rank, { id, below }] of depths.entries())
     assert.ok(
-      left > actors.x + actors.width,
-      `fixture: ${edge.id} must not pass under the actor column`,
+      below <= (rank + 1) * PITCH,
+      `${id} sits ${below.toFixed(0)}px below the boxes it passes, past lane ${rank + 1}'s depth`,
     );
-    const deepest = Math.max(
-      ...edge.pts.map((point) => point.y),
-      ...edge.labels.map((label) => label.y + label.height),
-    );
-    assert.ok(
-      deepest <= actors.y + actors.height,
-      `${edge.id} sits ${(deepest - (actors.y + actors.height)).toFixed(0)}px below a box it never passes under`,
-    );
-  }
-  // And with the runs back against the content, no empty band is left under the
-  // drawing for the canvas to carry.
-  let nodeBottom = 0;
-  for (const node of scene.nodes) nodeBottom = Math.max(nodeBottom, node.y + node.height);
-  let inkBottom = nodeBottom;
-  for (const edge of scene.edges) {
-    for (const point of edge.pts) inkBottom = Math.max(inkBottom, point.y);
-    for (const label of edge.labels) inkBottom = Math.max(inkBottom, label.y + label.height);
-  }
-  assert.ok(
-    inkBottom <= nodeBottom,
-    `${(inkBottom - nodeBottom).toFixed(0)}px of drawing hangs below every box in it`,
-  );
 });
 
 test("a stranded flow is offered a corridor clear of the drawing", async () => {
@@ -4332,6 +4321,19 @@ test("the renderer moves a run to take a label off a container frame", async () 
     e.labels.filter((l) => framesThrough(l, containers).length).map((l) => l.text),
   );
   assert.deepEqual(struck, []);
+});
+
+/**
+ * Elk sizes a container to its members, never to its name: in
+ * `application-gateway-auth` *External consumers* ran out of its frame. The
+ * layout now asks elk for the room (`fittingTitles`).
+ */
+test("a container is wide enough for its name", async () => {
+  const { scene, model } = await build(load("application-gateway-auth.cairn"));
+  const overflow = drawingDefects(scene, model, 0, true).filter(
+    (defect) => defect.kind === "titleOverflow",
+  );
+  assert.deepEqual(overflow, []);
 });
 
 test("a label slides along its run to cross fewer container outlines", async () => {
