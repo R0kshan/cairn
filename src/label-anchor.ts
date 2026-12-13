@@ -706,13 +706,16 @@ function preferClearBorders(
             Math.abs(a.box.y - from.y) -
             (Math.abs(b.box.x - from.x) + Math.abs(b.box.y - from.y)),
       );
+    // Cheapest test first: most seats cross as many frames, and none beats a
+    // seat that crosses none.
     for (const { box: candidate, segment } of candidates) {
+      if (!bestCount) break;
+      const count = countBorders(candidate, label.textH);
+      if (count >= bestCount) continue;
       if (coversNode(candidate)) continue;
       if (straddledSeat(candidate, segmentIsVertical(edge, segment), edge)) continue;
       if (nearestOtherSq(candidate, edge) <= PIERCE * PIERCE) continue;
       if (!attributableAt(label, candidate, edge)) continue;
-      const count = countBorders(candidate, label.textH);
-      if (count >= bestCount) continue;
       // Never onto another label: the collision rounds above just finished
       // separating these, and a tidier border is not worth an overlap (§1).
       const clash = all.some(

@@ -589,6 +589,7 @@ export function inspect(scene: Scene, titleBoxes: TitleBox[] = []) {
     runs.drop(id);
     ends.drop(id);
     bounds.drop(id);
+    lastSolo = null;
   };
 
   const ctx: Inspector = {
@@ -607,14 +608,22 @@ export function inspect(scene: Scene, titleBoxes: TitleBox[] = []) {
   // the route — the boxes do not move while this inspector lives — and an
   // optimiser weighs the same route many times over: six times on average on
   // `logical-archi`. Remembered per route, replayed in the order it was found.
-  const boxScans = new Map<string, [string, number][]>();
-  const againstBoxes = (key: string, profile: Profile, scan: (into: Profile) => void) => {
-    let found = boxScans.get(key);
+  // One entry per route, both scans in it: building and hashing a second long
+  // key per weighing cost more than either scan saves on a large drawing.
+  const boxScans = new Map<string, { destroyed?: [string, number][]; hugs?: [string, number][] }>();
+  const againstBoxes = (
+    route: string,
+    which: "destroyed" | "hugs",
+    profile: Profile,
+    scan: (into: Profile) => void,
+  ) => {
+    let entry = boxScans.get(route);
+    if (!entry) boxScans.set(route, (entry = {}));
+    let found = entry[which];
     if (!found) {
       const into: Profile = new Map();
       scan(into);
-      found = [...into];
-      boxScans.set(key, found);
+      found = entry[which] = [...into];
     }
     for (const [defect, tier] of found) profile.set(defect, tier);
   };
@@ -632,8 +641,37 @@ export function inspect(scene: Scene, titleBoxes: TitleBox[] = []) {
    * — same code, never a second predicate meaning *almost* this (§3).
    */
 
+  // The same route arrays are weighed again and again: one key string per
+  // array, reused while its points are unchanged. Checked point by point, so a
+  // route edited in place gets a fresh key; a string reused is one V8 hashes
+  // once, which on a large drawing is most of what the lookups cost.
+  const keys = new WeakMap<Point[], { id: string; coords: number[]; key: string }>();
+  const routeKey = (id: string, pts: Point[]): string => {
+    const known = keys.get(pts);
+    if (known && known.id === id && known.coords.length === pts.length * 2) {
+      let same = true;
+      for (let i = 0; same && i < pts.length; i++)
+        same = known.coords[2 * i] === pts[i].x && known.coords[2 * i + 1] === pts[i].y;
+      if (same) return known.key;
+    }
+    let key = id;
+    const coords: number[] = [];
+    for (const point of pts) {
+      key += `|${point.x},${point.y}`;
+      coords.push(point.x, point.y);
+    }
+    keys.set(pts, { id, coords, key });
+    return key;
+  };
+
+  // An optimiser asks for the solo half of a candidate (`soloOnly`), then, if
+  // nothing there is fatal, for the whole of the same candidate: the second
+  // call starts from the first's answer instead of scanning it again.
+  let lastSolo: { ids: Set<string>; overrides: Map<string, Point[]>; profile: Profile } | null =
+    null;
   const local = (ids: Set<string>, overrides: Map<string, Point[]>, soloOnly = false): Profile => {
-    const profile: Profile = new Map();
+    const reuse = !soloOnly && lastSolo?.ids === ids && lastSolo.overrides === overrides;
+    const profile: Profile = reuse && lastSolo ? new Map(lastSolo.profile) : new Map();
     const query: Query = { ids, overrides, profile };
 
     for (const edge of scene.edges) {
@@ -642,17 +680,19 @@ export function inspect(scene: Scene, titleBoxes: TitleBox[] = []) {
       if (pts.length < 2) continue;
       const subj: Subject = { edge, pts, ends: ctx.endsFor(edge, pts, overrides.has(edge.id)) };
 
-      let route = edge.id;
-      for (const point of pts) route += `|${point.x},${point.y}`;
-      againstBoxes(`destroyed:${route}`, profile, (into) => scanDestroyed(ctx, subj, into));
-      scanLabelSeats(ctx, subj, profile);
-      scanArrowRoom(subj, profile);
-      againstBoxes(`hugs:${route}`, profile, (into) => scanBorderHugs(ctx, subj, into));
-      scanEyeTravel(subj, profile);
+      if (!reuse) {
+        const route = routeKey(edge.id, pts);
+        againstBoxes(route, "destroyed", profile, (into) => scanDestroyed(ctx, subj, into));
+        scanLabelSeats(ctx, subj, profile);
+        scanArrowRoom(subj, profile);
+        againstBoxes(route, "hugs", profile, (into) => scanBorderHugs(ctx, subj, into));
+        scanEyeTravel(subj, profile);
+      }
 
       if (soloOnly) continue;
       scanPairs(ctx, subj, query);
     }
+    if (soloOnly) lastSolo = { ids, overrides, profile: new Map(profile) };
     return profile;
   };
 
