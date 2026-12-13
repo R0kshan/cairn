@@ -316,7 +316,7 @@ function slideSeats(label: SceneLabel, edge: SceneEdge, segment: number): Box[] 
 }
 
 /** Every seat along one segment, a few pixels apart, the box within the run. */
-export function denseSeats(label: SceneLabel, edge: SceneEdge, segment: number): Box[] {
+function denseSeats(label: SceneLabel, edge: SceneEdge, segment: number): Box[] {
   const a = edge.pts[segment];
   const b = edge.pts[segment + 1];
   const vertical = segmentIsVertical(edge, segment);

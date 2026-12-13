@@ -75,7 +75,7 @@
 <path d="M 539.5 166.5 L 1079.5 166.5 L 1079.5 236.21428571428572" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1115.5 236.21428571428572 L 1115.5 216.54761904761907 L 1345 216.54761904761907" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1453 249 L 2184 249 L 2184 218.5 L 2208 218.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 2208 201 L 1869 201 L 1869 228.5 L 1453 228.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 2208 201 L 1869 201 L 1869 234.04761904761907 L 1453 234.04761904761907" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1079.5 283.2142857142857 L 1079.5 347 L 817 347 L 817 292.1666666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 150 334.5 L 721 334.5 L 721 292.1666666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 823 251.16666666666669 L 847 251.16666666666669 L 847 277.7142857142857 L 1032 277.7142857142857" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -100,8 +100,8 @@
 <text x="1079.5" y="205.73809523809524" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(canal téléphonique)</text>
 <text x="1230.25" y="212.54761904761907" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Contrôle systématique</text>
 <text x="1230.25" y="227.04761904761907" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">à l'ouverture</text>
-<text x="1554.5" y="245" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Interroger les fichiers</text>
-<text x="1554.5" y="259.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">d'antécédents</text>
+<text x="1962.5" y="245" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Interroger les fichiers</text>
+<text x="1962.5" y="259.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">d'antécédents</text>
 <text x="2035.5" y="197" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Antécédents</text>
 <text x="2035.5" y="211.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">de l'assuré</text>
 <text x="1079.5" y="343" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Mission d'expertise</text>

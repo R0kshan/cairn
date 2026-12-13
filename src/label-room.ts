@@ -17,16 +17,10 @@
  * re-seated, there are fewer label defects and not one more of anything else.
  * One run at a time, on settled geometry, after the last pass that routes.
  */
-import { TIER, drawingDefects, judgeChanges } from "./drawing-defects.ts";
+import { TIER, drawingDefects } from "./drawing-defects.ts";
 import { terminalHolds } from "./edge-tidy.ts";
 import type { TitleBox } from "./geometry.ts";
-import {
-  BORDER_SLACK,
-  anchorFlowLabels,
-  clearFrames,
-  denseSeats,
-  framesThrough,
-} from "./label-anchor.ts";
+import { BORDER_SLACK, anchorFlowLabels, clearFrames, framesThrough } from "./label-anchor.ts";
 import type { Model } from "./models/ast.ts";
 import type { Scene, SceneEdge, SceneLabel } from "./scene-layout.ts";
 
@@ -103,19 +97,12 @@ export function roomOffFrames(scene: Scene, titleBoxes: TitleBox[], model: Model
   const containers = scene.nodes.filter((node) => node.container);
   let state = gateState(scene, model, true);
   if (!state.counts.get("labelOnFrame")) return;
-  // Fewer labels on frames, and every other rise paid the way the sweep pays
-  // it (`judgeChanges`): by a fall at a more important tier, or its own tier's
-  // total falling. Never a new tier-0 defect.
-  const fewerOnFrames = (now: GateState) => {
-    if ((now.counts.get("labelOnFrame") ?? 0) >= (state.counts.get("labelOnFrame") ?? 0))
-      return false;
-    if ([...now.serious].some((defect) => !state.serious.has(defect))) return false;
-    const kinds = new Set([...now.counts.keys(), ...state.counts.keys()]);
-    const changes = [...kinds]
-      .map((kind) => ({ kind, delta: (now.counts.get(kind) ?? 0) - (state.counts.get(kind) ?? 0) }))
-      .filter((change) => change.delta);
-    return judgeChanges(changes, 4).unpaid.length === 0;
-  };
+  const fewerOnFrames = (now: GateState) =>
+    (now.counts.get("labelOnFrame") ?? 0) < (state.counts.get("labelOnFrame") ?? 0) &&
+    ![...now.counts].some(
+      ([kind, count]) => kind !== "labelOnFrame" && count > (state.counts.get(kind) ?? 0),
+    ) &&
+    ![...now.serious].some((defect) => !state.serious.has(defect));
   // First the labels alone, stepped to a clear seat on their route.
   const before = snapshot(scene);
   clearFrames(scene, titleBoxes);
@@ -129,11 +116,7 @@ export function roomOffFrames(scene: Scene, titleBoxes: TitleBox[], model: Model
       for (const label of edge.labels) {
         if (!label.width || !label.height || label.offset) continue;
         if (!framesThrough(label, containers).length) continue;
-        for (const run of [
-          ...framesUnder(scene, edge, label),
-          ...runsUnder(scene, edge, label),
-          ...clearSeatsUnder(scene, edge, label),
-        ]) {
+        for (const run of [...framesUnder(scene, edge, label), ...runsUnder(scene, edge, label)]) {
           const kept = run.targets.some((target) => {
             const move = { i: run.i, vertical: run.vertical, target };
             if (!movable(run.edge, move, leaves)) return false;
@@ -162,49 +145,6 @@ export function roomOffFrames(scene: Scene, titleBoxes: TitleBox[], model: Model
     if (!moved) break;
   }
 }
-
-/**
- * The foreign runs under the nearest seats on the label's route that clear
- * every frame and box: moved, they leave the label a seat off the frame. A few
- * seats only, nearest first — each costs a gate count to judge.
- */
-function clearSeatsUnder(scene: Scene, edge: SceneEdge, label: SceneLabel) {
-  const containers = scene.nodes.filter((node) => node.container);
-  const leaves = scene.nodes.filter((node) => !node.container);
-  const seats = edge.pts
-    .slice(1)
-    .flatMap((_, segment) => denseSeats(label, edge, segment))
-    .filter(
-      (seat) =>
-        !framesThrough(seat, containers).length &&
-        !leaves.some(
-          (leaf) =>
-            seat.x < leaf.x + leaf.width &&
-            leaf.x < seat.x + seat.width &&
-            seat.y < leaf.y + leaf.height &&
-            leaf.y < seat.y + seat.height,
-        ),
-    )
-    .sort(
-      (a, b) => Math.hypot(a.x - label.x, a.y - label.y) - Math.hypot(b.x - label.x, b.y - label.y),
-    );
-  const found: ReturnType<typeof runsUnder> = [];
-  const tried = new Set<string>();
-  for (const seat of seats) {
-    if (tried.size >= SEATS_TRIED) break;
-    const at = { ...label, x: seat.x, y: seat.y };
-    for (const run of runsUnder(scene, edge, at).filter((run) => run.edge !== edge)) {
-      const key = `${run.edge.id}:${run.i}`;
-      if (tried.has(key)) continue;
-      tried.add(key);
-      found.push(run);
-    }
-  }
-  return found;
-}
-
-/** How many foreign runs `clearSeatsUnder` offers to move. */
-const SEATS_TRIED = 4;
 
 /** The foreign runs passing under `label`'s words, parallel to its own run. */
 function runsUnder(scene: Scene, edge: SceneEdge, label: SceneLabel) {

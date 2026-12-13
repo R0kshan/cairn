@@ -192,10 +192,9 @@ const CEILING_RATE: Record<string, number> = {
   // Measured from 2026-12: a flow label laid across a container's border. 642
   // over 5091, 507 once the last anchor and the gate read the same test
   // (`framesThrough`), 283 once it looks along the whole route for a clear
-  // seat, 180 once the renderer moves runs to make one (`roomOffFrames`),
-  // 124 once those moves may cost what the sweep lets a label pay for.
+  // seat, 180 once the renderer moves runs to make one (`roomOffFrames`).
   // Debt to clear, then an invariant.
-  labelOnFrame: 0.0244,
+  labelOnFrame: 0.0354,
 };
 
 const totals: Record<string, number> = {};

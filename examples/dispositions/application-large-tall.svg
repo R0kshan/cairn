@@ -110,7 +110,7 @@
 <path d="M 487.5 865 L 487.5 637 L 646.25 637" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1007.5 770 L 1007.5 829" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 305.5 906 L 193.5 906 L 193.5 1107" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 277.66666666666663 411 L 277.66666666666663 750 L 266.66666666666663 750 A 5 5 0 0 0 256.66666666666663 750 L 229.16666666666663 750 A 5 5 0 0 0 219.16666666666663 750 L 134.5 750 L 134.5 1107" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 277.66666666666663 411 L 277.66666666666663 750 L 266.66666666666663 750 A 5 5 0 0 0 256.66666666666663 750 L 229.16666666666663 750 A 5 5 0 0 0 219.16666666666663 750 L 175.5 750 L 175.5 1107" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 739.5 114 L 739.5 361 L 719.25 361 L 719.25 596" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 276.5 1174 L 276.5 1043 L 311.5 1043 L 311.5 912" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <text x="386.5" y="310.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
@@ -134,7 +134,7 @@
 <text x="621.75" y="797.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
 <text x="487.5" y="759.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
 <text x="1007.5" y="807.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(JDBC)</text>
-<text x="193.5" y="918.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(batch, parquet)</text>
+<text x="249.5" y="909.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(batch, parquet)</text>
 <text x="277.66666666666663" y="577.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(streaming, avro)</text>
 <text x="276.5" y="1111.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
 <line x1="20" y1="1241" x2="1135.5" y2="1241" stroke="#e6e9ee" stroke-width="1"/>
