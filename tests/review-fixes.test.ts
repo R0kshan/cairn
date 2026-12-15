@@ -243,10 +243,12 @@ test("a frame grows only into empty room, its flows still attached, and undoes c
   const box = node("BOX", 20, 20, 100, 100, true);
   const member = node("M", 40, 50, 40, 30);
   const beside = node("B", 140, 20, 40, 40);
+  // Sets how far the drawing reaches: nothing grows past it.
+  const far = node("FAR", 400, 380, 20, 20);
   const scene = {
-    width: 400,
-    height: 300,
-    nodes: [outer, box, member, beside],
+    width: 420,
+    height: 400,
+    nodes: [outer, box, member, beside, far],
     // Leaves BOX's right side at x=120 for B, 20px to the right.
     edges: [
       {
@@ -259,9 +261,9 @@ test("a frame grows only into empty room, its flows still attached, and undoes c
       },
     ],
   } as unknown as Parameters<typeof growFrame>[0];
-  assert.equal(growFrame(scene, box, "right", 30), null, "B stands in the room");
+  assert.equal(growFrame(scene, box, { side: "right", by: 30 }), null, "B stands in the room");
   // Below the frame there is room; the frame around keeps its 80px gap.
-  const undo = growFrame(scene, box, "bottom", 90)!;
+  const undo = growFrame(scene, box, { side: "bottom", by: 90 })!;
   assert.ok(undo);
   assert.equal(box.height, 190);
   assert.equal(outer.height, 290);
@@ -269,9 +271,14 @@ test("a frame grows only into empty room, its flows still attached, and undoes c
   assert.deepEqual([box.height, outer.height], [100, 200]);
   // Out to the right where B is not: the flow's start follows the side.
   beside.y = 150;
-  const right = growFrame(scene, box, "right", 10)!;
+  const right = growFrame(scene, box, { side: "right", by: 10 })!;
   assert.equal(box.width, 110);
   assert.equal(scene.edges[0].pts[0].x, 130);
   right();
   assert.equal(scene.edges[0].pts[0].x, 120);
+  assert.equal(
+    growFrame(scene, box, { side: "bottom", by: 290 }),
+    null,
+    "past the drawing's bottom",
+  );
 });

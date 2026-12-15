@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1764 1411.100000000001" font-family="Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1764 1338.1000000000008" font-family="Helvetica,Arial,sans-serif">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 <path d="M0,0 L10,5 L0,10 z" fill="#1f77b4"/></marker>
 <marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -21,7 +21,7 @@
 <path d="M0,0 L10,5 L0,10 z" fill="#5a5a5a"/></marker>
 <marker id="arr10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 <path d="M0,0 L10,5 L0,10 z" fill="#5a6675"/></marker></defs>
-<rect width="1764" height="1411.100000000001" fill="#ffffff"/>
+<rect width="1764" height="1338.1000000000008" fill="#ffffff"/>
 <rect x="40.5" y="400" width="146" height="186" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="50.5" y="418" font-size="14.5" font-weight="bold" fill="#17202c">Acteurs internes</text>
 <rect x="40.5" y="175" width="146" height="214" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
@@ -108,7 +108,7 @@
 <path d="M 1551.5 152 L 1095.5 152 L 1095.5 284 L 942.5 284 A 5 5 0 0 0 932.5 284 L 616.5 284" fill="none" stroke="#9a9a1e" stroke-width="1.3" marker-end="url(#arr7)"/>
 <path d="M 1324.5 462.28 L 1359.5 462 L 1359.5 624 L 1551.5 624" fill="none" stroke="#e07b00" stroke-width="1.3" marker-end="url(#arr8)"/>
 <path d="M 1318.5 533.56 L 1348.5 534 L 1348.5 614 L 924.5 614 A 5 5 0 0 0 914.5 614 L 664.5 614 A 5 5 0 0 0 654.5 614 L 576.5 614 A 5 5 0 0 0 566.5 614 L 25.5 614 L 25.5 460 L 67 460" fill="none" stroke="#5a5a5a" stroke-width="1.3" marker-end="url(#arr9)"/>
-<path d="M 1687.5 490 L 1718.5 490 A 5 5 0 0 1 1728.5 490 L 1753.5 490 L 1753.5 818.8399999999999 L 659.5 818.8399999999999 L 659.5 498.61333333333334 L 625.5 498.61333333333334" fill="none" stroke="#1f77b4" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1687.5 490 L 1718.5 490 A 5 5 0 0 1 1728.5 490 L 1753.5 490 L 1753.5 793.8399999999999 L 659.5 793.8399999999999 L 659.5 498.61333333333334 L 625.5 498.61333333333334" fill="none" stroke="#1f77b4" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1318.5 398.28 L 1359.5 398 L 1359.5 427 L 1551.5 427" fill="none" stroke="#d62728" stroke-width="1.3" marker-end="url(#arr1)"/>
 <path d="M 1318.5 314 L 1342.5 314 L 1342.5 286 L 1551.5 286" fill="none" stroke="#2e8b57" stroke-width="1.3" marker-end="url(#arr2)"/>
 <path d="M 162.5 518 L 216 518 L 216 429.61333333333334 L 398.5 429.61333333333334 A 5 5 0 0 1 408.5 429.61333333333334 L 499.5 429.61333333333334" fill="none" stroke="#9467bd" stroke-width="1.3" marker-end="url(#arr3)"/>
@@ -168,11 +168,11 @@
 <text x="384.5" y="626" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">restituée à l'opérateur</text>
 <rect x="324.5" y="634.28" width="120" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="384.5" y="646.5799999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Alerte d'anomalie</text>
-<text x="1206.5" y="806.8399999999999" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Transmission des</text>
-<text x="1206.5" y="822.8399999999999" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">références et offre</text>
-<text x="1206.5" y="838.8399999999999" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">produits</text>
-<rect x="1146.5" y="847.1199999999999" width="120" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="1206.5" y="859.4199999999998" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Article référencé</text>
+<text x="659.5" y="708.4633333333334" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Transmission des</text>
+<text x="659.5" y="724.4633333333334" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">références et offre</text>
+<text x="659.5" y="740.4633333333334" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">produits</text>
+<rect x="599.5" y="748.7433333333333" width="120" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="659.5" y="761.0433333333333" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Article référencé</text>
 <text x="1455.5" y="431" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Dépôt</text>
 <rect x="1389.5" y="439.28" width="132" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="1455.5" y="451.58" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Pièce justificative</text>
@@ -202,49 +202,49 @@
 <text x="1074" y="541.56" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">d'anomalies</text>
 <rect x="1044" y="549.8399999999999" width="60" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="1074" y="562.1399999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Dossier</text>
-<line x1="20" y1="899" x2="1744" y2="899" stroke="#e6e9ee" stroke-width="1"/>
-<text x="20" y="924.8" font-size="12.3" font-weight="bold" fill="#3a4553">OBJETS MÉTIER</text>
-<rect x="150" y="913.4" width="60" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="180" y="925.6999999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Dossier</text>
-<rect x="150" y="940.3" width="120" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="210" y="952.5999999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Article référencé</text>
-<rect x="150" y="967.1999999999999" width="144" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="222" y="979.4999999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Éligibilité du client</text>
-<rect x="150" y="994.0999999999999" width="60" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="180" y="1006.3999999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Facture</text>
-<rect x="150" y="1020.9999999999999" width="66" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="183" y="1033.3" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Agrément</text>
-<rect x="150" y="1047.8999999999999" width="120" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="210" y="1060.1999999999998" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Prestataire agréé</text>
-<rect x="150" y="1074.8" width="132" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="216" y="1087.1" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Pièce justificative</text>
-<rect x="150" y="1101.7" width="66" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="183" y="1114" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Courrier</text>
-<rect x="150" y="1128.6000000000001" width="120" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="210" y="1140.9" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Alerte d'anomalie</text>
-<rect x="150" y="1155.5000000000002" width="66" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="183" y="1167.8000000000002" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Matériel</text>
-<rect x="150" y="1182.4000000000003" width="66" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="183" y="1194.7000000000003" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Décision</text>
-<rect x="150" y="1209.3000000000004" width="60" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="180" y="1221.6000000000004" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Demande</text>
-<rect x="150" y="1236.2000000000005" width="72" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="186" y="1248.5000000000005" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Paramètre</text>
-<rect x="150" y="1263.1000000000006" width="84" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="192" y="1275.4000000000005" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Coordonnées</text>
-<rect x="150" y="1290.0000000000007" width="90" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="195" y="1302.3000000000006" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Objet métier</text>
-<text x="250" y="1302.6000000000006" font-size="11.2" fill="#79828f">porté par le flux</text>
-<line x1="20" y1="1330.9000000000008" x2="1744" y2="1330.9000000000008" stroke="#e6e9ee" stroke-width="1"/>
-<text x="20" y="1356.7000000000007" font-size="12.3" font-weight="bold" fill="#3a4553">LÉGENDE</text>
-<rect x="150" y="1345.3000000000009" width="29.1" height="15.7" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
-<text x="185.8" y="1357.9000000000008" font-size="11.2" fill="#17202c">Groupe d'acteurs</text>
-<rect x="315.70000000000005" y="1345.3000000000009" width="29.1" height="15.7" rx="3" fill="#fbf4e9" stroke="#c17d1c"/>
-<text x="351.50000000000006" y="1357.9000000000008" font-size="11.2" fill="#17202c">Système</text>
-<rect x="428.40000000000003" y="1345.3000000000009" width="29.1" height="15.7" rx="3" fill="#ffffff" stroke="#48546a"/>
-<text x="464.20000000000005" y="1357.9000000000008" font-size="11.2" fill="#17202c">Bloc fonctionnel</text>
-<rect x="594.1" y="1345.3000000000009" width="29.1" height="15.7" rx="3" fill="#f4eff8" stroke="#8659a6" stroke-dasharray="5 3"/>
-<text x="629.9" y="1357.9000000000008" font-size="11.2" fill="#17202c">Système externe</text>
-<line x1="150" y1="1378.200000000001" x2="179.1" y2="1378.200000000001" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr10)"/>
-<text x="185.8" y="1383.600000000001" font-size="11.2" fill="#17202c">Flux fonctionnel (libellé = données échangées) — couleur = source</text>
+<line x1="20" y1="826" x2="1744" y2="826" stroke="#e6e9ee" stroke-width="1"/>
+<text x="20" y="851.8" font-size="12.3" font-weight="bold" fill="#3a4553">OBJETS MÉTIER</text>
+<rect x="150" y="840.4" width="60" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="180" y="852.6999999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Dossier</text>
+<rect x="150" y="867.3" width="120" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="210" y="879.5999999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Article référencé</text>
+<rect x="150" y="894.1999999999999" width="144" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="222" y="906.4999999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Éligibilité du client</text>
+<rect x="150" y="921.0999999999999" width="60" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="180" y="933.3999999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Facture</text>
+<rect x="150" y="947.9999999999999" width="66" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="183" y="960.2999999999998" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Agrément</text>
+<rect x="150" y="974.8999999999999" width="120" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="210" y="987.1999999999998" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Prestataire agréé</text>
+<rect x="150" y="1001.7999999999998" width="132" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="216" y="1014.0999999999998" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Pièce justificative</text>
+<rect x="150" y="1028.6999999999998" width="66" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="183" y="1040.9999999999998" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Courrier</text>
+<rect x="150" y="1055.6" width="120" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="210" y="1067.8999999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Alerte d'anomalie</text>
+<rect x="150" y="1082.5" width="66" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="183" y="1094.8" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Matériel</text>
+<rect x="150" y="1109.4" width="66" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="183" y="1121.7" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Décision</text>
+<rect x="150" y="1136.3000000000002" width="60" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="180" y="1148.6000000000001" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Demande</text>
+<rect x="150" y="1163.2000000000003" width="72" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="186" y="1175.5000000000002" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Paramètre</text>
+<rect x="150" y="1190.1000000000004" width="84" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="192" y="1202.4000000000003" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Coordonnées</text>
+<rect x="150" y="1217.0000000000005" width="90" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="195" y="1229.3000000000004" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Objet métier</text>
+<text x="250" y="1229.6000000000004" font-size="11.2" fill="#79828f">porté par le flux</text>
+<line x1="20" y1="1257.9000000000005" x2="1744" y2="1257.9000000000005" stroke="#e6e9ee" stroke-width="1"/>
+<text x="20" y="1283.7000000000005" font-size="12.3" font-weight="bold" fill="#3a4553">LÉGENDE</text>
+<rect x="150" y="1272.3000000000006" width="29.1" height="15.7" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
+<text x="185.8" y="1284.9000000000005" font-size="11.2" fill="#17202c">Groupe d'acteurs</text>
+<rect x="315.70000000000005" y="1272.3000000000006" width="29.1" height="15.7" rx="3" fill="#fbf4e9" stroke="#c17d1c"/>
+<text x="351.50000000000006" y="1284.9000000000005" font-size="11.2" fill="#17202c">Système</text>
+<rect x="428.40000000000003" y="1272.3000000000006" width="29.1" height="15.7" rx="3" fill="#ffffff" stroke="#48546a"/>
+<text x="464.20000000000005" y="1284.9000000000005" font-size="11.2" fill="#17202c">Bloc fonctionnel</text>
+<rect x="594.1" y="1272.3000000000006" width="29.1" height="15.7" rx="3" fill="#f4eff8" stroke="#8659a6" stroke-dasharray="5 3"/>
+<text x="629.9" y="1284.9000000000005" font-size="11.2" fill="#17202c">Système externe</text>
+<line x1="150" y1="1305.2000000000007" x2="179.1" y2="1305.2000000000007" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr10)"/>
+<text x="185.8" y="1310.6000000000008" font-size="11.2" fill="#17202c">Flux fonctionnel (libellé = données échangées) — couleur = source</text>
 </svg>

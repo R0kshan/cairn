@@ -28,7 +28,7 @@ import { compactVertical, fitCanvas } from "./compact.ts";
 import { airOutContainers } from "./scene-layout.ts";
 import { labelsSeated } from "./edge-tidy.ts";
 import { anchorFlowLabels, keepsShape } from "./label-anchor.ts";
-import { roomAroundLabels, roomForNames, roomOffFrames } from "./label-room.ts";
+import { roomInFrames, roomOffFrames } from "./label-room.ts";
 import { straddlerOf } from "./label-defects.ts";
 import { titleBoxesOf } from "./route-detour.ts";
 import { segmentsCross } from "./edge-tidy.ts";
@@ -1802,11 +1802,7 @@ export function render(
   // Both moved labels and frames the last anchor never saw: take labels back
   // off container outlines (`labelOnFrame`).
   roomOffFrames(scene, titleBands, model, countLabelOverlaps);
-  // And frames pushed out past the names they are too narrow for, then past the
-  // labels they still run through, where nothing is in the way. Names first: a
-  // frame pushed for a label can stand where a name needed the room.
-  roomForNames(scene, model, countLabelOverlaps);
-  roomAroundLabels(scene, model, countLabelOverlaps);
+  roomInFrames(scene, model, countLabelOverlaps);
   // Last word on the canvas size: settling moves labels, and a reverted repair
   // restores the route it replaced, so both can land outside the frame layout
   // sized. Before the bands are built, so the legend is laid out against the

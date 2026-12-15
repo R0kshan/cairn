@@ -339,7 +339,13 @@ export async function fittingTitles<T>(
   // container can make elk hand back a slanted flow more, which the passes
   // square off the member it was meant for. Or one that crosses more flows:
   // the room can push a flow across others (`architecture-logique` wide, +4).
-  return short.size || slanted(laid) > slanted(first) || crossed(laid) > crossed(first)
+  // Or one that takes more room than the name: elk can answer a wider member
+  // by restacking the drawing (`placement/sides` slide, +54% area).
+  const area = (node: unknown) => (node as LaidOutNode).width * (node as LaidOutNode).height;
+  return short.size ||
+    slanted(laid) > slanted(first) ||
+    crossed(laid) > crossed(first) ||
+    area(laid) > area(first) * FIT_AREA
     ? first
     : laid;
 }
@@ -407,6 +413,8 @@ function slanted(laid: unknown): number {
 
 /** How many times `fittingTitles` asks elk for the width a name needs. */
 const FIT_ROUNDS = 3;
+/** How much a refit may grow the drawing to fit a name: 5% of its area, as the frame passes (`roomInFrames`). */
+const FIT_AREA = 1.05;
 
 /**
  * Converts an `Element` (and its children, recursively) into elk's input node

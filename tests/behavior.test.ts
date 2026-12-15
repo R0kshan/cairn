@@ -4359,6 +4359,23 @@ test("widening a container for its name keeps every element and flow drawn", asy
   }
 });
 
+test("a label is seated within the drawing, not hung past its edge", async () => {
+  // A label centred on the outermost run hangs half its width past every box and
+  // route; the canvas is fitted to it, and stays that wide when the label later
+  // moves in. `infrastructure-large-fr` page carried a 39px empty band down its
+  // left side for F01's label alone.
+  const base = load("infrastructure-large-fr.cairn");
+  const { scene } = await build(base.replace("style {\n", "style {\n  disposition: page\n"));
+  const left = Math.min(
+    ...scene.nodes.map((node) => node.x),
+    ...scene.edges.flatMap((edge) => [
+      ...edge.pts.map((point) => point.x),
+      ...edge.labels.map((label) => label.x),
+    ]),
+  );
+  assert.ok(left < 20, `an empty band ${left.toFixed(0)}px wide runs down the left side`);
+});
+
 test("a label slides along its run to cross fewer container outlines", async () => {
   const { scene } = await build(load("dispositions/infrastructure-large-page.cairn"));
   // By id, not by where it landed: a coordinate window silently starts matching

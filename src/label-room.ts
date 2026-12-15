@@ -116,6 +116,24 @@ export function roomOffFrames(
 
 type Side = "left" | "right" | "top" | "bottom";
 
+/** What is drawn: boxes, routes and labels, the extent the canvas is fitted to. */
+function bounds(scene: Scene) {
+  const boxes = [
+    ...scene.nodes,
+    ...scene.edges.flatMap((edge) => [
+      ...edge.pts.map((point) => ({ ...point, width: 0, height: 0 })),
+      ...edge.labels,
+    ]),
+  ];
+  return {
+    left: Math.min(...boxes.map((box) => box.x)),
+    top: Math.min(...boxes.map((box) => box.y)),
+    right: Math.max(...boxes.map((box) => box.x + box.width)),
+    bottom: Math.max(...boxes.map((box) => box.y + box.height)),
+  };
+}
+const area = (box: ReturnType<typeof bounds>) => (box.right - box.left) * (box.bottom - box.top);
+
 /** Is `inner` drawn inside `outer`'s frame? */
 const within = (inner: SceneNode, outer: SceneNode) =>
   inner !== outer &&
@@ -129,13 +147,14 @@ const within = (inner: SceneNode, outer: SceneNode) =>
  * it, each keeping the gap it had to the one it holds. A flow attached to a
  * moved side stays attached: its end run, straight out from that side, is
  * shortened to meet it. Returns how to undo it, or null where the new room
- * would take in a box the frame does not hold.
+ * would take in a box the frame does not hold or grow the drawing past `maxArea`.
  */
 export function growFrame(
   scene: Scene,
   node: SceneNode,
-  side: Side,
-  by: number,
+  { side, by }: { side: Side; by: number },
+  /** The most the drawn area may come to; what is drawn now when omitted. */
+  maxArea = area(bounds(scene)),
 ): (() => void) | null {
   const horizontal = side === "left" || side === "right";
   const outward = side === "right" || side === "bottom" ? 1 : -1;
@@ -161,6 +180,15 @@ export function growFrame(
           : outward * Math.max(was * outward, (inner + outward * by) * outward + gap),
     };
   });
+  // Past what is drawn only within the caller's room: compactness is cairn's
+  // point, and a label or a name buys a little of it, never much.
+  const drawn = bounds(scene);
+  const reach = (outward > 0 ? Math.max : Math.min)(...moves.map(({ to }) => to));
+  if (side === "left") drawn.left = Math.min(drawn.left, reach);
+  else if (side === "right") drawn.right = Math.max(drawn.right, reach);
+  else if (side === "top") drawn.top = Math.min(drawn.top, reach);
+  else drawn.bottom = Math.max(drawn.bottom, reach);
+  if ((drawn.right - drawn.left) * (drawn.bottom - drawn.top) > maxArea + 0.5) return null;
   for (const { frame, was, to } of moves) {
     if (to === was) continue;
     const strip = horizontal
@@ -232,7 +260,20 @@ const fewerOf = (kind: string, before: GateState, now: GateState) =>
  * members, never its name, and a refit that asks it for the room can reroute the
  * whole drawing (`fittingTitles`).
  */
-export function roomForNames(scene: Scene, model: Model, overlaps: () => number): void {
+/**
+ * Frames pushed out past the names they are too narrow for, then past the
+ * labels they still run through, where nothing is in the way. Names first: a
+ * frame pushed for a label can stand where a name needed the room. Together they
+ * may grow what is drawn by 5% of its area, the room a name or a label is worth
+ * (`canvas` in the sweep), never more.
+ */
+export function roomInFrames(scene: Scene, model: Model, overlaps: () => number): void {
+  const budget = area(bounds(scene)) * 1.05;
+  roomForNames(scene, model, overlaps, budget);
+  roomAroundLabels(scene, model, overlaps, budget);
+}
+
+function roomForNames(scene: Scene, model: Model, overlaps: () => number, budget: number): void {
   let state = gateState(scene, model, true, overlaps());
   if (!state.counts.get("titleOverflow")) return;
   const containers = scene.nodes.filter((node) => node.container);
@@ -241,7 +282,7 @@ export function roomForNames(scene: Scene, model: Model, overlaps: () => number)
     // The band pads its text by 6px a side (`scanTitlesAndFrames`).
     const missing = Math.ceil(bands[index].x + bands[index].width - 6 - node.x - node.width);
     if (missing <= 0) continue;
-    const undo = growFrame(scene, node, "right", missing);
+    const undo = growFrame(scene, node, { side: "right", by: missing }, budget);
     if (!undo) continue;
     const now = gateState(scene, model, true, overlaps());
     if (fewerOf("titleOverflow", state, now)) state = now;
@@ -253,7 +294,12 @@ export function roomForNames(scene: Scene, model: Model, overlaps: () => number)
  * A frame through a label (`labelOnFrame`) pushed out past it, where nothing the
  * frame does not hold stands in the way, so the words sit clear inside.
  */
-export function roomAroundLabels(scene: Scene, model: Model, overlaps: () => number): void {
+function roomAroundLabels(
+  scene: Scene,
+  model: Model,
+  overlaps: () => number,
+  budget: number,
+): void {
   let state = gateState(scene, model, true, overlaps());
   if (!state.counts.get("labelOnFrame")) return;
   const containers = scene.nodes.filter((node) => node.container);
@@ -273,7 +319,7 @@ export function roomAroundLabels(scene: Scene, model: Model, overlaps: () => num
           .filter(([, by]) => by > 0 && by < (label.width + label.height) * 2)
           .sort((a, b) => a[1] - b[1]);
         for (const [side, by] of through) {
-          const undo = growFrame(scene, frame, side, Math.ceil(by));
+          const undo = growFrame(scene, frame, { side, by: Math.ceil(by) }, budget);
           if (!undo) continue;
           const now = gateState(scene, model, true, overlaps());
           if (fewerOf("labelOnFrame", state, now)) {

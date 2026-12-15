@@ -684,6 +684,28 @@ function preferClearBorders(
   all: SeatedLabel[] = seated,
 ): void {
   const { coversNode, countBorders, straddledSeat, nearestOtherSq, attributableAt } = ctx;
+  // What is drawn besides the labels: a seat out past it would grow the canvas,
+  // and compactness is not traded for a tidier border (`colors-custom` wide, +9px).
+  const xs = [
+    ...ctx.scene.nodes.flatMap((node) => [node.x, node.x + node.width]),
+    ...ctx.routes.flatMap((route) => route.pts.map((point) => point.x)),
+  ];
+  const ys = [
+    ...ctx.scene.nodes.flatMap((node) => [node.y, node.y + node.height]),
+    ...ctx.routes.flatMap((route) => route.pts.map((point) => point.y)),
+  ];
+  const [left, right, top, bottom] = [
+    Math.min(...xs),
+    Math.max(...xs),
+    Math.min(...ys),
+    Math.max(...ys),
+  ];
+  /** How far a box hangs past the drawing, summed over the four sides. */
+  const overhang = (box: { x: number; y: number }, width: number, height: number) =>
+    Math.max(0, left - box.x) +
+    Math.max(0, box.x + width - right) +
+    Math.max(0, top - box.y) +
+    Math.max(0, box.y + height - bottom);
   for (const entry of seated) {
     const { label, edge } = entry;
     // A seat the gate pinned on this route stays (`SceneLabel.pinned`).
@@ -696,7 +718,11 @@ function preferClearBorders(
       { ...from, width: label.width, height: label.height },
       label.textH,
     );
-    if (!bestCount) continue;
+    const size = [label.width, label.height] as const;
+    let bestOver = overhang(from, ...size);
+    // Off a frame, or in off the drawing's edge: a label centred on the outermost
+    // run hangs half its width past everything else, and the canvas grows for it.
+    if (!bestCount && !bestOver) continue;
     // Its own run first, then the rest of the route, nearest seat first: a frame
     // through the words is a defect the gate counts (`labelOnFrame`), worth a
     // longer step than a nudge so long as the label still names its flow.
@@ -715,9 +741,12 @@ function preferClearBorders(
     // Cheapest test first: most seats cross as many frames, and none beats a
     // seat that crosses none.
     for (const { box: candidate, segment } of candidates) {
-      if (!bestCount) break;
+      if (!bestCount && !bestOver) break;
       const count = countBorders(candidate, label.textH);
-      if (count >= bestCount) continue;
+      if (count > bestCount) continue;
+      const over = overhang(candidate, ...size);
+      // Fewer frames, never more overhang; or as few frames and less overhang.
+      if (count === bestCount ? over >= bestOver - 0.5 : over > bestOver + 0.5) continue;
       if (coversNode(candidate)) continue;
       if (straddledSeat(candidate, segmentIsVertical(edge, segment), edge)) continue;
       if (nearestOtherSq(candidate, edge) <= PIERCE * PIERCE) continue;
@@ -735,6 +764,7 @@ function preferClearBorders(
       if (clash) continue;
       best = { x: candidate.x, y: candidate.y };
       bestCount = count;
+      bestOver = over;
     }
     label.x = best.x;
     label.y = best.y;

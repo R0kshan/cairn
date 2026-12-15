@@ -180,7 +180,9 @@ canvas.
 Elk sizes a container to its children, not to its name, so a long name over
 narrow members overflows. The layout asks elk for the room when that adds no
 crossing (`fittingTitles`); the renderer then widens a frame into empty room
-(`roomForNames`). Measured by the sweep only.
+(`roomForNames`). Measured by the sweep only. Neither may grow the drawing's
+area by more than 5%: the sweep also gates each drawing's canvas
+(`tests/__snapshots__/canvas.baseline`), since compactness is what cairn is for.
 
 ### `labelPierced` · ratchet
 **What you see:** a floating label with a stranger's flow line running through
