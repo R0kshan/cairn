@@ -51,7 +51,7 @@ application-system-fr/slide	1189	230
 application-system-fr/tall	467	566
 application-system-fr/wide	1189	230
 application-system/page	486	661
-application-system/slide	1427	461
+application-system/slide	1131	272
 application-system/tall	486	661
 application-system/wide	1131	272
 application-tech-stack-large-dense/page	2081	1062
@@ -155,15 +155,15 @@ dispositions/infrastructure-small-tall/slide	855	213
 dispositions/infrastructure-small-tall/tall	192	663
 dispositions/infrastructure-small-tall/wide	855	213
 dispositions/large-page/page	2331	2242
-dispositions/large-page/slide	1936	1814
+dispositions/large-page/slide	1886	1638
 dispositions/large-page/tall	2150	2285
 dispositions/large-page/wide	3329	823
 dispositions/large-slide/page	2331	2242
-dispositions/large-slide/slide	1936	1814
+dispositions/large-slide/slide	1886	1638
 dispositions/large-slide/tall	2150	2285
 dispositions/large-slide/wide	3329	823
 dispositions/large-tall/page	2331	2242
-dispositions/large-tall/slide	1936	1814
+dispositions/large-tall/slide	1886	1638
 dispositions/large-tall/tall	2150	2285
 dispositions/large-tall/wide	3329	823
 dispositions/medium-page/page	974	1255
@@ -207,7 +207,7 @@ flow-labels-long-wrapped/slide	1136	398
 flow-labels-long-wrapped/tall	397	767
 flow-labels-long-wrapped/wide	1136	398
 flow-labels-long/page	1092	558
-flow-labels-long/slide	1217	606
+flow-labels-long/slide	1678	252
 flow-labels-long/tall	1092	558
 flow-labels-long/wide	1703	235
 infrastructure-compact/page	778	858
@@ -243,7 +243,7 @@ infrastructure/slide	1385	486
 infrastructure/tall	822	890
 infrastructure/wide	1385	486
 large-fr/page	2681	2256
-large-fr/slide	2021	1814
+large-fr/slide	1971	1638
 large-fr/tall	2027	2381
 large-fr/wide	3889	1413
 large-numbered/page	1387	2131
@@ -251,7 +251,7 @@ large-numbered/slide	2826	1033
 large-numbered/tall	1320	1914
 large-numbered/wide	2848	744
 large/page	2331	2242
-large/slide	1936	1814
+large/slide	1886	1638
 large/tall	2150	2285
 large/wide	3329	823
 logical-archi/page	2285	929

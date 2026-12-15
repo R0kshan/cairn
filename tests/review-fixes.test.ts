@@ -14,7 +14,7 @@ import { keepsShape, routeShape } from "../src/label-anchor.ts";
 import { soundestState } from "../src/svg-render.ts";
 import { growFrame } from "../src/label-room.ts";
 import { clearApproach, composeAside, fitTitle } from "../src/side-bands.ts";
-import { crossed, type LaidOutNode } from "../src/scene-layout.ts";
+import { crossed, foldsBetter, type LaidOutNode } from "../src/scene-layout.ts";
 
 const p = (x: number, y: number) => ({ x, y });
 
@@ -281,4 +281,18 @@ test("a frame grows only into empty room, its flows still attached, and undoes c
     null,
     "past the drawing's bottom",
   );
+});
+
+test("a slide folds only when the fold fits the slide better and takes no more room", () => {
+  // The fit score is a negated scale: smaller is a larger drawing on the slide.
+  const fit = (laid: { width: number; height: number }) =>
+    -Math.min(1280 / laid.width, 720 / laid.height);
+  const plain = { width: 1600, height: 500 };
+  // Fits up to a tenth worse: folded before, when the tenth was asked of the
+  // negative score instead of the scale.
+  assert.equal(foldsBetter({ width: 1650, height: 900 }, plain, fit), false);
+  // Fits better, but takes over 5% more room.
+  assert.equal(foldsBetter({ width: 1300, height: 760 }, plain, fit), false);
+  // Fits a fifth better in less room.
+  assert.equal(foldsBetter({ width: 1000, height: 700 }, plain, fit), true);
 });

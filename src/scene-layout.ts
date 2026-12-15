@@ -4504,6 +4504,21 @@ function frameFitWinner(candidates: LaidOutNode[], disposition: Disposition) {
   return { winner, fitScore };
 }
 
+/**
+ * Is the folded slide worth taking over the plain one? When it fits the slide a
+ * tenth larger, and takes no more room for it. The scores are negated scales,
+ * so the tenth is asked of the fold's own (it read `result >= folded * 1.1`,
+ * which on negative scores folded whatever fitted up to a tenth *worse*).
+ */
+export function foldsBetter(
+  folded: { width: number; height: number },
+  plain: { width: number; height: number },
+  fitScore: (laid: { width: number; height: number }) => number,
+): boolean {
+  const room = (laid: { width: number; height: number }) => laid.width * laid.height;
+  return -fitScore(folded) >= -fitScore(plain) * 1.1 && room(folded) <= room(plain) * 1.05;
+}
+
 /** A layout, and — for a view with flows back against its bands — the oriented other one. */
 interface LayoutChoice {
   scene: Scene;
@@ -4663,7 +4678,7 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
     // Folding reads no `side:`, so a slide where the author set one is not folded.
     if (disposition === "slide" && !declaredSides(model, view).size) {
       const folded = await foldedLayout(model, view, elk);
-      if (folded && fitScore(result) >= fitScore(folded) * 1.1) {
+      if (folded && foldsBetter(folded, result, fitScore)) {
         folded.layoutMs = Date.now() - startTime;
         // The folded layout hand-routes its own connectors, so it keeps them —
         // but the endpoint invariants apply to it like everything else.

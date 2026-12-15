@@ -97,7 +97,12 @@ interface ColGroup {
   }[];
 }
 
-type Cls = "A" | "B" | "C" | "D" | "E" | "X";
+/**
+ * R and L are C/D and E taking the short way: back into a middle block on its
+ * right side straight from the right gutter, or out of one on its left side
+ * straight into the left gutter, when nothing in its group stands in the way.
+ */
+type Cls = "A" | "B" | "C" | "D" | "E" | "R" | "L" | "X";
 
 /** Font sizes and label helpers derived from the model's style, resolved once. */
 interface FoldStyle {
@@ -215,6 +220,38 @@ function walkFoldedNodes(
       { id: child.id, origin, isPort: false, node, box },
       ...walkFoldedNodes(child, origin, elementById, syntheticIds),
     ];
+  });
+}
+
+/**
+ * Is a straight run from `id`'s `side` face out to its group's edge clear of
+ * every other block of the group? Read on the group laid out on its own, which
+ * is where it stays: rows only move the group as a whole.
+ */
+function clearToEdge(
+  result: LaidOutNode,
+  id: string,
+  side: "left" | "right",
+  walk: { elementById: Map<string, Element>; syntheticIds: Set<string> },
+): boolean {
+  const walked = walkFoldedNodes(result, { x: 0, y: 0 }, walk.elementById, walk.syntheticIds);
+  const boxes = walked.filter((entry) => !entry.isPort).map((entry) => entry.box!);
+  const own = walked.find((entry) => entry.id === id)?.box;
+  // The group itself: the first node elk returns under the root.
+  const group = boxes[0];
+  if (!own || !group) return false;
+  const y = own.y + own.height / 2;
+  const [from, to] =
+    side === "right" ? [own.x + own.width, group.x + group.width] : [group.x, own.x];
+  return boxes.every((box) => {
+    const holds =
+      box.x <= own.x &&
+      box.y <= own.y &&
+      box.x + box.width >= own.x + own.width &&
+      box.y + box.height >= own.y + own.height;
+    if (box === own || holds) return true;
+    // A little room above and below: a run grazing a block reads as touching it.
+    return !(box.y - 4 < y && y < box.y + box.height + 4 && box.x < to && from < box.x + box.width);
   });
 }
 
@@ -431,6 +468,40 @@ function classifyFlow(
   return { cls: "X" };
 }
 
+/**
+ * Every inter-group flow's gutter class. Into a middle block from the right, or
+ * out of one to the left, the short way when its group leaves the run clear
+ * (R, L); else round through both gutters (C, D, E).
+ */
+function classifyAll(
+  fg: FoldGraph,
+  middleResults: Map<string, LaidOutNode>,
+  ctx: {
+    partitionOf: (element: Element) => number;
+    rowIndex: Map<string, number>;
+    walk: { elementById: Map<string, Element>; syntheticIds: Set<string> };
+  },
+): { flow: Flow; cls: Cls; gutter?: number }[] {
+  const { rootOf } = fg;
+  const shortWay = (flow: Flow, cls: Cls): Cls => {
+    const back = cls === "C" || cls === "D";
+    if (!back && cls !== "E") return cls;
+    const end = back ? flow.to : flow.from;
+    const laid = middleResults.get(rootOf.get(end)!.id);
+    const clear = !laid || clearToEdge(laid, end, back ? "right" : "left", ctx.walk);
+    return clear ? (back ? "R" : "L") : cls;
+  };
+  return fg.interFlows.map((flow) => {
+    const entry = classifyFlow(flow, {
+      partitionOf: ctx.partitionOf,
+      rootOf,
+      rowIndex: ctx.rowIndex,
+    });
+    const cls = shortWay(flow, entry.cls);
+    return cls === entry.cls ? { flow, ...entry } : { flow, cls };
+  });
+}
+
 // ---- phase 4: the coordinate frame --------------------------------------------
 
 interface FoldRow {
@@ -602,6 +673,14 @@ function routeConnector(
 ): RoutedConnector {
   const { cls } = entry;
   const { dest } = ends;
+  if (cls === "R" || cls === "L") {
+    const laneX = (cls === "R" ? gut.laneRightX : gut.laneLeftX)(ends.source.y, dest.y);
+    return {
+      points: [ends.source, { x: laneX, y: ends.source.y }, { x: laneX, y: dest.y }, dest],
+      laneIndex: 0,
+      labelY: 0,
+    };
+  }
   if (cls === "C" || cls === "D" || cls === "E") {
     // Only a sink→middle flow starts on the source's left; the others leave the
     // right side, so the left seat is never resolved for them.
@@ -690,6 +769,25 @@ function connectorLabel(
   };
 }
 
+/**
+ * Where an inter-group connector starts and ends. The short ways (R, L) meet
+ * the block itself, so its port stub inside the group is not drawn: R enters
+ * on the block's right side, from a sink's left side or a middle block's out
+ * port; L leaves on the block's left side for a source's right side.
+ */
+function connectorEnds(
+  cls: Cls,
+  flow: Flow,
+  at: { sourceBox: Box; destBox: Box; ports: Map<string, Point>; fromSink: boolean },
+): { source: Point; dest: Point } {
+  const outPort = at.ports.get(`${flow.id}_out`);
+  if (cls === "L")
+    return { source: sideMid(at.sourceBox, "left"), dest: sideMid(at.destBox, "right") };
+  const source = outPort ?? sideMid(at.sourceBox, at.fromSink ? "left" : "right");
+  if (cls === "R") return { source, dest: sideMid(at.destBox, "right") };
+  return { source, dest: at.ports.get(`${flow.id}_in`) ?? sideMid(at.destBox, "left") };
+}
+
 const sideMid = (box: Box, side: "left" | "right"): Point => ({
   x: side === "left" ? box.x : box.x + box.width,
   y: box.y + box.height / 2,
@@ -734,16 +832,17 @@ export async function foldedLayout(model: Model, view: View, elk: ELK): Promise<
   const sinkColumns = layoutColumn(sinks, style);
 
   const rowIndex = new Map(middles.map((middle, middleIndex) => [middle.id, middleIndex]));
-  const classified = fg.interFlows.map((flow) => ({
-    flow,
-    ...classifyFlow(flow, { partitionOf, rootOf, rowIndex }),
-  }));
+  const classified = classifyAll(fg, middleResults, {
+    partitionOf,
+    rowIndex,
+    walk: { elementById, syntheticIds: fg.syntheticIds },
+  });
 
   const gutterDemand: number[] = Array(middles.length + 1).fill(0);
   for (const entry of classified) if (entry.gutter !== undefined) gutterDemand[entry.gutter]++;
 
-  const leftGutterFlowCount = classified.filter((entry) => "ACDE".includes(entry.cls)).length;
-  const rightGutterFlowCount = classified.filter((entry) => "BCDE".includes(entry.cls)).length;
+  const leftGutterFlowCount = classified.filter((entry) => "ACDEL".includes(entry.cls)).length;
+  const rightGutterFlowCount = classified.filter((entry) => "BCDER".includes(entry.cls)).length;
   const LABEL_W = 118;
   const widthLeftGutter =
     28 + Math.min(Math.ceil(leftGutterFlowCount / 2), 10) * LANE_STEP + LABEL_W;
@@ -834,11 +933,17 @@ export async function foldedLayout(model: Model, view: View, elk: ELK): Promise<
     const destRoot = rootOf.get(flow.to)!;
     const sourceBox = scene.absoluteBoxes.get(flow.from) ?? scene.absoluteBoxes.get(sourceRoot.id)!;
     const destBox = scene.absoluteBoxes.get(flow.to) ?? scene.absoluteBoxes.get(destRoot.id)!;
+    const right = entry.cls === "R";
+    const left = entry.cls === "L";
     const routed = routeConnector(
       entry,
       {
-        source: scene.absolutePorts.get(`${flow.id}_out`) ?? sideMid(sourceBox, "right"),
-        dest: scene.absolutePorts.get(`${flow.id}_in`) ?? sideMid(destBox, "left"),
+        ...connectorEnds(entry.cls, flow, {
+          sourceBox,
+          destBox,
+          ports: scene.absolutePorts,
+          fromSink: partitionOf(sourceRoot) === 2,
+        }),
         sourceBox,
       },
       gutters,
@@ -847,9 +952,9 @@ export async function foldedLayout(model: Model, view: View, elk: ELK): Promise<
     edges.push({
       id: flow.id,
       pts: [
-        ...(edgePoints.get(`${flow.id}_oe`) ?? []),
+        ...(left ? [] : (edgePoints.get(`${flow.id}_oe`) ?? [])),
         ...routed.points,
-        ...(edgePoints.get(`${flow.id}_ie`) ?? []),
+        ...(right ? [] : (edgePoints.get(`${flow.id}_ie`) ?? [])),
       ],
       labels: label ? [label] : [],
     });

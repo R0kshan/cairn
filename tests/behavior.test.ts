@@ -4389,6 +4389,29 @@ test("a frame pushed out past a label is never cut off at the canvas edge", asyn
     assert.ok(node.x >= 0 && node.y >= 0, `${node.id} at ${node.x},${node.y} is cut off`);
 });
 
+test("a folded slide brings a flow back into the middle by the right gutter alone", async () => {
+  // Back into a middle block — from an external, or from a block in another
+  // row — the route used to leave by the right gutter, cross the gap between two
+  // rows and come down the left gutter to enter on the left: every such flow
+  // crossed every lane of both gutters. Where the block's right side is clear it
+  // now comes straight in there (`large` slide: 265 crossings to 151).
+  const base = load("large.cairn");
+  const { scene } = await build(base.replace("style {\n", "style {\n  disposition: slide\n"));
+  for (const [flow, block] of [
+    ["F16", "PAYMENT"],
+    ["F38", "ACCOUNT"],
+  ]) {
+    const edge = scene.edges.find((entry) => entry.id === flow)!;
+    const box = scene.nodes.find((node) => node.id === block)!;
+    const end = edge.pts.at(-1)!;
+    assert.ok(
+      Math.abs(end.x - (box.x + box.width)) < 1,
+      `${flow} enters ${block} on its right side`,
+    );
+    assert.ok(edge.pts.length <= 4, `${flow} takes one lane: ${edge.pts.length} points`);
+  }
+});
+
 test("a label slides along its run to cross fewer container outlines", async () => {
   const { scene } = await build(load("dispositions/infrastructure-large-page.cairn"));
   // By id, not by where it landed: a coordinate window silently starts matching
