@@ -1,49 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 972 358" font-family="Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 987 358" font-family="Helvetica,Arial,sans-serif">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 <path d="M0,0 L10,5 L0,10 z" fill="#5a6675"/></marker></defs>
-<rect width="972" height="358" fill="#ffffff"/>
-<rect x="10" y="97" width="109" height="101" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect width="987" height="358" fill="#ffffff"/>
+<rect x="10" y="97" width="126" height="101" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="20" y="115" font-size="13" font-weight="bold" fill="#17202c">Operations team</text>
-<rect x="248" y="192" width="197" height="74" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
-<text x="258" y="210" font-size="13" font-weight="bold" fill="#17202c">Claim intake</text>
-<rect x="616" y="192" width="159" height="74" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
-<text x="626" y="210" font-size="13" font-weight="bold" fill="#17202c">Claim routing</text>
-<rect x="319" y="107" width="172" height="77" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
-<text x="329" y="125" font-size="13" font-weight="bold" fill="#17202c">Audit trail</text>
-<rect x="503" y="106" width="198" height="77" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
-<text x="513" y="124" font-size="13" font-weight="bold" fill="#17202c">Claim archive</text>
-<rect x="287" y="22" width="172" height="74" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
-<text x="297" y="40" font-size="13" font-weight="bold" fill="#17202c">Management reporting</text>
-<rect x="787" y="192" width="163" height="74" rx="6" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="797" y="210" font-size="13" font-weight="bold" fill="#17202c">Partner network</text>
+<rect x="263" y="192" width="197" height="74" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
+<text x="273" y="210" font-size="13" font-weight="bold" fill="#17202c">Claim intake</text>
+<rect x="631" y="192" width="159" height="74" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
+<text x="641" y="210" font-size="13" font-weight="bold" fill="#17202c">Claim routing</text>
+<rect x="334" y="107" width="172" height="77" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
+<text x="344" y="125" font-size="13" font-weight="bold" fill="#17202c">Audit trail</text>
+<rect x="518" y="106" width="198" height="77" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
+<text x="528" y="124" font-size="13" font-weight="bold" fill="#17202c">Claim archive</text>
+<rect x="304" y="22" width="170" height="74" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
+<text x="314" y="40" font-size="13" font-weight="bold" fill="#17202c">Management reporting</text>
+<rect x="802" y="192" width="163" height="74" rx="6" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="812" y="210" font-size="13" font-weight="bold" fill="#17202c">Partner network</text>
 <circle cx="63" cy="145" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <path d="M 52 167 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <text x="63" y="179" font-size="11" text-anchor="middle" fill="#20364c">Claims agent</text>
-<rect x="260" y="219" width="173" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="346.5" y="242" font-size="12.5" text-anchor="middle" fill="#17202c">Claim reception module</text>
-<rect x="628" y="219" width="138" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="697" y="242" font-size="12.5" text-anchor="middle" fill="#17202c">Assignment module</text>
-<rect x="331" y="134" width="151" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="406.5" y="157" font-size="12.5" text-anchor="middle" fill="#17202c">Traceability module</text>
-<rect x="512" y="133" width="180" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="602" y="156" font-size="12.5" text-anchor="middle" fill="#17202c">Document storage module</text>
-<rect x="299" y="49" width="151" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="374.5" y="72" font-size="12.5" text-anchor="middle" fill="#17202c">Reporting dashboard</text>
-<rect x="796" y="219" width="145" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="868.5" y="242" font-size="12.5" text-anchor="middle" fill="#17202c">Settlement service</text>
-<path d="M 107 171 L 136 171 L 136 238 L 260 238" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 433 238 L 628 238" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 750 219 L 750 182 L 933 182 L 933 219" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 107 153 L 331 153" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 471 172 L 471 196 L 602 196 L 602 171" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 101 135 L 101 81 L 299 81" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="198" y="227" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">File a claim</text>
-<text x="530.5" y="227" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Route for assignment</text>
-<text x="841.5" y="185.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Request settlement</text>
-<text x="219" y="142" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Consult the audit trail</text>
-<text x="602" y="185.125" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Archive the trace</text>
-<text x="200" y="70" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Open the dashboard</text>
-<line x1="20" y1="286" x2="952" y2="286" stroke="#e6e9ee" stroke-width="1"/>
+<rect x="275" y="219" width="173" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="361.5" y="242" font-size="12.5" text-anchor="middle" fill="#17202c">Claim reception module</text>
+<rect x="643" y="219" width="138" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="712" y="242" font-size="12.5" text-anchor="middle" fill="#17202c">Assignment module</text>
+<rect x="346" y="134" width="151" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="421.5" y="157" font-size="12.5" text-anchor="middle" fill="#17202c">Traceability module</text>
+<rect x="527" y="133" width="180" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="617" y="156" font-size="12.5" text-anchor="middle" fill="#17202c">Document storage module</text>
+<rect x="314" y="49" width="151" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="389.5" y="72" font-size="12.5" text-anchor="middle" fill="#17202c">Reporting dashboard</text>
+<rect x="811" y="219" width="145" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="883.5" y="242" font-size="12.5" text-anchor="middle" fill="#17202c">Settlement service</text>
+<path d="M 107 171 L 151 171 L 151 238 L 275 238" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 448 238 L 643 238" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 765 219 L 765 182 L 948 182 L 948 219" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 107 153 L 346 153" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 486 172 L 486 196 L 617 196 L 617 171" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 63 134 L 63 124 L 151 124 L 151 68 L 313 68" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="213" y="227" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">File a claim</text>
+<text x="545.5" y="227" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Route for assignment</text>
+<text x="856.5" y="185.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Request settlement</text>
+<text x="226.5" y="142" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Consult the audit trail</text>
+<text x="551.5" y="199.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Archive the trace</text>
+<text x="232" y="57" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Open the dashboard</text>
+<line x1="20" y1="286" x2="967" y2="286" stroke="#e6e9ee" stroke-width="1"/>
 <text x="20" y="308" font-size="11" font-weight="bold" fill="#3a4553">LEGEND</text>
 <rect x="150" y="298" width="26" height="14" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
 <text x="182" y="309" font-size="10" fill="#17202c">Actor group</text>

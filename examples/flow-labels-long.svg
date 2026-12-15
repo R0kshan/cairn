@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1703 309" font-family="Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1703 317" font-family="Helvetica,Arial,sans-serif">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 <path d="M0,0 L10,5 L0,10 z" fill="#5a6675"/></marker></defs>
-<rect width="1703" height="309" fill="#ffffff"/>
+<rect width="1703" height="317" fill="#ffffff"/>
 <rect x="10" y="99" width="85" height="90" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="20" y="117" font-size="13" font-weight="bold" fill="#17202c">Customers</text>
 <rect x="434" y="49" width="132" height="132" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
 <text x="444" y="67" font-size="13" font-weight="bold" fill="#17202c">Claims portal</text>
-<rect x="902" y="92" width="625" height="99.5" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
+<rect x="902" y="92" width="625" height="132.5" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
 <text x="912" y="110" font-size="13" font-weight="bold" fill="#17202c">Claims core</text>
 <circle cx="51" cy="136" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <path d="M 40 158 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
@@ -43,18 +43,18 @@
 <text x="1277.5" y="212.75" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(AMQP)</text>
 <text x="1281.75" y="34.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">notifies the customer that the case file moved on and why</text>
 <text x="1281.75" y="48.75" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(AMQP)</text>
-<line x1="20" y1="237" x2="1683" y2="237" stroke="#e6e9ee" stroke-width="1"/>
-<text x="20" y="259" font-size="11" font-weight="bold" fill="#3a4553">LEGEND</text>
-<rect x="150" y="249" width="26" height="14" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
-<text x="182" y="260" font-size="10" fill="#17202c">Actor group</text>
-<rect x="272" y="249" width="26" height="14" rx="3" fill="#e9f3fa" stroke="#2f83b6"/>
-<text x="304" y="260" font-size="10" fill="#17202c">Application</text>
-<rect x="394" y="249" width="26" height="14" rx="3" fill="#ffffff" stroke="#48546a"/>
-<text x="426" y="260" font-size="10" fill="#17202c">Application module</text>
-<rect x="552" y="249" width="26" height="14" rx="3" fill="#f4edf8" stroke="#8a53a8"/>
-<text x="584" y="260" font-size="10" fill="#17202c">Datastore / registry</text>
-<rect x="720" y="249" width="26" height="14" rx="3" fill="#f4edf8" stroke="#8a53a8"/>
-<text x="752" y="260" font-size="10" fill="#17202c">Message queue / broker</text>
-<line x1="150" y1="279" x2="176" y2="279" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="182" y="283" font-size="10" fill="#17202c">Application flow — (protocol, format) under the label</text>
+<line x1="20" y1="245" x2="1683" y2="245" stroke="#e6e9ee" stroke-width="1"/>
+<text x="20" y="267" font-size="11" font-weight="bold" fill="#3a4553">LEGEND</text>
+<rect x="150" y="257" width="26" height="14" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
+<text x="182" y="268" font-size="10" fill="#17202c">Actor group</text>
+<rect x="272" y="257" width="26" height="14" rx="3" fill="#e9f3fa" stroke="#2f83b6"/>
+<text x="304" y="268" font-size="10" fill="#17202c">Application</text>
+<rect x="394" y="257" width="26" height="14" rx="3" fill="#ffffff" stroke="#48546a"/>
+<text x="426" y="268" font-size="10" fill="#17202c">Application module</text>
+<rect x="552" y="257" width="26" height="14" rx="3" fill="#f4edf8" stroke="#8a53a8"/>
+<text x="584" y="268" font-size="10" fill="#17202c">Datastore / registry</text>
+<rect x="720" y="257" width="26" height="14" rx="3" fill="#f4edf8" stroke="#8a53a8"/>
+<text x="752" y="268" font-size="10" fill="#17202c">Message queue / broker</text>
+<line x1="150" y1="287" x2="176" y2="287" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="182" y="291" font-size="10" fill="#17202c">Application flow — (protocol, format) under the label</text>
 </svg>

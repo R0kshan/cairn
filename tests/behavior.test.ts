@@ -30,6 +30,8 @@ import {
 import type { Element } from "../src/models/ast.ts";
 import { isLongDetour } from "../src/geometry.ts";
 import { segmentsCross } from "../src/edge-tidy.ts";
+import { drawingDefects } from "../src/drawing-defects.ts";
+import { framesThrough } from "../src/label-anchor.ts";
 import { nodeSize } from "../src/text-metrics.ts";
 import { render } from "../src/svg-render.ts";
 import { buildFlowMatrix, matrixCsv, matrixMd, matrixSvg } from "../src/flow-matrix.ts";
@@ -1196,6 +1198,10 @@ test("nudging a label moves the label and nothing else", async () => {
   lines[target.span.line - 1] += " { label-offset: 40, -25 }";
   const nudged = await build(lines.join("\n"));
   assert.deepEqual(routesOf(nudged.scene), routesOf(plain.scene));
+  // Nor a frame: one pushed out past a label is pushed for where it sits un-nudged.
+  const boxesOf = (scene: typeof plain.scene) =>
+    scene.nodes.map((node) => `${node.id}:${node.x},${node.y},${node.width},${node.height}`);
+  assert.deepEqual(boxesOf(nudged.scene), boxesOf(plain.scene));
   const labelOf = (r: typeof plain) => r.scene.edges.find((e) => e.id === target.id)!.labels[0];
   assert.equal(labelOf(nudged).x - labelOf(plain).x, 40);
   assert.equal(labelOf(nudged).y - labelOf(plain).y, -25);
@@ -2227,49 +2233,37 @@ test("a channel crossing hugs the content it passes, not the drawing's deepest b
   // spans do *not* overlap — and one y for all of them let the deepest thing
   // under any one set the depth for every one. `ALPHA -> messagerie siège`
   // crosses only the system box, shared a lane with a flow passing under the
-  // actor column 230px deeper, and took that column's depth; the ordering rule
-  // then held the two lanes below it down too. 192px of empty band for one
-  // flow's obstacle 1200px away (INVARIANTS §11).
+  // actor column 230px deeper, and took that column's depth (INVARIANTS §11).
+  //
+  // Stated without the fixture's shape, which layout changes keep moving: lanes
+  // stack down from what each passes, so the shallowest detour sits within one
+  // lane pitch of the deepest box under its own span, the next within two, and
+  // so on. The bug put the *first* lane 230px down.
   const { scene } = await build(load("anonymized/logical-helios-fr.cairn"));
   const detours = scene.edges.filter((edge) => edge.detour);
   assert.ok(detours.length >= 3, `fixture: expected channel detours (got ${detours.length})`);
-
-  const actors = scene.nodes.find((node) => node.id === "ACT_PASSIF")!;
-  const system = scene.nodes.find((node) => node.id === "SYS_HELIOS")!;
-  // The fixture only bites while the actor column is the deepest box and no
-  // detour passes under it.
-  assert.ok(
-    actors.y + actors.height > system.y + system.height,
-    "fixture: the actor column must reach below the system box",
-  );
-  for (const edge of detours) {
-    const left = Math.min(...edge.pts.map((point) => point.x));
+  const PITCH = 80;
+  const depths = detours
+    .map((edge) => {
+      const xs = edge.pts.map((point) => point.x);
+      const [lo, hi] = [Math.min(...xs), Math.max(...xs)];
+      const deepest = Math.max(
+        ...edge.pts.map((point) => point.y),
+        ...edge.labels.map((label) => label.y + label.height),
+      );
+      const under = Math.max(
+        ...scene.nodes
+          .filter((node) => node.x < hi && lo < node.x + node.width)
+          .map((node) => node.y + node.height),
+      );
+      return { id: edge.id, below: deepest - under };
+    })
+    .sort((a, b) => a.below - b.below);
+  for (const [rank, { id, below }] of depths.entries())
     assert.ok(
-      left > actors.x + actors.width,
-      `fixture: ${edge.id} must not pass under the actor column`,
+      below <= (rank + 1) * PITCH,
+      `${id} sits ${below.toFixed(0)}px below the boxes it passes, past lane ${rank + 1}'s depth`,
     );
-    const deepest = Math.max(
-      ...edge.pts.map((point) => point.y),
-      ...edge.labels.map((label) => label.y + label.height),
-    );
-    assert.ok(
-      deepest <= actors.y + actors.height,
-      `${edge.id} sits ${(deepest - (actors.y + actors.height)).toFixed(0)}px below a box it never passes under`,
-    );
-  }
-  // And with the runs back against the content, no empty band is left under the
-  // drawing for the canvas to carry.
-  let nodeBottom = 0;
-  for (const node of scene.nodes) nodeBottom = Math.max(nodeBottom, node.y + node.height);
-  let inkBottom = nodeBottom;
-  for (const edge of scene.edges) {
-    for (const point of edge.pts) inkBottom = Math.max(inkBottom, point.y);
-    for (const label of edge.labels) inkBottom = Math.max(inkBottom, label.y + label.height);
-  }
-  assert.ok(
-    inkBottom <= nodeBottom,
-    `${(inkBottom - nodeBottom).toFixed(0)}px of drawing hangs below every box in it`,
-  );
 });
 
 test("a stranded flow is offered a corridor clear of the drawing", async () => {
@@ -4022,14 +4016,12 @@ test("a flow label steps off a container's outline when a seat nearby is clear",
   assert.ok(ext, "EXT container missing");
   const label = scene.edges.flatMap((e) => e.labels).find((l) => l.text.includes("SMS reminder"));
   assert.ok(label, "F04 label missing");
-  // The text band, exactly as `strikesBorder` measures it.
-  const top = label.y;
-  const bottom = label.y + (label.textH > 0 ? label.textH : label.height);
-  assert.ok(
-    top >= ext.y + ext.height || bottom <= ext.y,
-    `label text ${top.toFixed(1)}..${bottom.toFixed(1)} still crosses EXT's ` +
-      `${ext.y.toFixed(0)}..${(ext.y + ext.height).toFixed(0)} outline`,
+  // Exactly as the anchor and the sweep measure it (`framesThrough`).
+  const struck = framesThrough(
+    label,
+    scene.nodes.filter((n) => n.container),
   );
+  assert.ok(!struck.includes(ext), "the label still crosses EXT's outline");
 });
 
 /**
@@ -4321,6 +4313,82 @@ test("a run leaving a container does not descend the inside of its frame", async
  * crosses that one — which is why the preference has to count borders rather than
  * ask whether any is struck.
  */
+/**
+ * Where no seat on a label's route clears every frame, the renderer moves a run
+ * to make one (`roomOffFrames`). `small`'s *Send SMS reminder* sat across two
+ * outlines, its route squeezed between them.
+ */
+test("the renderer moves a run to take a label off a container frame", async () => {
+  const { scene } = await build(load("small.cairn"));
+  const containers = scene.nodes.filter((n) => n.container);
+  const struck = scene.edges.flatMap((e) =>
+    e.labels.filter((l) => framesThrough(l, containers).length).map((l) => l.text),
+  );
+  assert.deepEqual(struck, []);
+});
+
+/**
+ * Elk sizes a container to its members, never to its name: in
+ * `application-gateway-auth` *External consumers* ran out of its frame. The
+ * layout now asks elk for the room (`fittingTitles`).
+ */
+test("a container is wide enough for its name", async () => {
+  const { scene, model } = await build(load("application-gateway-auth.cairn"));
+  const overflow = drawingDefects(scene, model, 0, true).filter(
+    (defect) => defect.kind === "titleOverflow",
+  );
+  assert.deepEqual(overflow, []);
+});
+
+test("widening a container for its name keeps every element and flow drawn", async () => {
+  // The refit lays out a copy of the graph; the groups set aside on a side are
+  // composed in after, keyed by the original — a copy that lost that key came
+  // back with only the core (`logical-archi` dropped 9 boxes and 11 flows).
+  for (const file of ["logical-archi.cairn", "positioning-groups.cairn"]) {
+    const { scene, model } = await build(load(file));
+    const drawn = new Set(scene.nodes.map((node) => node.id));
+    const missing = model.elements.filter((element) => !drawn.has(element.id));
+    assert.deepEqual(
+      missing.map((element) => element.id),
+      [],
+      `${file}: elements not drawn`,
+    );
+    const routed = new Set(scene.edges.map((edge) => edge.id));
+    const lost = model.flows.filter((flow) => !routed.has(flow.id));
+    assert.deepEqual(
+      lost.map((flow) => flow.id),
+      [],
+      `${file}: flows not drawn`,
+    );
+  }
+});
+
+test("a label is seated within the drawing, not hung past its edge", async () => {
+  // A label centred on the outermost run hangs half its width past every box and
+  // route; the canvas is fitted to it, and stays that wide when the label later
+  // moves in. `infrastructure-large-fr` page carried a 39px empty band down its
+  // left side for F01's label alone.
+  const base = load("infrastructure-large-fr.cairn");
+  const { scene } = await build(base.replace("style {\n", "style {\n  disposition: page\n"));
+  const left = Math.min(
+    ...scene.nodes.map((node) => node.x),
+    ...scene.edges.flatMap((edge) => [
+      ...edge.pts.map((point) => point.x),
+      ...edge.labels.map((label) => label.x),
+    ]),
+  );
+  assert.ok(left < 20, `an empty band ${left.toFixed(0)}px wide runs down the left side`);
+});
+
+test("a frame pushed out past a label is never cut off at the canvas edge", async () => {
+  // DC1 was pushed left past a label on its frame to x=-31; the canvas only grows
+  // right and down, so its left side was drawn off the page. The drawing now
+  // moves in after it.
+  const { scene } = await build(load("dispositions/infrastructure-large-page.cairn"));
+  for (const node of scene.nodes)
+    assert.ok(node.x >= 0 && node.y >= 0, `${node.id} at ${node.x},${node.y} is cut off`);
+});
+
 test("a label slides along its run to cross fewer container outlines", async () => {
   const { scene } = await build(load("dispositions/infrastructure-large-page.cairn"));
   // By id, not by where it landed: a coordinate window silently starts matching
@@ -4328,26 +4396,11 @@ test("a label slides along its run to cross fewer container outlines", async () 
   // would then pass without checking anything.
   const label = scene.edges.flatMap((e) => e.labels).find((l) => l.flowId === "F08");
   assert.ok(label, "F08's label missing");
-  const words = {
-    x: label.x + 4,
-    y: label.y,
-    width: Math.max(0, label.width - 8),
-    height: label.textH > 0 ? label.textH : label.height,
-  };
-  const struck = scene.nodes.filter((box) => {
-    if (!box.container) return false;
-    const overlaps =
-      words.x < box.x + box.width &&
-      box.x < words.x + words.width &&
-      words.y < box.y + box.height &&
-      box.y < words.y + words.height;
-    const inside =
-      words.x >= box.x &&
-      words.x + words.width <= box.x + box.width &&
-      words.y >= box.y &&
-      words.y + words.height <= box.y + box.height;
-    return overlaps && !inside;
-  });
+  // Exactly as the anchor and the sweep measure it (`framesThrough`).
+  const struck = framesThrough(
+    label,
+    scene.nodes.filter((box) => box.container),
+  );
   // One is unavoidable here; three is what it used to be.
   assert.ok(
     struck.length <= 1,

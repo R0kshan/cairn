@@ -185,6 +185,20 @@ const CEILING_RATE: Record<string, number> = {
   // Halved again 0.0127 -> 0.0044 (49 -> 17) by the same clearance work that
   // raised the two ceilings above — the tier-1 win those trades paid for.
   sideHug: 0.0044,
+  // Measured from 2026-12: a container's name running past its frame, which
+  // elk never sized it for. 113 over 5091 flow-instances, 7 once the layout
+  // asks elk for the room (`fittingTitles`), 4 once the renderer also widens a
+  // frame into empty room (`roomForNames`), 5 once neither may grow the drawing
+  // by more than 5% of its area. Debt to clear, then an invariant.
+  titleOverflow: 0.0008,
+  // Measured from 2026-12: a flow label laid across a container's border. 642
+  // over 5091, 507 once the last anchor and the gate read the same test
+  // (`framesThrough`), 283 once it looks along the whole route for a clear
+  // seat, 180 once the renderer moves runs to make one (`roomOffFrames`), 158
+  // once it also steps a label's own run sideways, 118 once a frame is pushed
+  // out past a label it runs through (`roomAroundLabels`), 108 once a label
+  // also steps in off the drawing's edge. Debt to clear, then an invariant.
+  labelOnFrame: 0.0213,
 };
 
 const totals: Record<string, number> = {};
@@ -253,6 +267,30 @@ try {
 }
 const perDrawing = new Map<string, Map<string, number>>();
 
+/**
+ * Compactness is what cairn is for: a drawing that fits a page or slide at a
+ * readable size. Nothing above measures it, so a readability fix could buy its
+ * gain with room — a frame pushed out, a lane added — and pass. Each drawing's
+ * canvas is recorded beside its defects, and its area may not grow by more
+ * than CANVAS_SLACK: the room fitting a name or clearing a label may take
+ * (`roomInFrames`, `FIT_AREA`), never a reshuffle that spreads the drawing out.
+ * Area, not each side: trading width for height is how a layout fits its page
+ * (`medium` wide lost 208px of width for 33px of height, and is smaller).
+ */
+const CANVAS_PATH = join(ROOT, "tests", "__snapshots__", "canvas.baseline");
+const CANVAS_SLACK = 0.05;
+const canvasFloor = new Map<string, [number, number]>();
+try {
+  for (const line of readFileSync(CANVAS_PATH, "utf8").split("\n")) {
+    if (!line.trim() || line.startsWith("#")) continue;
+    const [tag, width, height] = line.split("\t");
+    canvasFloor.set(tag, [Number(width), Number(height)]);
+  }
+} catch {
+  /* no canvas baseline yet — recorded by --update-baseline */
+}
+const canvas = new Map<string, [number, number]>();
+
 async function sweepShard(shardIndex: number, shardCount: number): Promise<void> {
   for (const file of readdirSync(join(ROOT, "examples"), { recursive: true, encoding: "utf8" })
     // `readdirSync` returns platform-native separators, so on Windows a nested
@@ -305,6 +343,7 @@ async function sweepShard(shardIndex: number, shardCount: number): Promise<void>
         continue;
       }
       examples.push(tag);
+      canvas.set(tag, [Math.round(scene.width), Math.round(scene.height)]);
       totalFlows += model.flows.length;
       const note = (kind: string, msg: string) => {
         totals[kind] = (totals[kind] ?? 0) + 1;
@@ -314,7 +353,8 @@ async function sweepShard(shardIndex: number, shardCount: number): Promise<void>
         hits.push(`${kind.padEnd(13)} ${tag.padEnd(32)} ${msg}`);
       };
 
-      for (const defect of drawingDefects(scene, model, overlaps)) note(defect.kind, defect.detail);
+      for (const defect of drawingDefects(scene, model, overlaps, true))
+        note(defect.kind, defect.detail);
     }
   }
 }
@@ -409,6 +449,7 @@ if (jobs > 1 && !emitJson) {
       totalFlows: number;
       totals: [string, number][];
       perDrawing: [string, [string, number][]][];
+      canvas: [string, [number, number]][];
       hits: string[];
       failures: string[];
     };
@@ -428,6 +469,7 @@ if (jobs > 1 && !emitJson) {
     totalFlows += part.totalFlows;
     for (const [kind, count] of part.totals) totals[kind] = (totals[kind] ?? 0) + count;
     for (const [tag, kinds] of part.perDrawing) perDrawing.set(tag, new Map(kinds));
+    for (const [tag, size] of part.canvas) canvas.set(tag, size);
     hits.push(...part.hits);
     failures.push(...part.failures);
   }
@@ -488,6 +530,7 @@ if (emitJson) {
         totalFlows,
         totals: Object.entries(totals),
         perDrawing: [...perDrawing].map(([tag, kinds]) => [tag, [...kinds]]),
+        canvas: [...canvas],
         hits,
         failures,
       }),
@@ -575,6 +618,17 @@ if (!emitJson) {
       );
     for (const { kind } of unpaid) regressions.push(line(kind));
   }
+  for (const tag of examples) {
+    const floor = canvasFloor.get(tag);
+    const size = canvas.get(tag);
+    if (!floor || !size) continue;
+    const growth = (size[0] * size[1]) / (floor[0] * floor[1]) - 1;
+    // Compared as areas: as a ratio, exactly 5% comes out a hair over.
+    if (size[0] * size[1] > floor[0] * floor[1] * (1 + CANVAS_SLACK))
+      regressions.push(
+        `${tag}: canvas ${floor.join("x")} -> ${size.join("x")} (area +${(growth * 100).toFixed(1)}%)`,
+      );
+  }
   if (regressions.length) {
     console.log(`\nper-drawing regressions vs baseline (${regressions.length}):`);
     for (const r of regressions) console.log(`  ✗ ${r}`);
@@ -614,6 +668,20 @@ if (!emitJson) {
         lines.push(`${tag}\t${kind}\t${baseline.get(tag)!.get(kind)}`);
     }
     writeFileSync(BASELINE_PATH, `${lines.join("\n")}\n`);
+    // Sizes recorded like the defects: what was swept, as it now stands.
+    for (const tag of examples) {
+      const size = canvas.get(tag);
+      if (size) canvasFloor.set(tag, size);
+    }
+    writeFileSync(
+      CANVAS_PATH,
+      `${[
+        "# per-drawing canvas width and height — regenerate with: npm run sweep -- --update-baseline",
+        ...[...canvasFloor.keys()]
+          .sort()
+          .map((tag) => `${tag}\t${canvasFloor.get(tag)!.join("\t")}`),
+      ].join("\n")}\n`,
+    );
     console.log(`\nbaseline updated for ${examples.length} swept drawing(s) → ${BASELINE_PATH}`);
   }
 

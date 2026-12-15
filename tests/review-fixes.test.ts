@@ -7,13 +7,14 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { segmentsCross } from "../src/drawing-defects.ts";
+import { drawingDefects, segmentsCross } from "../src/drawing-defects.ts";
 import { putBackUntilStable } from "../src/route-detour.ts";
 import { straddlerOf } from "../src/label-defects.ts";
 import { keepsShape, routeShape } from "../src/label-anchor.ts";
 import { soundestState } from "../src/svg-render.ts";
+import { growFrame } from "../src/label-room.ts";
 import { clearApproach, composeAside, fitTitle } from "../src/side-bands.ts";
-import type { LaidOutNode } from "../src/scene-layout.ts";
+import { crossed, type LaidOutNode } from "../src/scene-layout.ts";
 
 const p = (x: number, y: number) => ({ x, y });
 
@@ -136,4 +137,148 @@ test("a group laid out on its own is wide enough for its title", () => {
   assert.equal(fitted.children![0].x, 9 + 33);
   const short = { ...group, labels: [{ width: 40 }] };
   assert.equal(fitTitle(short), short);
+});
+
+test("the sweep sees a name past its frame and a label across a border", () => {
+  const node = (id: string, x: number, width: number, label: string) =>
+    ({ id, kind: "layer", label, container: true, x, y: 0, width, height: 120 }) as const;
+  const label = { flowId: "F01", text: "(HTTPS)", x: 90, y: 50, width: 60, height: 14 };
+  const scene = {
+    width: 400,
+    height: 200,
+    nodes: [
+      node("NARROW", 0, 60, "A name far wider than its frame"),
+      node("WIDE", 200, 180, "Short"),
+    ],
+    edges: [{ id: "F01", pts: [p(70, 60), p(230, 60)], labels: [label] }],
+    layoutMs: 0,
+  } as unknown as Parameters<typeof drawingDefects>[0];
+  const model = {
+    flows: [],
+    style: { font: { size: 12 }, flowLabel: "center" },
+  } as unknown as Parameters<typeof drawingDefects>[1];
+  const kinds = (frames: boolean) =>
+    drawingDefects(scene, model, 0, frames)
+      .map((defect) => defect.kind)
+      .filter((kind) => kind === "titleOverflow" || kind === "labelOnFrame");
+  assert.deepEqual(kinds(true).sort(), ["titleOverflow"]);
+  label.x = 170;
+  assert.deepEqual(kinds(true).sort(), ["labelOnFrame", "titleOverflow"]);
+  // The layout's own judges do not weigh them yet.
+  assert.deepEqual(kinds(false), []);
+});
+
+test("title fitting counts flows elk routed across each other, in drawing coordinates", () => {
+  const section = (points: [number, number][]) => ({
+    startPoint: { x: points[0][0], y: points[0][1] },
+    bendPoints: points.slice(1, -1).map(([x, y]) => ({ x, y })),
+    endPoint: { x: points.at(-1)![0], y: points.at(-1)![1] },
+  });
+  // A horizontal flow at the root; a vertical one inside a container at x=100:
+  // in its own coordinates it sits at x=-50, in the drawing's at x=50.
+  const laid = {
+    edges: [
+      {
+        sections: [
+          section([
+            [0, 50],
+            [200, 50],
+          ]),
+        ],
+      },
+    ],
+    children: [
+      {
+        x: 100,
+        y: 0,
+        edges: [
+          {
+            sections: [
+              section([
+                [-50, 0],
+                [-50, 100],
+              ]),
+            ],
+          },
+        ],
+      },
+      {
+        x: 300,
+        y: 0,
+        edges: [
+          {
+            sections: [
+              section([
+                [0, 0],
+                [0, 100],
+              ]),
+            ],
+          },
+        ],
+      },
+    ],
+  };
+  assert.equal(crossed(laid), 1);
+});
+
+test("a frame grows only into empty room, its flows still attached, and undoes cleanly", () => {
+  const node = (
+    id: string,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    container = false,
+  ) => ({
+    id,
+    kind: "k",
+    label: id,
+    container,
+    x,
+    y,
+    width,
+    height,
+  });
+  const outer = node("OUT", 0, 0, 300, 200, true);
+  const box = node("BOX", 20, 20, 100, 100, true);
+  const member = node("M", 40, 50, 40, 30);
+  const beside = node("B", 140, 20, 40, 40);
+  // Sets how far the drawing reaches: nothing grows past it.
+  const far = node("FAR", 400, 380, 20, 20);
+  const scene = {
+    width: 420,
+    height: 400,
+    nodes: [outer, box, member, beside, far],
+    // Leaves BOX's right side at x=120 for B, 20px to the right.
+    edges: [
+      {
+        id: "F1",
+        pts: [
+          { x: 120, y: 70 },
+          { x: 250, y: 70 },
+        ],
+        labels: [],
+      },
+    ],
+  } as unknown as Parameters<typeof growFrame>[0];
+  assert.equal(growFrame(scene, box, { side: "right", by: 30 }), null, "B stands in the room");
+  // Below the frame there is room; the frame around keeps its 80px gap.
+  const undo = growFrame(scene, box, { side: "bottom", by: 90 })!;
+  assert.ok(undo);
+  assert.equal(box.height, 190);
+  assert.equal(outer.height, 290);
+  undo();
+  assert.deepEqual([box.height, outer.height], [100, 200]);
+  // Out to the right where B is not: the flow's start follows the side.
+  beside.y = 150;
+  const right = growFrame(scene, box, { side: "right", by: 10 })!;
+  assert.equal(box.width, 110);
+  assert.equal(scene.edges[0].pts[0].x, 130);
+  right();
+  assert.equal(scene.edges[0].pts[0].x, 120);
+  assert.equal(
+    growFrame(scene, box, { side: "bottom", by: 290 }),
+    null,
+    "past the drawing's bottom",
+  );
 });

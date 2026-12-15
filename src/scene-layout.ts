@@ -24,7 +24,7 @@ import { getElk } from "./elk-engine.ts";
 import { rerouteDetours, titleBoxesOf } from "./route-detour.ts";
 import { type Box, type Point, type SizeBounds, type TitleBox, isLongDetour } from "./geometry.ts";
 import type { Diagnostic } from "./models/diagnostic.ts";
-import { compactHorizontal, compactVertical, fitCanvas } from "./compact.ts";
+import { compactHorizontal, compactVertical, fitCanvas, translateScene } from "./compact.ts";
 import {
   optimiseRoutes,
   decoincideAfterOffsets,
@@ -279,6 +279,142 @@ interface NodeSizing {
   /** Kinds drawn with a corner glyph — see `View.glyphKinds`. */
   glyphKinds: ReadonlySet<string>;
 }
+
+/**
+ * The layout again, with every container whose name ran past its frame asked
+ * to be wide enough for it (`titleOverflow`). Elk sizes a container to its
+ * children, never to its name, and the size constraint alone changes how it
+ * lays a graph out — so it goes only on the containers that need it, and a
+ * graph with none is laid out once.
+ */
+export async function fittingTitles<T>(
+  graph: ElkNode,
+  layout: (graph: ElkNode) => Promise<T>,
+): Promise<T> {
+  /** Containers whose name runs past their frame, by how much. */
+  const shortOf = (laid: T) => {
+    const short = new Map<string, number>();
+    const walk = (node: LaidOutNode & { labels?: { width?: number }[] }) => {
+      for (const child of node.children ?? []) {
+        // The name starts 10px in (`titleBoxesOf`).
+        const needs = Math.ceil((child as typeof node).labels?.[0]?.width ?? 0) + 10;
+        if (child.children?.length && child.width < needs) short.set(child.id, needs - child.width);
+        walk(child);
+      }
+    };
+    walk(laid as unknown as LaidOutNode);
+    return short;
+  };
+  const first = await layout(graph);
+  let laid = first;
+  let short = shortOf(laid);
+  if (!short.size) return laid;
+  // Asked as right padding, which elk always honours: a minimum size on a
+  // container it applies after routing, leaving flows ending short of the
+  // member they were drawn to. What is still missing is asked for again, a few
+  // times at most.
+  const widened = structuredClone(graph);
+  for (let round = 0; round < FIT_ROUNDS && short.size; round++) {
+    const ask = (node: ElkNode) => {
+      for (const child of node.children ?? []) {
+        const missing = short.get(child.id);
+        const padding = String(child.layoutOptions?.["elk.padding"] ?? "");
+        if (missing && /right=(\d+(?:\.\d+)?)/.test(padding))
+          child.layoutOptions = {
+            ...child.layoutOptions,
+            "elk.padding": padding.replace(
+              /right=(\d+(?:\.\d+)?)/,
+              (_, right) => `right=${Math.ceil(Number(right) + missing)}`,
+            ),
+          };
+        ask(child);
+      }
+    };
+    ask(widened);
+    laid = await layout(widened);
+    short = shortOf(laid);
+  }
+  // A graph elk would not widen enough is left as it was: it changed the
+  // drawing without fixing the name. So is one it routed badly: widening a
+  // container can make elk hand back a slanted flow more, which the passes
+  // square off the member it was meant for. Or one that crosses more flows:
+  // the room can push a flow across others (`architecture-logique` wide, +4).
+  // Or one that takes more room than the name: elk can answer a wider member
+  // by restacking the drawing (`placement/sides` slide, +54% area).
+  const area = (node: unknown) => (node as LaidOutNode).width * (node as LaidOutNode).height;
+  return short.size ||
+    slanted(laid) > slanted(first) ||
+    crossed(laid) > crossed(first) ||
+    area(laid) > area(first) * FIT_AREA
+    ? first
+    : laid;
+}
+
+/** How many pairs of flows elk routed across each other (a run across a run). */
+export function crossed(laid: unknown): number {
+  type Run = { x1: number; y1: number; x2: number; y2: number };
+  const flows: Run[][] = [];
+  const walk = (node: LaidOutNode, ox: number, oy: number) => {
+    for (const edge of node.edges ?? []) {
+      const runs: Run[] = [];
+      for (const section of edge.sections ?? []) {
+        const pts = [section.startPoint, ...(section.bendPoints ?? []), section.endPoint];
+        for (let i = 1; i < pts.length; i++)
+          runs.push({
+            x1: pts[i - 1].x + ox,
+            y1: pts[i - 1].y + oy,
+            x2: pts[i].x + ox,
+            y2: pts[i].y + oy,
+          });
+      }
+      flows.push(runs);
+    }
+    for (const child of node.children ?? []) walk(child, ox + child.x, oy + child.y);
+  };
+  walk(laid as LaidOutNode, 0, 0);
+  const across = (h: Run, v: Run) =>
+    Math.min(h.x1, h.x2) < v.x1 &&
+    v.x1 < Math.max(h.x1, h.x2) &&
+    Math.min(v.y1, v.y2) < h.y1 &&
+    h.y1 < Math.max(v.y1, v.y2);
+  const flat = (run: Run) => Math.abs(run.y1 - run.y2) < 0.5 && Math.abs(run.x1 - run.x2) >= 0.5;
+  const upright = (run: Run) => Math.abs(run.x1 - run.x2) < 0.5 && Math.abs(run.y1 - run.y2) >= 0.5;
+  let count = 0;
+  for (let i = 0; i < flows.length; i++)
+    for (let j = i + 1; j < flows.length; j++)
+      if (
+        flows[i].some((a) =>
+          flows[j].some(
+            (b) =>
+              (flat(a) && upright(b) && across(a, b)) || (upright(a) && flat(b) && across(b, a)),
+          ),
+        )
+      )
+        count++;
+  return count;
+}
+
+/** How many flows elk routed with a run neither straight across nor down. */
+function slanted(laid: unknown): number {
+  const count = (node: LaidOutNode): number =>
+    (node.edges ?? []).filter((edge) =>
+      (edge.sections ?? []).some((section) => {
+        const pts = [section.startPoint, ...(section.bendPoints ?? []), section.endPoint];
+        return pts.some(
+          (p, index) =>
+            index > 0 &&
+            Math.abs(p.x - pts[index - 1].x) >= 0.5 &&
+            Math.abs(p.y - pts[index - 1].y) >= 0.5,
+        );
+      }),
+    ).length + (node.children ?? []).reduce((sum, child) => sum + count(child), 0);
+  return count(laid as LaidOutNode);
+}
+
+/** How many times `fittingTitles` asks elk for the width a name needs. */
+const FIT_ROUNDS = 3;
+/** How much a refit may grow the drawing to fit a name: 5% of its area, as the frame passes (`roomInFrames`). */
+const FIT_AREA = 1.05;
 
 /**
  * Converts an `Element` (and its children, recursively) into elk's input node
@@ -2695,34 +2831,7 @@ function shiftIntoCanvas(scene: Scene): void {
   // left alone, so the 234 drawings already seated at 4-10px never move.
   const shiftX = minX < MARGIN ? MARGIN - minX : minX > LEFT_MARGIN ? LEFT_MARGIN - minX : 0;
   const shiftY = minY < MARGIN ? MARGIN - minY : 0;
-  if (!shiftX && !shiftY) return;
-  for (const node of scene.nodes) {
-    node.x += shiftX;
-    node.y += shiftY;
-  }
-  for (const band of scene.pinnedBands ?? []) {
-    band.top += shiftY;
-    band.bottom += shiftY;
-  }
-  for (const edge of scene.edges) {
-    for (const point of edge.pts) {
-      point.x += shiftX;
-      point.y += shiftY;
-    }
-    // The renderer can still undo a repair by restoring this, so it has to move
-    // with the drawing — a snapshot left behind describes a canvas that no
-    // longer exists.
-    for (const point of edge.repairedFrom ?? []) {
-      point.x += shiftX;
-      point.y += shiftY;
-    }
-    for (const label of edge.labels) {
-      label.x += shiftX;
-      label.y += shiftY;
-    }
-  }
-  scene.width += shiftX;
-  scene.height += shiftY;
+  if (shiftX || shiftY) translateScene(scene, shiftX, shiftY);
 }
 
 /**
@@ -4358,9 +4467,10 @@ function sideComposer(elk: ELK, ctx: GraphContext) {
       if (aside.size) specOf.set(graph, { direction, options: merged! });
       return graph;
     },
-    async layout(graph: ElkNode): Promise<LaidOutNode> {
+    /** `keyedAs`: the graph `graph` was copied from, whose asides it still has to compose. */
+    async layout(graph: ElkNode, keyedAs: ElkNode = graph): Promise<LaidOutNode> {
       const laid = (await elk.layout(graph)) as unknown as LaidOutNode;
-      const spec = specOf.get(graph);
+      const spec = specOf.get(keyedAs);
       return spec ? compose(laid, spec) : laid;
     },
   };
@@ -4471,7 +4581,8 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
   // reading axis gets them back on every candidate, density and port retry
   // included.
   const elk: ELK = Object.assign(Object.create(rawElk) as ELK, {
-    layout: (graph: ElkNode) => sides.layout(graph) as Promise<ElkNode>,
+    layout: (graph: ElkNode) =>
+      fittingTitles(graph, (input) => sides.layout(input, graph)) as Promise<ElkNode>,
   });
 
   const kindOf = new Map(indexElementsById(model.elements));

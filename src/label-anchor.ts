@@ -166,7 +166,7 @@ function createLabelSeatContext(
    * A preference, not a refusal (see `chooseSeat`): a label with no clear seat is
    * better on a border than off its own run.
    */
-  const countBorders = (box: Box, textH: number): number => {
+  const countBorders = (box: Box, _textH: number): number => {
     // Off until the last anchor. Every pass below the mid-pipeline one routes on
     // where labels are, so preferring a different seat there re-routes the
     // drawing for a cosmetic gain: it cost `large-numbered` nine crossings and
@@ -178,28 +178,7 @@ function createLabelSeatContext(
     // off for the whole corpus (`infrastructure-large-page`'s F08 kept a seat
     // across three frames with clear line above it).
     if (!final) return 0;
-    // The words, not the seat. Two corrections, both of which decide real seats:
-    // a label is drawn with a halo inside its box, so a border grazing the box's
-    // own edge never reaches the text (1px of the *Appointment booking system*
-    // edge was refusing the seat `small`'s F04 needs); and the text rows sit at
-    // the *top* of the box with chips below (`textLead`), so testing the whole
-    // height calls a border under the words a strike.
-    const words: Box = {
-      x: box.x + BORDER_SLACK,
-      y: box.y,
-      width: Math.max(0, box.width - 2 * BORDER_SLACK),
-      height: textH > 0 ? textH : box.height,
-    };
-    return containers.filter(
-      (node) =>
-        overlaps(words, node) &&
-        !(
-          words.x >= node.x &&
-          words.x + words.width <= node.x + node.width &&
-          words.y >= node.y &&
-          words.y + words.height <= node.y + node.height
-        ),
-    ).length;
+    return framesThrough(box, containers).length;
   };
   const strikesBorder = (box: Box, textH: number) => countBorders(box, textH) > 0;
   /**
@@ -263,6 +242,35 @@ function createLabelSeatContext(
   };
 }
 
+/**
+ * The containers whose outline runs through a label (`labelOnFrame`): a frame
+ * that is neither wholly round the label nor wholly clear of it. The halo the
+ * renderer paints inside the box hides a stroke within `BORDER_SLACK` of its
+ * edge, so only the box inside that counts. The anchor and the sweep both read
+ * it here, so the seat chosen is the one the gate passes.
+ */
+export function framesThrough(box: Box, containers: SceneNode[]): SceneNode[] {
+  const inner = {
+    x: box.x + BORDER_SLACK,
+    y: box.y + BORDER_SLACK,
+    width: Math.max(0, box.width - 2 * BORDER_SLACK),
+    height: Math.max(0, box.height - 2 * BORDER_SLACK),
+  };
+  return containers.filter(
+    (node) =>
+      inner.x < node.x + node.width &&
+      node.x < inner.x + inner.width &&
+      inner.y < node.y + node.height &&
+      node.y < inner.y + inner.height &&
+      !(
+        inner.x >= node.x &&
+        inner.x + inner.width <= node.x + node.width &&
+        inner.y >= node.y &&
+        inner.y + inner.height <= node.y + node.height
+      ),
+  );
+}
+
 /** How far a seat may move to clear a container's outline. About a label's own
     height: enough to step over a stroke, too little to leave the neighbourhood. */
 const LOCAL_REACH = 24;
@@ -273,7 +281,7 @@ const SLIDE_ROOM = 12;
 
 /** The halo the renderer paints around label text — a border inside this of the
     seat's edge is behind the halo, not through the words. */
-const BORDER_SLACK = 4;
+export const BORDER_SLACK = 4;
 
 const segmentIsVertical = (edge: SceneEdge, segment: number): boolean => {
   const a = edge.pts[segment];
@@ -306,6 +314,32 @@ function slideSeats(label: SceneLabel, edge: SceneEdge, segment: number): Box[] 
       : seatAt(label, (a.x + b.x) / 2 + room * fraction, (a.y + b.y) / 2),
   );
 }
+
+/** Every seat along one segment, a few pixels apart, the box within the run. */
+function denseSeats(label: SceneLabel, edge: SceneEdge, segment: number): Box[] {
+  const a = edge.pts[segment];
+  const b = edge.pts[segment + 1];
+  const vertical = segmentIsVertical(edge, segment);
+  const span = vertical ? Math.abs(b.y - a.y) : Math.abs(b.x - a.x);
+  const room = Math.max(0, (span - (vertical ? label.height : label.width)) / 2);
+  const seats: Box[] = [];
+  // shortcut: past MAX_DENSE seats the step widens, so an absurdly long run
+  // (a huge `offset:`) costs no more than an 8000px one; no drawing has one.
+  const step = Math.max(DENSE_STEP, (2 * room) / MAX_DENSE);
+  for (let off = -room; off <= room; off += step)
+    seats.push(
+      vertical
+        ? seatAt(label, (a.x + b.x) / 2, (a.y + b.y) / 2 + off)
+        : seatAt(label, (a.x + b.x) / 2 + off, (a.y + b.y) / 2),
+    );
+  return seats;
+}
+
+/** The most seats `denseSeats` offers along one segment. */
+const MAX_DENSE = 2000;
+
+/** How far apart `denseSeats` are. */
+const DENSE_STEP = 4;
 
 /**
  * The seat this label takes, or null when every candidate is pierced.
@@ -643,8 +677,35 @@ function resolveLabelCollision(seated: SeatedLabel[], a: SeatedLabel, b: SeatedL
  * seat that clears strictly more borders while covering no node, taking no
  * neighbour's words, and staying unpierced and unstraddled.
  */
-function preferClearBorders(ctx: LabelSeatContext, seated: SeatedLabel[]): void {
-  const { coversNode, countBorders, straddledSeat, nearestOtherSq } = ctx;
+function preferClearBorders(
+  ctx: LabelSeatContext,
+  seated: SeatedLabel[],
+  /** Every label a move may not land on; `seated` when omitted. */
+  all: SeatedLabel[] = seated,
+): void {
+  const { coversNode, countBorders, straddledSeat, nearestOtherSq, attributableAt } = ctx;
+  // What is drawn besides the labels: a seat out past it would grow the canvas,
+  // and compactness is not traded for a tidier border (`colors-custom` wide, +9px).
+  const xs = [
+    ...ctx.scene.nodes.flatMap((node) => [node.x, node.x + node.width]),
+    ...ctx.routes.flatMap((route) => route.pts.map((point) => point.x)),
+  ];
+  const ys = [
+    ...ctx.scene.nodes.flatMap((node) => [node.y, node.y + node.height]),
+    ...ctx.routes.flatMap((route) => route.pts.map((point) => point.y)),
+  ];
+  const [left, right, top, bottom] = [
+    Math.min(...xs),
+    Math.max(...xs),
+    Math.min(...ys),
+    Math.max(...ys),
+  ];
+  /** How far a box hangs past the drawing, summed over the four sides. */
+  const overhang = (box: { x: number; y: number }, width: number, height: number) =>
+    Math.max(0, left - box.x) +
+    Math.max(0, box.x + width - right) +
+    Math.max(0, top - box.y) +
+    Math.max(0, box.y + height - bottom);
   for (const entry of seated) {
     const { label, edge } = entry;
     // A seat the gate pinned on this route stays (`SceneLabel.pinned`).
@@ -657,18 +718,44 @@ function preferClearBorders(ctx: LabelSeatContext, seated: SeatedLabel[]): void 
       { ...from, width: label.width, height: label.height },
       label.textH,
     );
-    if (!bestCount) continue;
-    for (const candidate of slideSeats(label, edge, host)) {
-      if (coversNode(candidate)) continue;
-      if (straddledSeat(candidate, segmentIsVertical(edge, host), edge)) continue;
-      if (nearestOtherSq(candidate, edge) <= PIERCE * PIERCE) continue;
+    const size = [label.width, label.height] as const;
+    let bestOver = overhang(from, ...size);
+    // Off a frame, or in off the drawing's edge: a label centred on the outermost
+    // run hangs half its width past everything else, and the canvas grows for it.
+    if (!bestCount && !bestOver) continue;
+    // Its own run first, then the rest of the route, nearest seat first: a frame
+    // through the words is a defect the gate counts (`labelOnFrame`), worth a
+    // longer step than a nudge so long as the label still names its flow.
+    const candidates = edge.pts
+      .slice(1)
+      .flatMap((_, segment) =>
+        denseSeats(label, edge, segment).map((box) => ({ box, segment, off: segment !== host })),
+      )
+      .sort(
+        (a, b) =>
+          Number(a.off) - Number(b.off) ||
+          Math.abs(a.box.x - from.x) +
+            Math.abs(a.box.y - from.y) -
+            (Math.abs(b.box.x - from.x) + Math.abs(b.box.y - from.y)),
+      );
+    // Cheapest test first: most seats cross as many frames, and none beats a
+    // seat that crosses none.
+    for (const { box: candidate, segment } of candidates) {
+      if (!bestCount && !bestOver) break;
       const count = countBorders(candidate, label.textH);
-      if (count >= bestCount) continue;
+      if (count > bestCount) continue;
+      const over = overhang(candidate, ...size);
+      // Fewer frames, never more overhang; or as few frames and less overhang.
+      if (count === bestCount ? over >= bestOver - 0.5 : over > bestOver + 0.5) continue;
+      if (coversNode(candidate)) continue;
+      if (straddledSeat(candidate, segmentIsVertical(edge, segment), edge)) continue;
+      if (nearestOtherSq(candidate, edge) <= PIERCE * PIERCE) continue;
+      if (!attributableAt(label, candidate, edge)) continue;
       // Never onto another label: the collision rounds above just finished
       // separating these, and a tidier border is not worth an overlap (§1).
-      const clash = seated.some(
+      const clash = all.some(
         (other) =>
-          other !== entry &&
+          other.label !== label &&
           candidate.x < other.label.x + other.label.width &&
           other.label.x < candidate.x + label.width &&
           candidate.y < other.label.y + other.label.height &&
@@ -677,10 +764,36 @@ function preferClearBorders(ctx: LabelSeatContext, seated: SeatedLabel[]): void 
       if (clash) continue;
       best = { x: candidate.x, y: candidate.y };
       bestCount = count;
+      bestOver = over;
     }
     label.x = best.x;
     label.y = best.y;
   }
+}
+
+/**
+ * Steps every label off a container's outline where its route offers a clear
+ * seat, leaving all else where it is. For the renderer's last word: its settler
+ * and the frame passes after it move labels and frames the last anchor never
+ * saw, and re-anchoring there would undo what the settler just resolved. Its
+ * caller withholds author nudges (`label-offset`) first, so a nudged label is
+ * moved exactly as it would be un-nudged (§17).
+ */
+export function clearFrames(scene: Scene, titleBoxes: TitleBox[]): void {
+  const ctx = createLabelSeatContext(scene, titleBoxes, true);
+  const seated = scene.edges.flatMap((edge) =>
+    edge.pts.length < 2
+      ? []
+      : edge.labels.map((label) => ({
+          label,
+          edge,
+          from: { x: label.x, y: label.y },
+          own: 0,
+          alternatives: [],
+          besideRun: () => [],
+        })),
+  );
+  preferClearBorders(ctx, seated);
 }
 
 export function anchorFlowLabels(
