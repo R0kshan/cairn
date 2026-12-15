@@ -1198,6 +1198,10 @@ test("nudging a label moves the label and nothing else", async () => {
   lines[target.span.line - 1] += " { label-offset: 40, -25 }";
   const nudged = await build(lines.join("\n"));
   assert.deepEqual(routesOf(nudged.scene), routesOf(plain.scene));
+  // Nor a frame: one pushed out past a label is pushed for where it sits un-nudged.
+  const boxesOf = (scene: typeof plain.scene) =>
+    scene.nodes.map((node) => `${node.id}:${node.x},${node.y},${node.width},${node.height}`);
+  assert.deepEqual(boxesOf(nudged.scene), boxesOf(plain.scene));
   const labelOf = (r: typeof plain) => r.scene.edges.find((e) => e.id === target.id)!.labels[0];
   assert.equal(labelOf(nudged).x - labelOf(plain).x, 40);
   assert.equal(labelOf(nudged).y - labelOf(plain).y, -25);
@@ -4374,6 +4378,15 @@ test("a label is seated within the drawing, not hung past its edge", async () =>
     ]),
   );
   assert.ok(left < 20, `an empty band ${left.toFixed(0)}px wide runs down the left side`);
+});
+
+test("a frame pushed out past a label is never cut off at the canvas edge", async () => {
+  // DC1 was pushed left past a label on its frame to x=-31; the canvas only grows
+  // right and down, so its left side was drawn off the page. The drawing now
+  // moves in after it.
+  const { scene } = await build(load("dispositions/infrastructure-large-page.cairn"));
+  for (const node of scene.nodes)
+    assert.ok(node.x >= 0 && node.y >= 0, `${node.id} at ${node.x},${node.y} is cut off`);
 });
 
 test("a label slides along its run to cross fewer container outlines", async () => {

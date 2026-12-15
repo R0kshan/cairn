@@ -623,7 +623,8 @@ if (!emitJson) {
     const size = canvas.get(tag);
     if (!floor || !size) continue;
     const growth = (size[0] * size[1]) / (floor[0] * floor[1]) - 1;
-    if (growth > CANVAS_SLACK)
+    // Compared as areas: as a ratio, exactly 5% comes out a hair over.
+    if (size[0] * size[1] > floor[0] * floor[1] * (1 + CANVAS_SLACK))
       regressions.push(
         `${tag}: canvas ${floor.join("x")} -> ${size.join("x")} (area +${(growth * 100).toFixed(1)}%)`,
       );

@@ -24,7 +24,7 @@ import { getElk } from "./elk-engine.ts";
 import { rerouteDetours, titleBoxesOf } from "./route-detour.ts";
 import { type Box, type Point, type SizeBounds, type TitleBox, isLongDetour } from "./geometry.ts";
 import type { Diagnostic } from "./models/diagnostic.ts";
-import { compactHorizontal, compactVertical, fitCanvas } from "./compact.ts";
+import { compactHorizontal, compactVertical, fitCanvas, translateScene } from "./compact.ts";
 import {
   optimiseRoutes,
   decoincideAfterOffsets,
@@ -2831,34 +2831,7 @@ function shiftIntoCanvas(scene: Scene): void {
   // left alone, so the 234 drawings already seated at 4-10px never move.
   const shiftX = minX < MARGIN ? MARGIN - minX : minX > LEFT_MARGIN ? LEFT_MARGIN - minX : 0;
   const shiftY = minY < MARGIN ? MARGIN - minY : 0;
-  if (!shiftX && !shiftY) return;
-  for (const node of scene.nodes) {
-    node.x += shiftX;
-    node.y += shiftY;
-  }
-  for (const band of scene.pinnedBands ?? []) {
-    band.top += shiftY;
-    band.bottom += shiftY;
-  }
-  for (const edge of scene.edges) {
-    for (const point of edge.pts) {
-      point.x += shiftX;
-      point.y += shiftY;
-    }
-    // The renderer can still undo a repair by restoring this, so it has to move
-    // with the drawing — a snapshot left behind describes a canvas that no
-    // longer exists.
-    for (const point of edge.repairedFrom ?? []) {
-      point.x += shiftX;
-      point.y += shiftY;
-    }
-    for (const label of edge.labels) {
-      label.x += shiftX;
-      label.y += shiftY;
-    }
-  }
-  scene.width += shiftX;
-  scene.height += shiftY;
+  if (shiftX || shiftY) translateScene(scene, shiftX, shiftY);
 }
 
 /**

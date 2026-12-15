@@ -22,6 +22,7 @@ import { terminalHolds } from "./edge-tidy.ts";
 import type { TitleBox } from "./geometry.ts";
 import { BORDER_SLACK, anchorFlowLabels, clearFrames, framesThrough } from "./label-anchor.ts";
 import type { Model } from "./models/ast.ts";
+import { translateScene } from "./compact.ts";
 import { titleBoxesOf } from "./route-detour.ts";
 import type { Scene, SceneEdge, SceneLabel, SceneNode } from "./scene-layout.ts";
 
@@ -99,15 +100,22 @@ export function roomOffFrames(
   model: Model,
   overlaps: () => number,
 ): void {
-  // Author nudges withheld throughout, so each label is judged and moved where it
-  // would sit un-nudged: dragging a label moves the label and nothing else
-  // (INVARIANTS §17), so no route may move because of where a nudge put it.
+  withoutNudges(scene, () => clearFramesByRoom(scene, titleBoxes, model, overlaps));
+}
+
+/**
+ * `pass` run with author nudges withheld, so each label is judged and moved
+ * where it would sit un-nudged: dragging a label moves the label and nothing
+ * else (INVARIANTS §17), so no route or frame may move because of where a
+ * nudge put it.
+ */
+function withoutNudges(scene: Scene, pass: () => void): void {
   const nudged = scene.edges.flatMap((edge) => edge.labels.filter((label) => label.offset));
   for (const label of nudged) {
     label.x -= label.offset!.dx;
     label.y -= label.offset!.dy;
   }
-  clearFramesByRoom(scene, titleBoxes, model, overlaps);
+  pass();
   for (const label of nudged) {
     label.x += label.offset!.dx;
     label.y += label.offset!.dy;
@@ -268,10 +276,22 @@ const fewerOf = (kind: string, before: GateState, now: GateState) =>
  * (`canvas` in the sweep), never more.
  */
 export function roomInFrames(scene: Scene, model: Model, overlaps: () => number): void {
-  const budget = area(bounds(scene)) * 1.05;
-  roomForNames(scene, model, overlaps, budget);
-  roomAroundLabels(scene, model, overlaps, budget);
+  withoutNudges(scene, () => {
+    const budget = area(bounds(scene)) * 1.05;
+    roomForNames(scene, model, overlaps, budget);
+    roomAroundLabels(scene, model, overlaps, budget);
+  });
+  // A frame pushed up or left can pass the canvas's edge, which only grows right
+  // and down (`fitCanvas`): the drawing moves in after it, whole, so nothing is
+  // cut off. Measured on the boxes, which no nudge moves (§17).
+  const left = Math.min(...scene.nodes.map((node) => node.x));
+  const top = Math.min(...scene.nodes.map((node) => node.y));
+  if (left < 0 || top < 0)
+    translateScene(scene, left < 0 ? EDGE - left : 0, top < 0 ? EDGE - top : 0);
 }
+
+/** How far in a drawing moved back onto the canvas sits (`shiftIntoCanvas`'s margin). */
+const EDGE = 4;
 
 function roomForNames(scene: Scene, model: Model, overlaps: () => number, budget: number): void {
   let state = gateState(scene, model, true, overlaps());

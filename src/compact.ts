@@ -141,6 +141,34 @@ export function compactVertical(scene: Scene): void {
 const CANVAS_MARGIN = 10;
 
 /**
+ * Everything drawn moved by (`dx`, `dy`) and the canvas grown to match: boxes,
+ * routes, the routes a repair may restore, labels and pinned bands. Only ever a
+ * whole-drawing move, so every distance an author's `offset:` set is kept.
+ */
+export function translateScene(scene: Scene, dx: number, dy: number): void {
+  for (const node of scene.nodes) {
+    node.x += dx;
+    node.y += dy;
+  }
+  for (const band of scene.pinnedBands ?? []) {
+    band.top += dy;
+    band.bottom += dy;
+  }
+  for (const edge of scene.edges) {
+    for (const point of [...edge.pts, ...(edge.repairedFrom ?? [])]) {
+      point.x += dx;
+      point.y += dy;
+    }
+    for (const label of edge.labels) {
+      label.x += dx;
+      label.y += dy;
+    }
+  }
+  scene.width += dx;
+  scene.height += dy;
+}
+
+/**
  * Grows the canvas so nothing drawn falls outside it.
  *
  * The scene is sized from the node extents, and `route-detour` resizes it again

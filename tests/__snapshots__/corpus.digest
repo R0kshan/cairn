@@ -23,9 +23,9 @@ dispositions/application-medium-tall.cairn  dim:905.96x572 n:18 e:13 ov:0  geom:
 dispositions/application-small-page.cairn  dim:450x511 n:9 e:7 ov:0  geom:408d033651b7 color:8fd57c884fdb text:cb43a0e15613
 dispositions/application-small-slide.cairn  dim:827x237 n:9 e:7 ov:0  geom:8058da6fc9e3 color:d4b6a599d4d8 text:5779edf11f3c
 dispositions/application-small-tall.cairn  dim:401x523 n:9 e:7 ov:0  geom:b54b53ef3b5a color:8fd57c884fdb text:b71ef1774a02
-dispositions/infrastructure-large-page.cairn  dim:842x1290 n:29 e:19 ov:0  geom:20646128e4e7 color:c9914c50567a text:5c6f4a5361bc
+dispositions/infrastructure-large-page.cairn  dim:877x1290 n:29 e:19 ov:0  geom:d32876bf9dde color:c9914c50567a text:5c6f4a5361bc
 dispositions/infrastructure-large-slide.cairn  dim:1832x550 n:29 e:19 ov:0  geom:b41839b06ebf color:c9914c50567a text:5c6f4a5361bc
-dispositions/infrastructure-large-tall.cairn  dim:842x1290 n:29 e:19 ov:0  geom:20646128e4e7 color:c9914c50567a text:5c6f4a5361bc
+dispositions/infrastructure-large-tall.cairn  dim:877x1290 n:29 e:19 ov:0  geom:d32876bf9dde color:c9914c50567a text:5c6f4a5361bc
 dispositions/infrastructure-large-wide.cairn  dim:1832x550 n:29 e:19 ov:0  geom:b41839b06ebf color:c9914c50567a text:5c6f4a5361bc
 dispositions/infrastructure-medium-page.cairn  dim:760x881 n:19 e:11 ov:0  geom:1c09cde69849 color:56ab62dd6232 text:5b1c39fd1123
 dispositions/infrastructure-medium-slide.cairn  dim:1431x482 n:19 e:11 ov:0  geom:5e8145230282 color:56ab62dd6232 text:5b1c39fd1123
