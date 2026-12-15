@@ -323,7 +323,10 @@ function denseSeats(label: SceneLabel, edge: SceneEdge, segment: number): Box[] 
   const span = vertical ? Math.abs(b.y - a.y) : Math.abs(b.x - a.x);
   const room = Math.max(0, (span - (vertical ? label.height : label.width)) / 2);
   const seats: Box[] = [];
-  for (let off = -room; off <= room; off += DENSE_STEP)
+  // shortcut: past MAX_DENSE seats the step widens, so an absurdly long run
+  // (a huge `offset:`) costs no more than an 8000px one; no drawing has one.
+  const step = Math.max(DENSE_STEP, (2 * room) / MAX_DENSE);
+  for (let off = -room; off <= room; off += step)
     seats.push(
       vertical
         ? seatAt(label, (a.x + b.x) / 2, (a.y + b.y) / 2 + off)
@@ -331,6 +334,9 @@ function denseSeats(label: SceneLabel, edge: SceneEdge, segment: number): Box[] 
     );
   return seats;
 }
+
+/** The most seats `denseSeats` offers along one segment. */
+const MAX_DENSE = 2000;
 
 /** How far apart `denseSeats` are. */
 const DENSE_STEP = 4;

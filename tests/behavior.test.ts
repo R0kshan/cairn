@@ -4336,6 +4336,29 @@ test("a container is wide enough for its name", async () => {
   assert.deepEqual(overflow, []);
 });
 
+test("widening a container for its name keeps every element and flow drawn", async () => {
+  // The refit lays out a copy of the graph; the groups set aside on a side are
+  // composed in after, keyed by the original — a copy that lost that key came
+  // back with only the core (`logical-archi` dropped 9 boxes and 11 flows).
+  for (const file of ["logical-archi.cairn", "positioning-groups.cairn"]) {
+    const { scene, model } = await build(load(file));
+    const drawn = new Set(scene.nodes.map((node) => node.id));
+    const missing = model.elements.filter((element) => !drawn.has(element.id));
+    assert.deepEqual(
+      missing.map((element) => element.id),
+      [],
+      `${file}: elements not drawn`,
+    );
+    const routed = new Set(scene.edges.map((edge) => edge.id));
+    const lost = model.flows.filter((flow) => !routed.has(flow.id));
+    assert.deepEqual(
+      lost.map((flow) => flow.id),
+      [],
+      `${file}: flows not drawn`,
+    );
+  }
+});
+
 test("a label slides along its run to cross fewer container outlines", async () => {
   const { scene } = await build(load("dispositions/infrastructure-large-page.cairn"));
   // By id, not by where it landed: a coordinate window silently starts matching

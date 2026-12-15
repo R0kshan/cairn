@@ -28,7 +28,7 @@ import { compactVertical, fitCanvas } from "./compact.ts";
 import { airOutContainers } from "./scene-layout.ts";
 import { labelsSeated } from "./edge-tidy.ts";
 import { anchorFlowLabels, keepsShape } from "./label-anchor.ts";
-import { roomOffFrames } from "./label-room.ts";
+import { roomAroundLabels, roomForNames, roomOffFrames } from "./label-room.ts";
 import { straddlerOf } from "./label-defects.ts";
 import { titleBoxesOf } from "./route-detour.ts";
 import { segmentsCross } from "./edge-tidy.ts";
@@ -940,11 +940,13 @@ function createLabelSettler(deps: {
   const labels: SceneLabel[] = scene.edges.flatMap((edge) => edge.labels);
 
   const countLabelOverlaps = (): number => {
+    // Read live: later passes (`compactVertical`) move the boxes.
+    const leaves = scene.nodes.filter((node) => !node.container);
     let count = 0;
     for (let index = 0; index < labels.length; index++) {
       for (let otherIndex = index + 1; otherIndex < labels.length; otherIndex++)
         if (boxesOverlap(labels[index], labels[otherIndex])) count++;
-      for (const node of nodeBoxes) if (boxesOverlap(labels[index], node)) count++;
+      for (const node of leaves) if (boxesOverlap(labels[index], node)) count++;
     }
     return count;
   };
@@ -1786,7 +1788,6 @@ export function render(
       settleLabelPositions();
     },
   });
-  const overlapsAfter = countLabelOverlaps();
   // Settling can move a label off a band nothing else pinned, stranding dead
   // height the layout-stage compact ran too early to see. Safe on settled
   // geometry: band removal is monotone, keeps ≥14px between pinned extents and
@@ -1800,12 +1801,19 @@ export function render(
   airOutContainers(scene);
   // Both moved labels and frames the last anchor never saw: take labels back
   // off container outlines (`labelOnFrame`).
-  roomOffFrames(scene, titleBands, model);
+  roomOffFrames(scene, titleBands, model, countLabelOverlaps);
+  // And frames pushed out past the names they are too narrow for, then past the
+  // labels they still run through, where nothing is in the way. Names first: a
+  // frame pushed for a label can stand where a name needed the room.
+  roomForNames(scene, model, countLabelOverlaps);
+  roomAroundLabels(scene, model, countLabelOverlaps);
   // Last word on the canvas size: settling moves labels, and a reverted repair
   // restores the route it replaced, so both can land outside the frame layout
   // sized. Before the bands are built, so the legend is laid out against the
   // width the document ends up with.
   fitCanvas(scene);
+  // Counted on the drawing as it ships: every pass above can move a label.
+  const overlapsAfter = countLabelOverlaps();
 
   // Which licensed marks this render actually paints, and so what the document
   // has to attribute. Declared here because the renderers fill it and the

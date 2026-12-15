@@ -12,8 +12,9 @@ import { putBackUntilStable } from "../src/route-detour.ts";
 import { straddlerOf } from "../src/label-defects.ts";
 import { keepsShape, routeShape } from "../src/label-anchor.ts";
 import { soundestState } from "../src/svg-render.ts";
+import { growFrame } from "../src/label-room.ts";
 import { clearApproach, composeAside, fitTitle } from "../src/side-bands.ts";
-import type { LaidOutNode } from "../src/scene-layout.ts";
+import { crossed, type LaidOutNode } from "../src/scene-layout.ts";
 
 const p = (x: number, y: number) => ({ x, y });
 
@@ -165,4 +166,112 @@ test("the sweep sees a name past its frame and a label across a border", () => {
   assert.deepEqual(kinds(true).sort(), ["labelOnFrame", "titleOverflow"]);
   // The layout's own judges do not weigh them yet.
   assert.deepEqual(kinds(false), []);
+});
+
+test("title fitting counts flows elk routed across each other, in drawing coordinates", () => {
+  const section = (points: [number, number][]) => ({
+    startPoint: { x: points[0][0], y: points[0][1] },
+    bendPoints: points.slice(1, -1).map(([x, y]) => ({ x, y })),
+    endPoint: { x: points.at(-1)![0], y: points.at(-1)![1] },
+  });
+  // A horizontal flow at the root; a vertical one inside a container at x=100:
+  // in its own coordinates it sits at x=-50, in the drawing's at x=50.
+  const laid = {
+    edges: [
+      {
+        sections: [
+          section([
+            [0, 50],
+            [200, 50],
+          ]),
+        ],
+      },
+    ],
+    children: [
+      {
+        x: 100,
+        y: 0,
+        edges: [
+          {
+            sections: [
+              section([
+                [-50, 0],
+                [-50, 100],
+              ]),
+            ],
+          },
+        ],
+      },
+      {
+        x: 300,
+        y: 0,
+        edges: [
+          {
+            sections: [
+              section([
+                [0, 0],
+                [0, 100],
+              ]),
+            ],
+          },
+        ],
+      },
+    ],
+  };
+  assert.equal(crossed(laid), 1);
+});
+
+test("a frame grows only into empty room, its flows still attached, and undoes cleanly", () => {
+  const node = (
+    id: string,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    container = false,
+  ) => ({
+    id,
+    kind: "k",
+    label: id,
+    container,
+    x,
+    y,
+    width,
+    height,
+  });
+  const outer = node("OUT", 0, 0, 300, 200, true);
+  const box = node("BOX", 20, 20, 100, 100, true);
+  const member = node("M", 40, 50, 40, 30);
+  const beside = node("B", 140, 20, 40, 40);
+  const scene = {
+    width: 400,
+    height: 300,
+    nodes: [outer, box, member, beside],
+    // Leaves BOX's right side at x=120 for B, 20px to the right.
+    edges: [
+      {
+        id: "F1",
+        pts: [
+          { x: 120, y: 70 },
+          { x: 250, y: 70 },
+        ],
+        labels: [],
+      },
+    ],
+  } as unknown as Parameters<typeof growFrame>[0];
+  assert.equal(growFrame(scene, box, "right", 30), null, "B stands in the room");
+  // Below the frame there is room; the frame around keeps its 80px gap.
+  const undo = growFrame(scene, box, "bottom", 90)!;
+  assert.ok(undo);
+  assert.equal(box.height, 190);
+  assert.equal(outer.height, 290);
+  undo();
+  assert.deepEqual([box.height, outer.height], [100, 200]);
+  // Out to the right where B is not: the flow's start follows the side.
+  beside.y = 150;
+  const right = growFrame(scene, box, "right", 10)!;
+  assert.equal(box.width, 110);
+  assert.equal(scene.edges[0].pts[0].x, 130);
+  right();
+  assert.equal(scene.edges[0].pts[0].x, 120);
 });

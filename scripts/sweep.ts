@@ -187,15 +187,17 @@ const CEILING_RATE: Record<string, number> = {
   sideHug: 0.0044,
   // Measured from 2026-12: a container's name running past its frame, which
   // elk never sized it for. 113 over 5091 flow-instances, 7 once the layout
-  // asks elk for the room (`fittingTitles`). Debt to clear, then an invariant.
-  titleOverflow: 0.0014,
+  // asks elk for the room (`fittingTitles`), 4 once the renderer also widens a
+  // frame into empty room (`roomForNames`). Debt to clear, then an invariant.
+  titleOverflow: 0.0008,
   // Measured from 2026-12: a flow label laid across a container's border. 642
   // over 5091, 507 once the last anchor and the gate read the same test
   // (`framesThrough`), 283 once it looks along the whole route for a clear
   // seat, 180 once the renderer moves runs to make one (`roomOffFrames`), 158
-  // once it also steps a label's own run sideways. Debt to clear, then an
-  // invariant.
-  labelOnFrame: 0.0311,
+  // once it also steps a label's own run sideways, 118 once a frame is pushed
+  // out past a label it runs through (`roomAroundLabels`). Debt to clear, then
+  // an invariant.
+  labelOnFrame: 0.0232,
 };
 
 const totals: Record<string, number> = {};

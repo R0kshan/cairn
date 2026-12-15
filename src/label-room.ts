@@ -22,7 +22,8 @@ import { terminalHolds } from "./edge-tidy.ts";
 import type { TitleBox } from "./geometry.ts";
 import { BORDER_SLACK, anchorFlowLabels, clearFrames, framesThrough } from "./label-anchor.ts";
 import type { Model } from "./models/ast.ts";
-import type { Scene, SceneEdge, SceneLabel } from "./scene-layout.ts";
+import { titleBoxesOf } from "./route-detour.ts";
+import type { Scene, SceneEdge, SceneLabel, SceneNode } from "./scene-layout.ts";
 
 /** How far past the label's box a moved run lands. */
 const CLEAR = 4;
@@ -50,10 +51,10 @@ export interface GateState {
   serious: Set<string>;
 }
 
-export function gateState(scene: Scene, model: Model, frames = false): GateState {
+export function gateState(scene: Scene, model: Model, frames = false, overlaps = 0): GateState {
   const counts = new Map<string, number>();
   const serious = new Set<string>();
-  for (const { kind, detail } of drawingDefects(scene, model, 0, frames)) {
+  for (const { kind, detail } of drawingDefects(scene, model, overlaps, frames)) {
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
     if ((TIER[kind] ?? 0) === 0 && !LABEL_KINDS.includes(kind)) serious.add(`${kind} ${detail}`);
   }
@@ -92,7 +93,12 @@ function freeGain(before: GateState, after: GateState): boolean {
  * to a moved run. A move is kept only if the gate (`drawing-defects.ts`) counts
  * fewer labels on frames and not one more of anything else.
  */
-export function roomOffFrames(scene: Scene, titleBoxes: TitleBox[], model: Model): void {
+export function roomOffFrames(
+  scene: Scene,
+  titleBoxes: TitleBox[],
+  model: Model,
+  overlaps: () => number,
+): void {
   // Author nudges withheld throughout, so each label is judged and moved where it
   // would sit un-nudged: dragging a label moves the label and nothing else
   // (INVARIANTS §17), so no route may move because of where a nudge put it.
@@ -101,19 +107,207 @@ export function roomOffFrames(scene: Scene, titleBoxes: TitleBox[], model: Model
     label.x -= label.offset!.dx;
     label.y -= label.offset!.dy;
   }
-  clearFramesByRoom(scene, titleBoxes, model);
+  clearFramesByRoom(scene, titleBoxes, model, overlaps);
   for (const label of nudged) {
     label.x += label.offset!.dx;
     label.y += label.offset!.dy;
   }
 }
 
-function clearFramesByRoom(scene: Scene, titleBoxes: TitleBox[], model: Model): void {
+type Side = "left" | "right" | "top" | "bottom";
+
+/** Is `inner` drawn inside `outer`'s frame? */
+const within = (inner: SceneNode, outer: SceneNode) =>
+  inner !== outer &&
+  inner.x >= outer.x &&
+  inner.y >= outer.y &&
+  inner.x + inner.width <= outer.x + outer.width &&
+  inner.y + inner.height <= outer.y + outer.height;
+
+/**
+ * `node`'s frame pushed out `by` px on one side, and every frame around it with
+ * it, each keeping the gap it had to the one it holds. A flow attached to a
+ * moved side stays attached: its end run, straight out from that side, is
+ * shortened to meet it. Returns how to undo it, or null where the new room
+ * would take in a box the frame does not hold.
+ */
+export function growFrame(
+  scene: Scene,
+  node: SceneNode,
+  side: Side,
+  by: number,
+): (() => void) | null {
+  const horizontal = side === "left" || side === "right";
+  const outward = side === "right" || side === "bottom" ? 1 : -1;
+  const edgeOf = (box: SceneNode) =>
+    side === "left"
+      ? box.x
+      : side === "right"
+        ? box.x + box.width
+        : side === "top"
+          ? box.y
+          : box.y + box.height;
+  const inner = edgeOf(node);
+  const frames = [node, ...scene.nodes.filter((outer) => outer.container && within(node, outer))];
+  const moves = frames.map((frame) => {
+    const was = edgeOf(frame);
+    const gap = (was - inner) * outward;
+    return {
+      frame,
+      was,
+      to:
+        frame === node
+          ? inner + outward * by
+          : outward * Math.max(was * outward, (inner + outward * by) * outward + gap),
+    };
+  });
+  for (const { frame, was, to } of moves) {
+    if (to === was) continue;
+    const strip = horizontal
+      ? { x: Math.min(was, to), y: frame.y, width: Math.abs(to - was), height: frame.height }
+      : { x: frame.x, y: Math.min(was, to), width: frame.width, height: Math.abs(to - was) };
+    const taken = scene.nodes.some(
+      (other) =>
+        other !== frame &&
+        !within(other, frame) &&
+        !within(frame, other) &&
+        other.x < strip.x + strip.width &&
+        strip.x < other.x + other.width &&
+        other.y < strip.y + strip.height &&
+        strip.y < other.y + other.height,
+    );
+    if (taken) return null;
+  }
+  const saved = snapshot(scene);
+  const boxes = moves.map(({ frame }) => ({ ...frame }));
+  const axis = horizontal ? "x" : "y";
+  const across = horizontal ? "y" : "x";
+  for (const { frame, was, to } of moves) {
+    const lo = horizontal ? frame.y : frame.x;
+    const hi = lo + (horizontal ? frame.height : frame.width);
+    for (const edge of scene.edges)
+      for (const [end, next] of [
+        [0, 1],
+        [edge.pts.length - 1, edge.pts.length - 2],
+      ]) {
+        const point = edge.pts[end];
+        const toward = edge.pts[next];
+        if (
+          toward &&
+          Math.abs(point[axis] - was) < 0.5 &&
+          point[across] > lo &&
+          point[across] < hi &&
+          Math.abs(toward[across] - point[across]) < 0.5 &&
+          (toward[axis] - to) * outward > 0
+        )
+          point[axis] = to;
+      }
+    if (side === "right") frame.width = to - frame.x;
+    else if (side === "bottom") frame.height = to - frame.y;
+    else if (side === "left") {
+      frame.width += frame.x - to;
+      frame.x = to;
+    } else {
+      frame.height += frame.y - to;
+      frame.y = to;
+    }
+  }
+  return () => {
+    for (const [index, { frame }] of moves.entries()) Object.assign(frame, boxes[index]);
+    restore(scene, saved);
+  };
+}
+
+/** Does `now` take one `kind` off `before`, and add nothing the gate counts? */
+const fewerOf = (kind: string, before: GateState, now: GateState) =>
+  (now.counts.get(kind) ?? 0) < (before.counts.get(kind) ?? 0) &&
+  ![...now.counts].some(
+    ([other, count]) => other !== kind && count > (before.counts.get(other) ?? 0),
+  ) &&
+  ![...now.serious].some((defect) => !before.serious.has(defect) && !defect.startsWith(`${kind} `));
+
+/**
+ * A container's frame widened to the right to hold its name (`titleOverflow`),
+ * where nothing it does not hold stands in the way. Elk sizes a container to its
+ * members, never its name, and a refit that asks it for the room can reroute the
+ * whole drawing (`fittingTitles`).
+ */
+export function roomForNames(scene: Scene, model: Model, overlaps: () => number): void {
+  let state = gateState(scene, model, true, overlaps());
+  if (!state.counts.get("titleOverflow")) return;
+  const containers = scene.nodes.filter((node) => node.container);
+  const bands = titleBoxesOf(scene, model);
+  for (const [index, node] of containers.entries()) {
+    // The band pads its text by 6px a side (`scanTitlesAndFrames`).
+    const missing = Math.ceil(bands[index].x + bands[index].width - 6 - node.x - node.width);
+    if (missing <= 0) continue;
+    const undo = growFrame(scene, node, "right", missing);
+    if (!undo) continue;
+    const now = gateState(scene, model, true, overlaps());
+    if (fewerOf("titleOverflow", state, now)) state = now;
+    else undo();
+  }
+}
+
+/**
+ * A frame through a label (`labelOnFrame`) pushed out past it, where nothing the
+ * frame does not hold stands in the way, so the words sit clear inside.
+ */
+export function roomAroundLabels(scene: Scene, model: Model, overlaps: () => number): void {
+  let state = gateState(scene, model, true, overlaps());
+  if (!state.counts.get("labelOnFrame")) return;
+  const containers = scene.nodes.filter((node) => node.container);
+  for (const edge of scene.edges)
+    for (const label of edge.labels) {
+      if (!label.width || !label.height) continue;
+      for (const frame of framesThrough(label, containers)) {
+        const pad = CLEAR + BORDER_SLACK;
+        const reach: [Side, number][] = [
+          ["right", label.x + label.width + pad - frame.x - frame.width],
+          ["bottom", label.y + label.height + pad - frame.y - frame.height],
+          ["left", frame.x - label.x + pad],
+          ["top", frame.y - label.y + pad],
+        ];
+        // Only a side that runs through the words, and the shortest push first.
+        const through = reach
+          .filter(([, by]) => by > 0 && by < (label.width + label.height) * 2)
+          .sort((a, b) => a[1] - b[1]);
+        for (const [side, by] of through) {
+          const undo = growFrame(scene, frame, side, Math.ceil(by));
+          if (!undo) continue;
+          const now = gateState(scene, model, true, overlaps());
+          if (fewerOf("labelOnFrame", state, now)) {
+            state = now;
+            break;
+          }
+          undo();
+        }
+      }
+    }
+}
+
+function clearFramesByRoom(
+  scene: Scene,
+  titleBoxes: TitleBox[],
+  model: Model,
+  overlaps: () => number,
+): void {
   const leaves = scene.nodes.filter((node) => !node.container);
   const containers = scene.nodes.filter((node) => node.container);
-  let state = gateState(scene, model, true);
+  const judge = () => gateState(scene, model, true, overlaps());
+  let state = judge();
   if (!state.counts.get("labelOnFrame")) return;
+  // The canvas only grows right and down (`fitCanvas`): a run or label pushed
+  // past the top or left edge would be cut off.
+  const onCanvas = () =>
+    scene.edges.every(
+      (edge) =>
+        edge.pts.every((point) => point.x >= 0 && point.y >= 0) &&
+        edge.labels.every((label) => label.x >= 0 && label.y >= 0),
+    );
+  // Overlaps are tier 0, so one more is a serious defect the last test refuses.
   const fewerOnFrames = (now: GateState) =>
+    onCanvas() &&
     (now.counts.get("labelOnFrame") ?? 0) < (state.counts.get("labelOnFrame") ?? 0) &&
     ![...now.counts].some(
       ([kind, count]) => kind !== "labelOnFrame" && count > (state.counts.get(kind) ?? 0),
@@ -122,7 +316,7 @@ function clearFramesByRoom(scene: Scene, titleBoxes: TitleBox[], model: Model): 
   // First the labels alone, stepped to a clear seat on their route.
   const before = snapshot(scene);
   clearFrames(scene, titleBoxes);
-  const stepped = gateState(scene, model, true);
+  const stepped = judge();
   if (fewerOnFrames(stepped)) state = stepped;
   else restore(scene, before);
   // Then a run moved to make one where the route has none.
@@ -148,7 +342,7 @@ function clearFramesByRoom(scene: Scene, titleBoxes: TitleBox[], model: Model): 
               if (hostRun(run.edge, own, run.vertical) === run.i) own[axis] += shift;
             for (const index of [run.i, run.i + 1]) run.edge.pts[index][axis] = target;
             clearFrames(scene, titleBoxes);
-            const now = gateState(scene, model, true);
+            const now = judge();
             if (fewerOnFrames(now)) {
               state = now;
               return true;

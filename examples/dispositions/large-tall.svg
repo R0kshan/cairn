@@ -12,13 +12,13 @@
 <text x="732.6666666666666" y="1149" font-size="13" font-weight="bold" fill="#17202c">Sales channels</text>
 <rect x="691" y="1427" width="461" height="206" rx="6" fill="#fdfaf0" stroke="#cf9f2f" stroke-width="1"/>
 <text x="701" y="1445" font-size="13" font-weight="bold" fill="#17202c">Customer journey</text>
-<rect x="527" y="212" width="1051" height="663" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
+<rect x="527" y="212" width="1094" height="663" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
 <text x="537" y="230" font-size="13" font-weight="bold" fill="#17202c">Commerce core</text>
 <rect x="1077.6666666666665" y="619" width="469.33333333333337" height="225" rx="6" fill="#fdfaf0" stroke="#cf9f2f" stroke-width="1"/>
 <text x="1087.6666666666665" y="637" font-size="13" font-weight="bold" fill="#17202c">Sales</text>
 <rect x="533" y="346.5" width="387" height="123" rx="6" fill="#fdfaf0" stroke="#cf9f2f" stroke-width="1"/>
 <text x="543" y="364.5" font-size="13" font-weight="bold" fill="#17202c">Offer</text>
-<rect x="941" y="264" width="376" height="233" rx="6" fill="#fdfaf0" stroke="#cf9f2f" stroke-width="1"/>
+<rect x="941" y="264" width="419" height="233" rx="6" fill="#fdfaf0" stroke="#cf9f2f" stroke-width="1"/>
 <text x="951" y="282" font-size="13" font-weight="bold" fill="#17202c">Execution</text>
 <rect x="242" y="1678" width="315.5" height="415" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
 <text x="252" y="1696" font-size="13" font-weight="bold" fill="#17202c">Data platform</text>

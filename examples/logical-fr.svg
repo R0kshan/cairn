@@ -6,7 +6,7 @@
 <text x="20" y="51" font-size="13" font-weight="bold" fill="#17202c">Assurés</text>
 <rect x="46" y="208" width="116" height="271" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="56" y="226" font-size="13" font-weight="bold" fill="#17202c">Gestionnaires</text>
-<rect x="380" y="22" width="1691" height="340.8809523809524" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
+<rect x="380" y="22" width="1774" height="340.8809523809524" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
 <text x="390" y="40" font-size="13" font-weight="bold" fill="#17202c">Système d'information sinistres</text>
 <rect x="391" y="49" width="189" height="217" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
 <text x="401" y="67" font-size="13" font-weight="bold" fill="#17202c">Déclaration</text>

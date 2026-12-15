@@ -178,8 +178,9 @@ the words. Charged for runs **and** labels.
 **What you see:** a container's name running out past its frame, or off the
 canvas.
 Elk sizes a container to its children, not to its name, so a long name over
-narrow members overflows. Measured by the sweep only; the layout does not yet
-weigh it when it picks a layout.
+narrow members overflows. The layout asks elk for the room when that adds no
+crossing (`fittingTitles`); the renderer then widens a frame into empty room
+(`roomForNames`). Measured by the sweep only.
 
 ### `labelPierced` · ratchet
 **What you see:** a floating label with a stranger's flow line running through
@@ -195,8 +196,10 @@ floating label with a second flow through it that leaves no cue at all.
 
 ### `labelOnFrame` · ratchet
 **What you see:** a flow label laid across a layer's or zone's border.
-The reader cannot tell which side of the frame the label belongs to. Measured
-by the sweep only, like `titleOverflow`.
+The reader cannot tell which side of the frame the label belongs to. The
+renderer moves the label, then a run under it (`roomOffFrames`), then the frame
+out past it (`roomAroundLabels`), each only when nothing else gets worse.
+Measured by the sweep only, like `titleOverflow`.
 
 ### `labelOrphan` · ratchet, ceiling 0
 **What you see:** a label sitting closer to a neighbouring flow than to its own.

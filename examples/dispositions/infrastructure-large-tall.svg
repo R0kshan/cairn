@@ -2,10 +2,10 @@
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 <path d="M0,0 L10,5 L0,10 z" fill="#5a6675"/></marker></defs>
 <rect width="842" height="1436" fill="#ffffff"/>
-<rect x="10" y="102" width="737" height="840" rx="6" fill="#f3f5f6" stroke="#7c8794" stroke-width="1.4"/>
-<text x="20" y="120" font-size="13" font-weight="bold" fill="#17202c">Main data center</text>
-<rect x="108" y="668.5" width="283.5" height="239.5" rx="6" fill="#eaf5ef" stroke="#1a8f66" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="118" y="686.5" font-size="13" font-weight="bold" fill="#17202c">DMZ</text>
+<rect x="-31" y="102" width="778" height="840" rx="6" fill="#f3f5f6" stroke="#7c8794" stroke-width="1.4"/>
+<text x="-21" y="120" font-size="13" font-weight="bold" fill="#17202c">Main data center</text>
+<rect x="67" y="668.5" width="324.5" height="239.5" rx="6" fill="#eaf5ef" stroke="#1a8f66" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="77" y="686.5" font-size="13" font-weight="bold" fill="#17202c">DMZ</text>
 <rect x="130" y="806" width="129" height="91" rx="6" fill="#ffffff" stroke="#48546a" stroke-width="1.5"/>
 <text x="140" y="824" font-size="13" font-weight="bold" fill="#17202c">Reverse proxies</text>
 <text x="140" y="838" font-size="13" font-weight="bold" fill="#17202c">(HA)</text>

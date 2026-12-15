@@ -337,8 +337,55 @@ export async function fittingTitles<T>(
   // A graph elk would not widen enough is left as it was: it changed the
   // drawing without fixing the name. So is one it routed badly: widening a
   // container can make elk hand back a slanted flow more, which the passes
-  // square off the member it was meant for.
-  return short.size || slanted(laid) > slanted(first) ? first : laid;
+  // square off the member it was meant for. Or one that crosses more flows:
+  // the room can push a flow across others (`architecture-logique` wide, +4).
+  return short.size || slanted(laid) > slanted(first) || crossed(laid) > crossed(first)
+    ? first
+    : laid;
+}
+
+/** How many pairs of flows elk routed across each other (a run across a run). */
+export function crossed(laid: unknown): number {
+  type Run = { x1: number; y1: number; x2: number; y2: number };
+  const flows: Run[][] = [];
+  const walk = (node: LaidOutNode, ox: number, oy: number) => {
+    for (const edge of node.edges ?? []) {
+      const runs: Run[] = [];
+      for (const section of edge.sections ?? []) {
+        const pts = [section.startPoint, ...(section.bendPoints ?? []), section.endPoint];
+        for (let i = 1; i < pts.length; i++)
+          runs.push({
+            x1: pts[i - 1].x + ox,
+            y1: pts[i - 1].y + oy,
+            x2: pts[i].x + ox,
+            y2: pts[i].y + oy,
+          });
+      }
+      flows.push(runs);
+    }
+    for (const child of node.children ?? []) walk(child, ox + child.x, oy + child.y);
+  };
+  walk(laid as LaidOutNode, 0, 0);
+  const across = (h: Run, v: Run) =>
+    Math.min(h.x1, h.x2) < v.x1 &&
+    v.x1 < Math.max(h.x1, h.x2) &&
+    Math.min(v.y1, v.y2) < h.y1 &&
+    h.y1 < Math.max(v.y1, v.y2);
+  const flat = (run: Run) => Math.abs(run.y1 - run.y2) < 0.5 && Math.abs(run.x1 - run.x2) >= 0.5;
+  const upright = (run: Run) => Math.abs(run.x1 - run.x2) < 0.5 && Math.abs(run.y1 - run.y2) >= 0.5;
+  let count = 0;
+  for (let i = 0; i < flows.length; i++)
+    for (let j = i + 1; j < flows.length; j++)
+      if (
+        flows[i].some((a) =>
+          flows[j].some(
+            (b) =>
+              (flat(a) && upright(b) && across(a, b)) || (upright(a) && flat(b) && across(b, a)),
+          ),
+        )
+      )
+        count++;
+  return count;
 }
 
 /** How many flows elk routed with a run neither straight across nor down. */
@@ -4439,9 +4486,10 @@ function sideComposer(elk: ELK, ctx: GraphContext) {
       if (aside.size) specOf.set(graph, { direction, options: merged! });
       return graph;
     },
-    async layout(graph: ElkNode): Promise<LaidOutNode> {
+    /** `keyedAs`: the graph `graph` was copied from, whose asides it still has to compose. */
+    async layout(graph: ElkNode, keyedAs: ElkNode = graph): Promise<LaidOutNode> {
       const laid = (await elk.layout(graph)) as unknown as LaidOutNode;
-      const spec = specOf.get(graph);
+      const spec = specOf.get(keyedAs);
       return spec ? compose(laid, spec) : laid;
     },
   };
@@ -4553,7 +4601,7 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
   // included.
   const elk: ELK = Object.assign(Object.create(rawElk) as ELK, {
     layout: (graph: ElkNode) =>
-      fittingTitles(graph, (input) => sides.layout(input)) as Promise<ElkNode>,
+      fittingTitles(graph, (input) => sides.layout(input, graph)) as Promise<ElkNode>,
   });
 
   const kindOf = new Map(indexElementsById(model.elements));

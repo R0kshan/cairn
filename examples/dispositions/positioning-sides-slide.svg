@@ -4,8 +4,8 @@
 <rect width="1216" height="437" fill="#ffffff"/>
 <rect x="10" y="64" width="120" height="90" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="20" y="82" font-size="13" font-weight="bold" fill="#17202c">Claims actors</text>
-<rect x="223" y="22" width="844" height="269" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
-<text x="233" y="40" font-size="13" font-weight="bold" fill="#17202c">Claims platform</text>
+<rect x="156" y="22" width="911" height="269" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
+<text x="166" y="40" font-size="13" font-weight="bold" fill="#17202c">Claims platform</text>
 <rect x="392" y="54.5" width="410" height="106" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
 <text x="402" y="72.5" font-size="13" font-weight="bold" fill="#17202c">Claim intake</text>
 <rect x="232" y="143.66666666666666" width="129" height="105" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
