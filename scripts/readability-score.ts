@@ -106,6 +106,10 @@ const onlyBase = [...baseTags].filter((tag) => !shared.has(tag)).sort();
 const onlyHead = [...headTags].filter((tag) => !shared.has(tag)).sort();
 const baseScore = over(baseAll, shared);
 const headScore = over(headAll, shared);
+// Nothing in common (every example renamed, say) is nothing to compare: rates
+// over zero flows are NaN, which the verdict would read as "no change".
+if (!baseScore.totalFlows || !headScore.totalFlows)
+  throw new Error(`no flows in drawings both ${base} and this revision have: not comparable`);
 
 const beforeRates = rates(baseScore);
 const afterRates = rates(headScore);
