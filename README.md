@@ -110,19 +110,19 @@ See [Commands](#commands) for every option.
 
 Every image below is rendered by cairn CLI from a `.cairn` source in [`examples/`](examples/) — plain SVG, zero label overlaps.
 
-> The example diagrams have been generated with AI and some of them purposely large to showcase how such diagrams are rendered with Cairn to handle overlap. 
+> The small and medium examples, like the feature examples further down, are AI-generated. The large example of each view is a real architecture diagram from a project, anonymized (its labels kept in French, as in the original).
 
 ### Logicial view diagram examples from small to large
 
 <p align="center"><img src="examples/small.svg" alt="Small logical view" width="760"></p>
 <p align="center"><img src="examples/logical-security.svg" alt="Medium logical view with security capabilities" width="760"></p>
-<p align="center"><img src="examples/large.svg" alt="Large logical view" width="760"></p>
+<p align="center"><img src="examples/anonymized/architecture-logique.svg" alt="Large logical view (real diagram, anonymized)" width="760"></p>
 
 ### Application view diagram examples from small to large
 
 <p align="center"><img src="examples/application-small.svg" alt="Small application view" width="760"></p>
 <p align="center"><img src="examples/application-medium.svg" alt="Medium application view" width="760"></p>
-<p align="center"><img src="examples/application-large.svg" alt="Large application view" width="760"></p>
+<p align="center"><img src="examples/anonymized/architecture-applicative.svg" alt="Large application view (real diagram, anonymized)" width="760"></p>
 
 #### Technology logos
 
@@ -147,7 +147,7 @@ other 31 add nothing. See [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
 
 <p align="center"><img src="examples/infrastructure-small.svg" alt="Small infrastructure view" width="760"></p>
 <p align="center"><img src="examples/infrastructure-medium.svg" alt="Medium infrastructure view" width="760"></p>
-<p align="center"><img src="examples/infrastructure-large.svg" alt="Large infrastructure view" width="760"></p>
+<p align="center"><img src="examples/anonymized/architecture-physique.svg" alt="Large infrastructure view (real diagram, anonymized)" width="760"></p>
 
 #### Matrix flow export example (for the small diagram above)
 
