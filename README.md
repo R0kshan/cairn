@@ -147,7 +147,7 @@ other 31 add nothing. See [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
 
 <p align="center"><img src="examples/infrastructure-small.svg" alt="Small infrastructure view" width="760"></p>
 <p align="center"><img src="examples/infrastructure-medium.svg" alt="Medium infrastructure view" width="760"></p>
-<p align="center"><img src="examples/anonymized/infrastructure-helios-fr.svg" alt="Large infrastructure view (real diagram, anonymized)" width="760"></p>
+<p align="center"><img src="examples/anonymized/architecture-physique.svg" alt="Large infrastructure view (real diagram, anonymized)" width="760"></p>
 
 #### Matrix flow export example (for the small diagram above)
 
