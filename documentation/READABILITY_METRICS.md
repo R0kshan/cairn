@@ -157,6 +157,12 @@ The label **box** more than 20px (`LABEL_ADRIFT`) from its own polyline. Past
 that it is further from its flow than the neighbouring flow is, so nothing
 identifies what it belongs to.
 
+### `detached` · must be 0
+**What you see:** an arrow stopping short of its box, or running on into it.
+A flow's first or last point more than 1.5px off its own box's outline, or
+inside it. Nothing in the corpus does it; it guards the layout retries that
+move or resize boxes after their flows are routed.
+
 ### `deadBand` · must be 0
 **What you see:** a wide empty stripe across the drawing.
 A horizontal band ≥ 30px tall crossed by no node, no label and no horizontal run

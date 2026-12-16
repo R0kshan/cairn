@@ -13,6 +13,8 @@ import { straddlerOf } from "../src/label-defects.ts";
 import { keepsShape, routeShape } from "../src/label-anchor.ts";
 import { soundestState } from "../src/svg-render.ts";
 import { growFrame } from "../src/label-room.ts";
+import { meetBorders } from "../src/compact.ts";
+import { assignLanes, totalCrossings } from "../src/gutter-lanes.ts";
 import { clearApproach, composeAside, fitTitle } from "../src/side-bands.ts";
 import { crossed, foldsBetter, type LaidOutNode } from "../src/scene-layout.ts";
 
@@ -295,4 +297,85 @@ test("a slide folds only when the fold fits the slide better and takes no more r
   assert.equal(foldsBetter({ width: 1300, height: 760 }, plain, fit), false);
   // Fits a fifth better in less room.
   assert.equal(foldsBetter({ width: 1000, height: 700 }, plain, fit), true);
+});
+
+test("gutter lanes are ordered so legs do not cross other lanes", () => {
+  // Middle at the top to a sink lower down, and a second one starting between:
+  // with the first nearest the middle, each crosses the other twice over.
+  const first = {
+    y1: 0,
+    y2: 100,
+    legs: [
+      { y: 0, side: "left" as const },
+      { y: 100, side: "right" as const },
+    ],
+  };
+  const second = {
+    y1: 50,
+    y2: 150,
+    legs: [
+      { y: 50, side: "left" as const },
+      { y: 150, side: "right" as const },
+    ],
+  };
+  assert.equal(totalCrossings([first, second], [0, 1]), 2);
+  const lanes = assignLanes([first, second], 4);
+  assert.equal(totalCrossings([first, second], lanes), 0);
+  assert.ok(lanes[0] > lanes[1], "the one starting higher takes the outer lane");
+  // Two that never overlap share a lane rather than widen the gutter.
+  const below = {
+    y1: 200,
+    y2: 300,
+    legs: [
+      { y: 200, side: "left" as const },
+      { y: 300, side: "right" as const },
+    ],
+  };
+  assert.equal(new Set(assignLanes([first, below], 4)).size, 1);
+});
+
+test("the sweep sees a flow whose end stops short of its box, or runs into it", () => {
+  const box = (id: string, x: number) =>
+    ({ id, kind: "module", label: id, container: false, x, y: 0, width: 100, height: 40 }) as const;
+  const edge = { id: "F01", pts: [p(100, 20), p(200, 20)], labels: [] };
+  const scene = {
+    width: 400,
+    height: 100,
+    nodes: [box("A", 0), box("B", 200)],
+    edges: [edge],
+    layoutMs: 0,
+  } as unknown as Parameters<typeof drawingDefects>[0];
+  const model = {
+    flows: [{ id: "F01", from: "A", to: "B" }],
+    style: { font: { size: 12 }, flowLabel: "center" },
+  } as unknown as Parameters<typeof drawingDefects>[1];
+  const detached = () =>
+    drawingDefects(scene, model, 0)
+      .filter((defect) => defect.kind === "detached")
+      .map((defect) => defect.detail);
+  assert.deepEqual(detached(), []);
+  edge.pts[1] = p(194, 20);
+  assert.deepEqual(detached(), ["F01 end off B"]);
+  edge.pts[1] = p(210, 20);
+  assert.deepEqual(detached(), ["F01 end off B"]);
+});
+
+test("a flow's end stopping just short of its box, or just inside, is brought onto the outline", () => {
+  const box = (id: string, x: number) =>
+    ({ id, kind: "server", label: id, container: true, x, y: 0, width: 100, height: 40 }) as const;
+  const inside = { id: "F01", pts: [p(100, 20), p(203, 20)], labels: [] };
+  const short = { id: "F02", pts: [p(95, 10), p(200, 10)], labels: [] };
+  const far = { id: "F03", pts: [p(100, 30), p(230, 30)], labels: [] };
+  const scene = {
+    width: 400,
+    height: 100,
+    nodes: [box("A", 0), box("B", 200)],
+    edges: [inside, short, far],
+  } as unknown as Parameters<typeof meetBorders>[0];
+  const ends = new Map(["F01", "F02", "F03"].map((id) => [id, { from: "A", to: "B" }]));
+  meetBorders(scene, ends);
+  assert.deepEqual(inside.pts.at(-1), p(200, 20));
+  assert.deepEqual(short.pts[0], p(100, 10));
+  // 30px in is not an end gone astray but a route to reconsider: left alone.
+  assert.deepEqual(far.pts.at(-1), p(230, 30));
 });

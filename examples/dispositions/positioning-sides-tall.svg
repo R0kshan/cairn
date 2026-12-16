@@ -38,10 +38,10 @@
 <text x="73" y="698.75" font-size="12.5" text-anchor="middle" fill="#17202c">(external)</text>
 <path d="M 298.5 103 L 298.5 227.75 L 328.75 227.75 L 328.75 352.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 334.75 393.5 L 374.75 393.5 L 374.75 464 L 414.75 464" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 468.75 497 L 468.75 531 L 629.5 531 L 629.5 613.5 L 651.5 613.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 441.5 496 L 441.5 613.5 L 451.5 613.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 109.25 227 L 109.25 262 L 196.75 262 L 196.75 541 L 275.75 541 A 5 5 0 0 1 285.75 541 L 436.5 541 A 5 5 0 0 1 446.5 541 L 571.5 541 L 571.5 613.5 L 561.5 613.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 82 228 L 82 272 L 112.75 272 L 112.75 589.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 468.75 496 L 468.75 531 L 629.5 531 L 629.5 613.5 L 652.5 613.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 441.5 496 L 441.5 613.5 L 452.5 613.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 109.25 227 L 109.25 262 L 196.75 262 L 196.75 541 L 275.75 541 A 5 5 0 0 1 285.75 541 L 436.5 541 A 5 5 0 0 1 446.5 541 L 571.5 541 L 571.5 613.5 L 560.5 613.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 82 227 L 82 272 L 112.75 272 L 112.75 590.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 54.75 227 L 55 664" fill="none" stroke="#5a6675" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#arr)"/>
 <path d="M 522.75 490 L 777.5 490 L 777.5 670 L 127 670" fill="none" stroke="#5a6675" stroke-width="1.3" stroke-dasharray="2 2.5" marker-end="url(#arr)"/>
 <path d="M 280.75 399.5 L 280.75 596.5 L 184.58333333333331 596.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>

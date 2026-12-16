@@ -20,8 +20,8 @@
 <ellipse cx="382" cy="102.5" rx="8" ry="23.5" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
 <text x="432" y="99.25" font-size="12.5" text-anchor="middle" fill="#17202c">Line 2</text>
 <text x="432" y="113.75" font-size="12.5" text-anchor="middle" fill="#17202c">messages</text>
-<path d="M 127 80.33333333333334 L 151 80 L 151 170 L 373 170" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 278 136 L 493 136 L 493 170 L 483 170" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 127 80.33333333333334 L 151 80 L 151 170 L 374 170" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 278 136 L 493 136 L 493 170 L 482 170" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 278 109 L 326 109 L 326 85 L 374 85" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 121 96 L 121 203 L 506 203 L 506 120 L 482 120" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <text x="262" y="173.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(AMQP)</text>

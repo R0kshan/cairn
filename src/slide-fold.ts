@@ -27,6 +27,7 @@ import {
 } from "./text-metrics.ts";
 import type { Box, Point } from "./geometry.ts";
 import { subtreeElements, indexElementsById } from "./element-tree.ts";
+import { assignLanes, type GutterConnector, type GutterLeg } from "./gutter-lanes.ts";
 
 const PAD_TOP = 30,
   PAD = 12;
@@ -793,6 +794,110 @@ const sideMid = (box: Box, side: "left" | "right"): Point => ({
   y: box.y + box.height / 2,
 });
 
+/** Every inter-group connector, routed through the gutters it was classed for. */
+function routeConnectors(
+  classified: { flow: Flow; cls: Cls; gutter?: number }[],
+  ctx: {
+    gutters: Gutters;
+    rootOf: Map<string, Element>;
+    partitionOf: (element: Element) => number;
+    scene: FoldScene;
+    edgePoints: Map<string, Point[]>;
+    style: FoldStyle;
+  },
+): SceneEdge[] {
+  const { rootOf, scene, edgePoints } = ctx;
+  return classified.map((entry) => {
+    const { flow } = entry;
+    const sourceRoot = rootOf.get(flow.from)!;
+    const destRoot = rootOf.get(flow.to)!;
+    const sourceBox = scene.absoluteBoxes.get(flow.from) ?? scene.absoluteBoxes.get(sourceRoot.id)!;
+    const destBox = scene.absoluteBoxes.get(flow.to) ?? scene.absoluteBoxes.get(destRoot.id)!;
+    const right = entry.cls === "R";
+    const left = entry.cls === "L";
+    const routed = routeConnector(
+      entry,
+      {
+        ...connectorEnds(entry.cls, flow, {
+          sourceBox,
+          destBox,
+          ports: scene.absolutePorts,
+          fromSink: ctx.partitionOf(sourceRoot) === 2,
+        }),
+        sourceBox,
+      },
+      ctx.gutters,
+    );
+    const label = connectorLabel(flow, routed, ctx.style);
+    return {
+      id: flow.id,
+      pts: [
+        ...(left ? [] : (edgePoints.get(`${flow.id}_oe`) ?? [])),
+        ...routed.points,
+        ...(right ? [] : (edgePoints.get(`${flow.id}_ie`) ?? [])),
+      ],
+      labels: label ? [label] : [],
+    };
+  });
+}
+
+/** Which lane, of a gutter, each successive request for one gets. */
+interface GutterLanes {
+  left: (y1: number, y2: number) => number;
+  right: (y1: number, y2: number) => number;
+}
+
+/**
+ * The connectors routed twice: first with lanes packed first-fit, to learn what
+ * each lane's legs reach for, then with the lanes ordered to cross as little as
+ * they can (`assignLanes`). Lanes are asked for in the same order both times,
+ * so the n-th request of a side gets the n-th assignment.
+ */
+function orderedLanes(
+  routeAll: (lanes: GutterLanes) => SceneEdge[],
+  laneX: Record<"left" | "right", (lane: number) => number>,
+): SceneEdge[] {
+  const requests = { left: [] as GutterConnector[], right: [] as GutterConnector[] };
+  const firstFit = { left: new LaneAllocator(), right: new LaneAllocator() };
+  const seen: { side: "left" | "right"; y1: number; y2: number; lane: number }[] = [];
+  const record = (side: "left" | "right") => (y1: number, y2: number) => {
+    const lane = firstFit[side].alloc(y1, y2);
+    seen.push({ side, y1, y2, lane });
+    return lane;
+  };
+  const first = routeAll({ left: record("left"), right: record("right") });
+  // Each request's legs: the points either side of its lane in its route.
+  for (const { side, y1, y2, lane } of seen) {
+    const x = laneX[side](lane);
+    let legs: GutterLeg[] = [];
+    for (const { pts } of first) {
+      const at = pts.findIndex(
+        (point, index) =>
+          index > 0 &&
+          index + 2 < pts.length &&
+          point.x === x &&
+          point.y === y1 &&
+          pts[index + 1].x === x &&
+          pts[index + 1].y === y2,
+      );
+      if (at < 0) continue;
+      legs = [
+        { y: y1, side: pts[at - 1].x < x ? "left" : "right" },
+        { y: y2, side: pts[at + 2].x < x ? "left" : "right" },
+      ];
+      break;
+    }
+    requests[side].push({ y1, y2, legs });
+  }
+  const assigned = {
+    left: assignLanes(requests.left, firstFit.left.lanes.length + 2),
+    right: assignLanes(requests.right, firstFit.right.lanes.length + 2),
+  };
+  const next = { left: 0, right: 0 };
+  const replay = (side: "left" | "right") => () => assigned[side][next[side]++];
+  return routeAll({ left: replay("left"), right: replay("right") });
+}
+
 export async function foldedLayout(model: Model, view: View, elk: ELK): Promise<Scene | null> {
   const roots = model.elements;
   const style = foldStyle(model, view);
@@ -904,61 +1009,41 @@ export async function foldedLayout(model: Model, view: View, elk: ELK): Promise<
     for (const [edgeId, points] of collected.edgePoints) edgePoints.set(edgeId, points);
   }
 
-  const leftLaneAlloc = new LaneAllocator();
-  const rightLaneAlloc = new LaneAllocator();
-  const gutterAllocators = gutterDemand.map(() => new LaneAllocator());
-  const gutters: Gutters = {
-    laneLeftX: (y1, y2) => xLeftGutter + 14 + leftLaneAlloc.alloc(y1, y2) * LANE_STEP,
-    laneRightX: (y1, y2) => xRightGutter + 14 + rightLaneAlloc.alloc(y1, y2) * LANE_STEP,
-    gutterInfo: (gutterIndex, x1, x2) => {
-      const top =
-        gutterIndex === 0
-          ? 14
-          : rows[gutterIndex - 1].box.y + rows[gutterIndex - 1].box.height + 10;
-      const laneIndex = gutterAllocators[gutterIndex].alloc(x1, x2);
-      return {
-        y: top + LABEL_ZONE + laneIndex * LANE_V,
-        laneIndex,
-        labelY: top + 2 + (laneIndex % 2) * LABEL_ROW,
-      };
-    },
-    xLeftGutter,
-    xRightGutter,
-    xSink,
+  const gutterInfo: Gutters["gutterInfo"] = (gutterIndex, x1, x2) => {
+    const top =
+      gutterIndex === 0 ? 14 : rows[gutterIndex - 1].box.y + rows[gutterIndex - 1].box.height + 10;
+    const laneIndex = gutterAllocators[gutterIndex].alloc(x1, x2);
+    return {
+      y: top + LABEL_ZONE + laneIndex * LANE_V,
+      laneIndex,
+      labelY: top + 2 + (laneIndex % 2) * LABEL_ROW,
+    };
   };
-
-  for (const entry of classified) {
-    const { flow } = entry;
-    const sourceRoot = rootOf.get(flow.from)!;
-    const destRoot = rootOf.get(flow.to)!;
-    const sourceBox = scene.absoluteBoxes.get(flow.from) ?? scene.absoluteBoxes.get(sourceRoot.id)!;
-    const destBox = scene.absoluteBoxes.get(flow.to) ?? scene.absoluteBoxes.get(destRoot.id)!;
-    const right = entry.cls === "R";
-    const left = entry.cls === "L";
-    const routed = routeConnector(
-      entry,
-      {
-        ...connectorEnds(entry.cls, flow, {
-          sourceBox,
-          destBox,
-          ports: scene.absolutePorts,
-          fromSink: partitionOf(sourceRoot) === 2,
-        }),
-        sourceBox,
+  let gutterAllocators = gutterDemand.map(() => new LaneAllocator());
+  const routeAll = (lanes: GutterLanes) => {
+    gutterAllocators = gutterDemand.map(() => new LaneAllocator());
+    return routeConnectors(classified, {
+      gutters: {
+        laneLeftX: (y1, y2) => xLeftGutter + 14 + lanes.left(y1, y2) * LANE_STEP,
+        laneRightX: (y1, y2) => xRightGutter + 14 + lanes.right(y1, y2) * LANE_STEP,
+        gutterInfo,
+        xLeftGutter,
+        xRightGutter,
+        xSink,
       },
-      gutters,
-    );
-    const label = connectorLabel(flow, routed, style);
-    edges.push({
-      id: flow.id,
-      pts: [
-        ...(left ? [] : (edgePoints.get(`${flow.id}_oe`) ?? [])),
-        ...routed.points,
-        ...(right ? [] : (edgePoints.get(`${flow.id}_ie`) ?? [])),
-      ],
-      labels: label ? [label] : [],
+      rootOf,
+      partitionOf,
+      scene,
+      edgePoints,
+      style,
     });
-  }
+  };
+  edges.push(
+    ...orderedLanes(routeAll, {
+      left: (lane) => xLeftGutter + 14 + lane * LANE_STEP,
+      right: (lane) => xRightGutter + 14 + lane * LANE_STEP,
+    }),
+  );
 
   return {
     width: Math.ceil(xSink + widthSink + 10),
