@@ -126,7 +126,7 @@
 <path d="M 142 139 L 162 139 L 162 149 L 227 149 A 5 5 0 0 1 237 149 L 287 149" fill="none" stroke="#1f77b4" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 142 271 L 232 271 L 232 96 L 269 96" fill="none" stroke="#d62728" stroke-width="1.3" marker-end="url(#arr1)"/>
 <path d="M 142 334 L 259 334 L 259 193 L 287 193" fill="none" stroke="#d62728" stroke-width="1.3" marker-end="url(#arr1)"/>
-<path d="M 405 226 L 562 226" fill="none" stroke="#2e8b57" stroke-width="1.3" marker-end="url(#arr2)"/>
+<path d="M 404 226 L 562 226" fill="none" stroke="#2e8b57" stroke-width="1.3" marker-end="url(#arr2)"/>
 <path d="M 1139 630 L 935 630 L 935 584 L 731 584" fill="none" stroke="#9467bd" stroke-width="1.3" marker-end="url(#arr3)"/>
 <path d="M 1247 440 L 1269 440 L 1269 750.52 L 534 750.52 A 5 5 0 0 0 524 750.52 L 364 750.52 L 364 422 L 524 422 A 5 5 0 0 1 534 422 L 597 422" fill="none" stroke="#8c564b" stroke-width="1.3" marker-end="url(#arr4)"/>
 <path d="M 1247 320 L 1281 320 L 1281 794.04 L 534 794.04 A 5 5 0 0 0 524 794.04 L 315 794.04 L 315 410 L 524 410 A 5 5 0 0 1 534 410 L 597 410" fill="none" stroke="#c1288a" stroke-width="1.3" marker-end="url(#arr5)"/>
@@ -140,7 +140,7 @@
 <path d="M 718 223 L 742 223 L 742 183 L 810 183 A 5 5 0 0 1 820 183 L 1108 183" fill="none" stroke="#0e8ea6" stroke-width="1.3" marker-end="url(#arr6)"/>
 <path d="M 718 237 L 822 237 L 822 245 L 967.5 245 A 5 5 0 0 1 977.5 245 L 1108 245" fill="none" stroke="#0e8ea6" stroke-width="1.3" marker-end="url(#arr6)"/>
 <path d="M 785 67 L 1291 67 L 1291 307 L 1247 307" fill="none" stroke="#d62728" stroke-width="1.3" marker-end="url(#arr1)"/>
-<path d="M 770 424 L 972.5 424 L 972.5 234" fill="none" stroke="#2e8b57" stroke-width="1.3" marker-end="url(#arr2)"/>
+<path d="M 770 424 L 972.5 424 L 972.5 233" fill="none" stroke="#2e8b57" stroke-width="1.3" marker-end="url(#arr2)"/>
 <path d="M 785 79 L 815 79 L 815 214 L 891 214" fill="none" stroke="#d62728" stroke-width="1.3" marker-end="url(#arr1)"/>
 <text x="205.5" y="83" font-size="11" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS, OIDC)</text>
 <text x="205.75" y="152" font-size="11" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS)</text>

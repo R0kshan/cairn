@@ -141,6 +141,46 @@ export function compactVertical(scene: Scene): void {
 const CANVAS_MARGIN = 10;
 
 /**
+ * Every flow's ends brought onto its boxes' outlines, where the last run
+ * already heads straight at that side and stops a few pixels short of it or
+ * past it. Passes that move or resize a box after its flows were routed can
+ * leave an end hanging just off the outline (`architecture-physique` wide had
+ * F05's arrow 3px inside VM_API), and the reader then cannot tell which box it
+ * reaches. Only the end point moves, along its own run, so nothing else changes
+ * shape (`detached` in the sweep).
+ */
+export function meetBorders(scene: Scene, ends: Map<string, { from: string; to: string }>): void {
+  const REACH = 8;
+  const byId = new Map(scene.nodes.map((node) => [node.id, node]));
+  for (const edge of scene.edges) {
+    const flow = ends.get(edge.id);
+    if (!flow || edge.pts.length < 2) continue;
+    for (const [box, at, next] of [
+      [byId.get(flow.from), 0, 1],
+      [byId.get(flow.to), edge.pts.length - 1, edge.pts.length - 2],
+    ] as const) {
+      if (!box) continue;
+      const end = edge.pts[at];
+      const toward = edge.pts[next];
+      const flat = Math.abs(end.y - toward.y) < 0.5;
+      const upright = Math.abs(end.x - toward.x) < 0.5;
+      if (flat && end.y > box.y && end.y < box.y + box.height) {
+        // The nearer of the two sides the run can meet.
+        const side =
+          Math.abs(end.x - box.x) < Math.abs(end.x - box.x - box.width) ? box.x : box.x + box.width;
+        if (Math.abs(end.x - side) <= REACH && Math.abs(toward.x - side) > 0.5) end.x = side;
+      } else if (upright && end.x > box.x && end.x < box.x + box.width) {
+        const side =
+          Math.abs(end.y - box.y) < Math.abs(end.y - box.y - box.height)
+            ? box.y
+            : box.y + box.height;
+        if (Math.abs(end.y - side) <= REACH && Math.abs(toward.y - side) > 0.5) end.y = side;
+      }
+    }
+  }
+}
+
+/**
  * Everything drawn moved by (`dx`, `dy`) and the canvas grown to match: boxes,
  * routes, the routes a repair may restore, labels and pinned bands. Only ever a
  * whole-drawing move, so every distance an author's `offset:` set is kept.

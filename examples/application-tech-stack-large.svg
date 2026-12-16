@@ -129,13 +129,13 @@
 <path d="M 1473 352 L 1646 352 L 1646 301 L 1656 301 A 5 5 0 0 1 1666 301 L 1819 301" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 2014 458 L 1832 458 L 1832 532 L 1652 532 A 5 5 0 0 0 1642 532 L 1517 532 L 1517 456 L 1488 456 A 5 5 0 0 0 1478 456 L 1321 456 A 5 5 0 0 0 1311 456 L 1212 456 L 1212 436 L 1202 436" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 2020 419 L 2020 440 L 1822 440" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1470 407 L 1483 407 L 1483 403 L 1651 403 L 1651 460 L 1681 460" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1473 371.3333333333333 L 1656 371.3333333333333 A 5 5 0 0 1 1666 371.3333333333333 L 1681 371.3333333333333" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1470 407 L 1483 407 L 1483 403 L 1651 403 L 1651 460 L 1682 460" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1473 371.3333333333333 L 1656 371.3333333333333 A 5 5 0 0 1 1666 371.3333333333333 L 1682 371.3333333333333" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 2014 355 L 1914.5 355 L 1914.5 383 L 1815 383" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1470 428.3333333333333 L 1537 428.3333333333333 L 1537 467 L 1647 467 L 1647 496 L 1657 496" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 601 455.6904761904762 L 626 455.6904761904762 L 626 477.8333333333333 L 934 478 L 934 542 L 1478 542 A 5 5 0 0 1 1488 542 L 1647 542 L 1647 509 L 1657 509" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1470 428.3333333333333 L 1537 428.3333333333333 L 1537 467 L 1647 467 L 1647 496 L 1658 496" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 601 455.6904761904762 L 626 455.6904761904762 L 626 477.8333333333333 L 934 478 L 934 542 L 1478 542 A 5 5 0 0 1 1488 542 L 1647 542 L 1647 509 L 1658 509" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 563 461.1904761904762 L 563 598 L 1648 598" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1470 439 L 1483 439 L 1483 579 L 1647 579" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1470 439 L 1483 439 L 1483 579 L 1648 579" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 601 443.6904761904762 L 636 443.6904761904762 L 636 466.8333333333333 L 1316 467 L 1316 436 L 1330 436" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 335 437.9404761904762 L 489 437.9404761904762" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 563 414.1904761904762 L 563 410.3333333333333 L 611 410.3333333333333 A 5 5 0 0 1 621 410.3333333333333 L 750 410.3333333333333" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -143,7 +143,7 @@
 <path d="M 750 431.6904761904762 L 601 431.6904761904762" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 2020 544 L 2020 614 L 289 614 L 289 461.1904761904762" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 2014 342 L 1988 342 L 1988 181 L 1822 181" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 601 419.6904761904762 L 616 419.6904761904762 L 616 188 L 909 188 A 5 5 0 0 1 919 188 L 1612.5 188 A 5 5 0 0 1 1622.5 188 L 1681 188" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 601 419.6904761904762 L 616 419.6904761904762 L 616 188 L 909 188 A 5 5 0 0 1 919 188 L 1612.5 188 A 5 5 0 0 1 1622.5 188 L 1682 188" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <text x="1386" y="49.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS)</text>
 <text x="1647.5" y="48.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(OIDC, JWT)</text>
 <text x="1617.5" y="162.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS)</text>

@@ -25,6 +25,8 @@ export const TIER: Record<string, number> = {
   coincident: 0,
   attachShared: 0,
   labelAdrift: 0,
+  // An end that stops short of its box, or runs into it: which box is it?
+  detached: 0,
   labelPierced: 0,
   titleStruck: 0,
   deadBand: 0,
@@ -524,6 +526,24 @@ function scanDeadBands(m: Measure): void {
 }
 
 /**
+ * Does a flow's end sit on its box's border — not short of it, not inside it?
+ * Within 1.5px: an arrowhead meets the outline, it does not have to land on it
+ * to the pixel. A layout retry that shrank or moved a box after its flows were
+ * routed left them hanging in the air once (`fittingTitles`'s first try).
+ */
+function onBorder(point: Point, box: { x: number; y: number; width: number; height: number }) {
+  const TOL = 1.5;
+  const gapX = Math.max(box.x - point.x, 0, point.x - box.x - box.width);
+  const gapY = Math.max(box.y - point.y, 0, point.y - box.y - box.height);
+  const inside =
+    point.x > box.x + TOL &&
+    point.x < box.x + box.width - TOL &&
+    point.y > box.y + TOL &&
+    point.y < box.y + box.height - TOL;
+  return Math.hypot(gapX, gapY) <= TOL && !inside;
+}
+
+/**
  * A terminal segment that sets off *away* from the flow's counterpart is a
  * wrap-around the reader has to chase: the eye leaves the node expecting to
  * approach the other end and is carried in the opposite direction first
@@ -540,11 +560,17 @@ function scanTerminals(m: Measure): void {
   const ATTACH_AWAY_TOL = 24;
   const byId = new Map(scene.nodes.map((n) => [n.id, n]));
   for (const e of scene.edges) {
-    if (e.pts.length < 2 || e.detour) continue;
+    if (e.pts.length < 2) continue;
     const flow = model.flows.find((f) => f.id === e.id);
     const from = byId.get(flow?.from ?? "");
     const to = byId.get(flow?.to ?? "");
     if (!from || !to) continue;
+    for (const [end, box, at] of [
+      ["start", from, e.pts[0]],
+      ["end", to, e.pts[e.pts.length - 1]],
+    ] as const)
+      if (!onBorder(at, box)) note("detached", `${e.id} ${end} off ${box.id}`);
+    if (e.detour) continue;
     const centerOf = (n: typeof from) => ({ x: n.x + n.width / 2, y: n.y + n.height / 2 });
     const away = (seg: Point, target: Point): boolean =>
       (Math.abs(seg.x) >= 0.5 && Math.abs(target.x) > ATTACH_AWAY_TOL && seg.x * target.x < 0) ||

@@ -57,6 +57,7 @@ const MUST_BE_ZERO = [
   "coincident",
   "attachShared",
   "labelAdrift",
+  "detached",
 ] as const;
 // Calibrated against the corpus at the time recursive discovery started
 // covering examples/dispositions and examples/themes (4352 flow-instances,
@@ -96,8 +97,8 @@ const CEILING_RATE: Record<string, number> = {
   // container's name; protecting the titles costs one drawing (in its four
   // fixture copies) a longer route and two wrap-around attachments. A run
   // through a container's name is worse than a longer route, so the trade is
-  // taken deliberately — see §4e.
-  longDetour: 0.0394,
+  // taken deliberately — see §4e. 0.0177 (90) after the fold fix.
+  longDetour: 0.0177,
   // Flows bundled tightly enough that no position exists which is both free of
   // overlaps and nearer its own run than its neighbours'. Lowering this means
   // giving the settler somewhere better to go, not relaxing the check.
@@ -141,8 +142,10 @@ const CEILING_RATE: Record<string, number> = {
   // Flows crossing anywhere in the drawing (INVARIANTS §4f). Most are inherent
   // to the topology; the ones that are not come from risers placed in the wrong
   // left-to-right order, which the nesting pass in edge-tidy repairs. Lowering
-  // this means better lane ordering, never fewer flows.
-  crossings: 0.9007,
+  // this means better lane ordering, never fewer flows. 0.5968 (3038) once a
+  // folded slide brings a flow back into the middle by one gutter, not two;
+  // 0.5709 (2906) once its gutter lanes are ordered (`assignLanes`).
+  crossings: 0.5709,
   // Flows that weave (INVARIANTS §4g): more than two turns, when a straight
   // run, an L or a Z always suffices geometrically. What remains is flows whose
   // straighter route would cross something the weave currently dodges — the
@@ -156,8 +159,8 @@ const CEILING_RATE: Record<string, number> = {
   // for, not a routing regression. Measured in halves: the pins alone cost 57, the
   // reversed consumer runs 52. Never raise to clear a *layout* change; this one
   // re-prices deliberately redrawn fixtures, and the per-drawing floors below
-  // still gate every individual drawing.
-  turnHeavy: 0.1725,
+  // still gate every individual drawing. 0.1462 (744) after the same fold fix.
+  turnHeavy: 0.1462,
   // Runs crossing a container that holds neither endpoint (INVARIANTS §4h).
   // Small enough to drive to zero eventually; the passes may never create one.
   throughContainer: 0.0133272,
