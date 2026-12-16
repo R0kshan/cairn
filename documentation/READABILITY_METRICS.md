@@ -268,8 +268,9 @@ compare two measurements taken with different rulers.
 most to least serious and the first difference decides — the same rule the ladder
 enforces (§3). No quantity of tier-3 tidying pays for one more tier-2 defect, so
 a weighted scalar would happily report the opposite of what the project accepts.
-Rates are per 1000 flow-instances, because the corpus grows and raw counts would
-read a new example as a regression.
+Rates are per 1000 flow-instances, counted only over the drawings both revisions
+have. A drawing added or removed says nothing about readability, so drawings
+only one side has are listed, not scored.
 
 Exit status is 0 when the tier vector is better or unchanged, 1 when it is worse,
 so it drops straight into CI beside `npm run sweep`.
