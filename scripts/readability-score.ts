@@ -17,8 +17,10 @@
  * would say the opposite of the rule the project actually enforces. The scalar
  * printed beside it is a headline, never the verdict.
  *
- * Rates are per 1000 flow-instances. The corpus grows, and comparing raw counts
- * across revisions would read a new example as a regression.
+ * Rates are per 1000 flow-instances, and only over the drawings both revisions
+ * have. A drawing added or removed is not a change in readability: its defects
+ * would move the rates with every other drawing unchanged. The drawings only
+ * one side has are listed, not scored.
  *
  * The base revision is measured in a throwaway `git worktree`, so the working
  * tree is never touched and an uncommitted change is compared as it stands.
@@ -28,13 +30,7 @@ import { execFileSync } from "node:child_process";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-
-interface Score {
-  totalFlows: number;
-  totals: Record<string, number>;
-  byTier: number[];
-  perDrawing: [string, [string, number][]][];
-}
+import { over, type Score } from "./score-shared.ts";
 
 const ROOT = join(fileURLToPath(import.meta.url), "..", "..");
 const args = process.argv.slice(2);
@@ -84,7 +80,7 @@ function verdictOf(before: number[], after: number[]): { tier: number; better: b
 // package 'elkjs'`), while a child of it finds the dependencies already
 // installed here.
 const worktree = join(ROOT, ".readability-score-base");
-let baseScore: Score;
+let baseAll: Score;
 try {
   rmSync(worktree, { recursive: true, force: true });
   execFileSync("git", ["worktree", "prune"], { cwd: ROOT, stdio: "ignore" });
@@ -97,12 +93,19 @@ try {
   // its own sweep would compare two measurements taken with different
   // instruments. Copying this sweep into the base checkout did not work either:
   // it imports definitions from `src/` that an older revision may not have.
-  baseScore = measure(worktree);
+  baseAll = measure(worktree);
 } finally {
   rmSync(worktree, { recursive: true, force: true });
   execFileSync("git", ["worktree", "prune"], { cwd: ROOT, stdio: "ignore" });
 }
-const headScore = measure(ROOT);
+const headAll = measure(ROOT);
+const tagsOf = (score: Score) => new Set(score.flowsOf.map(([tag]) => tag));
+const [baseTags, headTags] = [tagsOf(baseAll), tagsOf(headAll)];
+const shared = new Set([...headTags].filter((tag) => baseTags.has(tag)));
+const onlyBase = [...baseTags].filter((tag) => !shared.has(tag)).sort();
+const onlyHead = [...headTags].filter((tag) => !shared.has(tag)).sort();
+const baseScore = over(baseAll, shared);
+const headScore = over(headAll, shared);
 
 const beforeRates = rates(baseScore);
 const afterRates = rates(headScore);
@@ -126,7 +129,11 @@ const failed = () => (verdict && !verdict.better ? WORSE : 0);
 
 if (asJson) {
   console.log(
-    JSON.stringify({ base, baseScore, headScore, beforeRates, afterRates, verdict }, null, 1),
+    JSON.stringify(
+      { base, baseScore, headScore, beforeRates, afterRates, verdict, onlyBase, onlyHead },
+      null,
+      1,
+    ),
   );
   process.exitCode = failed();
 } else {
@@ -135,8 +142,16 @@ if (asJson) {
 
   console.log(`readability: working tree vs ${base}`);
   console.log(
-    `  flows ${baseScore.totalFlows} -> ${headScore.totalFlows}   (rates are per 1000 flows)\n`,
+    `  ${shared.size} drawings in both, ${headScore.totalFlows} flows (rates are per 1000 flows)`,
   );
+  // Listed, never scored: a drawing one side lacks says nothing about readability.
+  const list = (tags: string[]) =>
+    tags.length > 6 ? `${tags.slice(0, 6).join(", ")}, …` : tags.join(", ");
+  if (onlyBase.length)
+    console.log(`  not scored, only in ${base}: ${onlyBase.length} (${list(onlyBase)})`);
+  if (onlyHead.length)
+    console.log(`  not scored, only here: ${onlyHead.length} (${list(onlyHead)})`);
+  console.log();
   console.log(`  ${pad("tier", 6)}${pad(base, 12)}${pad("this", 12)}delta`);
   for (let tier = 0; tier < beforeRates.length; tier++) {
     const delta = afterRates[tier] - beforeRates[tier];

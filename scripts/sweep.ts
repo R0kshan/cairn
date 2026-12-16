@@ -293,6 +293,8 @@ try {
   /* no canvas baseline yet — recorded by --update-baseline */
 }
 const canvas = new Map<string, [number, number]>();
+/** Flows per drawing: what a score needs to compare only the drawings two revisions share. */
+const flowsOf = new Map<string, number>();
 
 async function sweepShard(shardIndex: number, shardCount: number): Promise<void> {
   for (const file of readdirSync(join(ROOT, "examples"), { recursive: true, encoding: "utf8" })
@@ -348,6 +350,7 @@ async function sweepShard(shardIndex: number, shardCount: number): Promise<void>
       examples.push(tag);
       canvas.set(tag, [Math.round(scene.width), Math.round(scene.height)]);
       totalFlows += model.flows.length;
+      flowsOf.set(tag, model.flows.length);
       const note = (kind: string, msg: string) => {
         totals[kind] = (totals[kind] ?? 0) + 1;
         const mine = perDrawing.get(tag) ?? new Map<string, number>();
@@ -453,6 +456,7 @@ if (jobs > 1 && !emitJson) {
       totals: [string, number][];
       perDrawing: [string, [string, number][]][];
       canvas: [string, [number, number]][];
+      flowsOf: [string, number][];
       hits: string[];
       failures: string[];
     };
@@ -473,6 +477,7 @@ if (jobs > 1 && !emitJson) {
     for (const [kind, count] of part.totals) totals[kind] = (totals[kind] ?? 0) + count;
     for (const [tag, kinds] of part.perDrawing) perDrawing.set(tag, new Map(kinds));
     for (const [tag, size] of part.canvas) canvas.set(tag, size);
+    for (const [tag, flows] of part.flowsOf) flowsOf.set(tag, flows);
     hits.push(...part.hits);
     failures.push(...part.failures);
   }
@@ -510,6 +515,7 @@ if (process.argv.includes("--score-json")) {
         totals,
         byTier,
         perDrawing: [...perDrawing].map(([tag, kinds]) => [tag, [...kinds]]),
+        flowsOf: [...flowsOf],
       })}
 `,
       (error) => (error ? reject(error) : resolve()),
@@ -534,6 +540,7 @@ if (emitJson) {
         totals: Object.entries(totals),
         perDrawing: [...perDrawing].map(([tag, kinds]) => [tag, [...kinds]]),
         canvas: [...canvas],
+        flowsOf: [...flowsOf],
         hits,
         failures,
       }),
