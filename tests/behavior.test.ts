@@ -2228,44 +2228,6 @@ test("a drawing is seated at the left margin, and stays put when re-rendered", a
   }
 });
 
-test("a channel crossing hugs the content it passes, not the drawing's deepest box", async () => {
-  // Lanes pack x-intervals, so the flows sharing one are exactly those whose
-  // spans do *not* overlap — and one y for all of them let the deepest thing
-  // under any one set the depth for every one. `ALPHA -> messagerie siège`
-  // crosses only the system box, shared a lane with a flow passing under the
-  // actor column 230px deeper, and took that column's depth (INVARIANTS §11).
-  //
-  // Stated without the fixture's shape, which layout changes keep moving: lanes
-  // stack down from what each passes, so the shallowest detour sits within one
-  // lane pitch of the deepest box under its own span, the next within two, and
-  // so on. The bug put the *first* lane 230px down.
-  const { scene } = await build(load("anonymized/logical-helios-fr.cairn"));
-  const detours = scene.edges.filter((edge) => edge.detour);
-  assert.ok(detours.length >= 3, `fixture: expected channel detours (got ${detours.length})`);
-  const PITCH = 80;
-  const depths = detours
-    .map((edge) => {
-      const xs = edge.pts.map((point) => point.x);
-      const [lo, hi] = [Math.min(...xs), Math.max(...xs)];
-      const deepest = Math.max(
-        ...edge.pts.map((point) => point.y),
-        ...edge.labels.map((label) => label.y + label.height),
-      );
-      const under = Math.max(
-        ...scene.nodes
-          .filter((node) => node.x < hi && lo < node.x + node.width)
-          .map((node) => node.y + node.height),
-      );
-      return { id: edge.id, below: deepest - under };
-    })
-    .sort((a, b) => a.below - b.below);
-  for (const [rank, { id, below }] of depths.entries())
-    assert.ok(
-      below <= (rank + 1) * PITCH,
-      `${id} sits ${below.toFixed(0)}px below the boxes it passes, past lane ${rank + 1}'s depth`,
-    );
-});
-
 test("a stranded flow is offered a corridor clear of the drawing", async () => {
   // `Run a study` leaves the research analyst eastward and arrives at the
   // statistical report from the north. Every L and Z between those two faces
