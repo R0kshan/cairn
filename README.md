@@ -288,9 +288,9 @@ Same diagram different disposition :
 
 ### Numbered flows
 
-> This example has a large number of flows on purpose in order to showcase how it renders. But in such a case, it's best to consider breaking the diagram into two diagrams : one more general one more zoomed in.
+With `flow-text: numbered`, each flow carries a number and its full label moves to the FLUX table under the diagram.
 
-<p align="center"><img src="examples/large-numbered.svg" alt="Custom colours" width="620"></p>
+<p align="center"><img src="examples/anonymized/architecture-physique-numbered.svg" alt="Infrastructure diagram with numbered flows" width="620"></p>
 
 ### Themes
 
