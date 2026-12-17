@@ -1,6 +1,7 @@
 # per-drawing canvas width and height — regenerate with: npm run sweep -- --update-baseline
 anonymized/architecture-applicative/slide	1307	852
 anonymized/architecture-logique/wide	1764	816
+anonymized/architecture-physique-numbered/wide	1276	500
 anonymized/architecture-physique/wide	1458	497
 anonymized/infrastructure-helios-fr/page	1182	1785
 anonymized/infrastructure-helios-fr/slide	2650	802

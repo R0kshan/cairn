@@ -10,6 +10,9 @@ anonymized/architecture-logique/wide	labelOffLine	1
 anonymized/architecture-logique/wide	labelOnFrame	1
 anonymized/architecture-logique/wide	labelStraddled	1
 anonymized/architecture-logique/wide	turnHeavy	6
+anonymized/architecture-physique-numbered/wide	jog<=6	1
+anonymized/architecture-physique-numbered/wide	sideHug	1
+anonymized/architecture-physique-numbered/wide	turnHeavy	1
 anonymized/architecture-physique/wide	attachAway	2
 anonymized/architecture-physique/wide	jog<=6	1
 anonymized/architecture-physique/wide	turnHeavy	2
