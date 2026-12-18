@@ -147,7 +147,7 @@
 <path d="M 1023 604.79 L 1023 635.29 L 563 635.29 A 5 5 0 0 0 553 635.29 L 460 635.29 L 460 591.04" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1085 473.78999999999996 L 1097 473.78999999999996 L 1097 160.04000000000002 L 1188 160.04000000000002 A 5 5 0 0 1 1198 160.04000000000002 L 1887 160.04000000000002" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 853 456.78999999999996 L 858 456.78999999999996 A 5 5 0 0 1 868 456.78999999999996 L 1092 456.78999999999996 A 5 5 0 0 1 1102 456.78999999999996 L 1223 457.03999999999996 L 1223 187.03999999999996 L 1314 187.03999999999996 L 1314 238.03999999999996 L 1887 237.7066666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1959 222.04000000000002 L 2130 221.70666666666668" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1995 245.54000000000002 L 2148 245.54000000000002 L 2148 221.37333333333333" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 2203 205.70666666666668 L 2266 205.70666666666668 A 5 5 0 0 1 2276 205.70666666666668 L 2433 206.04000000000002 L 2433 251.04000000000002 L 3186 251.37333333333336" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 3186 235.70666666666668 L 2443 236.04000000000002 L 2443 160.04000000000002 L 2276 160.04000000000002 A 5 5 0 0 0 2266 160.04000000000002 L 2261 160.04000000000002 L 2261 190.04000000000002 L 2203 190.04000000000002" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1941 269.04 L 1941 466.87333333333333 L 1483 466.87333333333333 L 1483 399.7066666666667" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -203,10 +203,10 @@
 <text x="940.5" y="467.41499999999996" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">validation</text>
 <rect x="919" y="475.41499999999996" width="43" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="940.5" y="486.41499999999996" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Order</text>
-<text x="2044.5" y="217.87333333333333" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Charge</text>
-<text x="2044.5" y="232.37333333333333" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">request</text>
-<rect x="2017.5" y="240.37333333333333" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="2044.5" y="251.37333333333333" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Payment</text>
+<text x="2044.5" y="241.37333333333333" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Charge</text>
+<text x="2044.5" y="255.87333333333333" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">request</text>
+<rect x="2017.5" y="263.87333333333333" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="2044.5" y="274.87333333333333" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Payment</text>
 <text x="2362" y="201.87333333333333" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Payment authorization</text>
 <text x="2362" y="216.37333333333333" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and capture</text>
 <rect x="2335" y="224.37333333333333" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>

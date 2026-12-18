@@ -13,7 +13,7 @@ import { straddlerOf } from "../src/label-defects.ts";
 import { keepsShape, routeShape } from "../src/label-anchor.ts";
 import { soundestState } from "../src/svg-render.ts";
 import { growFrame } from "../src/label-room.ts";
-import { meetBorders } from "../src/compact.ts";
+import { meetBorders, squareEnds } from "../src/compact.ts";
 import { assignLanes, totalCrossings } from "../src/gutter-lanes.ts";
 import { clearApproach, composeAside, fitTitle } from "../src/side-bands.ts";
 import { crossed, foldsBetter, type LaidOutNode } from "../src/scene-layout.ts";
@@ -378,4 +378,126 @@ test("a flow's end stopping just short of its box, or just inside, is brought on
   assert.deepEqual(short.pts[0], p(100, 10));
   // 30px in is not an end gone astray but a route to reconsider: left alone.
   assert.deepEqual(far.pts.at(-1), p(230, 30));
+});
+
+test("a flow leaving from between its box and the frame around it is brought onto the box", () => {
+  const node = (id: string, x: number, y: number, width: number, height: number) =>
+    ({ id, kind: "server", label: id, x, y, width, height }) as const;
+  // B sits 20px inside its frame F; the ends start 12px off B, 8px short of F.
+  const between = { id: "F01", pts: [p(112, 20), p(300, 20)], labels: [] };
+  // The frame G between this end and its box: reaching across it would hide it.
+  const across = { id: "F02", pts: [p(112, 70), p(300, 70)], labels: [] };
+  const scene = {
+    width: 400,
+    height: 120,
+    nodes: [
+      node("F", 0, 0, 120, 50),
+      node("B", 0, 0, 100, 40),
+      node("G", 105, 60, 100, 20),
+      node("C", 0, 60, 100, 20),
+      node("D", 300, 0, 50, 100),
+    ],
+    edges: [between, across],
+  } as unknown as Parameters<typeof meetBorders>[0];
+  meetBorders(
+    scene,
+    new Map([
+      ["F01", { from: "B", to: "D" }],
+      ["F02", { from: "C", to: "D" }],
+    ]),
+  );
+  assert.deepEqual(between.pts[0], p(100, 20));
+  assert.deepEqual(across.pts[0], p(112, 70));
+});
+
+test("an arrow lying along its box's side is made to meet the box square-on", () => {
+  const box = (id: string, x: number, y: number, width: number) =>
+    ({ id, kind: "server", label: id, x, y, width, height: 40 }) as const;
+  // Straight down the right side of A onto B: slides into the span both share.
+  const edgeOf = {
+    id: "F01",
+    pts: [p(100, 20), p(100, 100)],
+    labels: [{ x: 90, y: 60, width: 20, height: 10 }],
+  };
+  // Already met B's left side at (300, 125), then creeps down it.
+  const creep = {
+    id: "F02",
+    pts: [p(100, 10), p(150, 10), p(150, 125), p(300, 125), p(300, 135)],
+    labels: [],
+  };
+  // Square already: left alone.
+  const square = { id: "F03", pts: [p(50, 40), p(50, 100)], labels: [] };
+  const scene = {
+    width: 500,
+    height: 200,
+    nodes: [box("A", 0, 0, 100), box("B", 20, 100, 120), box("C", 300, 120, 100)],
+    edges: [edgeOf, creep, square],
+  } as unknown as Parameters<typeof squareEnds>[0];
+  const ends = new Map([
+    ["F01", { from: "A", to: "B" }],
+    ["F02", { from: "A", to: "C" }],
+    ["F03", { from: "A", to: "B" }],
+  ]);
+  squareEnds(scene, ends);
+  assert.deepEqual(edgeOf.pts, [p(90, 40), p(90, 100)]);
+  assert.equal(edgeOf.labels[0].x, 80);
+  // The run before brought level with where the end was.
+  assert.deepEqual(creep.pts, [p(100, 10), p(150, 10), p(150, 135), p(300, 135)]);
+  assert.deepEqual(square.pts, [p(50, 40), p(50, 100)]);
+});
+
+test("a one-run arrow between boxes that share no span becomes an L meeting the box square-on", () => {
+  const box = (id: string, x: number, y: number) =>
+    ({ id, kind: "server", label: id, x, y, width: 100, height: 40 }) as const;
+  // Along the bottom of A, then flat onto B's top corner.
+  const route = () => ({ id: "F01", pts: [p(380, 40), p(500, 40)], labels: [] });
+  const ends = new Map([["F01", { from: "A", to: "B" }]]);
+  const sceneWith = (edge: ReturnType<typeof route>) =>
+    ({
+      width: 700,
+      height: 200,
+      nodes: [box("A", 300, 0), box("B", 500, 40)],
+      edges: [edge],
+    }) as unknown as Parameters<typeof squareEnds>[0];
+  const down = route();
+  squareEnds(sceneWith(down), ends);
+  // Out of A's right side, down onto B's top.
+  assert.deepEqual(down.pts, [p(400, 20), p(550, 20), p(550, 40)]);
+  const across = route();
+  let tries = 0;
+  // The first L refused (say it crossed something): out of A's bottom, into B's left side.
+  squareEnds(sceneWith(across), ends, (apply) => {
+    apply();
+    return ++tries > 1;
+  });
+  assert.deepEqual(across.pts, [p(350, 40), p(350, 60), p(500, 60)]);
+});
+
+test("squaring an end moves whole straight runs and never lands on a corner", () => {
+  const box = (id: string, x: number, y: number, width: number) =>
+    ({ id, kind: "server", label: id, x, y, width, height: 40 }) as const;
+  // A redundant point midway down the run: the whole run slides, nothing slants.
+  const inLine = { id: "F01", pts: [p(100, 20), p(100, 60), p(100, 100)], labels: [] };
+  // Creeping down to C's bottom-left corner: levelled there it would end on the
+  // corner, so the route ends where it first met C.
+  const toCorner = {
+    id: "F02",
+    pts: [p(100, 10), p(150, 10), p(150, 125), p(300, 125), p(300, 160)],
+    labels: [],
+  };
+  const scene = {
+    width: 500,
+    height: 200,
+    nodes: [box("A", 0, 0, 100), box("B", 20, 100, 120), box("C", 300, 120, 100)],
+    edges: [inLine, toCorner],
+  } as unknown as Parameters<typeof squareEnds>[0];
+  squareEnds(
+    scene,
+    new Map([
+      ["F01", { from: "A", to: "B" }],
+      ["F02", { from: "A", to: "C" }],
+    ]),
+  );
+  assert.deepEqual(inLine.pts, [p(90, 40), p(90, 100)]);
+  assert.deepEqual(toCorner.pts, [p(100, 10), p(150, 10), p(150, 125), p(300, 125)]);
 });

@@ -24,11 +24,11 @@ import {
   boxToPolylineSq,
 } from "./geometry.ts";
 import type { Scene, SceneNode, SceneEdge, SceneLabel } from "./scene-layout.ts";
-import { compactVertical, fitCanvas, meetBorders } from "./compact.ts";
+import { compactVertical, fitCanvas } from "./compact.ts";
 import { airOutContainers } from "./scene-layout.ts";
 import { labelsSeated } from "./edge-tidy.ts";
 import { anchorFlowLabels, keepsShape } from "./label-anchor.ts";
-import { roomInFrames, roomOffFrames } from "./label-room.ts";
+import { roomInFrames, roomOffFrames, seatEnds } from "./label-room.ts";
 import { straddlerOf } from "./label-defects.ts";
 import { titleBoxesOf } from "./route-detour.ts";
 import { segmentsCross } from "./edge-tidy.ts";
@@ -1803,8 +1803,8 @@ export function render(
   // off container outlines (`labelOnFrame`).
   roomOffFrames(scene, titleBands, model, countLabelOverlaps);
   roomInFrames(scene, model, countLabelOverlaps);
-  // Every end on its box's outline, whatever the passes above moved.
-  meetBorders(scene, new Map(model.flows.map((flow) => [flow.id, flow])));
+  // Every end on its box's outline, whatever the passes above moved, square-on.
+  seatEnds(scene, model, flowById, countLabelOverlaps);
   // Last word on the canvas size: settling moves labels, and a reverted repair
   // restores the route it replaced, so both can land outside the frame layout
   // sized. Before the bands are built, so the legend is laid out against the

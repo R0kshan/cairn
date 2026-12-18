@@ -27,6 +27,8 @@ export const TIER: Record<string, number> = {
   labelAdrift: 0,
   // An end that stops short of its box, or runs into it: which box is it?
   detached: 0,
+  // An arrow lying along the side it meets: which box, and which way?
+  alongSide: 0,
   labelPierced: 0,
   titleStruck: 0,
   deadBand: 0,
@@ -544,6 +546,27 @@ function onBorder(point: Point, box: { x: number; y: number; width: number; heig
 }
 
 /**
+ * Does the run ending at `at` meet `box` square on: horizontal into a left or
+ * right side, vertical into the top or bottom, and not at a corner? A run lying
+ * along the side it ends on puts the arrowhead flat against the outline (or the
+ * tail along it), and the reader cannot tell which way it points, nor at a
+ * corner which side it reaches.
+ */
+export function meetsSquarely(
+  at: Point,
+  next: Point,
+  box: { x: number; y: number; width: number; height: number },
+): boolean {
+  const TOL = 1.5;
+  const onX = Math.abs(at.x - box.x) <= TOL || Math.abs(at.x - box.x - box.width) <= TOL;
+  const onY = Math.abs(at.y - box.y) <= TOL || Math.abs(at.y - box.y - box.height) <= TOL;
+  const flat = Math.abs(next.y - at.y) < 0.5 && Math.abs(next.x - at.x) >= 0.5;
+  const upright = Math.abs(next.x - at.x) < 0.5 && Math.abs(next.y - at.y) >= 0.5;
+  if (onX && onY) return false;
+  return (onX && flat) || (onY && upright);
+}
+
+/**
  * A terminal segment that sets off *away* from the flow's counterpart is a
  * wrap-around the reader has to chase: the eye leaves the node expecting to
  * approach the other end and is carried in the opposite direction first
@@ -570,6 +593,12 @@ function scanTerminals(m: Measure): void {
       ["end", to, e.pts[e.pts.length - 1]],
     ] as const)
       if (!onBorder(at, box)) note("detached", `${e.id} ${end} off ${box.id}`);
+    for (const [end, box, at, next] of [
+      ["start", from, e.pts[0], e.pts[1]],
+      ["end", to, e.pts[e.pts.length - 1], e.pts[e.pts.length - 2]],
+    ] as const)
+      if (onBorder(at, box) && !meetsSquarely(at, next, box))
+        note("alongSide", `${e.id} ${end} along ${box.id}`);
     if (e.detour) continue;
     const centerOf = (n: typeof from) => ({ x: n.x + n.width / 2, y: n.y + n.height / 2 });
     const away = (seg: Point, target: Point): boolean =>

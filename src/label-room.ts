@@ -22,7 +22,7 @@ import { terminalHolds } from "./edge-tidy.ts";
 import type { TitleBox } from "./geometry.ts";
 import { BORDER_SLACK, anchorFlowLabels, clearFrames, framesThrough } from "./label-anchor.ts";
 import type { Model } from "./models/ast.ts";
-import { translateScene } from "./compact.ts";
+import { meetBorders, squareEnds, translateScene } from "./compact.ts";
 import { titleBoxesOf } from "./route-detour.ts";
 import type { Scene, SceneEdge, SceneLabel, SceneNode } from "./scene-layout.ts";
 
@@ -56,10 +56,52 @@ export function gateState(scene: Scene, model: Model, frames = false, overlaps =
   const counts = new Map<string, number>();
   const serious = new Set<string>();
   for (const { kind, detail } of drawingDefects(scene, model, overlaps, frames)) {
+    // Mid-render: the last pass (`squareEnds`) has yet to square the ends.
+    if (kind === "alongSide") continue;
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
     if ((TIER[kind] ?? 0) === 0 && !LABEL_KINDS.includes(kind)) serious.add(`${kind} ${detail}`);
   }
   return { counts, serious };
+}
+
+/**
+ * Every flow's ends onto its boxes' outlines (`meetBorders`), then square-on
+ * (`squareEnds`, judged by the gate through `keepIfNoWorse`), with author
+ * nudges withheld so where a nudge put a label never decides a route (§17).
+ */
+export function seatEnds(
+  scene: Scene,
+  model: Model,
+  ends: Map<string, { from: string; to: string; segmentOffsets?: unknown[] }>,
+  overlaps: () => number,
+): void {
+  meetBorders(scene, ends);
+  // A flow whose runs the author placed by hand keeps its shape: a hint, not a defect.
+  const free = new Map([...ends].filter(([, flow]) => !flow.segmentOffsets?.length));
+  withoutNudges(scene, () => squareEnds(scene, free, keepIfNoWorse(scene, model, overlaps)));
+}
+
+/**
+ * A judge for one change at a time: `apply` it, and keep it only if the gate
+ * counts not one more of anything and no tier-0 defect it did not before. The
+ * caller undoes a refused change; a kept one becomes the next change's bar.
+ */
+function keepIfNoWorse(
+  scene: Scene,
+  model: Model,
+  overlaps: () => number,
+): (apply: () => void) => boolean {
+  let before: GateState | undefined;
+  return (apply) => {
+    before ??= gateState(scene, model, true, overlaps());
+    const was = before;
+    apply();
+    const now = gateState(scene, model, true, overlaps());
+    if ([...now.counts].some(([kind, count]) => count > (was.counts.get(kind) ?? 0))) return false;
+    if ([...now.serious].some((defect) => !was.serious.has(defect))) return false;
+    before = now;
+    return true;
+  };
 }
 
 export const LABEL_KINDS = [

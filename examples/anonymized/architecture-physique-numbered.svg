@@ -86,7 +86,7 @@
 <path d="M 1155 378.5 L 1155 422.25 L 248.5 422.25 L 248.5 233" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1145 313.5 L 1145 411.75 L 266.5 411.75 L 266.5 233" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 508.5 285.5 L 508.5 315.5 L 680 315.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 595 139 L 701.3333333333334 139 L 701.3333333333334 155" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 595 155 L 701.3333333333334 155" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 799.3333333333334 155 L 900 155" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 831.3333333333334 165 L 832 165 L 832 212 L 890 212" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 790 313.5 L 832 313.5 L 832 224 L 890 224" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -104,8 +104,8 @@
 <text x="705.75" y="414.6" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">4</text>
 <text x="596.75" y="318.35" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">5</text>
 <text x="596.75" y="318.35" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">5</text>
-<text x="648.1666666666667" y="141.85" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">6</text>
-<text x="648.1666666666667" y="141.85" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">6</text>
+<text x="648.1666666666667" y="157.85" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">6</text>
+<text x="648.1666666666667" y="157.85" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">6</text>
 <text x="849.6666666666667" y="157.85" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">7</text>
 <text x="849.6666666666667" y="157.85" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">7</text>
 <text x="832" y="191.35" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">8</text>

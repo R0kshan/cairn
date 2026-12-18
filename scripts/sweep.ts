@@ -58,6 +58,7 @@ const MUST_BE_ZERO = [
   "attachShared",
   "labelAdrift",
   "detached",
+  "alongSide",
 ] as const;
 // Calibrated against the corpus at the time recursive discovery started
 // covering examples/dispositions and examples/themes (4352 flow-instances,
