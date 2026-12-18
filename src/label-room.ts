@@ -56,10 +56,35 @@ export function gateState(scene: Scene, model: Model, frames = false, overlaps =
   const counts = new Map<string, number>();
   const serious = new Set<string>();
   for (const { kind, detail } of drawingDefects(scene, model, overlaps, frames)) {
+    // Mid-render: the last pass (`squareEnds`) has yet to square the ends.
+    if (kind === "alongSide") continue;
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
     if ((TIER[kind] ?? 0) === 0 && !LABEL_KINDS.includes(kind)) serious.add(`${kind} ${detail}`);
   }
   return { counts, serious };
+}
+
+/**
+ * A judge for one change at a time: `apply` it, and keep it only if the gate
+ * counts not one more of anything and no tier-0 defect it did not before. The
+ * caller undoes a refused change; a kept one becomes the next change's bar.
+ */
+export function keepIfNoWorse(
+  scene: Scene,
+  model: Model,
+  overlaps: () => number,
+): (apply: () => void) => boolean {
+  let before: GateState | undefined;
+  return (apply) => {
+    before ??= gateState(scene, model, true, overlaps());
+    const was = before;
+    apply();
+    const now = gateState(scene, model, true, overlaps());
+    if ([...now.counts].some(([kind, count]) => count > (was.counts.get(kind) ?? 0))) return false;
+    if ([...now.serious].some((defect) => !was.serious.has(defect))) return false;
+    before = now;
+    return true;
+  };
 }
 
 export const LABEL_KINDS = [

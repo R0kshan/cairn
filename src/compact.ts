@@ -25,7 +25,7 @@
  * width and height it does.
  */
 
-import type { Scene } from "./scene-layout.ts";
+import type { Scene, SceneNode } from "./scene-layout.ts";
 import type { TitleBox } from "./geometry.ts";
 
 /** Vertical breathing room kept where a band is removed. Matches lane spacing. */
@@ -147,7 +147,9 @@ const CANVAS_MARGIN = 10;
  * leave an end hanging just off the outline (`architecture-physique` wide had
  * F05's arrow 3px inside VM_API), and the reader then cannot tell which box it
  * reaches. Only the end point moves, along its own run, so nothing else changes
- * shape (`detached` in the sweep).
+ * shape (`detached` in the sweep). Further than a few pixels only from outside
+ * the box with no other outline in between: an end left between a box and the
+ * frame around it reads as leaving the frame.
  */
 export function meetBorders(scene: Scene, ends: Map<string, { from: string; to: string }>): void {
   const REACH = 8;
@@ -168,15 +170,248 @@ export function meetBorders(scene: Scene, ends: Map<string, { from: string; to: 
         // The nearer of the two sides the run can meet.
         const side =
           Math.abs(end.x - box.x) < Math.abs(end.x - box.x - box.width) ? box.x : box.x + box.width;
-        if (Math.abs(end.x - side) <= REACH && Math.abs(toward.x - side) > 0.5) end.x = side;
+        if (reaches({ end, toward }, "x", side, box)) end.x = side;
       } else if (upright && end.x > box.x && end.x < box.x + box.width) {
         const side =
           Math.abs(end.y - box.y) < Math.abs(end.y - box.y - box.height)
             ? box.y
             : box.y + box.height;
-        if (Math.abs(end.y - side) <= REACH && Math.abs(toward.y - side) > 0.5) end.y = side;
+        if (reaches({ end, toward }, "y", side, box)) end.y = side;
       }
     }
+  }
+
+  /**
+   * May `end` move along `axis` onto its box's `side`? Within `REACH` either
+   * way; further only from outside the box, across open space: no other
+   * outline between, so the end cannot read as leaving the frame around its
+   * box rather than the box itself.
+   */
+  function reaches(
+    { end, toward }: { end: { x: number; y: number }; toward: { x: number; y: number } },
+    axis: "x" | "y",
+    side: number,
+    box: SceneNode,
+  ): boolean {
+    if (Math.abs(toward[axis] - side) <= 0.5) return false;
+    if (Math.abs(end[axis] - side) <= REACH) return true;
+    // Outside, between the side and the next point of the run.
+    const [own, ownSize] = axis === "x" ? [box.x, box.width] : [box.y, box.height];
+    if (end[axis] > own && end[axis] < own + ownSize) return false;
+    if ((end[axis] - side) * (toward[axis] - side) <= 0) return false;
+    if (Math.abs(toward[axis] - side) < Math.abs(end[axis] - side)) return false;
+    const cross = axis === "x" ? "y" : "x";
+    const [lo, hi] = [Math.min(end[axis], side), Math.max(end[axis], side)];
+    return scene.nodes.every((node) => {
+      if (node === box) return true;
+      const [start, size] = axis === "x" ? [node.x, node.width] : [node.y, node.height];
+      const [crossStart, crossSize] = axis === "x" ? [node.y, node.height] : [node.x, node.width];
+      if (end[cross] < crossStart || end[cross] > crossStart + crossSize) return true;
+      return [start, start + size].every((edge) => edge <= lo || edge >= hi);
+    });
+  }
+}
+
+/**
+ * Every end meets its box square-on (`alongSide` in the sweep). A last run on
+ * the line of one of the box's sides, or ending on a corner, reads as touching
+ * the box or the box beside it, and its arrowhead lies flat. The repairs, all
+ * orthogonal, first that `keep` accepts (it is handed the change to apply and
+ * judge; the default takes the first):
+ * - a run that only creeps along the side after already reaching the box is
+ *   dropped, so the route ends where it first met it;
+ * - a run coming from beyond the box slides into the box's span (and, for a
+ *   one-run route, the span it shares with the other box) to stop on the face
+ *   it heads at, when that leaves room for the arrowhead clear of the corners;
+ * - a one-run route between boxes sharing no such span becomes an L: out of
+ *   the far box's side and down onto the near box's face, else out of the far
+ *   box's face and into the near box's side;
+ * - failing all, the slide with whatever room the shared span has.
+ * Labels read off a run that moved follow it. Ends already square are left alone.
+ */
+export function squareEnds(
+  scene: Scene,
+  ends: Map<string, { from: string; to: string }>,
+  keep: (apply: () => void) => boolean = (apply) => {
+    apply();
+    return true;
+  },
+): void {
+  const byId = new Map(scene.nodes.map((node) => [node.id, node]));
+  for (const edge of scene.edges) {
+    const flow = ends.get(edge.id);
+    const from = flow && byId.get(flow.from);
+    const to = flow && byId.get(flow.to);
+    if (!from || !to) continue;
+    for (const atEnd of [true, false]) {
+      const [box, other] = atEnd ? [to, from] : [from, to];
+      const pts = atEnd ? edge.pts : [...edge.pts].reverse();
+      for (const route of squaredRoutes(pts, box, other, atEnd)) {
+        const now = atEnd ? route : route.reverse();
+        const pointsWere = edge.pts.map((point) => ({ ...point }));
+        const labelsWere = edge.labels.map((label) => ({ ...label }));
+        const apply = () => {
+          followRoute(edge.labels, pointsWere, now);
+          edge.pts.splice(0, edge.pts.length, ...now);
+        };
+        if (keep(apply)) break;
+        edge.pts.splice(0, edge.pts.length, ...pointsWere);
+        for (const [i, label] of edge.labels.entries()) Object.assign(label, labelsWere[i]);
+      }
+    }
+  }
+}
+
+type Point = { x: number; y: number };
+type Box = { x: number; y: number; width: number; height: number };
+
+/**
+ * The routes, best first, that meet `box` square-on where `pts` ends; none when
+ * it already does. `other` holds the far end; `head`: that end carries the arrowhead.
+ */
+function squaredRoutes(pts: Point[], box: Box, other: Box, head: boolean): Point[][] {
+  const TOL = 1.5;
+  // Room each side of an end before the corner, and the shortest run ending on a box.
+  const ROOM = 6;
+  // The shortest last run an arrowhead fits on (`ARROW_ROOM` in scene-layout).
+  const last = head ? 12 : ROOM;
+  const MARGIN = 10;
+  const n = pts.length;
+  if (n < 2) return [];
+  const end = pts[n - 1];
+  const prev = pts[n - 2];
+  const upright = Math.abs(end.x - prev.x) < 0.5 && Math.abs(end.y - prev.y) >= 0.5;
+  const flat = Math.abs(end.y - prev.y) < 0.5 && Math.abs(end.x - prev.x) >= 0.5;
+  if (!upright && !flat) return [];
+  // `a`: the run's own axis; `c`: across it.
+  const [a, c, aSize, cSize] = upright
+    ? (["y", "x", "height", "width"] as const)
+    : (["x", "y", "width", "height"] as const);
+  const at = (along: number, across: number): Point =>
+    a === "x" ? { x: along, y: across } : { x: across, y: along };
+  const lo = box[c];
+  const hi = box[c] + box[cSize];
+  if (Math.abs(end[c] - lo) > TOL && Math.abs(end[c] - hi) > TOL) return [];
+  if (end[a] < box[a] - TOL || end[a] > box[a] + box[aSize] + TOL) return [];
+  const copy = pts.map((point) => ({ ...point }));
+  if (prev[a] >= box[a] - TOL && prev[a] <= box[a] + box[aSize] + TOL) {
+    // Already on the outline one point earlier: the last run only creeps along it.
+    if (n === 2) return [];
+    copy.pop();
+    const turn = copy[n - 2];
+    turn[c] = Math.abs(turn[c] - lo) < Math.abs(turn[c] - hi) ? lo : hi;
+    // Best, the run before brought level with where the end was; else the route ends at the turn.
+    const level = copy.map((point) => ({ ...point }));
+    level[n - 2][a] = end[a];
+    level[n - 3][a] = end[a];
+    const first = level[0][a];
+    const held = n > 3 || (first >= other[a] + ROOM && first <= other[a] + other[aSize] - ROOM);
+    return held ? [level, copy] : [copy];
+  }
+  const low = n === 2 ? Math.max(lo, other[c]) : lo;
+  const high = n === 2 ? Math.min(hi, other[c] + other[cSize]) : hi;
+  const slide = (across: number) => {
+    const route = copy.map((point) => ({ ...point }));
+    const [e, p] = [route[n - 1], route[n - 2]];
+    e[c] = p[c] = across;
+    e[a] = p[a] < box[a] ? box[a] : box[a] + box[aSize];
+    if (n === 2) p[a] = e[a] < other[a] ? other[a] : other[a] + other[aSize];
+    return route;
+  };
+  const margin = Math.min(MARGIN, (high - low) / 2);
+  const routes: Point[][] = [];
+  // Nearest the run first, then the middle of the span, then either edge of it.
+  if (margin >= ROOM)
+    for (const across of new Set([
+      Math.min(Math.max(end[c], low + margin), high - margin),
+      (low + high) / 2,
+      low + margin,
+      high - margin,
+    ]))
+      routes.push(slide(across));
+  if (n === 2) {
+    const mid = (b: Box, axis: "x" | "y") => b[axis] + (axis === "x" ? b.width : b.height) / 2;
+    const ahead = Math.sign(end[a] - prev[a]);
+    // Out of the far box's side, along the run, then onto the near box's face.
+    const sideA = ahead > 0 ? other[a] + other[aSize] : other[a];
+    const outC = mid(other, c);
+    const faceC = outC < lo ? lo : hi;
+    if (
+      (mid(box, a) - sideA) * ahead >= ROOM &&
+      Math.abs(faceC - outC) >= last &&
+      (outC < lo - TOL || outC > hi + TOL)
+    )
+      routes.push([at(sideA, outC), at(mid(box, a), outC), at(mid(box, a), faceC)]);
+    // Out of the far box's face, across, then into the near box's side.
+    const toward = Math.sign(mid(box, c) - outC);
+    const faceOut = toward > 0 ? other[c] + other[cSize] : other[c];
+    const outA = mid(other, a);
+    const sideIn = outA < box[a] ? box[a] : box[a] + box[aSize];
+    if (
+      (mid(box, c) - faceOut) * toward >= ROOM &&
+      Math.abs(sideIn - outA) >= last &&
+      (outA < box[a] - TOL || outA > box[a] + box[aSize] + TOL)
+    )
+      routes.push([at(outA, faceOut), at(outA, mid(box, c)), at(sideIn, mid(box, c))]);
+    // Out of the face the end lay on, then along into the far box's side as before.
+    const outward = Math.abs(end[c] - lo) <= TOL ? -1 : 1;
+    const lane = Math.min(
+      Math.max(end[c] + outward * last, other[c] + ROOM),
+      other[c] + other[cSize] - ROOM,
+    );
+    const seat = Math.min(Math.max(end[a], box[a] + ROOM), box[a] + box[aSize] - ROOM);
+    if ((lane - end[c]) * outward >= last)
+      routes.push([at(prev[a], lane), at(seat, lane), at(seat, end[c])]);
+  }
+  if (margin > TOL && margin < ROOM) routes.push(slide((low + high) / 2));
+  return routes;
+}
+
+/**
+ * Labels read off a run of `was` that `now` no longer has, moved onto the
+ * longest run of `now` parallel to it: the same distance off the line, as near
+ * the same place along it as the run allows.
+ */
+function followRoute(labels: Box[], was: Point[], now: Point[]): void {
+  const runs = (pts: Point[]) =>
+    pts.slice(1).map((b, i) => ({ a: pts[i], b, upright: Math.abs(pts[i].x - b.x) < 0.5 }));
+  const kept = (run: { a: Point; b: Point }) =>
+    runs(now).some(
+      (other) =>
+        Math.hypot(other.a.x - run.a.x, other.a.y - run.a.y) < 0.5 &&
+        Math.hypot(other.b.x - run.b.x, other.b.y - run.b.y) < 0.5,
+    );
+  for (const label of labels) {
+    const centre = { x: label.x + label.width / 2, y: label.y + label.height / 2 };
+    const distance = (run: { a: Point; b: Point }) => {
+      const x = Math.min(
+        Math.max(centre.x, Math.min(run.a.x, run.b.x)),
+        Math.max(run.a.x, run.b.x),
+      );
+      const y = Math.min(
+        Math.max(centre.y, Math.min(run.a.y, run.b.y)),
+        Math.max(run.a.y, run.b.y),
+      );
+      return Math.hypot(centre.x - x, centre.y - y);
+    };
+    const read = runs(was).sort((p, q) => distance(p) - distance(q))[0];
+    if (!read || kept(read)) continue;
+    const [along, across, size] = read.upright
+      ? (["y", "x", "height"] as const)
+      : (["x", "y", "width"] as const);
+    const onto = runs(now)
+      .filter((run) => run.upright === read.upright)
+      .sort((p, q) => Math.abs(q.a[along] - q.b[along]) - Math.abs(p.a[along] - p.b[along]))[0];
+    if (!onto) continue;
+    const start = Math.min(onto.a[along], onto.b[along]);
+    const stop = Math.max(onto.a[along], onto.b[along]);
+    const half = label[size] / 2;
+    const mid =
+      stop - start > 2 * half
+        ? Math.min(Math.max(centre[along], start + half), stop - half)
+        : (start + stop) / 2;
+    label[along] += mid - centre[along];
+    label[across] += onto.a[across] - read.a[across];
   }
 }
 

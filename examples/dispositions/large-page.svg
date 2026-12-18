@@ -150,7 +150,7 @@
 <path d="M 503 687 L 481 687 L 481 785" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 426 826 L 335 826 L 335 2125 L 323 2125" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 261 2166 L 261 2188 L 392 2188 A 5 5 0 0 1 402 2188 L 404 2188 A 5 5 0 0 1 414 2188 L 528 2188 A 5 5 0 0 1 538 2188 L 1864 2188 L 1864 808.5 L 1771 808.5 A 5 5 0 0 0 1761 808.5 L 1569 808.5 A 5 5 0 0 0 1559 808.5 L 1523 808.5 A 5 5 0 0 0 1513 808.5 L 1405.5 808.5 A 5 5 0 0 0 1395.5 808.5 L 1300 808.5 A 5 5 0 0 0 1290 808.5 L 1105 808.5 A 5 5 0 0 0 1095 808.5 L 976 808.5 A 5 5 0 0 0 966 808.5 L 865 808.5 A 5 5 0 0 0 855 808.5 L 847 808.5 A 5 5 0 0 0 837 808.5 L 836 808.5 A 5 5 0 0 0 826 808.5 L 562 808.5 A 5 5 0 0 0 552 808.5 L 536 808.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 611 652 L 611 348" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 611 652 L 617 652 L 617 348" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 595.5 348 L 595.5 492 L 452 492 L 452 468" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 555 114 L 555 207 L 482 207 L 482 421" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 583.5 348 L 583.5 358 L 487 358 A 5 5 0 0 0 477 358 L 423 358 A 5 5 0 0 0 413 358 L 218.5 358 A 5 5 0 0 0 208.5 358 L 125 358 L 125 2119" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -213,10 +213,10 @@
 <text x="335" y="885.5" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Payment</text>
 <text x="1864" y="1486.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Transaction</text>
 <text x="1864" y="1500.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">status</text>
-<text x="611" y="525.125" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Fulfilment</text>
-<text x="611" y="539.625" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">order</text>
-<rect x="589.5" y="547.625" width="43" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="611" y="558.625" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Order</text>
+<text x="617" y="525.125" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Fulfilment</text>
+<text x="617" y="539.625" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">order</text>
+<rect x="595.5" y="547.625" width="43" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="617" y="558.625" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Order</text>
 <text x="523.75" y="488" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Warehouse picking</text>
 <text x="523.75" y="502.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">waves</text>
 <text x="555" y="156.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Pick and ship</text>

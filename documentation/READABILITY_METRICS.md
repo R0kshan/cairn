@@ -163,6 +163,14 @@ A flow's first or last point more than 1.5px off its own box's outline, or
 inside it. Nothing in the corpus does it; it guards the layout retries that
 move or resize boxes after their flows are routed.
 
+### `alongSide` · must be 0
+**What you see:** an arrowhead lying flat along the side of a box, or on its
+corner, so you cannot tell which box it reaches or which way it points.
+A flow's first or last run lies on the line of the side its end touches, or
+its end sits within 1.5px of a corner: every arrow meets its box square-on.
+The render's last pass (`squareEnds`) repairs it, so the layout's own judges do
+not count it.
+
 ### `deadBand` · must be 0
 **What you see:** a wide empty stripe across the drawing.
 A horizontal band ≥ 30px tall crossed by no node, no label and no horizontal run
