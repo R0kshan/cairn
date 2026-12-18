@@ -552,7 +552,7 @@ function onBorder(point: Point, box: { x: number; y: number; width: number; heig
  * tail along it), and the reader cannot tell which way it points, nor at a
  * corner which side it reaches.
  */
-function meetsSquarely(
+export function meetsSquarely(
   at: Point,
   next: Point,
   box: { x: number; y: number; width: number; height: number },

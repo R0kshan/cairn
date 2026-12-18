@@ -472,3 +472,32 @@ test("a one-run arrow between boxes that share no span becomes an L meeting the 
   });
   assert.deepEqual(across.pts, [p(350, 40), p(350, 60), p(500, 60)]);
 });
+
+test("squaring an end moves whole straight runs and never lands on a corner", () => {
+  const box = (id: string, x: number, y: number, width: number) =>
+    ({ id, kind: "server", label: id, x, y, width, height: 40 }) as const;
+  // A redundant point midway down the run: the whole run slides, nothing slants.
+  const inLine = { id: "F01", pts: [p(100, 20), p(100, 60), p(100, 100)], labels: [] };
+  // Creeping down to C's bottom-left corner: levelled there it would end on the
+  // corner, so the route ends where it first met C.
+  const toCorner = {
+    id: "F02",
+    pts: [p(100, 10), p(150, 10), p(150, 125), p(300, 125), p(300, 160)],
+    labels: [],
+  };
+  const scene = {
+    width: 500,
+    height: 200,
+    nodes: [box("A", 0, 0, 100), box("B", 20, 100, 120), box("C", 300, 120, 100)],
+    edges: [inLine, toCorner],
+  } as unknown as Parameters<typeof squareEnds>[0];
+  squareEnds(
+    scene,
+    new Map([
+      ["F01", { from: "A", to: "B" }],
+      ["F02", { from: "A", to: "C" }],
+    ]),
+  );
+  assert.deepEqual(inLine.pts, [p(90, 40), p(90, 100)]);
+  assert.deepEqual(toCorner.pts, [p(100, 10), p(150, 10), p(150, 125), p(300, 125)]);
+});

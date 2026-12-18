@@ -25,6 +25,7 @@
  * width and height it does.
  */
 
+import { meetsSquarely } from "./drawing-defects.ts";
 import type { Scene, SceneNode } from "./scene-layout.ts";
 import type { TitleBox } from "./geometry.ts";
 
@@ -269,7 +270,19 @@ type Box = { x: number; y: number; width: number; height: number };
  * The routes, best first, that meet `box` square-on where `pts` ends; none when
  * it already does. `other` holds the far end; `head`: that end carries the arrowhead.
  */
-function squaredRoutes(pts: Point[], box: Box, other: Box, head: boolean): Point[][] {
+function squaredRoutes(route: Point[], box: Box, other: Box, head: boolean): Point[][] {
+  // Judged run by run, not point by point: a point in line with both neighbours
+  // turns nothing, and moving half a straight line would slant it.
+  const level = (p: Point, q: Point, axis: "x" | "y") => Math.abs(p[axis] - q[axis]) < 0.5;
+  const pts = route.filter(
+    (point, i) =>
+      i === 0 ||
+      i === route.length - 1 ||
+      !(
+        (level(route[i - 1], point, "x") && level(point, route[i + 1], "x")) ||
+        (level(route[i - 1], point, "y") && level(point, route[i + 1], "y"))
+      ),
+  );
   const TOL = 1.5;
   // Room each side of an end before the corner, and the shortest run ending on a box.
   const ROOM = 6;
@@ -301,12 +314,12 @@ function squaredRoutes(pts: Point[], box: Box, other: Box, head: boolean): Point
     const turn = copy[n - 2];
     turn[c] = Math.abs(turn[c] - lo) < Math.abs(turn[c] - hi) ? lo : hi;
     // Best, the run before brought level with where the end was; else the route ends at the turn.
-    const level = copy.map((point) => ({ ...point }));
-    level[n - 2][a] = end[a];
-    level[n - 3][a] = end[a];
-    const first = level[0][a];
+    const levelled = copy.map((point) => ({ ...point }));
+    levelled[n - 2][a] = end[a];
+    levelled[n - 3][a] = end[a];
+    const first = levelled[0][a];
     const held = n > 3 || (first >= other[a] + ROOM && first <= other[a] + other[aSize] - ROOM);
-    return held ? [level, copy] : [copy];
+    return square(held ? [levelled, copy] : [copy]);
   }
   const low = n === 2 ? Math.max(lo, other[c]) : lo;
   const high = n === 2 ? Math.min(hi, other[c] + other[cSize]) : hi;
@@ -364,7 +377,12 @@ function squaredRoutes(pts: Point[], box: Box, other: Box, head: boolean): Point
       routes.push([at(prev[a], lane), at(seat, lane), at(seat, end[c])]);
   }
   if (margin > TOL && margin < ROOM) routes.push(slide((low + high) / 2));
-  return routes;
+  return square(routes);
+
+  /** Only the routes that do end square-on: one can land on a corner of its own. */
+  function square(candidates: Point[][]): Point[][] {
+    return candidates.filter((r) => meetsSquarely(r[r.length - 1], r[r.length - 2], box));
+  }
 }
 
 /**
@@ -410,8 +428,9 @@ function followRoute(labels: Box[], was: Point[], now: Point[]): void {
       stop - start > 2 * half
         ? Math.min(Math.max(centre[along], start + half), stop - half)
         : (start + stop) / 2;
-    label[along] += mid - centre[along];
-    label[across] += onto.a[across] - read.a[across];
+    // Never past the canvas origin: nothing after this pass grows the canvas up or left.
+    label[along] = Math.max(0, label[along] + mid - centre[along]);
+    label[across] = Math.max(0, label[across] + onto.a[across] - read.a[across]);
   }
 }
 
