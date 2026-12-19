@@ -89,7 +89,7 @@
 <path d="M 595 155 L 701.3333333333334 155" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 799.3333333333334 155 L 900 155" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 831.3333333333334 165 L 832 165 L 832 212 L 890 212" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 790 313.5 L 832 313.5 L 832 224 L 890 224" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 790 313.5 L 913.375 313.5 L 913.375 236" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 322.5 129 L 426.25 129 L 426.25 272.5 L 508 272.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 326 227 L 350 227 L 350 325.5 L 692 325.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 790 325.5 L 800 325.5 L 800 326.5 L 1039 326.5 L 1039 122 L 1111 122.25" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -110,8 +110,8 @@
 <text x="849.6666666666667" y="157.85" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">7</text>
 <text x="832" y="191.35" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">8</text>
 <text x="832" y="191.35" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">8</text>
-<text x="861" y="226.85" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">9</text>
-<text x="861" y="226.85" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">9</text>
+<text x="913.375" y="277.6" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">9</text>
+<text x="913.375" y="277.6" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">9</text>
 <text x="426.25" y="203.6" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">10</text>
 <text x="426.25" y="203.6" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">10</text>
 <text x="442" y="328.35" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">11</text>

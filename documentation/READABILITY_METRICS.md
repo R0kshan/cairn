@@ -380,6 +380,13 @@ as debt rather than a bug because the rest of the drawing can still justify it:
 the straighter route may cross another flow or cut through a box, and the
 reroute refuses to buy turns with tangles. What remains under the ceiling is
 mostly that case.
+On the layout the gate picked, every flow end whose side is free is offered the
+other sides of its box (`resideForTurns`): at a seat of its own, or slotted
+among a side's seats spread again, rejoining its route or taking a fresh one-
+or two-turn route. The move saving the most turns goes first, and is kept only
+if the drawing gains no defect of any kind, tangles no pair at a node and does
+not grow the page. Flows the author's hints go on (`offset:`, `segment-offset:`)
+keep their routes.
 
 ### `jog<=6` · ratchet
 **What you see:** a tiny step in an otherwise straight run.

@@ -10,7 +10,7 @@
 <text x="109" y="40" font-size="13" font-weight="bold" fill="#17202c">External targets</text>
 <rect x="443" y="140" width="753" height="616" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
 <text x="453" y="158" font-size="13" font-weight="bold" fill="#17202c">Main infrastructure</text>
-<rect x="949" y="453" width="216" height="294" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
+<rect x="949" y="453" width="216" height="297" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
 <text x="959" y="471" font-size="13" font-weight="bold" fill="#17202c">Central control layer</text>
 <rect x="475" y="167" width="220" height="287" rx="6" fill="#f6f4fb" stroke="#cf9f2f" stroke-width="1"/>
 <text x="485" y="185" font-size="13" font-weight="bold" fill="#17202c">Remote site layer</text>
@@ -81,7 +81,7 @@
 <path d="M 157 727.5 L 914 727.5 L 914 716.6666666666666 L 949 716.6666666666666" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 157 648.5 L 428 648.5 L 428 706.6666666666666 L 989 706.6666666666666" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 988 665 L 433 665 A 5 5 0 0 0 423 665 L 181 665 L 181 715.5 L 157 715.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 157 818.5 L 934 818.5 L 934 722.3333333333334 L 989 722.3333333333334" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 157 808.25 L 1017.75 808.25 L 1017.75 738" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 489.5 351.5 L 438 351.5 L 213 351.5 L 127 351.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 127 330.6666666666667 L 279 331 L 279 285 L 487 285" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 273 147 L 428 147 L 428 218 L 487 218" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -99,8 +99,8 @@
 <text x="292.5" y="651.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Configure the system</text>
 <text x="584.5" y="661" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Alerts, notifications and</text>
 <text x="584.5" y="675.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">feeds from various sources</text>
-<text x="545.5" y="814.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Enable/disable</text>
-<text x="545.5" y="829" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">a display terminal</text>
+<text x="587.375" y="804.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Enable/disable</text>
+<text x="587.375" y="818.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">a display terminal</text>
 <text x="325.5" y="347.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Report of</text>
 <text x="325.5" y="362" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">anomalies and inconsistencies</text>
 <rect x="298.5" y="370" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
