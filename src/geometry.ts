@@ -79,6 +79,24 @@ export const boundsOf = (points: Point[]): Box => {
   return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
 };
 
+/**
+ * The first `runs` straight runs of a route, as their corner points: a point in
+ * line with both neighbours turns nothing, so it does not end a run.
+ */
+export const leavingRuns = (points: Point[], runs = 2): Point[] => {
+  const level = (p: Point, q: Point, axis: "x" | "y") => Math.abs(p[axis] - q[axis]) < 0.5;
+  const corners = points.filter(
+    (point, i) =>
+      i === 0 ||
+      i === points.length - 1 ||
+      !(
+        (level(points[i - 1], point, "x") && level(point, points[i + 1], "x")) ||
+        (level(points[i - 1], point, "y") && level(point, points[i + 1], "y"))
+      ),
+  );
+  return corners.slice(0, runs + 1);
+};
+
 /** Manhattan length of a polyline: the sum of |Δx| + |Δy| over consecutive points. */
 export const pathLength = (points: Point[]) => {
   let length = 0;

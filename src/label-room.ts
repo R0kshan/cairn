@@ -56,8 +56,9 @@ export function gateState(scene: Scene, model: Model, frames = false, overlaps =
   const counts = new Map<string, number>();
   const serious = new Set<string>();
   for (const { kind, detail } of drawingDefects(scene, model, overlaps, frames)) {
-    // Mid-render: the last pass (`squareEnds`) has yet to square the ends.
-    if (kind === "alongSide") continue;
+    // Mid-render: the last pass (`squareEnds`) has yet to square the ends, and a
+    // tangle at a node is `polishCandidate`'s to clear, not a reason to refuse a move.
+    if (kind === "alongSide" || kind === "sideTangle") continue;
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
     if ((TIER[kind] ?? 0) === 0 && !LABEL_KINDS.includes(kind)) serious.add(`${kind} ${detail}`);
   }
