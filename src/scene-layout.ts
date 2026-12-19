@@ -42,6 +42,7 @@ import {
   reseatAwayTerminals,
   spreadAttachments,
   levelJoggedSeats,
+  resideForTurns,
   swapCrossingSideSeats,
   swapCrossingSiblingSeats,
   tidyEdges,
@@ -4107,17 +4108,7 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
   // What the gate cannot see and the sweep counts (`frames`): a relayout from
   // `tangledEnds` may not add any of it to the drawing it is judged against.
   const { render } = await import("./svg-render.ts");
-  const framed = (scene: Scene) => {
-    const copy = structuredClone(scene);
-    for (const edge of copy.edges) for (const label of edge.labels) label.offset = undefined;
-    shiftIntoCanvas(copy);
-    fitCanvas(copy);
-    const { overlapsAfter } = render(model, view, copy);
-    const counts = new Map<string, number>();
-    for (const { kind } of drawingDefects(copy, model, overlapsAfter, true))
-      counts.set(kind, (counts.get(kind) ?? 0) + 1);
-    return counts;
-  };
+  const framed = (scene: Scene) => everyDefect(scene, model, view, render);
   const framedOf = new Map<Scene, Map<string, number>>();
   if (finished.some((entry) => entry.resided))
     for (const entry of finished)
@@ -4171,6 +4162,7 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
     noRegression(levelled.counts, reseated.counts) && crossings(reseated) <= crossings(levelled)
       ? reseated.scene
       : levelled.scene;
+  await resideChosen(scene, model, view);
   applyAuthorPositioning(scene, model);
   // The last pass that moves anything, and after the hints: a translation cannot
   // change what any pass above decided, and seating the drawing at the margin
@@ -4179,6 +4171,74 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
   shiftIntoCanvas(scene);
   fitCanvas(scene);
   return scene;
+}
+
+/**
+ * Every defect the sweep counts on `scene` as laid out — frames, tangles and
+ * all, nothing filtered for a judge — by kind.
+ */
+function everyDefect(
+  scene: Scene,
+  model: Model,
+  view: View,
+  render: typeof import("./svg-render.ts")["render"],
+): Map<string, number> {
+  const copy = structuredClone(scene);
+  for (const edge of copy.edges) for (const label of edge.labels) label.offset = undefined;
+  shiftIntoCanvas(copy);
+  fitCanvas(copy);
+  const { overlapsAfter } = render(model, view, copy);
+  const counts = new Map<string, number>();
+  for (const { kind } of drawingDefects(copy, model, overlapsAfter, true))
+    counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  return counts;
+}
+
+/**
+ * The flows the author's hints go on afterwards (`applyAuthorPositioning`):
+ * their own runs (`segment-offset:`), or a box at either end, or one around
+ * it, moved (`offset:`). A route changed before the hint would take it on
+ * geometry it was not written for.
+ */
+function hintedFlows(model: Model): Set<string> {
+  const moved = new Set<string>();
+  const walk = (element: Model["elements"][number]): void => {
+    if (element.offset) for (const id of subtreeIds(element)) moved.add(id);
+    for (const child of element.children) walk(child);
+  };
+  for (const element of model.elements) walk(element);
+  return new Set(
+    model.flows
+      .filter((flow) => flow.segmentOffsets?.length || moved.has(flow.from) || moved.has(flow.to))
+      .map((flow) => flow.id),
+  );
+}
+
+/**
+ * Flows the chosen layout sends out of a side that costs them a turn
+ * (`resideForTurns`), moved on the winner alone: offered to every candidate,
+ * a turn saved could tip which layout wins for reasons the gate cannot see.
+ * Each move kept only where the drawing as the sweep counts it gains nothing.
+ */
+async function resideChosen(scene: Scene, model: Model, view: View): Promise<void> {
+  const { render } = await import("./svg-render.ts");
+  const titles = titleBoxesOf(scene, model);
+  let before = everyDefect(scene, model, view, render);
+  const sized = structuredClone(scene);
+  await resideForTurns(scene, titles, hintedFlows(model), async () => {
+    const labels = scene.edges.map((edge) => edge.labels.map((label) => ({ ...label })));
+    anchorFlowLabels(scene, titles, false, true);
+    const after = everyDefect(scene, model, view, render);
+    // Nor a wider or taller page: a route sent round the outside can grow it.
+    const grown = !keepsArea(sized, scene, 1);
+    if (!grown && [...after].every(([kind, count]) => count <= (before.get(kind) ?? 0))) {
+      before = after;
+      return true;
+    }
+    for (const [i, edge] of scene.edges.entries())
+      for (const [j, label] of edge.labels.entries()) Object.assign(label, labels[i][j]);
+    return false;
+  });
 }
 
 /**
@@ -4405,7 +4465,7 @@ async function polishCandidate(
   const unswapped = { scene: structuredClone(candidate), defects: levelledDefects };
   let framed = counted(await gateDefects(candidate, model, view, true));
   let swapped = false;
-  await swapCrossingSideSeats(candidate, titles, async () => {
+  await swapCrossingSideSeats(candidate, titles, hintedFlows(model), async () => {
     const labels = candidate.edges.map((edge) => edge.labels.map((label) => ({ ...label })));
     anchorFlowLabels(candidate, titles, false, true);
     const after = counted(await gateDefects(candidate, model, view, true));
@@ -4511,14 +4571,14 @@ function keepsSize(reference: Scene, candidate: Scene): boolean {
 }
 
 /** Is `candidate`'s canvas within `AREA_SLACK` of `reference`'s: the sweep's canvas gate, as a rule. */
-function keepsArea(reference: Scene, candidate: Scene): boolean {
+function keepsArea(reference: Scene, candidate: Scene, slack = AREA_SLACK): boolean {
   const area = (scene: Scene) => {
     const copy = structuredClone(scene);
     shiftIntoCanvas(copy);
     fitCanvas(copy);
     return copy.width * copy.height;
   };
-  return area(candidate) <= area(reference) * AREA_SLACK;
+  return area(candidate) <= area(reference) * slack;
 }
 
 /** How much more canvas a fix may take (`keepsArea`): what `scripts/sweep.ts` lets one drawing grow. */

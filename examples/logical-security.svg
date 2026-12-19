@@ -81,19 +81,19 @@
 <path d="M 538.5 352.08333333333337 L 784.5 352.08333333333337 L 784.5 379.58333333333337" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 106 384.8 L 275.5 384.8 A 5 5 0 0 1 285.5 384.8 L 394.5 384.8 L 394.5 403.08333333333337 L 731 403.08333333333337" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 106 444.5 L 418.5 444.5 L 418.5 420.58333333333337 L 731 420.58333333333337" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 874 410.9166666666667 L 908 410.9166666666667 L 908 446.75 L 1211.7142857142858 446.75 A 5 5 0 0 1 1221.7142857142858 446.75 L 1494.7142857142858 446.75 A 5 5 0 0 1 1504.7142857142858 446.75 L 1817 446.75" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 847.125 426.58333333333337 L 847.125 442.5 L 1211.7142857142858 442.5 A 5 5 0 0 1 1221.7142857142858 442.5 L 1494.7142857142858 442.5 A 5 5 0 0 1 1504.7142857142858 442.5 L 1817 442.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 874 395.75 L 1211.7142857142858 395.75 A 5 5 0 0 1 1221.7142857142858 395.75 L 1445.7142857142858 395.75" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 106 360.8 L 226 360.8 L 226 306.75 L 275.5 306.75 A 5 5 0 0 1 285.5 306.75 L 427.5 306.75" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 541.5 310.41666666666674 L 939 310.4166666666667 L 939 383.75 L 1211.7142857142858 383.75 A 5 5 0 0 1 1221.7142857142858 383.75 L 1445.7142857142858 383.75" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1553.7142857142858 375.66666666666663 L 1817 375.66666666666663" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 131.5 161 L 342 161 L 342 99 L 1049 99 L 1049 282 L 1162.7142857142858 282" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 131.5 161 L 342 161 L 342 99 L 1049 99 L 1049 282 L 1097.5 282 A 5 5 0 0 1 1107.5 282 L 1162.7142857142858 282" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1270.7142857142858 299.5 L 1481.7142857142858 299.5 L 1481.7142857142858 360" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 106 348.8 L 213 349 L 213 273 L 275.5 273 A 5 5 0 0 1 285.5 273 L 362 273 L 362 119 L 391 119 A 5 5 0 0 1 401 119 L 1039 119 L 1039 349 L 1162.7142857142858 349" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1216.7142857142858 372.5 L 1216.7142857142858 537.0833333333334 L 9 537.0833333333334 L 9 161 L 43.5 161" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1499.7142857142858 407 L 1499.7142857142858 466.08333333333337 L 1221.7142857142858 466.08333333333337 A 5 5 0 0 0 1211.7142857142858 466.08333333333337 L 549 466.08333333333337" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 420 431.08333333333337 L 280.5 431.08333333333337 L 280.5 258.5 L 141 258.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 141 240.5 L 352 240.5 L 352 109 L 396 109 L 396 294.75 L 427.5 294.75" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 541.5 294.75 L 898 294.75 L 898 129.5 L 1034 129.5 A 5 5 0 0 1 1044 129.5 L 1044 129.5 A 5 5 0 0 1 1054 129.5 L 1083 129.50000000000006" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 541.5 294.75 L 1034 294.75 A 5 5 0 0 1 1044 294.75 L 1102.5 294.75 L 1102.5 153" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1191 129.5 L 1353 129.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1489 129.5 L 1645 129.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 141 81.5 L 959.5 81.5 L 959.5 58 L 1681 58 L 1681 98.16666666666666" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -106,10 +106,10 @@
 <text x="623.875" y="423.83333333333337" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Sign in on behalf</text>
 <rect x="570.375" y="431.83333333333337" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="623.875" y="442.83333333333337" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Verified identity</text>
-<text x="1737" y="442.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Verify the claimed</text>
-<text x="1737" y="457.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">identity</text>
-<rect x="1683.5" y="465.25" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="1737" y="476.25" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Verified identity</text>
+<text x="1736.125" y="438.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Verify the claimed</text>
+<text x="1736.125" y="453" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">identity</text>
+<rect x="1682.625" y="461" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="1736.125" y="472" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Verified identity</text>
 <text x="1044.6785714285716" y="399" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Verified access</text>
 <rect x="991.1785714285716" y="407" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="1044.6785714285716" y="418" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Verified identity</text>
@@ -135,10 +135,10 @@
 <text x="1024.357142857143" y="469.33333333333337" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Log every access</text>
 <text x="329" y="434.33333333333337" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Access reports</text>
 <text x="246.5" y="243.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Audit the consent base</text>
-<text x="898" y="208.125" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Consented</text>
-<text x="898" y="222.625" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">population only</text>
-<rect x="871" y="230.625" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="898" y="241.625" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Consent</text>
+<text x="1102.5" y="203" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Consented</text>
+<text x="1102.5" y="217.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">population only</text>
+<rect x="1075.5" y="225.5" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="1102.5" y="236.5" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Consent</text>
 <text x="1272" y="125.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Remove identifying</text>
 <text x="1272" y="140" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">traits</text>
 <rect x="1218.5" y="148" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>

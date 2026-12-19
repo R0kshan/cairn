@@ -40,11 +40,11 @@
 <path d="M 512 110.5 L 664 110.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 772 111.5 L 817 111.5 L 817 72.5 L 929 72.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 736 129.5 L 736 152.5 L 929 152.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 349 197.33333333333331 L 518 197.33333333333331 A 5 5 0 0 1 528 197.33333333333331 L 1048 197.33333333333337 L 1048 140.50000000000003 L 1037 140.50000000000003" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 295 228.66666666666666 L 295 239.66666666666666 L 373 239.66666666666669 L 373 224.00000000000003 L 518 224.00000000000003 A 5 5 0 0 1 528 224.00000000000003 L 983 224.00000000000003 L 983 235" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 349 197.33333333333331 L 484.5 197.33333333333331 A 5 5 0 0 1 494.5 197.33333333333331 L 1048 197.33333333333337 L 1048 140.50000000000003 L 1037 140.50000000000003" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 295 228.66666666666666 L 295 239.66666666666666 L 373 239.66666666666669 L 373 224.00000000000003 L 484.5 224.00000000000003 A 5 5 0 0 1 494.5 224.00000000000003 L 983 224.00000000000003 L 983 235" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 277 228.66666666666666 L 277 299 L 1134 299 L 1134 137" fill="none" stroke="#5a6675" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#arr)"/>
 <path d="M 772 123.5 L 827 123.5 L 827 106 L 1098 106" fill="none" stroke="#5a6675" stroke-width="1.3" stroke-dasharray="2 2.5" marker-end="url(#arr)"/>
-<path d="M 512 126.33333333333333 L 523 126.33333333333333 L 523 258.5 L 929 258.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 489.5 141.66666666666669 L 489.5 252.75 L 929 252.75" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 295 181.66666666666666 L 295 81.5 L 783 81.5 L 783 99.5 L 772 99.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <text x="219.25" y="121.33333333333334" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
 <text x="588" y="113.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
@@ -54,7 +54,7 @@
 <text x="678" y="227.25000000000003" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(JDBC)</text>
 <text x="1134" y="221.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(SFTP, CSV)</text>
 <text x="962.5" y="109.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
-<text x="726" y="261.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(JDBC)</text>
+<text x="709.25" y="256" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(JDBC)</text>
 <text x="633.5" y="84.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
 <line x1="20" y1="319" x2="1196" y2="319" stroke="#e6e9ee" stroke-width="1"/>
 <text x="20" y="341" font-size="11" font-weight="bold" fill="#3a4553">LEGEND</text>

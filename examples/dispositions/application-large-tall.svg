@@ -1,21 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1117 1335" font-family="Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1117 1319" font-family="Helvetica,Arial,sans-serif">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 <path d="M0,0 L10,5 L0,10 z" fill="#5a6675"/></marker></defs>
-<rect width="1117" height="1335" fill="#ffffff"/>
+<rect width="1117" height="1319" fill="#ffffff"/>
 <rect x="539" y="22" width="354" height="104" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="549" y="40" font-size="13" font-weight="bold" fill="#17202c">Internal teams</text>
-<rect x="23" y="336" width="345" height="193.5" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
-<text x="33" y="354" font-size="13" font-weight="bold" fill="#17202c">Sales front</text>
-<rect x="244" y="838" width="268" height="200.5" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
-<text x="254" y="856" font-size="13" font-weight="bold" fill="#17202c">Order management</text>
-<rect x="157" y="153" width="254" height="86.5" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
-<text x="167" y="171" font-size="13" font-weight="bold" fill="#17202c">Product repository</text>
-<rect x="17" y="154" width="129" height="86" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
-<text x="27" y="172" font-size="13" font-weight="bold" fill="#17202c">Pricing</text>
-<rect x="542" y="568" width="205.75" height="200.5" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
-<text x="552" y="586" font-size="13" font-weight="bold" fill="#17202c">Payment hub</text>
-<rect x="759" y="696" width="257" height="86" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
-<text x="769" y="714" font-size="13" font-weight="bold" fill="#17202c">Customer care</text>
+<rect x="23" y="323" width="345" height="193.5" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
+<text x="33" y="341" font-size="13" font-weight="bold" fill="#17202c">Sales front</text>
+<rect x="244" y="822" width="271" height="200.5" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
+<text x="254" y="840" font-size="13" font-weight="bold" fill="#17202c">Order management</text>
+<rect x="157" y="140" width="257" height="86.5" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
+<text x="167" y="158" font-size="13" font-weight="bold" fill="#17202c">Product repository</text>
+<rect x="17" y="141" width="129" height="86" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
+<text x="27" y="159" font-size="13" font-weight="bold" fill="#17202c">Pricing</text>
+<rect x="542" y="552" width="205.75" height="200.5" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
+<text x="552" y="570" font-size="13" font-weight="bold" fill="#17202c">Payment hub</text>
+<rect x="759" y="680" width="257" height="86" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
+<text x="769" y="698" font-size="13" font-weight="bold" fill="#17202c">Customer care</text>
 <circle cx="595.5" cy="59" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <path d="M 584.5 81 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <text x="595.5" y="93" font-size="11" text-anchor="middle" fill="#20364c">Merchandising</text>
@@ -27,130 +27,130 @@
 <circle cx="701" cy="70" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <path d="M 690 92 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <text x="701" y="104" font-size="11" text-anchor="middle" fill="#20364c">Accountant</text>
-<rect x="229" y="364" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="283" y="384.25" font-size="12.5" text-anchor="middle" fill="#17202c">E-commerce</text>
-<text x="283" y="398.75" font-size="12.5" text-anchor="middle" fill="#17202c">site</text>
-<rect x="101" y="364" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="155" y="384.25" font-size="12.5" text-anchor="middle" fill="#17202c">Mobile</text>
-<text x="155" y="398.75" font-size="12.5" text-anchor="middle" fill="#17202c">app</text>
-<rect x="247.16666666666663" y="470.5" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="301.16666666666663" y="490.75" font-size="12.5" text-anchor="middle" fill="#17202c">Checkout</text>
-<text x="301.16666666666663" y="505.25" font-size="12.5" text-anchor="middle" fill="#17202c">funnel</text>
-<rect x="267" y="865" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="321" y="885.25" font-size="12.5" text-anchor="middle" fill="#17202c">Order</text>
-<text x="321" y="899.75" font-size="12.5" text-anchor="middle" fill="#17202c">lifecycle</text>
-<rect x="293" y="980.5" width="110" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="348" y="1000.75" font-size="12.5" text-anchor="middle" fill="#17202c">Shipment</text>
-<text x="348" y="1015.25" font-size="12.5" text-anchor="middle" fill="#17202c">orchestration</text>
-<rect x="395" y="865" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="449" y="885.25" font-size="12.5" text-anchor="middle" fill="#17202c">Returns and</text>
-<text x="449" y="899.75" font-size="12.5" text-anchor="middle" fill="#17202c">refunds</text>
-<rect x="294" y="180.5" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="348" y="200.75" font-size="12.5" text-anchor="middle" fill="#17202c">Catalog</text>
-<text x="348" y="215.25" font-size="12.5" text-anchor="middle" fill="#17202c">management</text>
-<rect x="166" y="180" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="220" y="200.25" font-size="12.5" text-anchor="middle" fill="#17202c">Media</text>
-<text x="220" y="214.75" font-size="12.5" text-anchor="middle" fill="#17202c">management</text>
-<rect x="29" y="181" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="83" y="201.25" font-size="12.5" text-anchor="middle" fill="#17202c">Pricing-rule</text>
-<text x="83" y="215.75" font-size="12.5" text-anchor="middle" fill="#17202c">engine</text>
-<rect x="607.75" y="596" width="110" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="662.75" y="616.25" font-size="12.5" text-anchor="middle" fill="#17202c">Payment</text>
-<text x="662.75" y="630.75" font-size="12.5" text-anchor="middle" fill="#17202c">orchestration</text>
-<rect x="581" y="712.5" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="635" y="732.75" font-size="12.5" text-anchor="middle" fill="#17202c">Anti-fraud</text>
-<text x="635" y="747.25" font-size="12.5" text-anchor="middle" fill="#17202c">scoring</text>
-<rect x="768" y="723" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="822" y="743.25" font-size="12.5" text-anchor="middle" fill="#17202c">Ticket</text>
-<text x="822" y="757.75" font-size="12.5" text-anchor="middle" fill="#17202c">management</text>
-<rect x="896" y="723" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="950" y="743.25" font-size="12.5" text-anchor="middle" fill="#17202c">Customer</text>
-<text x="950" y="757.75" font-size="12.5" text-anchor="middle" fill="#17202c">self-care</text>
-<path d="M 588 1077 h 92 a 8 23.5 0 0 1 0 47 h -92 a 8 23.5 0 0 1 0 -47" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<ellipse cx="588" cy="1100.5" rx="8" ry="23.5" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<text x="638" y="1097.25" font-size="12.5" text-anchor="middle" fill="#17202c">Order</text>
-<text x="638" y="1111.75" font-size="12.5" text-anchor="middle" fill="#17202c">event bus</text>
-<path d="M 83 1114 v 33 a 54 7 0 0 0 108 0 v -33" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<ellipse cx="137" cy="1114" rx="54" ry="7" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<text x="137" y="1130.75" font-size="12.5" text-anchor="middle" fill="#17202c">Data</text>
-<text x="137" y="1145.25" font-size="12.5" text-anchor="middle" fill="#17202c">warehouse</text>
-<path d="M 915 836 v 33 a 54 7 0 0 0 108 0 v -33" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<ellipse cx="969" cy="836" rx="54" ry="7" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<text x="969" y="852.75" font-size="12.5" text-anchor="middle" fill="#17202c">Customer</text>
-<text x="969" y="867.25" font-size="12.5" text-anchor="middle" fill="#17202c">repository</text>
-<rect x="663" y="1141" width="108" height="38" rx="4" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="717" y="1164" font-size="12.5" text-anchor="middle" fill="#17202c">PSP</text>
-<rect x="374" y="1121" width="108" height="47" rx="4" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="428" y="1141.25" font-size="12.5" text-anchor="middle" fill="#17202c">Carrier</text>
-<text x="428" y="1155.75" font-size="12.5" text-anchor="middle" fill="#17202c">platforms</text>
-<rect x="166" y="1174" width="108" height="47" rx="4" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="220" y="1194.25" font-size="12.5" text-anchor="middle" fill="#17202c">Group</text>
-<text x="220" y="1208.75" font-size="12.5" text-anchor="middle" fill="#17202c">ERP</text>
-<path d="M 595.5 114 L 595.5 138 L 348 138 L 348 180.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 348 227.5 L 348 340 L 301 340 L 301 364" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 274 221 L 283 221 L 283 364" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 83 228 L 83 296 L 247 296 L 247 364" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 110 228 L 110 252 L 278 252 A 5 5 0 0 1 288 252 L 343 252 A 5 5 0 0 1 353 252 L 470 252 L 470 321 L 358 321 L 358 460.5 L 328.16666666666663 460.5 L 328.16666666666663 470.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 166 1180 L 10 1180 L 10 222 L 29 222" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 301.16666666666663 411 L 301.16666666666663 470.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 155 411 L 155 460.5 L 234.16666666666663 460.5 A 5 5 0 0 1 244.16666666666663 460.5 L 274.16666666666663 460.5 L 274.16666666666663 470.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 247.16666666666663 511.5 L 244.16666666666663 511.5 A 5 5 0 0 0 234.16666666666663 511.5 L 223.16666666666663 511.5 L 223.16666666666663 871 L 267 871" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 319.16666666666663 517.5 L 319 542 L 663 542 L 662.75 596" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 613.75 643 L 613.75 677.75 L 635 677.75 L 635 712.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 717.75 637 L 735 637 L 735 1141" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 699 1141 L 699 664 L 662.75 664 L 662.75 643" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 607.75 602 L 244.16666666666663 602 A 5 5 0 0 0 234.16666666666663 602 L 228.16666666666663 602 A 5 5 0 0 0 218.16666666666663 602 L 185.66666666666663 602 L 185.66666666666663 888.5 L 267 888.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 348 912 L 348 980.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 299 1027.5 L 299 1144.5 L 374 1144.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 428 1121 L 428 1004 L 403 1004" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 403 986.5 L 491.5 986.5 L 491.5 1083 L 580 1083" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1004 764 L 1033 764 L 1033 1083 L 740 1083 A 5 5 0 0 0 730 1083 L 704 1083 A 5 5 0 0 0 694 1083 L 688 1083" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 879.5 114 L 879.5 794 L 840 794 L 840 770" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 822 770 L 822 794 L 740 794 A 5 5 0 0 0 730 794 L 704 794 A 5 5 0 0 0 694 794 L 467 794 L 467 865" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 449 865 L 449 637 L 607.75 637" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 969 770 L 969 829" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 267 906 L 155 906 L 155 1107" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 239.16666666666663 411 L 239.16666666666663 750 L 228.16666666666663 750 A 5 5 0 0 0 218.16666666666663 750 L 190.66666666666663 750 A 5 5 0 0 0 180.66666666666663 750 L 137 750 L 137 1107" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 701 114 L 701 361 L 680.75 361 L 680.75 596" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 238 1174 L 238 1043 L 273 1043 L 273 912" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="348" y="310.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
-<text x="283" y="280.1875" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(CDN, HTTPS)</text>
-<text x="165" y="299.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
-<text x="470" y="289.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
-<text x="48.5" y="1183.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(SFTP, CSV)</text>
-<text x="301.16666666666663" y="444.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(internal)</text>
-<text x="155" y="439" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
-<text x="223.16666666666663" y="784.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
-<text x="491" y="545.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
-<text x="635" y="698.375" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(internal)</text>
-<text x="735" y="887.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
-<text x="680.875" y="667.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(webhook, JSON)</text>
-<text x="396.7083333333333" y="605.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
-<text x="348" y="949.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(internal)</text>
-<text x="299" y="1089.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
-<text x="428" y="1090.375" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(webhook, JSON)</text>
-<text x="491.5" y="1057.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
-<text x="995.5" y="1086.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
-<text x="583.25" y="797.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
-<text x="449" y="759.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
-<text x="969" y="807.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(JDBC)</text>
-<text x="211" y="909.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(batch, parquet)</text>
-<text x="239.16666666666663" y="577.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(streaming, avro)</text>
-<text x="238" y="1111.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
-<line x1="20" y1="1241" x2="1097" y2="1241" stroke="#e6e9ee" stroke-width="1"/>
-<text x="20" y="1263" font-size="11" font-weight="bold" fill="#3a4553">LEGEND</text>
-<rect x="150" y="1253" width="26" height="14" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
-<text x="182" y="1264" font-size="10" fill="#17202c">Actor group</text>
-<rect x="272" y="1253" width="26" height="14" rx="3" fill="#e9f3fa" stroke="#2f83b6"/>
-<text x="304" y="1264" font-size="10" fill="#17202c">Application</text>
-<rect x="394" y="1253" width="26" height="14" rx="3" fill="#ffffff" stroke="#48546a"/>
-<text x="426" y="1264" font-size="10" fill="#17202c">Application module</text>
-<rect x="552" y="1253" width="26" height="14" rx="3" fill="#f4edf8" stroke="#8a53a8"/>
-<text x="584" y="1264" font-size="10" fill="#17202c">Message queue / broker</text>
-<rect x="731" y="1253" width="26" height="14" rx="3" fill="#f4edf8" stroke="#8a53a8"/>
-<text x="763" y="1264" font-size="10" fill="#17202c">Datastore / registry</text>
-<rect x="150" y="1275" width="26" height="14" rx="3" fill="#f4eff8" stroke="#8659a6" stroke-dasharray="5 3"/>
-<text x="182" y="1286" font-size="10" fill="#17202c">External system</text>
-<line x1="150" y1="1305" x2="176" y2="1305" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="182" y="1309" font-size="10" fill="#17202c">Application flow — (protocol, format) under the label</text>
+<rect x="229" y="351" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="283" y="371.25" font-size="12.5" text-anchor="middle" fill="#17202c">E-commerce</text>
+<text x="283" y="385.75" font-size="12.5" text-anchor="middle" fill="#17202c">site</text>
+<rect x="101" y="351" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="155" y="371.25" font-size="12.5" text-anchor="middle" fill="#17202c">Mobile</text>
+<text x="155" y="385.75" font-size="12.5" text-anchor="middle" fill="#17202c">app</text>
+<rect x="247.16666666666663" y="457.5" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="301.16666666666663" y="477.75" font-size="12.5" text-anchor="middle" fill="#17202c">Checkout</text>
+<text x="301.16666666666663" y="492.25" font-size="12.5" text-anchor="middle" fill="#17202c">funnel</text>
+<rect x="267" y="849" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="321" y="869.25" font-size="12.5" text-anchor="middle" fill="#17202c">Order</text>
+<text x="321" y="883.75" font-size="12.5" text-anchor="middle" fill="#17202c">lifecycle</text>
+<rect x="293" y="964.5" width="110" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="348" y="984.75" font-size="12.5" text-anchor="middle" fill="#17202c">Shipment</text>
+<text x="348" y="999.25" font-size="12.5" text-anchor="middle" fill="#17202c">orchestration</text>
+<rect x="395" y="849" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="449" y="869.25" font-size="12.5" text-anchor="middle" fill="#17202c">Returns and</text>
+<text x="449" y="883.75" font-size="12.5" text-anchor="middle" fill="#17202c">refunds</text>
+<rect x="294" y="167.5" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="348" y="187.75" font-size="12.5" text-anchor="middle" fill="#17202c">Catalog</text>
+<text x="348" y="202.25" font-size="12.5" text-anchor="middle" fill="#17202c">management</text>
+<rect x="166" y="167" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="220" y="187.25" font-size="12.5" text-anchor="middle" fill="#17202c">Media</text>
+<text x="220" y="201.75" font-size="12.5" text-anchor="middle" fill="#17202c">management</text>
+<rect x="29" y="168" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="83" y="188.25" font-size="12.5" text-anchor="middle" fill="#17202c">Pricing-rule</text>
+<text x="83" y="202.75" font-size="12.5" text-anchor="middle" fill="#17202c">engine</text>
+<rect x="607.75" y="580" width="110" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="662.75" y="600.25" font-size="12.5" text-anchor="middle" fill="#17202c">Payment</text>
+<text x="662.75" y="614.75" font-size="12.5" text-anchor="middle" fill="#17202c">orchestration</text>
+<rect x="581" y="696.5" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="635" y="716.75" font-size="12.5" text-anchor="middle" fill="#17202c">Anti-fraud</text>
+<text x="635" y="731.25" font-size="12.5" text-anchor="middle" fill="#17202c">scoring</text>
+<rect x="768" y="707" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="822" y="727.25" font-size="12.5" text-anchor="middle" fill="#17202c">Ticket</text>
+<text x="822" y="741.75" font-size="12.5" text-anchor="middle" fill="#17202c">management</text>
+<rect x="896" y="707" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="950" y="727.25" font-size="12.5" text-anchor="middle" fill="#17202c">Customer</text>
+<text x="950" y="741.75" font-size="12.5" text-anchor="middle" fill="#17202c">self-care</text>
+<path d="M 588 1061 h 92 a 8 23.5 0 0 1 0 47 h -92 a 8 23.5 0 0 1 0 -47" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<ellipse cx="588" cy="1084.5" rx="8" ry="23.5" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<text x="638" y="1081.25" font-size="12.5" text-anchor="middle" fill="#17202c">Order</text>
+<text x="638" y="1095.75" font-size="12.5" text-anchor="middle" fill="#17202c">event bus</text>
+<path d="M 83 1098 v 33 a 54 7 0 0 0 108 0 v -33" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<ellipse cx="137" cy="1098" rx="54" ry="7" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<text x="137" y="1114.75" font-size="12.5" text-anchor="middle" fill="#17202c">Data</text>
+<text x="137" y="1129.25" font-size="12.5" text-anchor="middle" fill="#17202c">warehouse</text>
+<path d="M 915 820 v 33 a 54 7 0 0 0 108 0 v -33" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<ellipse cx="969" cy="820" rx="54" ry="7" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<text x="969" y="836.75" font-size="12.5" text-anchor="middle" fill="#17202c">Customer</text>
+<text x="969" y="851.25" font-size="12.5" text-anchor="middle" fill="#17202c">repository</text>
+<rect x="663" y="1125" width="108" height="38" rx="4" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="717" y="1148" font-size="12.5" text-anchor="middle" fill="#17202c">PSP</text>
+<rect x="374" y="1105" width="108" height="47" rx="4" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="428" y="1125.25" font-size="12.5" text-anchor="middle" fill="#17202c">Carrier</text>
+<text x="428" y="1139.75" font-size="12.5" text-anchor="middle" fill="#17202c">platforms</text>
+<rect x="166" y="1158" width="108" height="47" rx="4" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="220" y="1178.25" font-size="12.5" text-anchor="middle" fill="#17202c">Group</text>
+<text x="220" y="1192.75" font-size="12.5" text-anchor="middle" fill="#17202c">ERP</text>
+<path d="M 577.75 114 L 577.75 182.375 L 402 182.375" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 348 214.5 L 348 327 L 301 327 L 301 351" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 274 208 L 283 208 L 283 351" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 83 215 L 83 283 L 247 283 L 247 351" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 110 215 L 110 239 L 278 239 A 5 5 0 0 1 288 239 L 343 239 A 5 5 0 0 1 353 239 L 470 239 L 470 308 L 358 308 L 358 447.5 L 328.16666666666663 447.5 L 328.16666666666663 457.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 166 1164 L 10 1164 L 10 209 L 29 209" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 301.16666666666663 398 L 301.16666666666663 457.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 176 398 L 176 472.375 L 234.16666666666663 472.375 A 5 5 0 0 1 244.16666666666663 472.375 L 247.16666666666663 472.375" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 247.16666666666663 498.5 L 244.16666666666663 498.5 A 5 5 0 0 0 234.16666666666663 498.5 L 223.16666666666663 498.5 L 223.16666666666663 855 L 267 855" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 319.16666666666663 504.5 L 319 529 L 663 529 L 662.75 580" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 613.75 627 L 613.75 661.75 L 635 661.75 L 635 696.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 717.75 621 L 735 621 L 735 1125" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 699 1125 L 699 648 L 662.75 648 L 662.75 627" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 607.75 586 L 244.16666666666663 586 A 5 5 0 0 0 234.16666666666663 586 L 228.16666666666663 586 A 5 5 0 0 0 218.16666666666663 586 L 185.66666666666663 586 L 185.66666666666663 872.5 L 267 872.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 348 896 L 348 964.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 299 1011.5 L 299 1128.5 L 374 1128.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 380.25 1105 L 380.25 1011.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 403 970.5 L 491.5 970.5 L 491.5 1067 L 580 1067" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1004 748 L 1033 748 L 1033 1067 L 740 1067 A 5 5 0 0 0 730 1067 L 704 1067 A 5 5 0 0 0 694 1067 L 688 1067" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 879.5 114 L 879.5 778 L 840 778 L 840 754" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 801 754 L 801 863.875 L 740 863.875 A 5 5 0 0 0 730 863.875 L 704 863.875 A 5 5 0 0 0 694 863.875 L 503 863.875" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 449 849 L 449 621 L 607.75 621" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 969 754 L 969 813" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 267 890 L 155 890 L 155 1091" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 239.16666666666663 398 L 239.16666666666663 734 L 228.16666666666663 734 A 5 5 0 0 0 218.16666666666663 734 L 190.66666666666663 734 A 5 5 0 0 0 180.66666666666663 734 L 137 734 L 137 1091" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 701 114 L 701 348 L 680.75 348 L 680.75 580" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 238 1158 L 238 1027 L 273 1027 L 273 896" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="348" y="297.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
+<text x="283" y="267.1875" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(CDN, HTTPS)</text>
+<text x="165" y="286.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
+<text x="470" y="276.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
+<text x="48.5" y="1167.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(SFTP, CSV)</text>
+<text x="301.16666666666663" y="431.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(internal)</text>
+<text x="176" y="438.4375" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
+<text x="223.16666666666663" y="768.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
+<text x="491" y="532.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
+<text x="635" y="682.375" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(internal)</text>
+<text x="735" y="871.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
+<text x="680.875" y="651.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(webhook, JSON)</text>
+<text x="396.7083333333333" y="589.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
+<text x="348" y="933.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(internal)</text>
+<text x="299" y="1122.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
+<text x="380.25" y="1061.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(webhook, JSON)</text>
+<text x="491.5" y="1041.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
+<text x="995.5" y="1070.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
+<text x="605" y="867.125" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
+<text x="449" y="743.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
+<text x="969" y="791.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(JDBC)</text>
+<text x="211" y="893.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(batch, parquet)</text>
+<text x="239.16666666666663" y="410.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(streaming, avro)</text>
+<text x="238" y="1095.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
+<line x1="20" y1="1225" x2="1097" y2="1225" stroke="#e6e9ee" stroke-width="1"/>
+<text x="20" y="1247" font-size="11" font-weight="bold" fill="#3a4553">LEGEND</text>
+<rect x="150" y="1237" width="26" height="14" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
+<text x="182" y="1248" font-size="10" fill="#17202c">Actor group</text>
+<rect x="272" y="1237" width="26" height="14" rx="3" fill="#e9f3fa" stroke="#2f83b6"/>
+<text x="304" y="1248" font-size="10" fill="#17202c">Application</text>
+<rect x="394" y="1237" width="26" height="14" rx="3" fill="#ffffff" stroke="#48546a"/>
+<text x="426" y="1248" font-size="10" fill="#17202c">Application module</text>
+<rect x="552" y="1237" width="26" height="14" rx="3" fill="#f4edf8" stroke="#8a53a8"/>
+<text x="584" y="1248" font-size="10" fill="#17202c">Message queue / broker</text>
+<rect x="731" y="1237" width="26" height="14" rx="3" fill="#f4edf8" stroke="#8a53a8"/>
+<text x="763" y="1248" font-size="10" fill="#17202c">Datastore / registry</text>
+<rect x="150" y="1259" width="26" height="14" rx="3" fill="#f4eff8" stroke="#8659a6" stroke-dasharray="5 3"/>
+<text x="182" y="1270" font-size="10" fill="#17202c">External system</text>
+<line x1="150" y1="1289" x2="176" y2="1289" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="182" y="1293" font-size="10" fill="#17202c">Application flow — (protocol, format) under the label</text>
 </svg>

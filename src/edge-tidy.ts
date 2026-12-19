@@ -2791,13 +2791,17 @@ export function swapCrossingSiblingSeats(scene: Scene): void {
 export async function swapCrossingSideSeats(
   scene: Scene,
   titleBoxes: TitleBox[],
+  frozen: ReadonlySet<string>,
   keep: () => Promise<boolean>,
 ): Promise<void> {
   const leaves = scene.nodes.filter((node) => !node.container);
   // First a plan: several re-seatings at once, each step allowed a crossing
   // the next one clears, judged once as a whole.
+  // A flow the author's hints go on keeps its route (`frozen`).
+  const touchesFrozen = (next: Map<SceneEdge, Point[]>) =>
+    [...next.keys()].some((edge) => frozen.has(edge.id));
   const plan = planSideSwaps(scene, leaves, titleBoxes);
-  if (plan.size) {
+  if (plan.size && !touchesFrozen(plan)) {
     const was = new Map([...plan.keys()].map((edge) => [edge, edge.pts]));
     for (const [edge, pts] of plan) edge.pts = pts;
     if (!(await keep())) for (const [edge, pts] of was) edge.pts = pts;
@@ -2807,12 +2811,177 @@ export async function swapCrossingSideSeats(
   for (let tries = 0; tries < 24; tries++) {
     const swap = nextSideSwap(scene, leaves, titleBoxes, refused);
     if (!swap) return;
+    if (touchesFrozen(swap.next)) {
+      refused.add(swap.key);
+      tries--;
+      continue;
+    }
     const was = new Map([...swap.next.keys()].map((edge) => [edge, edge.pts]));
     for (const [edge, pts] of swap.next) edge.pts = pts;
     if (await keep()) continue;
     for (const [edge, pts] of was) edge.pts = pts;
     refused.add(swap.key);
   }
+}
+
+/**
+ * A flow leaving its box from a side that costs it a turn: out of the top, for
+ * one heading right, it climbs, turns right, and — to reach a row above — turns
+ * up and right again, a staircase where leaving the right side would have
+ * gone straight into it. Each flow end whose side is free is offered every
+ * other side of its box: at a seat there of its own, or slotted among the
+ * side's seats, spread again (`spreadSeats`). The shape saving the most turns
+ * in all is tried first, and kept only if it passes every guard a re-seating
+ * answers to (`routesHold`), tangles no pair at a node, strikes no title, and
+ * `keep` accepts it. One move at a time: the next is read from where the last
+ * left the seats.
+ */
+export async function resideForTurns(
+  scene: Scene,
+  titleBoxes: TitleBox[],
+  frozen: ReadonlySet<string>,
+  keep: () => Promise<boolean>,
+): Promise<void> {
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const refused = new Set<string>();
+  for (let tries = 0; tries < 16; tries++) {
+    const move = fewerTurns(scene, leaves, titleBoxes, refused);
+    if (!move) return;
+    // A flow the author's hints go on keeps its route (`frozen`).
+    if ([...move.next.keys()].some((edge) => frozen.has(edge.id))) {
+      refused.add(move.key);
+      tries--;
+      continue;
+    }
+    const was = new Map([...move.next.keys()].map((edge) => [edge, edge.pts]));
+    for (const [edge, pts] of move.next) edge.pts = pts;
+    if (await keep()) continue;
+    for (const [edge, pts] of was) edge.pts = pts;
+    refused.add(move.key);
+  }
+}
+
+/** Turns in a route, read by its corners. */
+const turnsIn = (pts: Point[]) => Math.max(0, leavingRuns(pts, pts.length).length - 2);
+
+/**
+ * `count` seats on one side `length` long starting at `start`, centred, as far
+ * apart as the side allows up to `MIN_ATTACH_GAP`, and clear of the corners by
+ * `MIN_SIDE_INSET`. Empty when they do not fit 6px apart.
+ */
+function spreadSeats(count: number, start: number, length: number): number[] {
+  const gap = count < 2 ? 0 : Math.min(MIN_ATTACH_GAP, (length - 2 * MIN_SIDE_INSET) / (count - 1));
+  if (count > 1 && gap < 6) return [];
+  const middle = start + length / 2;
+  return Array.from({ length: count }, (_, k) => middle + (k - (count - 1) / 2) * gap);
+}
+
+/** The re-seating saving the most turns that passes the guards, not yet refused. */
+function fewerTurns(
+  scene: Scene,
+  leaves: SceneNode[],
+  titleBoxes: TitleBox[],
+  refused: ReadonlySet<string>,
+): SideSwap | null {
+  const struck = (pts: Point[]) =>
+    pts.slice(1).filter((b, i) => segmentOverlapsTitle(titleBoxes, pts[i], b)).length;
+  const moves: (SideSwap & { saved: number; length: number })[] = [];
+  const tangledBefore = tangledPairs(scene, leaves);
+  for (const node of leaves) {
+    const ends = endsAtNode(scene, node);
+    for (const end of ends) {
+      if (end.fixed || !turnsIn(end.route)) continue;
+      for (const side of ["north", "south", "east", "west"] as Side[]) {
+        if (side === end.side) continue;
+        for (const [k, routes] of turnShapes(node, { end, side, ends }, leaves).entries()) {
+          const key = `${node.id} ${end.edge.id} ${side} ${k}`;
+          if (refused.has(key)) continue;
+          let saved = 0;
+          const next = new Map<SceneEdge, Point[]>();
+          for (const [moved, route] of routes) {
+            saved += turnsIn(moved.route) - turnsIn(route);
+            next.set(moved.edge, moved.atStart ? route : [...route].reverse());
+          }
+          if (saved <= 0) continue;
+          const length = [...next.values()].reduce((sum, pts) => sum + sharedPathLength(pts), 0);
+          moves.push({ key, next, order: k, saved, length });
+        }
+      }
+    }
+  }
+  moves.sort((p, q) => q.saved - p.saved || p.length - q.length);
+  for (const move of moves) {
+    if (!routesHold(scene, move.next, leaves)) continue;
+    if ([...move.next].some(([edge, pts]) => struck(pts) > struck(edge.pts))) continue;
+    const was = new Map([...move.next.keys()].map((edge) => [edge, edge.pts]));
+    for (const [edge, pts] of move.next) edge.pts = pts;
+    const tangles = tangledPairs(scene, leaves);
+    for (const [edge, pts] of was) edge.pts = pts;
+    if (tangles > tangledBefore) continue;
+    return move;
+  }
+  return null;
+}
+
+/**
+ * The shapes that put `end` on `side` of its node: at each of a few seats of
+ * its own there, and slotted at each place among the side's seats, spread
+ * again (`spreadSeats`). Each shape maps the ends it moves to their new routes,
+ * read from the node.
+ */
+function turnShapes(
+  node: SceneNode,
+  move: { end: NodeEnd; side: Side; ends: NodeEnd[] },
+  leaves: SceneNode[],
+): Map<NodeEnd, Point[]>[] {
+  const { end, side, ends } = move;
+  const upright = vertical(side);
+  const [start, length] = upright ? [node.y, node.height] : [node.x, node.width];
+  const seatAt = (along: number): Point =>
+    side === "north"
+      ? { x: along, y: node.y }
+      : side === "south"
+        ? { x: along, y: node.y + node.height }
+        : side === "west"
+          ? { x: node.x, y: along }
+          : { x: node.x + node.width, y: along };
+  const routesFor = (moved: NodeEnd, along: number) => {
+    const seat = seatAt(along);
+    const options = [
+      rejoinRoute(seat, side, moved.route, leaves),
+      ...freshRoutes(seat, side, moved, leaves),
+    ].filter((route): route is Point[] => !!route);
+    return options.sort(
+      (p, q) => turnsIn(p) - turnsIn(q) || sharedPathLength(p) - sharedPathLength(q),
+    )[0];
+  };
+  const shapes: Map<NodeEnd, Point[]>[] = [];
+  const [lo, hi] = [start + MIN_ATTACH_GAP, start + length - MIN_ATTACH_GAP];
+  for (let k = 1; k < 8 && hi >= lo; k++) {
+    const route = routesFor(end, lo + ((hi - lo) * k) / 8);
+    if (route) shapes.push(new Map([[end, route]]));
+  }
+  const seated = ends
+    .filter((other) => other.side === side && other !== end)
+    .sort((p, q) => (upright ? p.route[0].y - q.route[0].y : p.route[0].x - q.route[0].x));
+  if (!seated.length) return shapes;
+  const seats = spreadSeats(seated.length + 1, start, length);
+  for (let at = 0; at <= seated.length && seats.length; at++) {
+    const order = [...seated.slice(0, at), end, ...seated.slice(at)];
+    const routes = new Map<NodeEnd, Point[]>();
+    for (const [k, moved] of order.entries()) {
+      const was = upright ? moved.route[0].y : moved.route[0].x;
+      // The others keep their side, fixed or not, and only slide along it.
+      const route =
+        moved !== end && Math.abs(was - seats[k]) < ORTHOGONAL_EPSILON
+          ? moved.route
+          : routesFor(moved, seats[k]);
+      if (!route) break;
+      routes.set(moved, route);
+    }
+    if (routes.size === order.length) shapes.push(routes);
+  }
+  return shapes;
 }
 
 /**

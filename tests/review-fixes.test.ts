@@ -14,7 +14,7 @@ import { keepsShape, routeShape } from "../src/label-anchor.ts";
 import { soundestState } from "../src/svg-render.ts";
 import { growFrame } from "../src/label-room.ts";
 import { meetBorders, squareEnds } from "../src/compact.ts";
-import { swapCrossingSideSeats } from "../src/edge-tidy.ts";
+import { resideForTurns, swapCrossingSideSeats } from "../src/edge-tidy.ts";
 import { leavingRuns } from "../src/geometry.ts";
 import { assignLanes, totalCrossings } from "../src/gutter-lanes.ts";
 import { clearApproach, composeAside, fitTitle } from "../src/side-bands.ts";
@@ -534,7 +534,7 @@ test("two flows of one box crossing as they leave it from two sides are re-seate
   assert.equal(tangles(tangled), 0);
 
   const fixed = scene();
-  await swapCrossingSideSeats(fixed, [], async () => true);
+  await swapCrossingSideSeats(fixed, [], new Set(), async () => true);
   assert.equal(tangles(fixed), 0);
   // F02 now leaves A's top too, left of F01, climbs and turns once onto C's left side.
   const [start, turn, end] = fixed.edges[1].pts;
@@ -551,4 +551,36 @@ test("a route's first runs are read by its corners, not its points", () => {
     p(0, 20),
     p(30, 20),
   ]);
+});
+
+test("a flow climbing a staircase out of its box's top leaves from the side it heads to", async () => {
+  const box = (id: string, x: number, y: number, width: number, height: number) =>
+    ({ id, kind: "server", label: id, x, y, width, height }) as const;
+  // Up, right, up again and right: three turns where leaving the right side takes fewer.
+  const staircase = {
+    id: "F01",
+    pts: [p(150, 100), p(150, 80), p(250, 80), p(250, 20), p(400, 20)],
+    labels: [],
+  };
+  const scene = {
+    width: 600,
+    height: 200,
+    nodes: [box("A", 100, 100, 100, 40), box("B", 400, 5, 100, 30)],
+    edges: [staircase],
+    layoutMs: 0,
+  } as unknown as Parameters<typeof resideForTurns>[0];
+  await resideForTurns(scene, [], new Set(), async () => true);
+  const [start] = staircase.pts;
+  assert.equal(start.x, 200);
+  assert.ok(start.y > 100 && start.y < 140);
+  // Two turns at most now, the staircase gone.
+  assert.ok(staircase.pts.length <= 4);
+  // A flow the author's hints go on keeps its route.
+  const hinted = {
+    ...staircase,
+    pts: [p(150, 100), p(150, 80), p(250, 80), p(250, 20), p(400, 20)],
+  };
+  scene.edges = [hinted];
+  await resideForTurns(scene, [], new Set(["F01"]), async () => true);
+  assert.equal(hinted.pts.length, 5);
 });
