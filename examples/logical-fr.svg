@@ -81,8 +81,8 @@
 <path d="M 823 251.16666666666669 L 847 251.16666666666669 L 847 277.7142857142857 L 1032 277.7142857142857" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 150 287 L 681 287 L 681 199.5 L 992 199.5 L 992 265.7142857142857 L 1032 265.7142857142857" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1137.625 283.2142857142857 L 1137.625 297.6309523809524 L 1641 297.6309523809524" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1641 315.6309523809524 L 1617 315.6309523809524 L 1617 448 L 150 448.3333333333333" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 150 464 L 1659 464 L 1659 326.8809523809524" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1689 326.8809523809524 L 1689 427.25 L 150 427.25" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 150 447.75 L 1701 447.75 L 1701 326.8809523809524" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1749 303.3809523809524 L 1931 303.3809523809524" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 2048 303.3809523809524 L 2152.25 303.3809523809524 L 2208 303" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1032 253.71428571428572 L 1002 253.71428571428572 L 1002 188.5 L 671 188.5 L 671 276 L 333 276 L 333 241 L 174 241 L 174 178 L 120 178" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -118,10 +118,10 @@
 <text x="225.5" y="297.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">décisions de gestion</text>
 <text x="1389.3125" y="293.6309523809524" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Éléments validés</text>
 <text x="1389.3125" y="308.1309523809524" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">pour chiffrage</text>
-<text x="657.3333333333335" y="444.16666666666663" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Demande d'accord</text>
-<text x="657.3333333333335" y="458.66666666666663" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">hors délégation</text>
-<text x="904.5" y="460" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Accord ou</text>
-<text x="904.5" y="474.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">refus motivé</text>
+<text x="562.25" y="423.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Demande d'accord</text>
+<text x="562.25" y="437.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">hors délégation</text>
+<text x="925.5" y="443.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Accord ou</text>
+<text x="925.5" y="458.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">refus motivé</text>
 <text x="1840" y="306.6309523809524" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Ordre d'indemnisation</text>
 <rect x="1808" y="314.6309523809524" width="64" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="1840" y="325.6309523809524" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Indemnité</text>

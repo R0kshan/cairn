@@ -46,12 +46,12 @@
 <path d="M 151 178 L 335 177.7" fill="none" stroke="#9aa7b4" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 453 177.7 L 603 177.7" fill="none" stroke="#9aa7b4" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 711 185.5 L 837 185.5" fill="none" stroke="#9aa7b4" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 711 169.8 L 735 169.8 L 735 118.5 L 837 118.5" fill="none" stroke="#9aa7b4" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 688.5 154.2 L 688.5 118.5 L 837 118.5" fill="none" stroke="#9aa7b4" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1088.5 69 L 1088.5 101 L 998 101" fill="none" stroke="#9aa7b4" stroke-width="1.3" marker-end="url(#arr)"/>
 <text x="243" y="181.1" font-size="11.5" text-anchor="middle" fill="#c2ccd6" font-style="italic" stroke="#1e2530" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
 <text x="528" y="180.9" font-size="11.5" text-anchor="middle" fill="#c2ccd6" font-style="italic" stroke="#1e2530" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
 <text x="774" y="188.8" font-size="11.5" text-anchor="middle" fill="#c2ccd6" font-style="italic" stroke="#1e2530" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(JDBC)</text>
-<text x="785.5" y="121.7" font-size="11.5" text-anchor="middle" fill="#c2ccd6" font-style="italic" stroke="#1e2530" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
+<text x="762.3" y="121.7" font-size="11.5" text-anchor="middle" fill="#c2ccd6" font-style="italic" stroke="#1e2530" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
 <text x="1088.5" y="93.5" font-size="11.5" text-anchor="middle" fill="#c2ccd6" font-style="italic" stroke="#1e2530" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(SFTP, CSV)</text>
 <line x1="20" y1="240" x2="1169" y2="240" stroke="#3a4149" stroke-width="1"/>
 <text x="20" y="262" font-size="11" font-weight="bold" fill="#c2ccd6">LÉGENDE</text>

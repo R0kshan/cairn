@@ -127,7 +127,7 @@
 <rect x="1879" y="164" width="80" height="47" rx="4" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="1919" y="184.25" font-size="12.5" text-anchor="middle" fill="#17202c">Display</text>
 <text x="1919" y="198.75" font-size="12.5" text-anchor="middle" fill="#17202c">scheduling</text>
-<path d="M 165 307 L 220.5 307 L 220.5 334 L 276 334" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 165 322.5 L 276 322.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 300.125 293 L 300.125 273.25 L 110 273.25" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 397 317 L 846 317" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 956 334 L 1089 334 L 1089 324.5 L 1113 324.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -157,7 +157,7 @@
 <path d="M 1937 164 L 1937 94.25000000000001 L 477 94.25000000000001" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1879 313.66666666666663 L 1842 313.66666666666663 L 1842 133 L 1647 133" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 715 118.66666666666669 L 725 118.66666666666669 L 725 117.16666666666669 L 1400 117 L 1400 133 L 1515 133" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="220.5" y="323.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS)</text>
+<text x="220.5" y="325.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS)</text>
 <text x="205.0625" y="276.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(OIDC, JWT)</text>
 <text x="621.5" y="320.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS)</text>
 <text x="1022.5" y="337.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>

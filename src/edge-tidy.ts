@@ -2918,7 +2918,8 @@ function fewerTurns(
     for (const [edge, pts] of move.next) edge.pts = pts;
     const tangles = tangledPairs(scene, leaves);
     for (const [edge, pts] of was) edge.pts = pts;
-    if (tangles > tangledBefore) continue;
+    // No pair newly tangled, even one traded for another.
+    if ([...tangles].some((pair) => !tangledBefore.has(pair))) continue;
     return move;
   }
   return null;
@@ -2952,15 +2953,16 @@ function turnShapes(
       rejoinRoute(seat, side, moved.route, leaves),
       ...freshRoutes(seat, side, moved, leaves),
     ].filter((route): route is Point[] => !!route);
+    // All kept, best first: one the guards refuse must not hide the next.
     return options.sort(
       (p, q) => turnsIn(p) - turnsIn(q) || sharedPathLength(p) - sharedPathLength(q),
-    )[0];
+    );
   };
   const shapes: Map<NodeEnd, Point[]>[] = [];
   const [lo, hi] = [start + MIN_ATTACH_GAP, start + length - MIN_ATTACH_GAP];
   for (let k = 1; k < 8 && hi >= lo; k++) {
-    const route = routesFor(end, lo + ((hi - lo) * k) / 8);
-    if (route) shapes.push(new Map([[end, route]]));
+    for (const route of routesFor(end, lo + ((hi - lo) * k) / 8))
+      shapes.push(new Map([[end, route]]));
   }
   const seated = ends
     .filter((other) => other.side === side && other !== end)
@@ -2969,18 +2971,19 @@ function turnShapes(
   const seats = spreadSeats(seated.length + 1, start, length);
   for (let at = 0; at <= seated.length && seats.length; at++) {
     const order = [...seated.slice(0, at), end, ...seated.slice(at)];
-    const routes = new Map<NodeEnd, Point[]>();
-    for (const [k, moved] of order.entries()) {
+    const options = order.map((moved, k) => {
       const was = upright ? moved.route[0].y : moved.route[0].x;
       // The others keep their side, fixed or not, and only slide along it.
-      const route =
-        moved !== end && Math.abs(was - seats[k]) < ORTHOGONAL_EPSILON
-          ? moved.route
-          : routesFor(moved, seats[k]);
-      if (!route) break;
-      routes.set(moved, route);
-    }
-    if (routes.size === order.length) shapes.push(routes);
+      return moved !== end && Math.abs(was - seats[k]) < ORTHOGONAL_EPSILON
+        ? [moved.route]
+        : routesFor(moved, seats[k]);
+    });
+    if (options.some((routes) => !routes.length)) continue;
+    // Each member's alternatives in turn, the others at their best.
+    for (const [k, routes] of options.entries())
+      for (const [n, route] of routes.entries())
+        if (n || !k)
+          shapes.push(new Map(order.map((moved, m) => [moved, m === k ? route : options[m][0]])));
   }
   return shapes;
 }
@@ -2996,7 +2999,7 @@ function planSideSwaps(
   leaves: SceneNode[],
   titleBoxes: TitleBox[],
 ): Map<SceneEdge, Point[]> {
-  const score = (): [number, number] => [tangledPairs(scene, leaves), allCrossings(scene)];
+  const score = (): [number, number] => [tangledPairs(scene, leaves).size, allCrossings(scene)];
   const better = (a: [number, number], b: [number, number]) =>
     a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
   const same = (a: [number, number], b: [number, number]) => a[0] === b[0] && a[1] === b[1];
@@ -3052,9 +3055,9 @@ function sideSwapOptions(scene: Scene, leaves: SceneNode[], titleBoxes: TitleBox
   return options;
 }
 
-/** Pairs of one node's flows, on different sides, crossing as they leave it (`sideTangle`). */
-function tangledPairs(scene: Scene, leaves: SceneNode[]): number {
-  let count = 0;
+/** Pairs of one node's flows, on different sides, crossing as they leave it (`sideTangle`), by name. */
+function tangledPairs(scene: Scene, leaves: SceneNode[]): Set<string> {
+  const pairs = new Set<string>();
   for (const node of leaves) {
     const ends = endsAtNode(scene, node);
     for (let i = 0; i < ends.length; i++)
@@ -3064,9 +3067,9 @@ function tangledPairs(scene: Scene, leaves: SceneNode[]): number {
           !(ends[i].fixed && ends[j].fixed) &&
           tangled(ends[i].route, ends[j].route)
         )
-          count++;
+          pairs.add(`${node.id} ${[ends[i].edge.id, ends[j].edge.id].sort().join("~")}`);
   }
-  return count;
+  return pairs;
 }
 
 /** Every crossing between two flows in the drawing. */

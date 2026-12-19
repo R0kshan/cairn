@@ -1,15 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 905.96 696" font-family="Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 905.96 692" font-family="Helvetica,Arial,sans-serif">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 <path d="M0,0 L10,5 L0,10 z" fill="#5a6675"/></marker></defs>
-<rect width="905.96" height="696" fill="#ffffff"/>
-<rect x="340" y="22" width="218" height="101" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect width="905.96" height="692" fill="#ffffff"/>
+<rect x="340" y="22" width="221" height="104" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="350" y="40" font-size="13" font-weight="bold" fill="#17202c">Managers</text>
-<rect x="10" y="380" width="277" height="86" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
-<text x="20" y="398" font-size="13" font-weight="bold" fill="#17202c">CRM</text>
-<rect x="304" y="228" width="401" height="86" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
-<text x="314" y="246" font-size="13" font-weight="bold" fill="#17202c">Billing</text>
-<rect x="713" y="380" width="182" height="179.5" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
-<text x="723" y="398" font-size="13" font-weight="bold" fill="#17202c">Accounting</text>
+<rect x="10" y="376" width="277" height="86" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
+<text x="20" y="394" font-size="13" font-weight="bold" fill="#17202c">CRM</text>
+<rect x="304" y="224" width="404" height="86" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
+<text x="314" y="242" font-size="13" font-weight="bold" fill="#17202c">Billing</text>
+<rect x="713" y="376" width="182" height="179.5" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
+<text x="723" y="394" font-size="13" font-weight="bold" fill="#17202c">Accounting</text>
 <circle cx="511" cy="70" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <path d="M 500 92 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <text x="511" y="104" font-size="11" text-anchor="middle" fill="#20364c">Accountant</text>
@@ -17,82 +17,82 @@
 <path d="M 391.5 81 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <text x="402.5" y="93" font-size="11" text-anchor="middle" fill="#20364c">Sales</text>
 <text x="402.5" y="104" font-size="11" text-anchor="middle" fill="#20364c">administration</text>
-<rect x="147" y="407" width="131" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="212.5" y="427.25" font-size="12.5" text-anchor="middle" fill="#17202c">Customer-account</text>
-<text x="212.5" y="441.75" font-size="12.5" text-anchor="middle" fill="#17202c">management</text>
-<rect x="19" y="407" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="73" y="427.25" font-size="12.5" text-anchor="middle" fill="#17202c">Contract</text>
-<text x="73" y="441.75" font-size="12.5" text-anchor="middle" fill="#17202c">management</text>
-<rect x="316" y="255" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="370" y="275.25" font-size="12.5" text-anchor="middle" fill="#17202c">Billing</text>
-<text x="370" y="289.75" font-size="12.5" text-anchor="middle" fill="#17202c">engine</text>
-<rect x="572" y="255" width="124" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="634" y="275.25" font-size="12.5" text-anchor="middle" fill="#17202c">Invoice issuing</text>
-<text x="634" y="289.75" font-size="12.5" text-anchor="middle" fill="#17202c">and sending</text>
-<rect x="444" y="255" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="498" y="275.25" font-size="12.5" text-anchor="middle" fill="#17202c">Dunning and</text>
-<text x="498" y="289.75" font-size="12.5" text-anchor="middle" fill="#17202c">collection</text>
-<rect x="769" y="512.5" width="117" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="827.5" y="535.5" font-size="12.5" text-anchor="middle" fill="#17202c">General ledger</text>
-<rect x="754" y="407" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="808" y="427.25" font-size="12.5" text-anchor="middle" fill="#17202c">Accounts</text>
-<text x="808" y="441.75" font-size="12.5" text-anchor="middle" fill="#17202c">receivable</text>
-<path d="M 512 418 h 92 a 8 23.5 0 0 1 0 47 h -92 a 8 23.5 0 0 1 0 -47" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<ellipse cx="512" cy="441.5" rx="8" ry="23.5" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<text x="562" y="438.25" font-size="12.5" text-anchor="middle" fill="#17202c">Billing</text>
-<text x="562" y="452.75" font-size="12.5" text-anchor="middle" fill="#17202c">event bus</text>
-<path d="M 159 522 v 33 a 54 7 0 0 0 108 0 v -33" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<ellipse cx="213" cy="522" rx="54" ry="7" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<text x="213" y="538.75" font-size="12.5" text-anchor="middle" fill="#17202c">Customer</text>
-<text x="213" y="553.25" font-size="12.5" text-anchor="middle" fill="#17202c">repository</text>
-<path d="M 334 148 v 33 a 54 7 0 0 0 108 0 v -33" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<ellipse cx="388" cy="148" rx="54" ry="7" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<text x="388" y="164.75" font-size="12.5" text-anchor="middle" fill="#17202c">Offer</text>
-<text x="388" y="179.25" font-size="12.5" text-anchor="middle" fill="#17202c">catalog</text>
-<rect x="425" y="479" width="108" height="47" rx="4" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="479" y="499.25" font-size="12.5" text-anchor="middle" fill="#17202c">Partner EDI</text>
-<text x="479" y="513.75" font-size="12.5" text-anchor="middle" fill="#17202c">platform</text>
-<rect x="543" y="479" width="158" height="47" rx="4" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="622" y="499.25" font-size="12.5" text-anchor="middle" fill="#17202c">Electronic-invoicing</text>
-<text x="622" y="513.75" font-size="12.5" text-anchor="middle" fill="#17202c">portal (PPF)</text>
-<path d="M 352 99.5 L 73 99.5 L 73 407" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 212.49999999999997 454 L 212.49999999999997 515" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 91 407 L 91 296 L 316 296" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 388 188 L 388 221.5 L 388 255" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 370 302 L 370 441.5 L 477 441.5 A 5 5 0 0 1 487 441.5 L 504 441.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 634 302 L 634 424 L 612 424" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 596.8 302 L 597 375 L 482 375 L 482 479" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 652 302 L 652 455 L 622 455 L 622 479" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 671.2 302 L 671 326 L 808 326 L 808 407" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 492 302 L 492 365 L 375 365 A 5 5 0 0 0 365 365 L 212.99999999999997 365 L 212.99999999999997 407" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 808 454 L 808 512.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 543 114 L 543 126 L 870 126 L 870 512.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 498.33333333333337 114 L 498 255" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="212.49999999999997" y="487.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
-<text x="203.5" y="299.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
-<text x="388" y="208" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(JDBC)</text>
-<text x="370" y="344.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
-<text x="634" y="366.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
-<text x="482" y="408.875" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(AS4, UBL)</text>
-<text x="680" y="458.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, FacturX)</text>
-<text x="739.5" y="329.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
-<text x="492" y="336.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
-<text x="808" y="486.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(batch, CSV)</text>
-<line x1="20" y1="582" x2="885.96" y2="582" stroke="#e6e9ee" stroke-width="1"/>
-<text x="20" y="604" font-size="11" font-weight="bold" fill="#3a4553">LEGEND</text>
-<rect x="150" y="594" width="26" height="14" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
-<text x="182" y="605" font-size="10" fill="#17202c">Actor group</text>
-<rect x="272" y="594" width="26" height="14" rx="3" fill="#e9f3fa" stroke="#2f83b6"/>
-<text x="304" y="605" font-size="10" fill="#17202c">Application</text>
-<rect x="394" y="594" width="26" height="14" rx="3" fill="#ffffff" stroke="#48546a"/>
-<text x="426" y="605" font-size="10" fill="#17202c">Application module</text>
-<rect x="552" y="594" width="26" height="14" rx="3" fill="#f4edf8" stroke="#8a53a8"/>
-<text x="584" y="605" font-size="10" fill="#17202c">Message queue / broker</text>
-<rect x="150" y="616" width="26" height="14" rx="3" fill="#f4edf8" stroke="#8a53a8"/>
-<text x="182" y="627" font-size="10" fill="#17202c">Datastore / registry</text>
-<rect x="318" y="616" width="26" height="14" rx="3" fill="#f4eff8" stroke="#8659a6" stroke-dasharray="5 3"/>
-<text x="350" y="627" font-size="10" fill="#17202c">External system</text>
-<line x1="150" y1="646" x2="176" y2="646" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="182" y="650" font-size="10" fill="#17202c">Application flow — (protocol, format) under the label</text>
-<text x="150" y="674" font-size="10" fill="#17202c" font-style="italic">Factur-X mandatory since the electronic-invoicing reform</text>
+<rect x="147" y="403" width="131" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="212.5" y="423.25" font-size="12.5" text-anchor="middle" fill="#17202c">Customer-account</text>
+<text x="212.5" y="437.75" font-size="12.5" text-anchor="middle" fill="#17202c">management</text>
+<rect x="19" y="403" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="73" y="423.25" font-size="12.5" text-anchor="middle" fill="#17202c">Contract</text>
+<text x="73" y="437.75" font-size="12.5" text-anchor="middle" fill="#17202c">management</text>
+<rect x="316" y="251" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="370" y="271.25" font-size="12.5" text-anchor="middle" fill="#17202c">Billing</text>
+<text x="370" y="285.75" font-size="12.5" text-anchor="middle" fill="#17202c">engine</text>
+<rect x="572" y="251" width="124" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="634" y="271.25" font-size="12.5" text-anchor="middle" fill="#17202c">Invoice issuing</text>
+<text x="634" y="285.75" font-size="12.5" text-anchor="middle" fill="#17202c">and sending</text>
+<rect x="444" y="251" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="498" y="271.25" font-size="12.5" text-anchor="middle" fill="#17202c">Dunning and</text>
+<text x="498" y="285.75" font-size="12.5" text-anchor="middle" fill="#17202c">collection</text>
+<rect x="769" y="508.5" width="117" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="827.5" y="531.5" font-size="12.5" text-anchor="middle" fill="#17202c">General ledger</text>
+<rect x="754" y="403" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="808" y="423.25" font-size="12.5" text-anchor="middle" fill="#17202c">Accounts</text>
+<text x="808" y="437.75" font-size="12.5" text-anchor="middle" fill="#17202c">receivable</text>
+<path d="M 512 414 h 92 a 8 23.5 0 0 1 0 47 h -92 a 8 23.5 0 0 1 0 -47" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<ellipse cx="512" cy="437.5" rx="8" ry="23.5" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<text x="562" y="434.25" font-size="12.5" text-anchor="middle" fill="#17202c">Billing</text>
+<text x="562" y="448.75" font-size="12.5" text-anchor="middle" fill="#17202c">event bus</text>
+<path d="M 159 518 v 33 a 54 7 0 0 0 108 0 v -33" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<ellipse cx="213" cy="518" rx="54" ry="7" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<text x="213" y="534.75" font-size="12.5" text-anchor="middle" fill="#17202c">Customer</text>
+<text x="213" y="549.25" font-size="12.5" text-anchor="middle" fill="#17202c">repository</text>
+<path d="M 334 144 v 33 a 54 7 0 0 0 108 0 v -33" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<ellipse cx="388" cy="144" rx="54" ry="7" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<text x="388" y="160.75" font-size="12.5" text-anchor="middle" fill="#17202c">Offer</text>
+<text x="388" y="175.25" font-size="12.5" text-anchor="middle" fill="#17202c">catalog</text>
+<rect x="425" y="475" width="108" height="47" rx="4" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="479" y="495.25" font-size="12.5" text-anchor="middle" fill="#17202c">Partner EDI</text>
+<text x="479" y="509.75" font-size="12.5" text-anchor="middle" fill="#17202c">platform</text>
+<rect x="543" y="475" width="158" height="47" rx="4" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="622" y="495.25" font-size="12.5" text-anchor="middle" fill="#17202c">Electronic-invoicing</text>
+<text x="622" y="509.75" font-size="12.5" text-anchor="middle" fill="#17202c">portal (PPF)</text>
+<path d="M 352 99.5 L 73 99.5 L 73 403" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 212.49999999999997 450 L 212.49999999999997 511" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 91 403 L 91 292 L 316 292" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 388 184 L 388 217.5 L 388 251" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 370 298 L 370 437.5 L 477 437.5 A 5 5 0 0 1 487 437.5 L 504 437.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 634 298 L 634 420 L 612 420" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 596.8 298 L 597 371 L 482 371 L 482 475" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 652 298 L 652 451 L 622 451 L 622 475" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 696 283.125 L 808 283.125 L 808 403" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 492 298 L 492 361 L 375 361 A 5 5 0 0 0 365 361 L 212.99999999999997 361 L 212.99999999999997 403" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 808 450 L 808 508.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 549 98.25 L 870 98.25 L 870 508.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 498.33333333333337 114 L 498 251" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="212.49999999999997" y="483.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
+<text x="203.5" y="295.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
+<text x="388" y="204" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(JDBC)</text>
+<text x="370" y="340.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
+<text x="634" y="362.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
+<text x="482" y="404.875" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(AS4, UBL)</text>
+<text x="680" y="454.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, FacturX)</text>
+<text x="752" y="286.375" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(MQ, JSON)</text>
+<text x="492" y="332.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
+<text x="808" y="482.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(batch, CSV)</text>
+<line x1="20" y1="578" x2="885.96" y2="578" stroke="#e6e9ee" stroke-width="1"/>
+<text x="20" y="600" font-size="11" font-weight="bold" fill="#3a4553">LEGEND</text>
+<rect x="150" y="590" width="26" height="14" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
+<text x="182" y="601" font-size="10" fill="#17202c">Actor group</text>
+<rect x="272" y="590" width="26" height="14" rx="3" fill="#e9f3fa" stroke="#2f83b6"/>
+<text x="304" y="601" font-size="10" fill="#17202c">Application</text>
+<rect x="394" y="590" width="26" height="14" rx="3" fill="#ffffff" stroke="#48546a"/>
+<text x="426" y="601" font-size="10" fill="#17202c">Application module</text>
+<rect x="552" y="590" width="26" height="14" rx="3" fill="#f4edf8" stroke="#8a53a8"/>
+<text x="584" y="601" font-size="10" fill="#17202c">Message queue / broker</text>
+<rect x="150" y="612" width="26" height="14" rx="3" fill="#f4edf8" stroke="#8a53a8"/>
+<text x="182" y="623" font-size="10" fill="#17202c">Datastore / registry</text>
+<rect x="318" y="612" width="26" height="14" rx="3" fill="#f4eff8" stroke="#8659a6" stroke-dasharray="5 3"/>
+<text x="350" y="623" font-size="10" fill="#17202c">External system</text>
+<line x1="150" y1="642" x2="176" y2="642" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="182" y="646" font-size="10" fill="#17202c">Application flow — (protocol, format) under the label</text>
+<text x="150" y="670" font-size="10" fill="#17202c" font-style="italic">Factur-X mandatory since the electronic-invoicing reform</text>
 </svg>

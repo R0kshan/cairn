@@ -592,3 +592,31 @@ test("a flow climbing a staircase out of its box's top leaves from the side it h
   await resideForTurns(scene, [], new Set(["F01"]), async () => true);
   assert.equal(hinted.pts.length, 5);
 });
+
+test("a turn-saving route the guards refuse does not hide the next one", async () => {
+  const box = (id: string, x: number, y: number, width: number, height: number) =>
+    ({ id, kind: "server", label: id, x, y, width, height }) as const;
+  // D blocks A's top, C the shortest fresh route out of its right side; rejoining the staircase does not.
+  const staircase = {
+    id: "F01",
+    pts: [p(150, 100), p(150, 80), p(250, 80), p(250, 20), p(400, 20)],
+    labels: [],
+    pinned: { end: true },
+  };
+  const scene = {
+    width: 600,
+    height: 200,
+    nodes: [
+      box("A", 100, 100, 100, 40),
+      box("B", 400, 5, 100, 30),
+      box("C", 280, 100, 70, 40),
+      box("D", 100, 40, 100, 30),
+    ],
+    edges: [staircase],
+    layoutMs: 0,
+  } as unknown as Parameters<typeof resideForTurns>[0];
+  await resideForTurns(scene, [], new Set(), async () => true);
+  assert.equal(staircase.pts[0].x, 200);
+  assert.equal(staircase.pts.length, 4);
+  assert.deepEqual(staircase.pts.at(-1), p(400, 20));
+});

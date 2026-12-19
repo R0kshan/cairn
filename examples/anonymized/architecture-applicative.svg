@@ -132,11 +132,11 @@
 <path d="M 1247 320 L 1281 320 L 1281 794.04 L 534 794.04 A 5 5 0 0 0 524 794.04 L 315 794.04 L 315 410 L 524 410 A 5 5 0 0 1 534 410 L 597 410" fill="none" stroke="#c1288a" stroke-width="1.3" marker-end="url(#arr5)"/>
 <path d="M 1247 332 L 1276 332 A 5 5 0 0 1 1286 332 L 1297 332 L 1297 829.56 L 529 829.56 L 529 251 L 610 251" fill="none" stroke="#c1288a" stroke-width="1.3" marker-end="url(#arr5)"/>
 <path d="M 718 249 L 785 249 L 785 319 L 967.5 319 A 5 5 0 0 1 977.5 319 L 1108 319" fill="none" stroke="#0e8ea6" stroke-width="1.3" marker-end="url(#arr6)"/>
-<path d="M 705 397 L 906.5 397 L 906.5 333 L 967.5 333 A 5 5 0 0 1 977.5 333 L 1108 333" fill="none" stroke="#9a9a1e" stroke-width="1.3" marker-end="url(#arr7)"/>
+<path d="M 705 406.5 L 967.5 406.5 A 5 5 0 0 1 977.5 406.5 L 1220.625 406.5 L 1220.625 339" fill="none" stroke="#9a9a1e" stroke-width="1.3" marker-end="url(#arr7)"/>
 <path d="M 705 416.33333333333337 L 741 416.33333333333337 L 741 564 L 1108 564" fill="none" stroke="#9a9a1e" stroke-width="1.3" marker-end="url(#arr7)"/>
 <path d="M 731 526 L 736 526 A 5 5 0 0 1 746 526 L 1064 526 L 1064 502 L 1108 502" fill="none" stroke="#e07b00" stroke-width="1.3" marker-end="url(#arr8)"/>
 <path d="M 731 696 L 1108 696" fill="none" stroke="#5a5a5a" stroke-width="1.3" marker-end="url(#arr9)"/>
-<path d="M 731 307 L 755 307 L 755 365 L 901.5 365 A 5 5 0 0 1 911.5 365 L 967.5 365 A 5 5 0 0 1 977.5 365 L 1108 365" fill="none" stroke="#1f77b4" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 731 307 L 755 307 L 755 365 L 967.5 365 A 5 5 0 0 1 977.5 365 L 1108 365" fill="none" stroke="#1f77b4" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 718 223 L 742 223 L 742 183 L 915.375 183 A 5 5 0 0 1 925.375 183 L 1108 183" fill="none" stroke="#0e8ea6" stroke-width="1.3" marker-end="url(#arr6)"/>
 <path d="M 718 237 L 822 237 L 822 245 L 967.5 245 A 5 5 0 0 1 977.5 245 L 1108 245" fill="none" stroke="#0e8ea6" stroke-width="1.3" marker-end="url(#arr6)"/>
 <path d="M 785 67 L 1291 67 L 1291 307 L 1247 307" fill="none" stroke="#d62728" stroke-width="1.3" marker-end="url(#arr1)"/>
@@ -156,13 +156,13 @@
 <text x="798" y="811.04" font-size="8.6" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS/mTLS, REST)</text>
 <text x="529" y="764.76" font-size="11" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">XML + JWT</text>
 <text x="529" y="778.76" font-size="8.6" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS/mTLS, REST)</text>
-<text x="875.75" y="322" font-size="11" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">XML</text>
-<text x="875.75" y="336" font-size="8.6" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS)</text>
-<text x="809" y="400" font-size="11" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS/mTLS)</text>
+<text x="946.5" y="322" font-size="11" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">XML</text>
+<text x="946.5" y="336" font-size="8.6" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS)</text>
+<text x="1017.265625" y="409.5" font-size="11" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS/mTLS)</text>
 <text x="924.5" y="567" font-size="11" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS)</text>
 <text x="897.5" y="529" font-size="11" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS)</text>
 <text x="919.5" y="699" font-size="11" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS)</text>
-<text x="855.75" y="368" font-size="11" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS)</text>
+<text x="931.5" y="368" font-size="11" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS)</text>
 <text x="846" y="186" font-size="11" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS)</text>
 <text x="906" y="248" font-size="11" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(HTTPS)</text>
 <text x="1038" y="70" font-size="11" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">XML</text>

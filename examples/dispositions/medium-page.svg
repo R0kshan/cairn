@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 974 1499" font-family="Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 974 1503" font-family="Helvetica,Arial,sans-serif">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 <path d="M0,0 L10,5 L0,10 z" fill="#5a6675"/></marker></defs>
-<rect width="974" height="1499" fill="#ffffff"/>
+<rect width="974" height="1503" fill="#ffffff"/>
 <rect x="128" y="22" width="288" height="111" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="138" y="40" font-size="13" font-weight="bold" fill="#17202c">Policyholders</text>
 <rect x="495" y="28" width="268" height="104" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
@@ -14,8 +14,8 @@
 <text x="188" y="452.5" font-size="13" font-weight="bold" fill="#17202c">Claim investigation</text>
 <rect x="514" y="862.5" width="217" height="210.5" rx="6" fill="#fdfaf0" stroke="#cf9f2f" stroke-width="1"/>
 <text x="524" y="880.5" font-size="13" font-weight="bold" fill="#17202c">Claim settlement</text>
-<rect x="143" y="1145" width="399" height="84" rx="6" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="153" y="1163" font-size="13" font-weight="bold" fill="#17202c">External systems</text>
+<rect x="143" y="1149" width="396" height="84" rx="6" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="153" y="1167" font-size="13" font-weight="bold" fill="#17202c">External systems</text>
 <circle cx="202" cy="59" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <path d="M 191 81 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <text x="202" y="93" font-size="11" text-anchor="middle" fill="#20364c">Policyholder</text>
@@ -58,24 +58,24 @@
 <rect x="593" y="1014" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
 <text x="647" y="1034.25" font-size="12.5" text-anchor="middle" fill="#17202c">Payment</text>
 <text x="647" y="1048.75" font-size="12.5" text-anchor="middle" fill="#17202c">scheduling</text>
-<rect x="413" y="1173" width="117" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="471.5" y="1193.25" font-size="12.5" text-anchor="middle" fill="#17202c">Banking system</text>
-<text x="471.5" y="1207.75" font-size="12.5" text-anchor="middle" fill="#17202c">(transfers)</text>
-<rect x="283" y="1172.5" width="110" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="338" y="1192.75" font-size="12.5" text-anchor="middle" fill="#17202c">Inter-insurer</text>
-<text x="338" y="1207.25" font-size="12.5" text-anchor="middle" fill="#17202c">files</text>
-<rect x="155" y="1173" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="209" y="1193.25" font-size="12.5" text-anchor="middle" fill="#17202c">Group</text>
-<text x="209" y="1207.75" font-size="12.5" text-anchor="middle" fill="#17202c">ECM</text>
+<rect x="413" y="1177" width="117" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="471.5" y="1197.25" font-size="12.5" text-anchor="middle" fill="#17202c">Banking system</text>
+<text x="471.5" y="1211.75" font-size="12.5" text-anchor="middle" fill="#17202c">(transfers)</text>
+<rect x="283" y="1176.5" width="110" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="338" y="1196.75" font-size="12.5" text-anchor="middle" fill="#17202c">Inter-insurer</text>
+<text x="338" y="1211.25" font-size="12.5" text-anchor="middle" fill="#17202c">files</text>
+<rect x="155" y="1177" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="209" y="1197.25" font-size="12.5" text-anchor="middle" fill="#17202c">Group</text>
+<text x="209" y="1211.75" font-size="12.5" text-anchor="middle" fill="#17202c">ECM</text>
 <path d="M 216.83333333333337 103 L 217 216 L 322 216 L 322 290.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 404 94 L 432 94 L 432 290.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 158 94 L 62 94 L 62 296 L 97 296" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 103 337 L 103 1179 L 155 1179" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 103 337 L 103 1183 L 155 1183" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 340 337.5 L 340 470 L 367 470 L 367 602.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 432 337.5 L 432 470 L 385 470 L 385 602.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 367 649.5 L 367 686.5 L 338 686.5 L 338 723.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 310 770.5 L 310 1172.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 356 1172.5 L 356 983 L 356 770.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 310 770.5 L 310 1176.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 356 1176.5 L 356 983 L 356 770.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 331 608.5 L 307 608.5 L 307 502.5 L 362 502.5 A 5 5 0 0 1 372 502.5 L 380 502.5 A 5 5 0 0 1 390 502.5 L 461 502.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 539 120 L 539 461.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 497 508.5 L 497 626 L 439 626" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -84,7 +84,7 @@
 <path d="M 665 889.5 L 665 504.75 L 698 504.75 L 698 120" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 745 120 L 745 895.5 L 719 895.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 647 936.5 L 647 1014" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 626 1061 L 626 1187.875 L 530 1187.875" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 647 1061 L 647 1099 L 472 1099 L 472 1177" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 331 643.5 L 108 643.5 A 5 5 0 0 0 98 643.5 L 10 643.5 L 10 68 L 158 68" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <text x="216.91666666666669" y="163.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Report a claim</text>
 <rect x="195.41666666666669" y="171.25" width="43" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
@@ -125,41 +125,41 @@
 <text x="647" y="978.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Compensation order</text>
 <rect x="607" y="986.5" width="80" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="647" y="997.5" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Compensation</text>
-<text x="626" y="1125.6875" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">SEPA transfer</text>
-<rect x="586" y="1133.6875" width="80" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="626" y="1144.6875" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Compensation</text>
+<text x="472" y="1121" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">SEPA transfer</text>
+<rect x="432" y="1129" width="80" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="472" y="1140" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Compensation</text>
 <text x="52" y="64" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Notify steps</text>
 <text x="52" y="78.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and decision</text>
-<line x1="20" y1="1261" x2="954" y2="1261" stroke="#e6e9ee" stroke-width="1"/>
-<text x="20" y="1283" font-size="11" font-weight="bold" fill="#3a4553">BUSINESS OBJECTS</text>
-<rect x="150" y="1273" width="43" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="171.5" y="1284" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Claim</text>
-<text x="203" y="1284" font-size="10" fill="#79828f">— damaging event reported by a policyholder</text>
-<rect x="150" y="1297" width="64" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="182" y="1308" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Case file</text>
-<text x="224" y="1308" font-size="10" fill="#79828f">— file opened to investigate a claim</text>
-<rect x="150" y="1321" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="203.5" y="1332" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Assessment report</text>
-<text x="267" y="1332" font-size="10" fill="#79828f">— quantified conclusions of the appointed expert</text>
-<rect x="150" y="1345" width="80" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="190" y="1356" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Compensation</text>
-<text x="240" y="1356" font-size="10" fill="#79828f">— amount approved and paid to the policyholder</text>
-<rect x="150" y="1369" width="96" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
-<text x="198" y="1380" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Business object</text>
-<text x="256" y="1380" font-size="10" fill="#79828f">carried by the flow</text>
-<line x1="20" y1="1407" x2="954" y2="1407" stroke="#e6e9ee" stroke-width="1"/>
-<text x="20" y="1429" font-size="11" font-weight="bold" fill="#3a4553">LEGEND</text>
-<rect x="150" y="1419" width="26" height="14" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
-<text x="182" y="1430" font-size="10" fill="#17202c">Actor group</text>
-<rect x="272" y="1419" width="26" height="14" rx="3" fill="#fbf4e9" stroke="#c17d1c"/>
-<text x="304" y="1430" font-size="10" fill="#17202c">System</text>
-<rect x="368" y="1419" width="26" height="14" rx="3" fill="#fdfaf0" stroke="#cf9f2f"/>
-<text x="400" y="1430" font-size="10" fill="#17202c">Layer</text>
-<rect x="458" y="1419" width="26" height="14" rx="3" fill="#ffffff" stroke="#48546a"/>
-<text x="490" y="1430" font-size="10" fill="#17202c">Functional block</text>
-<rect x="606" y="1419" width="26" height="14" rx="3" fill="#f4eff8" stroke="#8659a6" stroke-dasharray="5 3"/>
-<text x="638" y="1430" font-size="10" fill="#17202c">External system</text>
-<line x1="150" y1="1449" x2="176" y2="1449" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="182" y="1453" font-size="10" fill="#17202c">Functional flow (label = exchanged data)</text>
-<text x="150" y="1477" font-size="10" fill="#17202c" font-style="italic">Claim files are retained for 10 years (legal obligation)</text>
+<line x1="20" y1="1265" x2="954" y2="1265" stroke="#e6e9ee" stroke-width="1"/>
+<text x="20" y="1287" font-size="11" font-weight="bold" fill="#3a4553">BUSINESS OBJECTS</text>
+<rect x="150" y="1277" width="43" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="171.5" y="1288" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Claim</text>
+<text x="203" y="1288" font-size="10" fill="#79828f">— damaging event reported by a policyholder</text>
+<rect x="150" y="1301" width="64" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="182" y="1312" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Case file</text>
+<text x="224" y="1312" font-size="10" fill="#79828f">— file opened to investigate a claim</text>
+<rect x="150" y="1325" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="203.5" y="1336" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Assessment report</text>
+<text x="267" y="1336" font-size="10" fill="#79828f">— quantified conclusions of the appointed expert</text>
+<rect x="150" y="1349" width="80" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="190" y="1360" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Compensation</text>
+<text x="240" y="1360" font-size="10" fill="#79828f">— amount approved and paid to the policyholder</text>
+<rect x="150" y="1373" width="96" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f"/>
+<text x="198" y="1384" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Business object</text>
+<text x="256" y="1384" font-size="10" fill="#79828f">carried by the flow</text>
+<line x1="20" y1="1411" x2="954" y2="1411" stroke="#e6e9ee" stroke-width="1"/>
+<text x="20" y="1433" font-size="11" font-weight="bold" fill="#3a4553">LEGEND</text>
+<rect x="150" y="1423" width="26" height="14" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
+<text x="182" y="1434" font-size="10" fill="#17202c">Actor group</text>
+<rect x="272" y="1423" width="26" height="14" rx="3" fill="#fbf4e9" stroke="#c17d1c"/>
+<text x="304" y="1434" font-size="10" fill="#17202c">System</text>
+<rect x="368" y="1423" width="26" height="14" rx="3" fill="#fdfaf0" stroke="#cf9f2f"/>
+<text x="400" y="1434" font-size="10" fill="#17202c">Layer</text>
+<rect x="458" y="1423" width="26" height="14" rx="3" fill="#ffffff" stroke="#48546a"/>
+<text x="490" y="1434" font-size="10" fill="#17202c">Functional block</text>
+<rect x="606" y="1423" width="26" height="14" rx="3" fill="#f4eff8" stroke="#8659a6" stroke-dasharray="5 3"/>
+<text x="638" y="1434" font-size="10" fill="#17202c">External system</text>
+<line x1="150" y1="1453" x2="176" y2="1453" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="182" y="1457" font-size="10" fill="#17202c">Functional flow (label = exchanged data)</text>
+<text x="150" y="1481" font-size="10" fill="#17202c" font-style="italic">Claim files are retained for 10 years (legal obligation)</text>
 </svg>

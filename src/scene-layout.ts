@@ -4114,7 +4114,7 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
   // What the gate cannot see and the sweep counts (`frames`): a relayout from
   // `tangledEnds` may not add any of it to the drawing it is judged against.
   const { render } = await import("./svg-render.ts");
-  const framed = (scene: Scene) => everyDefect(scene, model, view, render);
+  const framed = (scene: Scene) => everyDefect(scene, model, view, render).counts;
   const framedOf = new Map<Scene, Map<string, number>>();
   if (finished.some((entry) => entry.resided))
     for (const entry of finished)
@@ -4193,7 +4193,7 @@ function everyDefect(
   model: Model,
   view: View,
   render: typeof import("./svg-render.ts")["render"],
-): Map<string, number> {
+): { counts: Map<string, number>; width: number; height: number } {
   const copy = structuredClone(scene);
   for (const edge of copy.edges) for (const label of edge.labels) label.offset = undefined;
   shiftIntoCanvas(copy);
@@ -4202,7 +4202,8 @@ function everyDefect(
   const counts = new Map<string, number>();
   for (const { kind } of drawingDefects(copy, model, overlapsAfter, true))
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
-  return counts;
+  // The page as rendered: `render` compacts and refits it after layout.
+  return { counts, width: copy.width, height: copy.height };
 }
 
 /**
@@ -4234,14 +4235,14 @@ function hintedFlows(model: Model): Set<string> {
 async function resideChosen(scene: Scene, model: Model, view: View): Promise<void> {
   const { render } = await import("./svg-render.ts");
   const titles = titleBoxesOf(scene, model);
-  let before = everyDefect(scene, model, view, render);
-  const sized = structuredClone(scene);
+  const page = everyDefect(scene, model, view, render);
+  let before = page.counts;
   await resideForTurns(scene, titles, hintedFlows(model), async () => {
     const labels = scene.edges.map((edge) => edge.labels.map((label) => ({ ...label })));
     anchorFlowLabels(scene, titles, false, true);
-    const after = everyDefect(scene, model, view, render);
-    // Nor a wider or taller page: a route sent round the outside can grow it.
-    const grown = !keepsArea(sized, scene, 1);
+    const { counts: after, width, height } = everyDefect(scene, model, view, render);
+    // Nor a wider or taller page as rendered: a route sent round the outside can grow it.
+    const grown = width > page.width || height > page.height;
     if (!grown && [...after].every(([kind, count]) => count <= (before.get(kind) ?? 0))) {
       before = after;
       return true;
@@ -4582,14 +4583,14 @@ function keepsSize(reference: Scene, candidate: Scene): boolean {
 }
 
 /** Is `candidate`'s canvas within `AREA_SLACK` of `reference`'s: the sweep's canvas gate, as a rule. */
-function keepsArea(reference: Scene, candidate: Scene, slack = AREA_SLACK): boolean {
+function keepsArea(reference: Scene, candidate: Scene): boolean {
   const area = (scene: Scene) => {
     const copy = structuredClone(scene);
     shiftIntoCanvas(copy);
     fitCanvas(copy);
     return copy.width * copy.height;
   };
-  return area(candidate) <= area(reference) * slack;
+  return area(candidate) <= area(reference) * AREA_SLACK;
 }
 
 /** How much more canvas a fix may take (`keepsArea`): what `scripts/sweep.ts` lets one drawing grow. */
