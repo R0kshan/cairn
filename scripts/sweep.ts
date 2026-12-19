@@ -109,6 +109,12 @@ const CEILING_RATE: Record<string, number> = {
   // Measured — a seat-permutation pass cut the inverted cases from 207 to 26
   // and pushed total crossings from 287 to 501.
   fanTangle: 0.0091,
+  // Two flows of one node crossing on their first two runs out of it from two
+  // different sides. Introduced at 164 over 4940 flow-instances; re-seating and
+  // re-laying out with both on one side cleared 118 without a drawing getting
+  // worse. The 46 left are boxed in, mostly by a container's name where a flow
+  // would have to land (`infrastructure-large`). Lower it; never raise it to go green.
+  sideTangle: 0.0094,
   // Corridors so tight the label cannot clear every run in them: with flows
   // 12px apart, a two-line box with a business-object chip is taller than the
   // gap it would have to fit in. Lowering this means spreading the bundle, not

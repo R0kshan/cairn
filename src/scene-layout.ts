@@ -22,7 +22,14 @@ import {
 import { foldedLayout } from "./slide-fold.ts";
 import { getElk } from "./elk-engine.ts";
 import { rerouteDetours, titleBoxesOf } from "./route-detour.ts";
-import { type Box, type Point, type SizeBounds, type TitleBox, isLongDetour } from "./geometry.ts";
+import {
+  type Box,
+  type Point,
+  type SizeBounds,
+  type TitleBox,
+  isLongDetour,
+  leavingRuns,
+} from "./geometry.ts";
 import type { Diagnostic } from "./models/diagnostic.ts";
 import { compactHorizontal, compactVertical, fitCanvas, translateScene } from "./compact.ts";
 import {
@@ -35,6 +42,7 @@ import {
   reseatAwayTerminals,
   spreadAttachments,
   levelJoggedSeats,
+  swapCrossingSideSeats,
   swapCrossingSiblingSeats,
   tidyEdges,
 } from "./edge-tidy.ts";
@@ -43,7 +51,13 @@ import { anchorFlowLabels } from "./label-anchor.ts";
 import { makeRoomForLabels } from "./label-room.ts";
 import { reseatLabels } from "./label-reseat.ts";
 import { spreadNearParallels } from "./run-spread.ts";
-import { type DrawingDefect, drawingDefects, judgeChanges } from "./drawing-defects.ts";
+import {
+  type DrawingDefect,
+  TIER,
+  drawingDefects,
+  judgeChanges,
+  segmentsCross as properCross,
+} from "./drawing-defects.ts";
 import {
   type AsideFlow,
   type CrossSide,
@@ -946,6 +960,121 @@ async function denserLayout(
 
 type ElkSide = "NORTH" | "SOUTH" | "EAST" | "WEST";
 
+/**
+ * The layout again with ports on the nodes the given flows touch (`constrainPorts`),
+ * as `portRelayout` re-lays out one round.
+ */
+function portedLayout(
+  ctx: {
+    model: Model;
+    graphContext: GraphContext;
+    elk: ELK;
+    direction: "RIGHT" | "DOWN";
+    makeGraph: (direction: "RIGHT" | "DOWN", options?: GraphOptions) => ElkNode;
+  },
+  toScene: (result: LaidOutNode, options: GraphOptions | undefined) => Scene,
+) {
+  return async (
+    current: Scene,
+    ports: { flagged: Set<string>; resided?: Resided; options: GraphOptions | undefined },
+  ): Promise<Scene> => {
+    const { flagged, resided, options } = ports;
+    const constrained = ctx.makeGraph(ctx.direction, options);
+    constrainPorts(constrained, current, ctx.model, {
+      flagged,
+      resided,
+      reversed: elkReversedFlows(ctx.graphContext, options),
+    });
+    return toScene((await ctx.elk.layout(constrained)) as unknown as LaidOutNode, options);
+  };
+}
+
+/**
+ * Two flows of one node still crossing as they leave it from different sides
+ * (`sideTangle`): the same layout with one of each pair moved onto its
+ * partner's side, where elk orders the two. An alternative for the gate to
+ * choose, never a replacement: re-siding moves every layer around it. None
+ * when nothing is tangled, or elk refuses the ports (its scanline constraint can).
+ */
+async function residedAlternative(
+  refined: Scene,
+  model: Model,
+  relayout: (current: Scene, flagged: Set<string>, resided?: Resided) => Promise<Scene>,
+): Promise<Alternative | null> {
+  const resided = tangledEnds(refined, model);
+  if (!resided.size) return null;
+  try {
+    const scene = await relayout(refined, attachAwayOf(refined, model), resided);
+    return { scene, sizeBound: true, resided: true };
+  } catch {
+    return null;
+  }
+}
+
+/** One flow end the port pass re-sides: `flowId|src` or `flowId|dst`, to the side it should take. */
+type Resided = Map<string, ElkSide>;
+
+/**
+ * The ends to move so no two flows of one node cross as they leave it from
+ * different sides (`sideTangle`): of each such pair, the end whose side is free
+ * goes onto its partner's side, where elk orders the two. A pair of two fixed
+ * ends is the author's. Both free: the one with the shorter first run moves, as
+ * the one whose seat elk chose last.
+ */
+function tangledEnds(scene: Scene, model: Model): Resided {
+  const moved: Resided = new Map();
+  const flowById = new Map(model.flows.map((flow) => [flow.id, flow]));
+  for (const node of scene.nodes) {
+    if (node.container) continue;
+    const ends = endsOn(node, scene, flowById);
+    for (let i = 0; i < ends.length; i++)
+      for (let j = i + 1; j < ends.length; j++) {
+        const [x, y] = [ends[i], ends[j]];
+        if (x.side === y.side || (x.fixed && y.fixed)) continue;
+        const crosses = x.runs
+          .slice(1)
+          .some((b, p) =>
+            y.runs.slice(1).some((d, q) => !!properCross(x.runs[p], b, y.runs[q], d)),
+          );
+        if (!crosses) continue;
+        const length = (runs: { x: number; y: number }[]) =>
+          Math.abs(runs[1].x - runs[0].x) + Math.abs(runs[1].y - runs[0].y);
+        const [mover, partner] =
+          x.fixed || (!y.fixed && length(y.runs) < length(x.runs)) ? [y, x] : [x, y];
+        moved.set(mover.key, partner.side);
+      }
+  }
+  return moved;
+}
+
+/** Every flow end on `node`: its `flowId|role` key, side, whether that side is fixed, and its first two runs out. */
+function endsOn(
+  node: SceneNode,
+  scene: Scene,
+  flowById: Map<string, Model["flows"][number]>,
+): { key: string; side: ElkSide; fixed: boolean; runs: { x: number; y: number }[] }[] {
+  const ends: { key: string; side: ElkSide; fixed: boolean; runs: { x: number; y: number }[] }[] =
+    [];
+  for (const edge of scene.edges) {
+    const flow = flowById.get(edge.id);
+    if (!flow || edge.pts.length < 2 || flow.from === flow.to) continue;
+    for (const role of ["src", "dst"] as const) {
+      if ((role === "src" ? flow.from : flow.to) !== node.id) continue;
+      const atStart = role === "src";
+      const side = sideOn(atStart ? edge.pts[0] : edge.pts[edge.pts.length - 1], node);
+      if (!side) continue;
+      const end = atStart ? "start" : "end";
+      ends.push({
+        key: `${edge.id}|${role}`,
+        side,
+        fixed: !!(edge.pinned?.[end] || edge.hubSided?.[end]),
+        runs: leavingRuns(atStart ? edge.pts : [...edge.pts].reverse()),
+      });
+    }
+  }
+  return ends;
+}
+
 const centerOf = (n: SceneNode) => ({ x: n.x + n.width / 2, y: n.y + n.height / 2 });
 
 /** The side of `from` that faces `to` — where a flow between them should leave. */
@@ -1019,9 +1148,9 @@ function constrainPorts(
   graph: ElkNode,
   scene: Scene,
   model: Model,
-  flows: { flagged: Set<string>; reversed: ReadonlySet<string> },
+  flows: { flagged: Set<string>; reversed: ReadonlySet<string>; resided?: Resided },
 ): void {
-  const { flagged, reversed } = flows;
+  const { flagged, reversed, resided = new Map() } = flows;
   const nodeById = new Map(scene.nodes.map((node) => [node.id, node]));
   const elkById = new Map<string, ElkNode>();
   const register = (node: ElkNode) => {
@@ -1034,11 +1163,14 @@ function constrainPorts(
   // 63 -> 66, the application-compact regressions back): with no freedom left
   // on the other edges, elk cannot reorganise corridors around the new ports.
   const flaggedNodes = new Set<string>();
-  for (const flow of model.flows)
+  for (const flow of model.flows) {
     if (flagged.has(flow.id)) {
       flaggedNodes.add(flow.from);
       flaggedNodes.add(flow.to);
     }
+    if (resided.has(`${flow.id}|src`)) flaggedNodes.add(flow.from);
+    if (resided.has(`${flow.id}|dst`)) flaggedNodes.add(flow.to);
+  }
   for (const nodeId of flaggedNodes) {
     const elkNode = elkById.get(nodeId);
     const sceneNode = nodeById.get(nodeId);
@@ -1049,9 +1181,11 @@ function constrainPorts(
       const role = flow.from === nodeId ? "src" : "dst";
       const other = nodeById.get(role === "src" ? flow.to : flow.from);
       if (!other) continue;
-      const side = flagged.has(flow.id)
-        ? sideToward(sceneNode, other)
-        : (firstPassSide(scene, flow.id, role, sceneNode) ?? sideToward(sceneNode, other));
+      const side =
+        resided.get(`${flow.id}|${role}`) ??
+        (flagged.has(flow.id)
+          ? sideToward(sceneNode, other)
+          : (firstPassSide(scene, flow.id, role, sceneNode) ?? sideToward(sceneNode, other)));
       const portId = elkPortId(flow, role, reversed);
       // The author already pinned this terminal, and `applyDeclaredPorts` put
       // the port on the node when the graph was built: leave it exactly as
@@ -3969,22 +4103,72 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
     finished.push({
       ...(await polishCandidate(scene, model, view)),
       sizeBound: index > 0 && choice.alternatives[index - 1].sizeBound,
+      resided: index > 0 && choice.alternatives[index - 1].resided,
     });
   // The gate picks among the levelled ones as it always has, and among the
   // re-seated ones. A pick among the re-seated ones ships only if it charges
   // nothing the gate's rule would call a regression against the other: one
   // label re-seated can tip which candidate wins, and the gate compares the
   // drawing kind by kind, not by the path the choice took.
+  // What the gate cannot see and the sweep counts (`frames`): a relayout from
+  // `tangledEnds` may not add any of it to the drawing it is judged against.
+  const { render } = await import("./svg-render.ts");
+  const framed = (scene: Scene) => {
+    const copy = structuredClone(scene);
+    for (const edge of copy.edges) for (const label of edge.labels) label.offset = undefined;
+    shiftIntoCanvas(copy);
+    fitCanvas(copy);
+    const { overlapsAfter } = render(model, view, copy);
+    const counts = new Map<string, number>();
+    for (const { kind } of drawingDefects(copy, model, overlapsAfter, true))
+      counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    return counts;
+  };
+  const framedOf = new Map<Scene, Map<string, number>>();
+  if (finished.some((entry) => entry.resided))
+    for (const entry of finished)
+      for (const judged of [entry.levelled, entry.reseated])
+        framedOf.set(judged.scene, framed(judged.scene));
+  // And it exists to clear tangles: one that does not is not a candidate.
+  const untangles = (before: Scene, after: Scene) =>
+    (framedOf.get(after)?.get("sideTangle") ?? 0) < (framedOf.get(before)?.get("sideTangle") ?? 0);
+  const addsFrameDefects = (before: Scene, after: Scene) => {
+    const was = framedOf.get(before);
+    const now = framedOf.get(after);
+    if (!was || !now) return false;
+    return [...now].some(
+      ([kind, count]) =>
+        (kind === "labelOnFrame" || kind === "titleOverflow") && count > (was.get(kind) ?? 0),
+    );
+  };
   const pick = (use: (entry: Polished) => Judged): Judged => {
     let best = use(finished[0]);
     // The size-bound ones come last, all held to the winner before them, so
     // two of them cannot each add their slack to the other's.
     let reference: Scene | undefined;
+    // Re-sided ones are held to the layout before the first of them, so each cannot add its slack.
+    let areaReference: Scene | undefined;
     for (const entry of finished.slice(1)) {
       const next = use(entry);
       if (entry.sizeBound) reference ??= best.scene;
+      if (entry.resided) areaReference ??= best.scene;
       if (reference && entry.sizeBound && !keepsSize(reference, next.scene)) continue;
-      if (prefersCounts(best.counts, next.counts)) best = next;
+      // And may not buy the crossings it clears with a label or anything the
+      // ladder ranks above them, even one paid for by another of its kind.
+      if (entry.resided && !keepsArea(areaReference ?? best.scene, next.scene)) continue;
+      if (entry.resided && addsFrameDefects(best.scene, next.scene)) continue;
+      if (entry.resided && !untangles(best.scene, next.scene)) continue;
+      if (
+        entry.resided &&
+        [...next.counts].some(
+          ([kind, count]) =>
+            (TIER[kind] ?? 0) < CROSSING_TIER && count > (best.counts.get(kind) ?? 0),
+        )
+      )
+        continue;
+      // A re-sided one has already paid with the tangles it clears (`untangles`).
+      const resided = entry.resided && noRegression(best.counts, next.counts);
+      if (resided || prefersCounts(best.counts, next.counts)) best = next;
     }
     return best;
   };
@@ -4164,7 +4348,12 @@ async function gateCounts(scene: Scene, model: Model, view: View): Promise<Map<s
 }
 
 /** What the readability gate charges `scene`, defect by defect (`gateCounts`). */
-async function gateDefects(scene: Scene, model: Model, view: View): Promise<DrawingDefect[]> {
+async function gateDefects(
+  scene: Scene,
+  model: Model,
+  view: View,
+  frames = false,
+): Promise<DrawingDefect[]> {
   const { render } = await import("./svg-render.ts");
   const copy = structuredClone(scene);
   // Judged as laid out, not as the author nudged it: a `label-offset:` goes on
@@ -4173,7 +4362,10 @@ async function gateDefects(scene: Scene, model: Model, view: View): Promise<Draw
   shiftIntoCanvas(copy);
   fitCanvas(copy);
   const { overlapsAfter } = render(model, view, copy);
-  const found = drawingDefects(copy, model, overlapsAfter);
+  // `sideTangle` is answered after this judge by `polishCandidate`, not traded for.
+  const found = drawingDefects(copy, model, overlapsAfter, frames).filter(
+    ({ kind }) => kind !== "sideTangle",
+  );
   // The gate notes overlaps once; a candidate is charged each one, so going
   // from one to three is not free.
   for (let more = 1; more < overlapsAfter; more++)
@@ -4192,6 +4384,8 @@ interface Polished {
   levelled: Judged;
   reseated: Judged;
   sizeBound: boolean;
+  /** A `tangledEnds` relayout: held to the canvas gate's area, not only `keepsSize`. */
+  resided?: boolean;
 }
 
 /**
@@ -4211,14 +4405,54 @@ async function polishCandidate(
     for (const { kind } of defects) counts.set(kind, (counts.get(kind) ?? 0) + 1);
     return counts;
   };
-  const levelledDefects = await gateDefects(candidate, model, view);
-  const reseated = structuredClone(candidate);
-  const reseatedDefects = await reseatLabels(reseated, {
-    titleBoxes: titleBoxesOf(reseated, model),
-    model,
-    judge: (scene) => gateDefects(scene, model, view),
-    initial: levelledDefects,
+  let levelledDefects = await gateDefects(candidate, model, view);
+  // Two flows of one node crossing as they leave it from different sides, each
+  // where the other should be (`sideTangle`). Re-seated one pair at a time, and
+  // kept only where the gate charges the drawing nothing for it: the move is
+  // long enough to cost a crossing, a straddle or a frame elsewhere.
+  // Judged with what only the sweep counts too (`frames`), and kind by kind:
+  // a re-seat may not buy itself with anything, not even a lesser defect.
+  const titles = titleBoxesOf(candidate, model);
+  const unswapped = { scene: structuredClone(candidate), defects: levelledDefects };
+  let framed = counted(await gateDefects(candidate, model, view, true));
+  let swapped = false;
+  await swapCrossingSideSeats(candidate, titles, async () => {
+    const labels = candidate.edges.map((edge) => edge.labels.map((label) => ({ ...label })));
+    anchorFlowLabels(candidate, titles, false, true);
+    const after = counted(await gateDefects(candidate, model, view, true));
+    if ([...after].every(([kind, count]) => count <= (framed.get(kind) ?? 0))) {
+      framed = after;
+      levelledDefects = await gateDefects(candidate, model, view);
+      swapped = true;
+      return true;
+    }
+    for (const [i, edge] of candidate.edges.entries())
+      for (const [j, label] of edge.labels.entries()) Object.assign(label, labels[i][j]);
+    return false;
   });
+  const reseat = async (scene: Scene, initial: DrawingDefect[]) => {
+    const reseated = structuredClone(scene);
+    const defects = await reseatLabels(reseated, {
+      titleBoxes: titleBoxesOf(reseated, model),
+      model,
+      judge: (judged) => gateDefects(judged, model, view),
+      initial,
+    });
+    return { reseated, defects };
+  };
+  let { reseated, defects: reseatedDefects } = await reseat(candidate, levelledDefects);
+  // The re-seats are judged before the labels are: one can take away a seat a
+  // label would have moved to. The drawing as it ends up decides, kind by kind.
+  if (swapped) {
+    const without = await reseat(unswapped.scene, unswapped.defects);
+    const was = counted(without.defects);
+    const now = counted(reseatedDefects);
+    if ([...now].some(([kind, count]) => count > (was.get(kind) ?? 0))) {
+      Object.assign(candidate, unswapped.scene);
+      levelledDefects = unswapped.defects;
+      ({ reseated, defects: reseatedDefects } = without);
+    }
+  }
   return {
     levelled: { scene: candidate, counts: counted(levelledDefects) },
     reseated: { scene: reseated, counts: counted(reseatedDefects) },
@@ -4287,6 +4521,20 @@ function keepsSize(reference: Scene, candidate: Scene): boolean {
   return now.width <= was.width * SIZE_SLACK && now.height <= was.height * SIZE_SLACK;
 }
 
+/** Is `candidate`'s canvas within `AREA_SLACK` of `reference`'s: the sweep's canvas gate, as a rule. */
+function keepsArea(reference: Scene, candidate: Scene): boolean {
+  const area = (scene: Scene) => {
+    const copy = structuredClone(scene);
+    shiftIntoCanvas(copy);
+    fitCanvas(copy);
+    return copy.width * copy.height;
+  };
+  return area(candidate) <= area(reference) * AREA_SLACK;
+}
+
+/** How much more canvas a fix may take (`keepsArea`): what `scripts/sweep.ts` lets one drawing grow. */
+const AREA_SLACK = 1.07;
+
 /** How much longer a side of the canvas may get for a better layout (`keepsSize`). */
 const SIZE_SLACK = 1.1;
 
@@ -4327,7 +4575,9 @@ async function portRelayout(
   model: Model,
   pass: {
     profile: (scene: Scene) => Profile;
-    relayout: (current: Scene, flagged: Set<string>) => Promise<Scene>;
+    relayout: (current: Scene, flagged: Set<string>, resided?: Resided) => Promise<Scene>;
+    /** Where the layout re-sided for `sideTangle` goes (`residedAlternative`). */
+    alternatives: Alternative[];
   },
 ): Promise<Scene> {
   const baseProfile = pass.profile(base);
@@ -4348,7 +4598,10 @@ async function portRelayout(
     if (beatsRelayout(scored, best)) best = scored;
     current = candidate;
   }
-  return best?.scene ?? base;
+  const refined = best?.scene ?? base;
+  const alternative = await residedAlternative(refined, model, pass.relayout);
+  if (alternative) pass.alternatives.push(alternative);
+  return refined;
 }
 
 /** The reading axis a disposition lays its bands along. */
@@ -4529,6 +4782,8 @@ interface LayoutChoice {
 /** Another layout of the same drawing, for the gate to choose (`finishLayout`). */
 interface Alternative {
   scene: Scene;
+  /** Laid out with tangled ends moved onto their partner's side (`tangledEnds`). */
+  resided?: boolean;
   /**
    * Laid out in cairn's own order (`arrangement`), and so held to the size of
    * the layout it would replace (`keepsSize`): the layouts cairn chose before
@@ -4699,6 +4954,11 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
   const base = sceneFromResult(result, Date.now() - startTime, winnerOptions);
   const layoutProfile = (candidate: Scene) => wholeLayoutProfile(candidate, model);
   /** Density candidates, then the port pass: what both orientations go through. */
+  const residedAlternatives: Alternative[] = [];
+  const ported = portedLayout(
+    { model, graphContext, elk, direction: winnerDirection, makeGraph },
+    (r, o) => sceneFromResult(r, Date.now() - startTime, o),
+  );
   const refine = async (start: Scene, startOptions: GraphOptions | undefined): Promise<Scene> => {
     let base = start;
     let options = startOptions;
@@ -4726,19 +4986,12 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
     if (skipPortPass) return base;
     return portRelayout(base, model, {
       profile: layoutProfile,
-      relayout: async (current, flagged) => {
-        const constrained = makeGraph(winnerDirection, options);
-        constrainPorts(constrained, current, model, {
-          flagged,
-          reversed: elkReversedFlows(graphContext, options),
-        });
-        const reresult = (await elk.layout(constrained)) as unknown as LaidOutNode;
-        return sceneFromResult(reresult, Date.now() - startTime, options);
-      },
+      alternatives: residedAlternatives,
+      relayout: (current, flagged, resided) => ported(current, { flagged, resided, options }),
     });
   };
   if (!orient || aspectTarget)
-    return { scene: await refine(base, winnerOptions), alternatives: [] };
+    return { scene: await refine(base, winnerOptions), alternatives: residedAlternatives };
   // A drawing this busy cannot afford to finish every candidate: each costs a
   // few full layouts (`refine`). Its candidates are compared as elk and the
   // geometry passes leave them, by the gate's own rule, and only the one that
@@ -4765,6 +5018,7 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
       return { scene, options: laidOut.options };
     },
     refine,
+    extra: residedAlternatives,
   });
 }
 
@@ -4774,14 +5028,25 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
  * they come out of the geometry passes and only the winner finished. A
  * candidate elk cannot lay out is not a candidate.
  */
-async function finishCandidates(job: {
+async function finishCandidates(
+  job: CandidateJob & { extra: Alternative[] },
+): Promise<LayoutChoice> {
+  const choice = await chooseCandidate(job);
+  // The re-sided layouts `refine` set aside along the way (`residedAlternative`), judged with the rest.
+  return { ...choice, alternatives: [...choice.alternatives, ...job.extra] };
+}
+
+/** What `finishCandidates` chooses among, and how it lays out and finishes one. */
+interface CandidateJob {
   model: Model;
   view: View;
   specs: GraphOptions[];
   authored: { scene: Scene; options: GraphOptions | undefined; finished: boolean };
   lay: (spec: GraphOptions) => Promise<{ scene: Scene; options: GraphOptions | undefined } | null>;
   refine: (scene: Scene, options: GraphOptions | undefined) => Promise<Scene>;
-}): Promise<LayoutChoice> {
+}
+
+async function chooseCandidate(job: CandidateJob): Promise<LayoutChoice> {
   const { model, view, specs, authored, lay, refine } = job;
   if (authored.finished) {
     const alternatives: Alternative[] = [];

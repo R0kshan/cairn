@@ -14,6 +14,8 @@ import { keepsShape, routeShape } from "../src/label-anchor.ts";
 import { soundestState } from "../src/svg-render.ts";
 import { growFrame } from "../src/label-room.ts";
 import { meetBorders, squareEnds } from "../src/compact.ts";
+import { swapCrossingSideSeats } from "../src/edge-tidy.ts";
+import { leavingRuns } from "../src/geometry.ts";
 import { assignLanes, totalCrossings } from "../src/gutter-lanes.ts";
 import { clearApproach, composeAside, fitTitle } from "../src/side-bands.ts";
 import { crossed, foldsBetter, type LaidOutNode } from "../src/scene-layout.ts";
@@ -500,4 +502,61 @@ test("squaring an end moves whole straight runs and never lands on a corner", ()
   );
   assert.deepEqual(inLine.pts, [p(90, 40), p(90, 100)]);
   assert.deepEqual(toCorner.pts, [p(100, 10), p(150, 10), p(150, 125), p(300, 125)]);
+});
+
+test("two flows of one box crossing as they leave it from two sides are re-seated onto one", async () => {
+  const box = (id: string, x: number, y: number, width: number, height: number) =>
+    ({ id, kind: "server", label: id, x, y, width, height }) as const;
+  // F01 leaves A's top and turns right; F02 leaves A's right side and climbs
+  // across F01's run to a box higher up: each leaves where the other should.
+  const scene = () =>
+    ({
+      width: 600,
+      height: 200,
+      nodes: [box("A", 100, 100, 100, 40), box("B", 400, 40, 100, 40), box("C", 400, 5, 100, 30)],
+      edges: [
+        { id: "F01", pts: [p(150, 100), p(150, 60), p(400, 60)], labels: [] },
+        { id: "F02", pts: [p(200, 120), p(230, 120), p(230, 20), p(400, 20)], labels: [] },
+      ],
+      layoutMs: 0,
+    }) as unknown as Parameters<typeof drawingDefects>[0];
+  const model = {
+    flows: [],
+    style: { font: { size: 12 }, flowLabel: "center" },
+  } as unknown as Parameters<typeof drawingDefects>[1];
+  const tangles = (s: ReturnType<typeof scene>) =>
+    drawingDefects(s, model, 0).filter((defect) => defect.kind === "sideTangle").length;
+
+  const tangled = scene();
+  assert.equal(tangles(tangled), 1);
+  // Both ends pinned to their sides: the author's call, not counted.
+  for (const edge of tangled.edges) edge.pinned = { start: true };
+  assert.equal(tangles(tangled), 0);
+
+  const fixed = scene();
+  await swapCrossingSideSeats(fixed, [], async () => true);
+  assert.equal(tangles(fixed), 0);
+  // F02 now leaves A's top too, left of F01, climbs and turns once onto C's left side.
+  const [start, turn, end] = fixed.edges[1].pts;
+  assert.equal(fixed.edges[1].pts.length, 3);
+  assert.equal(start.y, 100);
+  assert.ok(start.x < 150 && turn.x === start.x && turn.y === end.y);
+  assert.equal(end.x, 400);
+  assert.deepEqual(fixed.edges[0].pts, [p(150, 100), p(150, 60), p(400, 60)]);
+});
+
+test("a route's first runs are read by its corners, not its points", () => {
+  assert.deepEqual(leavingRuns([p(0, 0), p(0, 10), p(0, 20), p(30, 20), p(30, 50), p(60, 50)]), [
+    p(0, 0),
+    p(0, 20),
+    p(30, 20),
+  ]);
+});
+
+test("a repeated corner is read once, not dropped with its twin", () => {
+  const p = (x: number, y: number) => ({ x, y });
+  const route = [p(0, 0), p(0, 10), p(10, 10), p(10, 20)];
+  const doubled = [p(0, 0), p(0, 10), p(0, 10), p(10, 10), p(10, 20)];
+  assert.deepEqual(leavingRuns(doubled), leavingRuns(route));
+  assert.deepEqual(leavingRuns(route), [p(0, 0), p(0, 10), p(10, 10)]);
 });

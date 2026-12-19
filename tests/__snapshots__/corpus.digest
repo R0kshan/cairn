@@ -36,7 +36,7 @@ dispositions/infrastructure-small-slide.cairn  dim:855x213 n:9 e:3 ov:0  geom:3b
 dispositions/infrastructure-small-tall.cairn  dim:192x663 n:9 e:3 ov:0  geom:24431a140863 color:33b5b16c3e97 text:e5b526ca3965
 dispositions/large-page.cairn  dim:2331x2242 n:47 e:42 ov:0  geom:bd8e69d32662 color:2c1006f86575 text:160ff12476e5
 dispositions/large-slide.cairn  dim:1886x1638 n:47 e:42 ov:0  geom:570b2c13e340 color:2c1006f86575 text:e2862da52ebb
-dispositions/large-tall.cairn  dim:2150x2285 n:47 e:42 ov:0  geom:bf7706b07d73 color:2c1006f86575 text:160ff12476e5
+dispositions/large-tall.cairn  dim:2301x2184 n:47 e:42 ov:0  geom:854208cf8c5f color:2c1006f86575 text:160ff12476e5
 dispositions/medium-page.cairn  dim:974x1255 n:23 e:19 ov:0  geom:67c99d18ff96 color:6a2fa9616faf text:68e487464509
 dispositions/medium-slide.cairn  dim:2112x531 n:23 e:19 ov:0  geom:301a404a1ac4 color:6a2fa9616faf text:68e487464509
 dispositions/medium-tall.cairn  dim:974x1255 n:23 e:19 ov:0  geom:67c99d18ff96 color:6a2fa9616faf text:68e487464509
@@ -72,7 +72,7 @@ placement/queue-sides.cairn  dim:601x182 n:6 e:4 ov:0  geom:4f79d707992a color:f
 placement/reading-order.cairn  dim:516x213 n:6 e:4 ov:0  geom:ca7a50251ada color:60851c0ca209 text:3d0eff13230c
 placement/sides.cairn  dim:1282x241 n:14 e:6 ov:0  geom:cef6c7a63236 color:4d06ef3531ab text:fa3340e6308b
 positioning-groups.cairn  dim:1505x446 n:18 e:10 ov:0  geom:954b49dbade2 color:26968f0c4145 text:e03a16fe1da8
-positioning-sides.cairn  dim:1424x323 n:12 e:10 ov:0  geom:82eebeab24a5 color:a2ca1ff5d080 text:4f25bcb657ce
+positioning-sides.cairn  dim:1513x323 n:12 e:10 ov:0  geom:43d983da05c5 color:a2ca1ff5d080 text:4f25bcb657ce
 positioning.cairn  dim:1102x282 n:12 e:7 ov:0  geom:f5f928d62763 color:c3d97904bacc text:6643f6b3a9ab
 small.cairn  dim:1188x267 n:12 e:6 ov:0  geom:42146dde5dd1 color:b048c640e696 text:f052cb74382b
 theme-dark.cairn  dim:1142x169 n:10 e:4 ov:0  geom:a643f3845e89 color:118c91b3f490 text:a3e28e66b9e1

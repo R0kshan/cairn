@@ -6,6 +6,7 @@
  * gate would (`scene-layout.ts`, `prefersOriented`). INVARIANTS §3: one
  * predicate, never a second one meaning *almost* this.
  */
+import { leavingRuns } from "./geometry.ts";
 import { framesThrough } from "./label-anchor.ts";
 import { labelDefects } from "./label-defects.ts";
 import type { Model } from "./models/ast.ts";
@@ -37,6 +38,8 @@ export const TIER: Record<string, number> = {
   labelStraddled: 1,
   crossings: 2,
   fanTangle: 2,
+  // Two flows of one node crossing as they leave it: each left where the other should.
+  sideTangle: 2,
   nearParallel: 2,
   // A run riding a node or container side it does not attach to destroys the
   // reading of the frame — the flow merges with the border and the eye cannot
@@ -118,7 +121,7 @@ interface Measure {
   note: (kind: string, detail: string) => void;
   V: Run[];
   H: Run[];
-  seats: Map<string, { at: number; far: number; id: string }[]>;
+  seats: Map<string, { at: number; far: number; id: string; start: boolean }[]>;
 }
 
 /**
@@ -206,6 +209,7 @@ export function drawingDefects(
   scanSeats(m);
   scanSeatGaps(m);
   scanFanTangles(m);
+  scanSideTangles(m);
   scanLabels(m);
   scanTurnsAndContainers(m);
   scanCrossingsAndTitles(m);
@@ -310,9 +314,9 @@ function scanSeats(m: Measure): void {
   const { scene, leaves, seats } = m;
   for (const e of scene.edges) {
     if (!e.pts.length) continue;
-    for (const [p, q] of [
-      [e.pts[0], e.pts[e.pts.length - 1]],
-      [e.pts[e.pts.length - 1], e.pts[0]],
+    for (const [p, q, start] of [
+      [e.pts[0], e.pts[e.pts.length - 1], true],
+      [e.pts[e.pts.length - 1], e.pts[0], false],
     ] as const) {
       for (const n of leaves) {
         const wx = p.x > n.x - 2 && p.x < n.x + n.width + 2;
@@ -327,7 +331,7 @@ function scanSeats(m: Measure): void {
         const key = `${n.id}|${side}|${vert ? n.height : n.width}`;
         seats.set(key, [
           ...(seats.get(key) ?? []),
-          { at: vert ? p.y : p.x, far: vert ? q.y : q.x, id: e.id },
+          { at: vert ? p.y : p.x, far: vert ? q.y : q.x, id: e.id, start },
         ]);
         break;
       }
@@ -388,6 +392,49 @@ function scanFanTangles(m: Measure): void {
           "fanTangle",
           `${key} ${a.id}~${b.id} at ${Math.sqrt(pointToBoxSq(at, host)).toFixed(0)}px${inverted ? " inverted" : ""}`,
         );
+      }
+  }
+}
+
+/**
+ * Two flows at one node, attached on different sides, crossing on their first
+ * two runs out of it (`sideTangle`): each leaves where the other should. Two
+ * flows sharing a node never need to cross there, so exchanging where they
+ * attach clears it. Pairs both pinned to their sides by the author are the
+ * author's call. One side is `fanTangle`'s; further out, a crossing is the
+ * routes', not the seats'.
+ */
+function scanSideTangles(m: Measure): void {
+  const { scene, leaves, note, seats } = m;
+  const edgeById = new Map(scene.edges.map((e) => [e.id, e]));
+  const sidesAt = new Map<string, { side: string; id: string; start: boolean }[]>();
+  for (const [key, members] of seats) {
+    const [host, side] = key.split("|");
+    for (const { id, start } of members)
+      sidesAt.set(host, [...(sidesAt.get(host) ?? []), { side, id, start }]);
+  }
+  for (const host of leaves) {
+    const ends = sidesAt.get(host.id) ?? [];
+    // Each route as it leaves `host`, and whether the author pinned that end.
+    const leaving = ({ id, start: atStart }: { id: string; start: boolean }) => {
+      const e = edgeById.get(id)!;
+      return {
+        runs: leavingRuns(atStart ? e.pts : [...e.pts].reverse()),
+        // Pinned by the author, or held on a queue's cap: where it is read from.
+        pinned: atStart ? e.pinned?.start || e.hubSided?.start : e.pinned?.end || e.hubSided?.end,
+      };
+    };
+    for (let i = 0; i < ends.length; i++)
+      for (let j = i + 1; j < ends.length; j++) {
+        if (ends[i].side === ends[j].side || ends[i].id === ends[j].id) continue;
+        const a = leaving(ends[i]);
+        const b = leaving(ends[j]);
+        if (a.pinned && b.pinned) continue;
+        let at: Point | null = null;
+        for (let p = 0; p + 1 < a.runs.length && !at; p++)
+          for (let q = 0; q + 1 < b.runs.length && !at; q++)
+            at = segmentsCross(a.runs[p], a.runs[p + 1], b.runs[q], b.runs[q + 1]);
+        if (at) note("sideTangle", `${host.id} ${ends[i].id}~${ends[j].id}`);
       }
   }
 }

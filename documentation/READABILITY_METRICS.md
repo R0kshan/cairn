@@ -335,6 +335,19 @@ crossing back over each other.
 Within 48px (`FAN_REACH`) of that node. Spreading attachment points is pointless
 if the runs cross straight back.
 
+### `sideTangle` · ratchet
+**What you see:** two flows of one box crossing each other right after they
+leave it, one from one side, one from another: each leaves where the other
+should.
+Counted when the crossing lies on the first two runs of both flows out of that
+box. Two flows sharing a box never need to cross there, so cairn moves one onto
+the other's side (preferred: both leaving one face side by side), or the two
+swap sides, keeping only what the gate charges nothing for; failing that, a
+layout with the two re-sided is offered to the gate. Pairs whose ends at that
+box are both pinned to their sides, or held on a queue's cap, are the author's
+call and not counted. One side is `fanTangle`'s; further out, a crossing is the
+routes', not the seats'.
+
 ### `nearParallel` · ratchet
 **What you see:** two runs close enough to read as one thick line.
 Same axis, less than 10px apart, sharing more than 40px. Not merged — that is
