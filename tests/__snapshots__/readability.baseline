@@ -627,14 +627,10 @@ dispositions/positioning-sides-slide/wide	turnHeavy	2
 dispositions/positioning-sides-tall/page	crossings	3
 dispositions/positioning-sides-tall/page	turnHeavy	2
 dispositions/positioning-sides-tall/slide	crossings	4
-dispositions/positioning-sides-tall/slide	jog<=20	1
-dispositions/positioning-sides-tall/slide	sideTangle	1
 dispositions/positioning-sides-tall/slide	turnHeavy	2
 dispositions/positioning-sides-tall/tall	crossings	3
 dispositions/positioning-sides-tall/tall	turnHeavy	2
 dispositions/positioning-sides-tall/wide	crossings	4
-dispositions/positioning-sides-tall/wide	jog<=20	1
-dispositions/positioning-sides-tall/wide	sideTangle	1
 dispositions/positioning-sides-tall/wide	turnHeavy	2
 dispositions/small-page/page	attachAway	1
 dispositions/small-page/page	labelOnFrame	1

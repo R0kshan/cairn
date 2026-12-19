@@ -17,6 +17,7 @@
  */
 
 import type { Scene, SceneEdge, SceneLabel, SceneNode } from "./scene-layout.ts";
+import { segmentsCross as properCross } from "./drawing-defects.ts";
 import { inspect, ladderVerdict } from "./readability.ts";
 import type { Profile } from "./readability.ts";
 import {
@@ -2946,8 +2947,11 @@ function endsAtNode(scene: Scene, node: SceneNode): NodeEnd[] {
   return ends;
 }
 
-/** Do two routes, read from one node, cross on their first two runs out of it? */
-const tangled = (one: Point[], two: Point[]) => crossingsOf(leavingRuns(one), leavingRuns(two)) > 0;
+/** Do two routes, read from one node, cross on their first two runs out of it, as the sweep counts? */
+const tangled = (one: Point[], two: Point[]) => {
+  const [a, b] = [leavingRuns(one), leavingRuns(two)];
+  return a.some((p, i) => i > 0 && b.some((q, j) => j > 0 && properCross(a[i - 1], p, b[j - 1], q)));
+};
 
 /** The first re-seating that clears a tangled pair and passes every local guard, not yet refused. */
 function nextSideSwap(
@@ -3138,8 +3142,8 @@ function seatTaken(
     const seat = seatWithAlong(point, leaves);
     if (!seat) return true;
     for (const other of scene.edges) {
-      if (other === edge) continue;
       const route = now(other);
+      if (other === edge || !route.length) continue;
       for (const p of [route[0], route[route.length - 1]]) {
         const theirs = seatWithAlong(p, leaves);
         if (theirs && theirs.node === seat.node && theirs.side === seat.side)
@@ -3222,6 +3226,7 @@ function tightSeats(
   const sides = new Map<string, { along: number; length: number }[]>();
   for (const edge of edges) {
     const pts = ptsOf(edge);
+    if (!pts.length) continue;
     for (const point of [pts[0], pts[pts.length - 1]]) {
       const seat = seatWithAlong(point, leaves);
       if (!seat) continue;

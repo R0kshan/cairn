@@ -121,7 +121,7 @@ interface Measure {
   note: (kind: string, detail: string) => void;
   V: Run[];
   H: Run[];
-  seats: Map<string, { at: number; far: number; id: string }[]>;
+  seats: Map<string, { at: number; far: number; id: string; start: boolean }[]>;
 }
 
 /**
@@ -314,9 +314,9 @@ function scanSeats(m: Measure): void {
   const { scene, leaves, seats } = m;
   for (const e of scene.edges) {
     if (!e.pts.length) continue;
-    for (const [p, q] of [
-      [e.pts[0], e.pts[e.pts.length - 1]],
-      [e.pts[e.pts.length - 1], e.pts[0]],
+    for (const [p, q, start] of [
+      [e.pts[0], e.pts[e.pts.length - 1], true],
+      [e.pts[e.pts.length - 1], e.pts[0], false],
     ] as const) {
       for (const n of leaves) {
         const wx = p.x > n.x - 2 && p.x < n.x + n.width + 2;
@@ -331,7 +331,7 @@ function scanSeats(m: Measure): void {
         const key = `${n.id}|${side}|${vert ? n.height : n.width}`;
         seats.set(key, [
           ...(seats.get(key) ?? []),
-          { at: vert ? p.y : p.x, far: vert ? q.y : q.x, id: e.id },
+          { at: vert ? p.y : p.x, far: vert ? q.y : q.x, id: e.id, start },
         ]);
         break;
       }
@@ -407,17 +407,17 @@ function scanFanTangles(m: Measure): void {
 function scanSideTangles(m: Measure): void {
   const { scene, leaves, note, seats } = m;
   const edgeById = new Map(scene.edges.map((e) => [e.id, e]));
-  const sidesAt = new Map<string, { side: string; id: string }[]>();
+  const sidesAt = new Map<string, { side: string; id: string; start: boolean }[]>();
   for (const [key, members] of seats) {
     const [host, side] = key.split("|");
-    for (const { id } of members) sidesAt.set(host, [...(sidesAt.get(host) ?? []), { side, id }]);
+    for (const { id, start } of members)
+      sidesAt.set(host, [...(sidesAt.get(host) ?? []), { side, id, start }]);
   }
   for (const host of leaves) {
     const ends = sidesAt.get(host.id) ?? [];
     // Each route as it leaves `host`, and whether the author pinned that end.
-    const leaving = (id: string) => {
+    const leaving = ({ id, start: atStart }: { id: string; start: boolean }) => {
       const e = edgeById.get(id)!;
-      const atStart = pointToBoxSq(e.pts[0], host) <= pointToBoxSq(e.pts[e.pts.length - 1], host);
       return {
         runs: leavingRuns(atStart ? e.pts : [...e.pts].reverse()),
         // Pinned by the author, or held on a queue's cap: where it is read from.
@@ -427,8 +427,8 @@ function scanSideTangles(m: Measure): void {
     for (let i = 0; i < ends.length; i++)
       for (let j = i + 1; j < ends.length; j++) {
         if (ends[i].side === ends[j].side || ends[i].id === ends[j].id) continue;
-        const a = leaving(ends[i].id);
-        const b = leaving(ends[j].id);
+        const a = leaving(ends[i]);
+        const b = leaving(ends[j]);
         if (a.pinned && b.pinned) continue;
         let at: Point | null = null;
         for (let p = 0; p + 1 < a.runs.length && !at; p++)

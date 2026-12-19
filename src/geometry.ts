@@ -83,7 +83,9 @@ export const boundsOf = (points: Point[]): Box => {
  * The first `runs` straight runs of a route, as their corner points: a point in
  * line with both neighbours turns nothing, so it does not end a run.
  */
-export const leavingRuns = (points: Point[], runs = 2): Point[] => {
+export const leavingRuns = (route: Point[], runs = 2): Point[] => {
+  // A repeated point would read as level with both neighbours and drop its corner.
+  const points = route.filter((p, i) => i === 0 || p.x !== route[i - 1].x || p.y !== route[i - 1].y);
   const level = (p: Point, q: Point, axis: "x" | "y") => Math.abs(p[axis] - q[axis]) < 0.5;
   const corners = points.filter(
     (point, i) =>

@@ -552,3 +552,11 @@ test("a route's first runs are read by its corners, not its points", () => {
     p(30, 20),
   ]);
 });
+
+test("a repeated corner is read once, not dropped with its twin", () => {
+  const p = (x: number, y: number) => ({ x, y });
+  const route = [p(0, 0), p(0, 10), p(10, 10), p(10, 20)];
+  const doubled = [p(0, 0), p(0, 10), p(0, 10), p(10, 10), p(10, 20)];
+  assert.deepEqual(leavingRuns(doubled), leavingRuns(route));
+  assert.deepEqual(leavingRuns(route), [p(0, 0), p(0, 10), p(10, 10)]);
+});

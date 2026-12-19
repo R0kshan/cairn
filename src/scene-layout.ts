@@ -51,7 +51,13 @@ import { anchorFlowLabels } from "./label-anchor.ts";
 import { makeRoomForLabels } from "./label-room.ts";
 import { reseatLabels } from "./label-reseat.ts";
 import { spreadNearParallels } from "./run-spread.ts";
-import { type DrawingDefect, TIER, drawingDefects, judgeChanges } from "./drawing-defects.ts";
+import {
+  type DrawingDefect,
+  TIER,
+  drawingDefects,
+  judgeChanges,
+  segmentsCross as properCross,
+} from "./drawing-defects.ts";
 import {
   type AsideFlow,
   type CrossSide,
@@ -1028,7 +1034,7 @@ function tangledEnds(scene: Scene, model: Model): Resided {
         const crosses = x.runs
           .slice(1)
           .some((b, p) =>
-            y.runs.slice(1).some((d, q) => segmentsCross(x.runs[p], b, y.runs[q], d)),
+            y.runs.slice(1).some((d, q) => !!properCross(x.runs[p], b, y.runs[q], d)),
           );
         if (!crosses) continue;
         const length = (runs: { x: number; y: number }[]) =>
@@ -4140,13 +4146,16 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
     // The size-bound ones come last, all held to the winner before them, so
     // two of them cannot each add their slack to the other's.
     let reference: Scene | undefined;
+    // Re-sided ones are held to the layout before the first of them, so each cannot add its slack.
+    let areaReference: Scene | undefined;
     for (const entry of finished.slice(1)) {
       const next = use(entry);
       if (entry.sizeBound) reference ??= best.scene;
+      if (entry.resided) areaReference ??= best.scene;
       if (reference && entry.sizeBound && !keepsSize(reference, next.scene)) continue;
       // And may not buy the crossings it clears with a label or anything the
       // ladder ranks above them, even one paid for by another of its kind.
-      if (entry.resided && !keepsArea(best.scene, next.scene)) continue;
+      if (entry.resided && !keepsArea(areaReference ?? best.scene, next.scene)) continue;
       if (entry.resided && addsFrameDefects(best.scene, next.scene)) continue;
       if (entry.resided && !untangles(best.scene, next.scene)) continue;
       if (
@@ -4157,7 +4166,9 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
         )
       )
         continue;
-      if (prefersCounts(best.counts, next.counts)) best = next;
+      // A re-sided one has already paid with the tangles it clears (`untangles`).
+      const resided = entry.resided && noRegression(best.counts, next.counts);
+      if (resided || prefersCounts(best.counts, next.counts)) best = next;
     }
     return best;
   };
