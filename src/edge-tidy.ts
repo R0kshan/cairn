@@ -2136,7 +2136,10 @@ export function clearBoxHugs(
     const was = scene.edges.map((other) => other.pts);
     clearEdgeHugs(createHugContext(scene, titleBoxes, MIN_BOX_HUG_SPAN), edge);
     const moved = scene.edges.some((other, i) => other.pts !== was[i]);
-    if (moved && !keep()) for (const [i, other] of scene.edges.entries()) other.pts = was[i];
+    // A hinted bystander's riser is not ours to move either.
+    const bystander = scene.edges.some((other, i) => other.pts !== was[i] && frozen.has(other.id));
+    if (moved && (bystander || !keep()))
+      for (const [i, other] of scene.edges.entries()) other.pts = was[i];
   }
 }
 

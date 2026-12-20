@@ -438,3 +438,37 @@ test("a flow running along a box it does not go to, however briefly, is moved of
   clearBoxHugs(hinted, [], new Set(["F02"]), () => true);
   assert.equal(hinted.edges[0].pts[1].y, 94);
 });
+
+test("clearing a box hug never moves a hinted bystander's riser", () => {
+  const fixture = () =>
+    scene(
+      [
+        node("L1", 40, 40, 140, 120, true),
+        node("BLK_T", 60, 60, 50, 30),
+        node("BLK_N", 62, 100, 50, 30),
+        node("SRC", 0, 125, 10, 30),
+        node("FSRC", 0, 35, 10, 30),
+        node("NODE_E", 150, 50, 60, 80),
+      ],
+      [
+        edge("E02", [
+          { x: 10, y: 140 },
+          { x: 63, y: 140 },
+          { x: 63, y: 90 },
+        ]),
+        edge("E11", [
+          { x: 10, y: 50 },
+          { x: 55, y: 50 },
+          { x: 55, y: 110 },
+          { x: 62, y: 110 },
+        ]),
+      ],
+    );
+  const free = fixture();
+  clearBoxHugs(free, [], new Set(), () => true);
+  assert.notEqual(free.edges[1].pts[1].x, 55, "the fixture relocates E11's riser");
+  const hinted = fixture();
+  const route = structuredClone(hinted.edges[1].pts);
+  clearBoxHugs(hinted, [], new Set(["E11"]), () => true);
+  assert.deepEqual(hinted.edges[1].pts, route);
+});

@@ -4202,7 +4202,9 @@ function everyDefect(
   const { overlapsAfter } = render(model, view, copy);
   const counts = new Map<string, number>();
   for (const { kind } of drawingDefects(copy, model, overlapsAfter, true))
-    counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    if (kind !== "overlaps") counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  // Noted once by the sweep, but each one counts here, as in `gateDefects`.
+  if (overlapsAfter > 0) counts.set("overlaps", overlapsAfter);
   // The page as rendered: `render` compacts and refits it after layout.
   return { counts, width: copy.width, height: copy.height };
 }

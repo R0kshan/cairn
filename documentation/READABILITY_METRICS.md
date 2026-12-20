@@ -177,9 +177,11 @@ so close that the line and the border read as one.
 A run within 3px of a box side, sharing any of that side's length, unless the
 box is one of the flow's own two ends. A box's side is short, so even a few
 pixels of it under a line make the box look like the flow's source or target.
-The hug-clearing pass in `edge-tidy.ts` moves such a run off the side, and every
-layout judge counts it, so no later move can lay one back. Container frames are
-`sideHug`'s.
+On the chosen layout, `clearBoxHugs` moves such a run off the side, and the
+moves made there (it and `resideForTurns`) are judged with it counted, so none
+lays one back. Candidate layouts are compared without it (`gateDefects`):
+clearing a few pixels of border must not change which layout wins. Container
+frames are `sideHug`'s.
 
 ### `deadBand` · must be 0
 **What you see:** a wide empty stripe across the drawing.
