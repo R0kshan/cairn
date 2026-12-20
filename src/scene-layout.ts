@@ -4233,7 +4233,7 @@ function hintedFlows(model: Model): Set<string> {
  * layout alone: cleared inside each candidate, a few pixels of border could
  * tip which layout wins. Each move kept only where it clears a hug, the page
  * grows neither wider nor taller, and the drawing as the sweep counts it gains
- * nothing but, where no free move exists, a crossing for each hug cleared.
+ * nothing.
  */
 function clearChosenHugs(
   scene: Scene,
@@ -4245,16 +4245,17 @@ function clearChosenHugs(
   const page = everyDefect(scene, model, view, render);
   if (!page.counts.get("boxHug")) return;
   let before = page.counts;
-  clearBoxHugs(scene, titles, hintedFlows(model), (trade) => {
+  clearBoxHugs(scene, titles, hintedFlows(model), () => {
     const labels = scene.edges.map((edge) => edge.labels.map((label) => ({ ...label })));
     anchorFlowLabels(scene, titles, false, true);
     const { counts: after, width, height } = everyDefect(scene, model, view, render);
     const grown = width > page.width || height > page.height;
-    const cleared = (before.get("boxHug") ?? 0) - (after.get("boxHug") ?? 0);
-    // A hug may be paid for with a crossing, one for each it clears, and with nothing else.
-    const allowed = (kind: string) =>
-      (before.get(kind) ?? 0) + (trade && kind === "crossings" ? cleared : 0);
-    if (cleared > 0 && !grown && [...after].every(([kind, count]) => count <= allowed(kind))) {
+    const cleared = (after.get("boxHug") ?? 0) < (before.get("boxHug") ?? 0);
+    if (
+      cleared &&
+      !grown &&
+      [...after].every(([kind, count]) => count <= (before.get(kind) ?? 0))
+    ) {
       before = after;
       return true;
     }

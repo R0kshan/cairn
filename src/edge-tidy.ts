@@ -2120,8 +2120,7 @@ export function clearSideHugs(scene: Scene, titleBoxes: TitleBox[] = []): void {
 
 /**
  * Moves runs off the box sides they run along for any length (`boxHug`), one
- * flow at a time, each move kept only if `keep` says so (`trade`: whether it
- * may be paid for with crossings, tried only once nothing free works). A run squeezed
+ * flow at a time, each move kept only if `keep` says so. A run squeezed
  * between two boxes, with no room to slide clear of both, is drawn afresh
  * (`freshUnhugged`). Flows in `frozen` keep their routes, as bystanders too.
  */
@@ -2129,35 +2128,29 @@ export function clearBoxHugs(
   scene: Scene,
   titleBoxes: TitleBox[],
   frozen: ReadonlySet<string>,
-  keep: (trade: boolean) => boolean,
+  keep: () => boolean,
 ): void {
   const leaves = scene.nodes.filter((node) => !node.container);
   for (const edge of scene.edges) {
     if (frozen.has(edge.id) || !wouldHug(edge.pts, leaves)) continue;
     // The pass may move a bystander's riser too: all of it goes back on a refusal.
     const was = scene.edges.map((other) => other.pts);
-    const tried = (trade = false) => {
+    const tried = () => {
       const moved = scene.edges.some((other, i) => other.pts !== was[i]);
       // A hinted bystander's riser is not ours to move either.
       const bystander = scene.edges.some(
         (other, i) => other.pts !== was[i] && frozen.has(other.id),
       );
-      if (moved && !bystander && keep(trade)) return true;
+      if (moved && !bystander && keep()) return true;
       for (const [i, other] of scene.edges.entries()) other.pts = was[i];
       return false;
     };
     clearEdgeHugs(createHugContext(scene, titleBoxes, MIN_BOX_HUG_SPAN), edge);
     if (tried()) continue;
-    const fresh = freshUnhugged(scene, edge, leaves).slice(0, MAX_FRESH_TRIES);
-    // At no cost first; then, as `sideHug` may, paid for with crossings.
-    for (const trade of [false, true])
-      if (
-        fresh.some((route) => {
-          edge.pts = route;
-          return tried(trade);
-        })
-      )
-        break;
+    for (const route of freshUnhugged(scene, edge, leaves)) {
+      edge.pts = route;
+      if (tried()) break;
+    }
   }
 }
 
@@ -2165,39 +2158,148 @@ export function clearBoxHugs(
 const MAX_FRESH_TRIES = 8;
 
 /**
- * `edge` drawn afresh with one or two turns (`freshRoutes`), from a seat on any
- * side of its first box (its own side, if fixed) to any of its far box's, and
- * clear of every box side it does not go to (`routesHold`): fewest turns first,
- * then shortest. What each costs elsewhere is the caller's to judge.
+ * `edge` drawn afresh with at most two turns, from a seat on any side of its
+ * first box (its own side, if fixed) to a seat on any of its far box's (its
+ * own, if fixed), clear of every box side it does not go to (`routesHold`).
+ *
+ * Exact, not sampled: a run's crossings change only where it meets another
+ * flow's corner or a box edge, so each seat, and the middle run of a two-turn
+ * route, is tried once per interval those coordinates cut (`stepsWithin`), at
+ * its middle. Fewest crossings first, then fewest turns, then the least length
+ * run close beside another flow (`bundledLength`), then the shortest. What each costs beyond crossings is the
+ * caller's to judge.
  */
 function freshUnhugged(scene: Scene, edge: SceneEdge, leaves: SceneNode[]): Point[][] {
   const start = sideOf(edge.pts[0], leaves);
-  if (!start) return [];
-  const { node } = start;
-  const fixed = sideFixed(edge, "start");
-  const end: NodeEnd = { edge, atStart: true, side: start.side, fixed, route: edge.pts };
-  const routes: Point[][] = [];
-  for (const side of fixed ? [start.side] : (["north", "south", "east", "west"] as Side[])) {
-    const [lo, hi] = vertical(side)
-      ? [node.y + MIN_ATTACH_GAP, node.y + node.height - MIN_ATTACH_GAP]
-      : [node.x + MIN_ATTACH_GAP, node.x + node.width - MIN_ATTACH_GAP];
-    for (const k of hi < lo ? [] : [1, 2, 3]) {
-      const along = lo + ((hi - lo) * k) / 4;
-      const seat =
-        side === "north"
-          ? { x: along, y: node.y }
-          : side === "south"
-            ? { x: along, y: node.y + node.height }
-            : side === "west"
-              ? { x: node.x, y: along }
-              : { x: node.x + node.width, y: along };
-      // Relaxed: labels are seated again, and crossings counted, by `keep`.
-      for (const route of freshRoutes(seat, side, end, leaves))
-        if (routesHold(scene, new Map([[edge, route]]), leaves, true)) routes.push(route);
+  const far = sideOf(edge.pts[edge.pts.length - 1], leaves);
+  if (!start || !far) return [];
+  const others = scene.edges.filter((other) => other !== edge && other.pts.length > 1);
+  const corners = others.flatMap((other) => other.pts);
+  const cutsX = [...corners.map((p) => p.x), ...leaves.flatMap((n) => [n.x, n.x + n.width])];
+  const cutsY = [...corners.map((p) => p.y), ...leaves.flatMap((n) => [n.y, n.y + n.height])];
+  const seats = (node: SceneNode, side: Side) =>
+    vertical(side)
+      ? stepsWithin(node.y + MIN_ATTACH_GAP, node.y + node.height - MIN_ATTACH_GAP, cutsY)
+      : stepsWithin(node.x + MIN_ATTACH_GAP, node.x + node.width - MIN_ATTACH_GAP, cutsX);
+  const sides = (end: "start" | "end", own: Side) =>
+    sideFixed(edge, end) ? [own] : (["north", "south", "east", "west"] as Side[]);
+  const found: { route: Point[]; crossings: number; bundled: number }[] = [];
+  const offer = (pts: Point[]) => {
+    const route = straightened(pts);
+    if (!route) return;
+    const crossings = others.reduce((sum, other) => sum + crossingsOf(route, other.pts), 0);
+    found.push({ route, crossings, bundled: bundledLength(route, others) });
+  };
+  for (const side of sides("start", start.side))
+    for (const farSide of sides("end", far.side)) {
+      const out = normalOf(side);
+      const into = normalOf(farSide);
+      for (const a of seats(start.node, side))
+        for (const b of seats(far.node, farSide))
+          for (const pts of shapesBetween(
+            {
+              seat: seatAt(start.node, side, a.at),
+              out,
+              target: seatAt(far.node, farSide, b.at),
+              into,
+            },
+            out.x === 0 ? cutsY : cutsX,
+          ))
+            offer(pts);
     }
+  found.sort(
+    (p, q) =>
+      p.crossings - q.crossings ||
+      p.route.length - q.route.length ||
+      p.bundled - q.bundled ||
+      sharedPathLength(p.route) - sharedPathLength(q.route),
+  );
+  const routes: Point[][] = [];
+  for (const { route } of found) {
+    if (routes.length >= MAX_FRESH_TRIES) break;
+    // Relaxed: labels are seated again, and every count judged, by `keep`.
+    if (routesHold(scene, new Map([[edge, route]]), leaves, true)) routes.push(route);
   }
-  return routes.sort((a, b) => a.length - b.length || sharedPathLength(a) - sharedPathLength(b));
+  return routes;
 }
+
+/**
+ * Routes from `seat`, leaving along `out`, to `target`, entering along `into`:
+ * one turn onto a side across from the run out, or two onto the side facing it
+ * with the middle run once per interval of the gap `cuts` make.
+ */
+function shapesBetween(
+  { seat, out, target, into }: { seat: Point; out: Point; target: Point; into: Point },
+  cuts: number[],
+): Point[][] {
+  const reach = (p: Point, from: Point, n: Point) => (p.x - from.x) * n.x + (p.y - from.y) * n.y;
+  if (out.x * into.x + out.y * into.y === 0) {
+    // One turn: the corner out from both seats.
+    const corner = out.x === 0 ? { x: seat.x, y: target.y } : { x: target.x, y: seat.y };
+    const clear =
+      reach(corner, seat, out) >= MIN_ATTACH_GAP && reach(corner, target, into) >= MIN_ATTACH_GAP;
+    return clear ? [[seat, corner, target]] : [];
+  }
+  if (out.x !== -into.x || out.y !== -into.y) return [];
+  // Two turns, the middle run anywhere in the gap between the facing sides.
+  if (reach(target, seat, out) < 2 * MIN_ATTACH_GAP) return [];
+  const [from, to] = out.x === 0 ? [seat.y, target.y] : [seat.x, target.x];
+  const sign = Math.sign(to - from);
+  const [lo, hi] = [from + sign * MIN_ATTACH_GAP, to - sign * MIN_ATTACH_GAP];
+  return stepsWithin(Math.min(lo, hi), Math.max(lo, hi), cuts).map(({ at }) =>
+    out.x === 0
+      ? [seat, { x: seat.x, y: at }, { x: target.x, y: at }, target]
+      : [seat, { x: at, y: seat.y }, { x: at, y: target.y }, target],
+  );
+}
+
+/** Closer than this, two parallel runs read as a bundle rather than two flows. */
+const BUNDLE_GAP = 24;
+
+/** How much of `route` runs within `BUNDLE_GAP` of, and alongside, another flow's run. */
+function bundledLength(route: Point[], others: SceneEdge[]): number {
+  let length = 0;
+  for (let i = 0; i + 1 < route.length; i++) {
+    const [a, b] = [route[i], route[i + 1]];
+    const upright = a.x === b.x;
+    for (const other of others)
+      for (let j = 0; j + 1 < other.pts.length; j++) {
+        const [c, d] = [other.pts[j], other.pts[j + 1]];
+        if (upright ? c.x !== d.x : c.y !== d.y) continue;
+        if (Math.abs(upright ? a.x - c.x : a.y - c.y) >= BUNDLE_GAP) continue;
+        const [lo, hi] = upright ? [a.y, b.y] : [a.x, b.x];
+        const [clo, chi] = upright ? [c.y, d.y] : [c.x, d.x];
+        length += Math.max(
+          0,
+          Math.min(Math.max(lo, hi), Math.max(clo, chi)) -
+            Math.max(Math.min(lo, hi), Math.min(clo, chi)),
+        );
+      }
+  }
+  return length;
+}
+
+/**
+ * One coordinate per interval `cuts` make of [lo, hi], at its middle: a run
+ * anywhere in one meets the same runs, and the middle keeps farthest from the
+ * ones either side.
+ */
+function stepsWithin(lo: number, hi: number, cuts: number[]): { at: number }[] {
+  if (hi < lo) return [];
+  const inner = [...new Set(cuts)].filter((c) => c > lo && c < hi).sort((a, b) => a - b);
+  const bounds = [lo, ...inner, hi];
+  return bounds.slice(1).map((b, i) => ({ at: (bounds[i] + b) / 2 }));
+}
+
+/** The point `along` a side of `node`. */
+const seatAt = (node: SceneNode, side: Side, along: number): Point =>
+  side === "north"
+    ? { x: along, y: node.y }
+    : side === "south"
+      ? { x: along, y: node.y + node.height }
+      : side === "west"
+        ? { x: node.x, y: along }
+        : { x: node.x + node.width, y: along };
 
 /**
  * Swap the seats of two flows sharing a leaf side when that clears a crossing.

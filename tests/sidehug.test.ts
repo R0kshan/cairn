@@ -501,3 +501,42 @@ test("a run squeezed between two boxes, with no room to slide off either, is dra
   assert.equal(hugs(), 0);
   assertInvariants(s, 0);
 });
+
+test("a squeezed run drawn afresh turns where it crosses no other flow", () => {
+  // As above, with a sibling out of ERP's top that jogs right halfway up, where a
+  // route turning at the middle of the gap would cross it twice.
+  const s = scene(
+    [
+      node("ERP", 0, 1080, 108, 47),
+      node("CRM", 128, 1080, 108, 47),
+      node("PRICING", 19, 0, 108, 38),
+      node("STOCK", 147, -4.5, 108, 47),
+    ],
+    [
+      edge("F28", [
+        { x: 108, y: 1086 },
+        { x: 127.5, y: 1086 },
+        { x: 127.5, y: 36.5 },
+        { x: 147, y: 36.5 },
+      ]),
+      edge("F30", [
+        { x: 36, y: 1080 },
+        { x: 36, y: 566 },
+        { x: 90, y: 566 },
+        { x: 90, y: 38 },
+      ]),
+    ],
+  );
+  const model = {
+    flows: [
+      { id: "F28", from: "ERP", to: "STOCK" },
+      { id: "F30", from: "ERP", to: "PRICING" },
+    ],
+    style: { font: { size: 12 }, flowLabel: "center" },
+  } as unknown as Parameters<typeof drawingDefects>[1];
+  const count = (kind: string) => drawingDefects(s, model, 0).filter((d) => d.kind === kind).length;
+  clearBoxHugs(s, [], new Set(), () => true);
+  assert.equal(count("boxHug"), 0);
+  assert.equal(count("crossings"), 0);
+  assertInvariants(s, 0);
+});

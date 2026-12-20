@@ -180,9 +180,11 @@ pixels of it under a line make the box look like the flow's source or target.
 On the chosen layout, `clearBoxHugs` moves such a run off the side, one flow at
 a time, each move kept only if the drawing gains no defect and its page does
 not grow. A run squeezed between two boxes, with no room to slide clear of
-both, is drawn afresh with one or two turns from any free side; where every
-such route crosses other flows, a hug may be paid for with one crossing per
-hug cleared, never with anything else. Candidate layouts are compared without it (`gateDefects`): clearing a
+both, is drawn afresh: from any free side of its box to any of its far box's,
+with at most two turns. Its seats and middle run are tried once per interval
+that other flows' corners and box edges cut (a run's crossings only change at
+those), ranked by fewest crossings, then turns, then length run within 24px
+alongside another flow, then length. Candidate layouts are compared without it (`gateDefects`): clearing a
 few pixels of border must not change which layout wins. Container frames are
 `sideHug`'s.
 
