@@ -51,6 +51,8 @@ const ORTHOGONAL_EPSILON = 0.5;
 /** A run must overlap this much of a node's side before it counts as hugging
  *  that side, rather than merely passing near a corner. */
 const MIN_HUG_SPAN = 24;
+/** A box's side is shorter than a frame's: any stretch of it under a flow reads as one line (`boxHug`). */
+const MIN_BOX_HUG_SPAN = 1;
 /** Inset of a channel route's two mid-line turns from the shared midpoint,
  *  keeping them off the endpoints they connect. */
 const CHANNEL_INSET = 24;
@@ -860,8 +862,10 @@ interface HugContext {
   otherSideRuns: Map<string, HugRun[]>;
 }
 
-function createHugContext(scene: Scene, titleBoxes: TitleBox[]): HugContext {
+function createHugContext(scene: Scene, titleBoxes: TitleBox[], boxSpan: number): HugContext {
   const SIDE_CLEAR = 8;
+  /** How much of `node`'s side a run must share to hug it. */
+  const hugSpan = (node: SceneNode) => (node.container ? MIN_HUG_SPAN : boxSpan);
   /**
    * What this pass treats as hugging: a hair wider than the 3px the sweep's
    * `sideHug` flags. A run sitting at exactly 3.0 clears the predicate and still
@@ -929,7 +933,7 @@ function createHugContext(scene: Scene, titleBoxes: TitleBox[]): HugContext {
     const spanLo = run.vert ? node.y : node.x;
     const spanHi = run.vert ? node.y + node.height : node.x + node.width;
     const shared = Math.min(run.hi, spanHi) - Math.max(run.lo, spanLo);
-    if (shared <= MIN_HUG_SPAN) return null;
+    if (shared <= hugSpan(node)) return null;
     const nearLo = run.vert ? node.x : node.y;
     const nearHi = run.vert ? node.x + node.width : node.y + node.height;
     if (Math.abs(run.at - nearLo) < HUG_REACH)
@@ -983,7 +987,7 @@ function createHugContext(scene: Scene, titleBoxes: TitleBox[]): HugContext {
       node.container &&
       within(run.at, nearLo, nearHi) &&
       within(run.lo, spanLo, spanHi) !== within(run.hi, spanLo, spanHi);
-    if (shared <= MIN_HUG_SPAN && !skimsOut) return [];
+    if (shared <= hugSpan(node) && !skimsOut) return [];
     const reach = skimsOut ? SKIM_REACH : HUG_REACH;
     let sign = 0;
     let side = 0;
@@ -2110,8 +2114,89 @@ export function reseatAwayTerminals(scene: Scene, titleBoxes: TitleBox[] = []): 
 
 /** Clears routes that hug node borders too closely (readability tier 2 defect). */
 export function clearSideHugs(scene: Scene, titleBoxes: TitleBox[] = []): void {
-  const ctx = createHugContext(scene, titleBoxes);
+  const ctx = createHugContext(scene, titleBoxes, MIN_HUG_SPAN);
   for (const edge of scene.edges) clearEdgeHugs(ctx, edge);
+}
+
+/**
+ * Moves runs off the box sides they run along for any length (`boxHug`), one
+ * flow at a time, each move kept only if `keep` says so (`trade`: whether it
+ * may be paid for with crossings, tried only once nothing free works). A run squeezed
+ * between two boxes, with no room to slide clear of both, is drawn afresh
+ * (`freshUnhugged`). Flows in `frozen` keep their routes, as bystanders too.
+ */
+export function clearBoxHugs(
+  scene: Scene,
+  titleBoxes: TitleBox[],
+  frozen: ReadonlySet<string>,
+  keep: (trade: boolean) => boolean,
+): void {
+  const leaves = scene.nodes.filter((node) => !node.container);
+  for (const edge of scene.edges) {
+    if (frozen.has(edge.id) || !wouldHug(edge.pts, leaves)) continue;
+    // The pass may move a bystander's riser too: all of it goes back on a refusal.
+    const was = scene.edges.map((other) => other.pts);
+    const tried = (trade = false) => {
+      const moved = scene.edges.some((other, i) => other.pts !== was[i]);
+      // A hinted bystander's riser is not ours to move either.
+      const bystander = scene.edges.some(
+        (other, i) => other.pts !== was[i] && frozen.has(other.id),
+      );
+      if (moved && !bystander && keep(trade)) return true;
+      for (const [i, other] of scene.edges.entries()) other.pts = was[i];
+      return false;
+    };
+    clearEdgeHugs(createHugContext(scene, titleBoxes, MIN_BOX_HUG_SPAN), edge);
+    if (tried()) continue;
+    const fresh = freshUnhugged(scene, edge, leaves).slice(0, MAX_FRESH_TRIES);
+    // At no cost first; then, as `sideHug` may, paid for with crossings.
+    for (const trade of [false, true])
+      if (
+        fresh.some((route) => {
+          edge.pts = route;
+          return tried(trade);
+        })
+      )
+        break;
+  }
+}
+
+/** Fresh routes a squeezed run is offered, best first: each costs a render to judge. */
+const MAX_FRESH_TRIES = 8;
+
+/**
+ * `edge` drawn afresh with one or two turns (`freshRoutes`), from a seat on any
+ * side of its first box (its own side, if fixed) to any of its far box's, and
+ * clear of every box side it does not go to (`routesHold`): fewest turns first,
+ * then shortest. What each costs elsewhere is the caller's to judge.
+ */
+function freshUnhugged(scene: Scene, edge: SceneEdge, leaves: SceneNode[]): Point[][] {
+  const start = sideOf(edge.pts[0], leaves);
+  if (!start) return [];
+  const { node } = start;
+  const fixed = sideFixed(edge, "start");
+  const end: NodeEnd = { edge, atStart: true, side: start.side, fixed, route: edge.pts };
+  const routes: Point[][] = [];
+  for (const side of fixed ? [start.side] : (["north", "south", "east", "west"] as Side[])) {
+    const [lo, hi] = vertical(side)
+      ? [node.y + MIN_ATTACH_GAP, node.y + node.height - MIN_ATTACH_GAP]
+      : [node.x + MIN_ATTACH_GAP, node.x + node.width - MIN_ATTACH_GAP];
+    for (const k of hi < lo ? [] : [1, 2, 3]) {
+      const along = lo + ((hi - lo) * k) / 4;
+      const seat =
+        side === "north"
+          ? { x: along, y: node.y }
+          : side === "south"
+            ? { x: along, y: node.y + node.height }
+            : side === "west"
+              ? { x: node.x, y: along }
+              : { x: node.x + node.width, y: along };
+      // Relaxed: labels are seated again, and crossings counted, by `keep`.
+      for (const route of freshRoutes(seat, side, end, leaves))
+        if (routesHold(scene, new Map([[edge, route]]), leaves, true)) routes.push(route);
+    }
+  }
+  return routes.sort((a, b) => a.length - b.length || sharedPathLength(a) - sharedPathLength(b));
 }
 
 /**
@@ -2246,7 +2331,7 @@ function wouldHug(pts: Point[], leaves: SceneNode[]): boolean {
       const shared = vert
         ? Math.min(Math.max(a.y, b.y), node.y + node.height) - Math.max(Math.min(a.y, b.y), node.y)
         : Math.min(Math.max(a.x, b.x), node.x + node.width) - Math.max(Math.min(a.x, b.x), node.x);
-      if (shared <= MIN_HUG_SPAN) continue;
+      if (shared <= MIN_BOX_HUG_SPAN) continue;
       const gap = vert
         ? Math.min(Math.abs(a.x - node.x), Math.abs(a.x - (node.x + node.width)))
         : Math.min(Math.abs(a.y - node.y), Math.abs(a.y - (node.y + node.height)));
@@ -2950,7 +3035,9 @@ function endsAtNode(scene: Scene, node: SceneNode): NodeEnd[] {
 /** Do two routes, read from one node, cross on their first two runs out of it, as the sweep counts? */
 const tangled = (one: Point[], two: Point[]) => {
   const [a, b] = [leavingRuns(one), leavingRuns(two)];
-  return a.some((p, i) => i > 0 && b.some((q, j) => j > 0 && properCross(a[i - 1], p, b[j - 1], q)));
+  return a.some(
+    (p, i) => i > 0 && b.some((q, j) => j > 0 && properCross(a[i - 1], p, b[j - 1], q)),
+  );
 };
 
 /** The first re-seating that clears a tangled pair and passes every local guard, not yet refused. */

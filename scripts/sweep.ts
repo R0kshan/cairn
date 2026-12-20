@@ -59,6 +59,7 @@ const MUST_BE_ZERO = [
   "labelAdrift",
   "detached",
   "alongSide",
+  "boxHug",
 ] as const;
 // Calibrated against the corpus at the time recursive discovery started
 // covering examples/dispositions and examples/themes (4352 flow-instances,
@@ -713,8 +714,9 @@ if (!emitJson) {
     console.log(
       `\npartial run (${only ? `--only=${only}` : ""}${only && shardArg ? " " : ""}${shardArg ? `--shard=${shardArg}` : ""}): rates above are informational — the per-drawing baseline still gates`,
     );
-    if (regressions.length) {
-      console.error("\nsweep failed (per-drawing baseline)");
+    // An invariant holds on any subset: only the rates need the whole corpus.
+    if (regressions.length || MUST_BE_ZERO.some((kind) => (totals[kind] ?? 0) > 0)) {
+      console.error("\nsweep failed (per-drawing baseline or invariant)");
       process.exit(1);
     }
   } else if (failed) {

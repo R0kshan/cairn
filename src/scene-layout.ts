@@ -45,6 +45,7 @@ import {
   swapCrossingSideSeats,
   swapCrossingSiblingSeats,
   tidyEdges,
+  clearBoxHugs,
 } from "./edge-tidy.ts";
 import { inspect, type Profile } from "./readability.ts";
 import { anchorFlowLabels } from "./label-anchor.ts";
@@ -4113,17 +4114,7 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
   // What the gate cannot see and the sweep counts (`frames`): a relayout from
   // `tangledEnds` may not add any of it to the drawing it is judged against.
   const { render } = await import("./svg-render.ts");
-  const framed = (scene: Scene) => {
-    const copy = structuredClone(scene);
-    for (const edge of copy.edges) for (const label of edge.labels) label.offset = undefined;
-    shiftIntoCanvas(copy);
-    fitCanvas(copy);
-    const { overlapsAfter } = render(model, view, copy);
-    const counts = new Map<string, number>();
-    for (const { kind } of drawingDefects(copy, model, overlapsAfter, true))
-      counts.set(kind, (counts.get(kind) ?? 0) + 1);
-    return counts;
-  };
+  const framed = (scene: Scene) => everyDefect(scene, model, view, render).counts;
   const framedOf = new Map<Scene, Map<string, number>>();
   if (finished.some((entry) => entry.resided))
     for (const entry of finished)
@@ -4182,6 +4173,7 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
     noRegression(levelled.counts, reseated.counts) && crossings(reseated) <= crossings(levelled)
       ? reseated.scene
       : levelled.scene;
+  clearChosenHugs(scene, model, view, render);
   applyAuthorPositioning(scene, model);
   // The last pass that moves anything, and after the hints: a translation cannot
   // change what any pass above decided, and seating the drawing at the margin
@@ -4190,6 +4182,86 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
   shiftIntoCanvas(scene);
   fitCanvas(scene);
   return scene;
+}
+
+/**
+ * Every defect the sweep counts on `scene` as laid out — frames, tangles and
+ * all, nothing filtered for a judge — by kind, and the page as rendered.
+ */
+function everyDefect(
+  scene: Scene,
+  model: Model,
+  view: View,
+  render: typeof import("./svg-render.ts")["render"],
+): { counts: Map<string, number>; width: number; height: number } {
+  const copy = structuredClone(scene);
+  for (const edge of copy.edges) for (const label of edge.labels) label.offset = undefined;
+  shiftIntoCanvas(copy);
+  fitCanvas(copy);
+  const { overlapsAfter } = render(model, view, copy);
+  const counts = new Map<string, number>();
+  for (const { kind } of drawingDefects(copy, model, overlapsAfter, true))
+    if (kind !== "overlaps") counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  // Noted once by the sweep, but each one counts here, as in `gateDefects`.
+  if (overlapsAfter > 0) counts.set("overlaps", overlapsAfter);
+  // The page as rendered: `render` compacts and refits it after layout.
+  return { counts, width: copy.width, height: copy.height };
+}
+
+/**
+ * The flows the author's hints go on afterwards (`applyAuthorPositioning`):
+ * their own runs (`segment-offset:`), or a box at either end, or one around
+ * it, moved (`offset:`). A route changed before the hint would take it on
+ * geometry it was not written for.
+ */
+function hintedFlows(model: Model): Set<string> {
+  const moved = new Set<string>();
+  const walk = (element: Model["elements"][number]): void => {
+    if (element.offset) for (const id of subtreeIds(element)) moved.add(id);
+    for (const child of element.children) walk(child);
+  };
+  for (const element of model.elements) walk(element);
+  return new Set(
+    model.flows
+      .filter((flow) => flow.segmentOffsets?.length || moved.has(flow.from) || moved.has(flow.to))
+      .map((flow) => flow.id),
+  );
+}
+
+/**
+ * Runs along a box they do not go to (`clearBoxHugs`), moved on the chosen
+ * layout alone: cleared inside each candidate, a few pixels of border could
+ * tip which layout wins. Each move kept only where it clears a hug, the page
+ * grows neither wider nor taller, and the drawing as the sweep counts it gains
+ * nothing but, where no free move exists, a crossing for each hug cleared.
+ */
+function clearChosenHugs(
+  scene: Scene,
+  model: Model,
+  view: View,
+  render: typeof import("./svg-render.ts")["render"],
+): void {
+  const titles = titleBoxesOf(scene, model);
+  const page = everyDefect(scene, model, view, render);
+  if (!page.counts.get("boxHug")) return;
+  let before = page.counts;
+  clearBoxHugs(scene, titles, hintedFlows(model), (trade) => {
+    const labels = scene.edges.map((edge) => edge.labels.map((label) => ({ ...label })));
+    anchorFlowLabels(scene, titles, false, true);
+    const { counts: after, width, height } = everyDefect(scene, model, view, render);
+    const grown = width > page.width || height > page.height;
+    const cleared = (before.get("boxHug") ?? 0) - (after.get("boxHug") ?? 0);
+    // A hug may be paid for with a crossing, one for each it clears, and with nothing else.
+    const allowed = (kind: string) =>
+      (before.get(kind) ?? 0) + (trade && kind === "crossings" ? cleared : 0);
+    if (cleared > 0 && !grown && [...after].every(([kind, count]) => count <= allowed(kind))) {
+      before = after;
+      return true;
+    }
+    for (const [i, edge] of scene.edges.entries())
+      for (const [j, label] of edge.labels.entries()) Object.assign(label, labels[i][j]);
+    return false;
+  });
 }
 
 /**
@@ -4362,9 +4434,10 @@ async function gateDefects(
   shiftIntoCanvas(copy);
   fitCanvas(copy);
   const { overlapsAfter } = render(model, view, copy);
-  // `sideTangle` is answered after this judge by `polishCandidate`, not traded for.
+  // `sideTangle` is answered after this judge by `polishCandidate`, and `boxHug`
+  // on the winner (`clearChosenHugs`): neither is traded for a different layout.
   const found = drawingDefects(copy, model, overlapsAfter, frames).filter(
-    ({ kind }) => kind !== "sideTangle",
+    ({ kind }) => kind !== "sideTangle" && kind !== "boxHug",
   );
   // The gate notes overlaps once; a candidate is charged each one, so going
   // from one to three is not free.
