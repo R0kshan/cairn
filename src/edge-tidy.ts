@@ -39,8 +39,12 @@ import {
  * Only the repair's candidate generation consults this. The §4c re-side, the
  * re-aim and the unweave still own a derived terminal, which is what keeps its
  * `attachAway` count honest (`SceneEdge.hubSided`) — and measured: gating them
- * too sent the corpus `turnHeavy` through its ceiling. Plain booleans on the
- * edge, so nothing here learns what a queue is (§16).
+ * too sent the corpus `turnHeavy` through its ceiling. Re-measured during the
+ * #208 review for the hug-clearing re-side alone: gating it keeps queue
+ * terminals on their caps, but costs `application-tech-stack-large`'s wide
+ * drawing two crossings (20 → 22) — past the sweep's per-drawing floor, so the
+ * cap stays a reason, not a rule, here. Plain booleans on the edge, so nothing
+ * here learns what a queue is (§16).
  */
 const sideFixed = (edge: SceneEdge, end: "start" | "end"): boolean =>
   !!(edge.pinned?.[end] || edge.hubSided?.[end]);
@@ -2156,6 +2160,15 @@ export function clearBoxHugs(
 
 /** Fresh routes a squeezed run is offered, best first: each costs a render to judge. */
 const MAX_FRESH_TRIES = 8;
+/**
+ * Candidates one search may generate before it stops. The exact search is
+ * seats × seats × middle-runs — six figures per facing side pair on a dense
+ * drawing, and `finishLayout` runs it synchronously. The corpus peaks at 4099
+ * (large-fr's F28), so this never binds here.
+ * shortcut: generation stops in side-pair order when it binds, so a route past
+ * the budget goes unfound rather than wrong; raise it with a sweep to weigh.
+ */
+const MAX_FRESH_OFFERS = 20_000;
 
 /**
  * `edge` drawn afresh with at most two turns, from a seat on any side of its
@@ -2165,9 +2178,11 @@ const MAX_FRESH_TRIES = 8;
  * Exact, not sampled: a run's crossings change only where it meets another
  * flow's corner or a box edge, so each seat, and the middle run of a two-turn
  * route, is tried once per interval those coordinates cut (`stepsWithin`), at
- * its middle. Fewest crossings first, then fewest turns, then the least length
- * run close beside another flow (`bundledLength`), then the shortest. What each costs beyond crossings is the
- * caller's to judge.
+ * its middle — up to `MAX_FRESH_OFFERS` candidates, so a denser drawing keeps
+ * the search's promise only within its first side pairs. Fewest crossings
+ * first, then fewest turns, then the least length run close beside another
+ * flow (`bundledLength`), then the shortest. What each costs beyond crossings
+ * is the caller's to judge.
  */
 function freshUnhugged(scene: Scene, edge: SceneEdge, leaves: SceneNode[]): Point[][] {
   const start = sideOf(edge.pts[0], leaves);
@@ -2184,13 +2199,21 @@ function freshUnhugged(scene: Scene, edge: SceneEdge, leaves: SceneNode[]): Poin
   const sides = (end: "start" | "end", own: Side) =>
     sideFixed(edge, end) ? [own] : (["north", "south", "east", "west"] as Side[]);
   const found: { route: Point[]; crossings: number; bundled: number }[] = [];
+  let offers = 0;
+  const seen = new Set<string>();
   const offer = (pts: Point[]) => {
+    offers++;
     const route = straightened(pts);
     if (!route) return;
+    // Aligned facing seats fold every middle run to the same route: judge,
+    // rank and cap each distinct route once, so copies cannot exhaust the tries.
+    const key = JSON.stringify(route);
+    if (seen.has(key)) return;
+    seen.add(key);
     const crossings = others.reduce((sum, other) => sum + crossingsOf(route, other.pts), 0);
     found.push({ route, crossings, bundled: bundledLength(route, others) });
   };
-  for (const side of sides("start", start.side))
+  search: for (const side of sides("start", start.side))
     for (const farSide of sides("end", far.side)) {
       const out = normalOf(side);
       const into = normalOf(farSide);
@@ -2204,8 +2227,10 @@ function freshUnhugged(scene: Scene, edge: SceneEdge, leaves: SceneNode[]): Poin
               into,
             },
             out.x === 0 ? cutsY : cutsX,
-          ))
+          )) {
             offer(pts);
+            if (offers >= MAX_FRESH_OFFERS) break search;
+          }
     }
   found.sort(
     (p, q) =>

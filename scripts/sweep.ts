@@ -715,8 +715,13 @@ if (!emitJson) {
       `\npartial run (${only ? `--only=${only}` : ""}${only && shardArg ? " " : ""}${shardArg ? `--shard=${shardArg}` : ""}): rates above are informational — the per-drawing baseline still gates`,
     );
     // An invariant holds on any subset: only the rates need the whole corpus.
-    if (regressions.length || MUST_BE_ZERO.some((kind) => (totals[kind] ?? 0) > 0)) {
-      console.error("\nsweep failed (per-drawing baseline or invariant)");
+    // A drawing that threw is no subset's business either — it gates the full run.
+    if (
+      failures.length ||
+      regressions.length ||
+      MUST_BE_ZERO.some((kind) => (totals[kind] ?? 0) > 0)
+    ) {
+      console.error("\nsweep failed (drawing failure, per-drawing baseline or invariant)");
       process.exit(1);
     }
   } else if (failed) {
