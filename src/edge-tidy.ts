@@ -51,6 +51,8 @@ const ORTHOGONAL_EPSILON = 0.5;
 /** A run must overlap this much of a node's side before it counts as hugging
  *  that side, rather than merely passing near a corner. */
 const MIN_HUG_SPAN = 24;
+/** A box's side is shorter than a frame's: any stretch of it under a flow reads as one line (`boxHug`). */
+const MIN_BOX_HUG_SPAN = 1;
 /** Inset of a channel route's two mid-line turns from the shared midpoint,
  *  keeping them off the endpoints they connect. */
 const CHANNEL_INSET = 24;
@@ -860,8 +862,10 @@ interface HugContext {
   otherSideRuns: Map<string, HugRun[]>;
 }
 
-function createHugContext(scene: Scene, titleBoxes: TitleBox[]): HugContext {
+function createHugContext(scene: Scene, titleBoxes: TitleBox[], boxSpan: number): HugContext {
   const SIDE_CLEAR = 8;
+  /** How much of `node`'s side a run must share to hug it. */
+  const hugSpan = (node: SceneNode) => (node.container ? MIN_HUG_SPAN : boxSpan);
   /**
    * What this pass treats as hugging: a hair wider than the 3px the sweep's
    * `sideHug` flags. A run sitting at exactly 3.0 clears the predicate and still
@@ -929,7 +933,7 @@ function createHugContext(scene: Scene, titleBoxes: TitleBox[]): HugContext {
     const spanLo = run.vert ? node.y : node.x;
     const spanHi = run.vert ? node.y + node.height : node.x + node.width;
     const shared = Math.min(run.hi, spanHi) - Math.max(run.lo, spanLo);
-    if (shared <= MIN_HUG_SPAN) return null;
+    if (shared <= hugSpan(node)) return null;
     const nearLo = run.vert ? node.x : node.y;
     const nearHi = run.vert ? node.x + node.width : node.y + node.height;
     if (Math.abs(run.at - nearLo) < HUG_REACH)
@@ -983,7 +987,7 @@ function createHugContext(scene: Scene, titleBoxes: TitleBox[]): HugContext {
       node.container &&
       within(run.at, nearLo, nearHi) &&
       within(run.lo, spanLo, spanHi) !== within(run.hi, spanLo, spanHi);
-    if (shared <= MIN_HUG_SPAN && !skimsOut) return [];
+    if (shared <= hugSpan(node) && !skimsOut) return [];
     const reach = skimsOut ? SKIM_REACH : HUG_REACH;
     let sign = 0;
     let side = 0;
@@ -2110,8 +2114,30 @@ export function reseatAwayTerminals(scene: Scene, titleBoxes: TitleBox[] = []): 
 
 /** Clears routes that hug node borders too closely (readability tier 2 defect). */
 export function clearSideHugs(scene: Scene, titleBoxes: TitleBox[] = []): void {
-  const ctx = createHugContext(scene, titleBoxes);
+  const ctx = createHugContext(scene, titleBoxes, MIN_HUG_SPAN);
   for (const edge of scene.edges) clearEdgeHugs(ctx, edge);
+}
+
+/**
+ * Moves runs off the box sides they run along for any length (`boxHug`), one
+ * flow at a time, each move kept only if `keep` says so. Run on the finished
+ * layout, not inside each candidate: clearing them there changes which layout
+ * wins, for a few pixels of border.
+ */
+export function clearBoxHugs(
+  scene: Scene,
+  titleBoxes: TitleBox[],
+  frozen: ReadonlySet<string>,
+  keep: () => boolean,
+): void {
+  for (const edge of scene.edges) {
+    if (frozen.has(edge.id)) continue;
+    // The pass may move a bystander's riser too: all of it goes back on a refusal.
+    const was = scene.edges.map((other) => other.pts);
+    clearEdgeHugs(createHugContext(scene, titleBoxes, MIN_BOX_HUG_SPAN), edge);
+    const moved = scene.edges.some((other, i) => other.pts !== was[i]);
+    if (moved && !keep()) for (const [i, other] of scene.edges.entries()) other.pts = was[i];
+  }
 }
 
 /**
@@ -2246,7 +2272,7 @@ function wouldHug(pts: Point[], leaves: SceneNode[]): boolean {
       const shared = vert
         ? Math.min(Math.max(a.y, b.y), node.y + node.height) - Math.max(Math.min(a.y, b.y), node.y)
         : Math.min(Math.max(a.x, b.x), node.x + node.width) - Math.max(Math.min(a.x, b.x), node.x);
-      if (shared <= MIN_HUG_SPAN) continue;
+      if (shared <= MIN_BOX_HUG_SPAN) continue;
       const gap = vert
         ? Math.min(Math.abs(a.x - node.x), Math.abs(a.x - (node.x + node.width)))
         : Math.min(Math.abs(a.y - node.y), Math.abs(a.y - (node.y + node.height)));

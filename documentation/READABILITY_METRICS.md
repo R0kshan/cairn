@@ -171,6 +171,16 @@ its end sits within 1.5px of a corner: every arrow meets its box square-on.
 The render's last pass (`squareEnds`) repairs it, so the layout's own judges do
 not count it.
 
+### `boxHug` · must be 0
+**What you see:** a flow running along the side of a box it does not go to,
+so close that the line and the border read as one.
+A run within 3px of a box side, sharing any of that side's length, unless the
+box is one of the flow's own two ends. A box's side is short, so even a few
+pixels of it under a line make the box look like the flow's source or target.
+The hug-clearing pass in `edge-tidy.ts` moves such a run off the side, and every
+layout judge counts it, so no later move can lay one back. Container frames are
+`sideHug`'s.
+
 ### `deadBand` · must be 0
 **What you see:** a wide empty stripe across the drawing.
 A horizontal band ≥ 30px tall crossed by no node, no label and no horizontal run
@@ -286,10 +296,10 @@ so it drops straight into CI beside `npm run sweep`.
 ---
 
 ### `sideHug` · ratchet
-**What you see:** a flow line merging with a node or container border so they
-read as one line.
-A run travelling within 3px of a side it does not attach to, crossing more than
-24px of that side. The eye cannot tell the flow from the frame it rides. Rated
+**What you see:** a flow line merging with a container's frame so they read as
+one line.
+A run travelling within 3px of a frame side it does not attach to, crossing
+more than 24px of that side. The same along a box is `boxHug`, at any length. The eye cannot tell the flow from the frame it rides. Rated
 tier 1 because it destroys attribution — a hug fix may be paid for with a
 crossing (verified on logical-archi's F02, where every re-side crosses F11's
 riser), never the reverse.

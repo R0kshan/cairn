@@ -20,7 +20,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clearSideHugs } from "../src/edge-tidy.ts";
+import { drawingDefects } from "../src/drawing-defects.ts";
+import { clearBoxHugs, clearSideHugs } from "../src/edge-tidy.ts";
 import type { Scene, SceneEdge, SceneNode } from "../src/scene-layout.ts";
 
 type P = { x: number; y: number };
@@ -400,4 +401,40 @@ test("clearSideHugs is deterministic", () => {
     a.edges.map((e) => e.pts),
     b.edges.map((e) => e.pts),
   );
+});
+
+test("a flow running along a box it does not go to, however briefly, is moved off it", () => {
+  // F02 climbs out of API's top and turns 1px under JOBS's bottom, riding it for 23px.
+  const s = scene(
+    [node("JOBS", 243, 57, 108, 38), node("API", 243, 115, 108, 38), node("DB", 460, 76, 131, 38)],
+    [
+      edge("F02", [
+        { x: 328.5, y: 115 },
+        { x: 328.5, y: 94 },
+        { x: 460, y: 94 },
+      ]),
+    ],
+  );
+  const model = {
+    flows: [{ id: "F02", from: "API", to: "DB" }],
+    style: { font: { size: 12 }, flowLabel: "center" },
+  } as unknown as Parameters<typeof drawingDefects>[1];
+  const hugs = () => drawingDefects(s, model, 0).filter((d) => d.kind === "boxHug").length;
+  assert.equal(hugs(), 1);
+  // Too short for the frame rule, which the layout's own passes answer.
+  clearSideHugs(s);
+  assert.equal(hugs(), 1);
+  clearBoxHugs(s, [], new Set(), () => true);
+  assert.equal(hugs(), 0);
+  assertInvariants(s, 0);
+  // A flow the author's hints go on keeps its route.
+  const hinted = scene(s.nodes, [
+    edge("F02", [
+      { x: 328.5, y: 115 },
+      { x: 328.5, y: 94 },
+      { x: 460, y: 94 },
+    ]),
+  ]);
+  clearBoxHugs(hinted, [], new Set(["F02"]), () => true);
+  assert.equal(hinted.edges[0].pts[1].y, 94);
 });

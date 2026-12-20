@@ -43,6 +43,7 @@ import {
   spreadAttachments,
   levelJoggedSeats,
   resideForTurns,
+  clearBoxHugs,
   swapCrossingSideSeats,
   swapCrossingSiblingSeats,
   tidyEdges,
@@ -4228,16 +4229,17 @@ function hintedFlows(model: Model): Set<string> {
 
 /**
  * Flows the chosen layout sends out of a side that costs them a turn
- * (`resideForTurns`), moved on the winner alone: offered to every candidate,
- * a turn saved could tip which layout wins for reasons the gate cannot see.
- * Each move kept only where the drawing as the sweep counts it gains nothing.
+ * (`resideForTurns`), then runs along a box they do not go to (`clearBoxHugs`),
+ * moved on the winner alone: offered to every candidate, either could tip
+ * which layout wins for reasons the gate cannot see. Each move kept only where
+ * the drawing as the sweep counts it gains nothing and its page does not grow.
  */
 async function resideChosen(scene: Scene, model: Model, view: View): Promise<void> {
   const { render } = await import("./svg-render.ts");
   const titles = titleBoxesOf(scene, model);
   const page = everyDefect(scene, model, view, render);
   let before = page.counts;
-  await resideForTurns(scene, titles, hintedFlows(model), async () => {
+  const keep = () => {
     const labels = scene.edges.map((edge) => edge.labels.map((label) => ({ ...label })));
     anchorFlowLabels(scene, titles, false, true);
     const { counts: after, width, height } = everyDefect(scene, model, view, render);
@@ -4250,7 +4252,13 @@ async function resideChosen(scene: Scene, model: Model, view: View): Promise<voi
     for (const [i, edge] of scene.edges.entries())
       for (const [j, label] of edge.labels.entries()) Object.assign(label, labels[i][j]);
     return false;
-  });
+  };
+  const frozen = hintedFlows(model);
+  // Turns first: a move that lays a flow along a box is refused there (`keep`
+  // counts `boxHug`), and a run cleared off a box afterwards is judged on the
+  // routes as they will stay.
+  await resideForTurns(scene, titles, frozen, async () => keep());
+  clearBoxHugs(scene, titles, frozen, keep);
 }
 
 /**
@@ -4423,9 +4431,10 @@ async function gateDefects(
   shiftIntoCanvas(copy);
   fitCanvas(copy);
   const { overlapsAfter } = render(model, view, copy);
-  // `sideTangle` is answered after this judge by `polishCandidate`, not traded for.
+  // `sideTangle` is answered after this judge by `polishCandidate`, and `boxHug`
+  // on the winner (`resideChosen`): neither is traded for a different layout.
   const found = drawingDefects(copy, model, overlapsAfter, frames).filter(
-    ({ kind }) => kind !== "sideTangle",
+    ({ kind }) => kind !== "sideTangle" && kind !== "boxHug",
   );
   // The gate notes overlaps once; a candidate is charged each one, so going
   // from one to three is not free.

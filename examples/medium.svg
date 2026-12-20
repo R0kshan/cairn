@@ -78,7 +78,7 @@
 <path d="M 1106 337.75 L 1266 337.75" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 998 355.5 L 806 355.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 806 333.83333333333337 L 978 333.83333333333337 L 978 343.5 L 998 343.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1070 373 L 1070 373.625 L 1279 373.625 A 5 5 0 0 1 1289 373.625 L 1350.5 373.625 A 5 5 0 0 1 1360.5 373.625 L 1584 373.625" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1070 373 L 1070 381 L 1279 381 A 5 5 0 0 1 1289 381 L 1350.5 381 A 5 5 0 0 1 1360.5 381 L 1584 381" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1686 405.75 L 1686 459.5 L 1890 459.5 L 1890 405.75" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1083.5 326 L 1083.5 309.5 L 1584 309.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 998 331.5 L 988 331.5 L 988 212 L 679 212 A 5 5 0 0 0 669 212 L 181 212 L 181 261 L 157 261" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -109,8 +109,8 @@
 <text x="892" y="300.33333333333337" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">conclusions</text>
 <rect x="838.5" y="308.33333333333337" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="892" y="319.33333333333337" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Assessment report</text>
-<text x="1431.25" y="369.625" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Approved items</text>
-<text x="1431.25" y="384.125" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">for pricing</text>
+<text x="1222.75" y="377" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Approved items</text>
+<text x="1222.75" y="391.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">for pricing</text>
 <text x="1788" y="462.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Compensation order</text>
 <rect x="1748" y="470.75" width="80" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="1788" y="481.75" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Compensation</text>

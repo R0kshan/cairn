@@ -48,6 +48,8 @@ export const TIER: Record<string, number> = {
   // paid for with a crossing (verified geometrically forced on logical-archi's
   // F02, where every re-side crosses F11's riser), never the reverse.
   sideHug: 1,
+  // A flow running along a box's side, however briefly: which box is it going to?
+  boxHug: 0,
   // A container's name running out of its frame loses the end of the name.
   titleOverflow: 0,
   // A label across a container's border: which side of the frame is it on?
@@ -256,8 +258,9 @@ function scanRuns(m: Measure): void {
 }
 
 /**
- * A run hugging a node or container side it does not attach to reads as
- * part of the border: the eye cannot tell the flow from the frame it
+ * A run within 3px of a box side it does not attach to, alongside it for any
+ * length (`boxHug`), or of a container's frame for more than 24px (`sideHug`),
+ * reads as part of the border: the eye cannot tell the flow from the frame it
  * rides (the run at x=1027 along SUIV_FLUX's left side x=1026 in
  * logical-archi; F08 along the Settlement layer's left side for 207px in
  * medium-tall). An endpoint exempts its own node — a flow may leave its
@@ -278,13 +281,14 @@ function scanSideHugs(m: Measure): void {
         const shared = vertical
           ? Math.min(s.hi, n.y + n.height) - Math.max(s.lo, n.y)
           : Math.min(s.hi, n.x + n.width) - Math.max(s.lo, n.x);
-        if (shared <= 24) continue;
+        // A box's side is short: a few pixels of it under a flow already read as one line.
+        if (shared <= (n.container ? 24 : 1)) continue;
         const gap = vertical
           ? Math.min(Math.abs(s.at - n.x), Math.abs(s.at - (n.x + n.width)))
           : Math.min(Math.abs(s.at - n.y), Math.abs(s.at - (n.y + n.height)));
         if (gap < 3)
           note(
-            "sideHug",
+            n.container ? "sideHug" : "boxHug",
             `${s.id} ${gap.toFixed(1)}px off ${n.id} ${vertical ? "v" : "h"}-side shared=${shared.toFixed(0)}`,
           );
       }
