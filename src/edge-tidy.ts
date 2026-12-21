@@ -36,11 +36,13 @@ import {
  * moved the second consumer of a queue off the cap elk had given it onto the
  * cylinder's flat bottom, for one turn.
  *
- * Only the repair's candidate generation consults this. The §4c re-side, the
- * re-aim and the unweave still own a derived terminal, which is what keeps its
- * `attachAway` count honest (`SceneEdge.hubSided`) — and measured: gating them
- * too sent the corpus `turnHeavy` through its ceiling. Plain booleans on the
- * edge, so nothing here learns what a queue is (§16).
+ * The repair's candidate generation consults this; the §4c re-side reads it
+ * only when clearing box hugs on the chosen layout — gated during candidate
+ * layouts too, it trades crossings for caps. The re-aim and the unweave still
+ * own a derived terminal, which is what keeps its `attachAway` count honest
+ * (`SceneEdge.hubSided`) — and measured: gating them too sent the corpus
+ * `turnHeavy` through its ceiling. Plain booleans on the edge, so nothing here
+ * learns what a queue is (§16).
  */
 const sideFixed = (edge: SceneEdge, end: "start" | "end"): boolean =>
   !!(edge.pinned?.[end] || edge.hubSided?.[end]);
@@ -51,6 +53,8 @@ const ORTHOGONAL_EPSILON = 0.5;
 /** A run must overlap this much of a node's side before it counts as hugging
  *  that side, rather than merely passing near a corner. */
 const MIN_HUG_SPAN = 24;
+/** A box's side is shorter than a frame's: any stretch of it under a flow reads as one line (`boxHug`). */
+const MIN_BOX_HUG_SPAN = 1;
 /** Inset of a channel route's two mid-line turns from the shared midpoint,
  *  keeping them off the endpoints they connect. */
 const CHANNEL_INSET = 24;
@@ -845,6 +849,8 @@ function runCutsForeignContainer(
 interface HugContext {
   scene: Scene;
   leaves: SceneNode[];
+  /** Clearing box hugs on the chosen layout: a hub-sided terminal (a queue's cap) keeps its side. */
+  holdsHubSides: boolean;
   tier0Blocked(pts: Point[], fromIdx: number, owns: Set<SceneNode>): boolean;
   sideRunsOf(edge: SceneEdge): HugRun[];
   hugTargetOf(
@@ -860,8 +866,15 @@ interface HugContext {
   otherSideRuns: Map<string, HugRun[]>;
 }
 
-function createHugContext(scene: Scene, titleBoxes: TitleBox[]): HugContext {
+function createHugContext(
+  scene: Scene,
+  titleBoxes: TitleBox[],
+  boxSpan: number,
+  holdsHubSides: boolean,
+): HugContext {
   const SIDE_CLEAR = 8;
+  /** How much of `node`'s side a run must share to hug it. */
+  const hugSpan = (node: SceneNode) => (node.container ? MIN_HUG_SPAN : boxSpan);
   /**
    * What this pass treats as hugging: a hair wider than the 3px the sweep's
    * `sideHug` flags. A run sitting at exactly 3.0 clears the predicate and still
@@ -929,7 +942,7 @@ function createHugContext(scene: Scene, titleBoxes: TitleBox[]): HugContext {
     const spanLo = run.vert ? node.y : node.x;
     const spanHi = run.vert ? node.y + node.height : node.x + node.width;
     const shared = Math.min(run.hi, spanHi) - Math.max(run.lo, spanLo);
-    if (shared <= MIN_HUG_SPAN) return null;
+    if (shared <= hugSpan(node)) return null;
     const nearLo = run.vert ? node.x : node.y;
     const nearHi = run.vert ? node.x + node.width : node.y + node.height;
     if (Math.abs(run.at - nearLo) < HUG_REACH)
@@ -983,7 +996,7 @@ function createHugContext(scene: Scene, titleBoxes: TitleBox[]): HugContext {
       node.container &&
       within(run.at, nearLo, nearHi) &&
       within(run.lo, spanLo, spanHi) !== within(run.hi, spanLo, spanHi);
-    if (shared <= MIN_HUG_SPAN && !skimsOut) return [];
+    if (shared <= hugSpan(node) && !skimsOut) return [];
     const reach = skimsOut ? SKIM_REACH : HUG_REACH;
     let sign = 0;
     let side = 0;
@@ -1028,6 +1041,7 @@ function createHugContext(scene: Scene, titleBoxes: TitleBox[]): HugContext {
   return {
     scene,
     leaves,
+    holdsHubSides,
     tier0Blocked,
     sideRunsOf,
     hugTargetOf,
@@ -1737,9 +1751,12 @@ function clearRunHug(ctx: HugContext, edge: SceneEdge, run: HugRun, own: Set<Sce
   // terminal on its own node to an adjacent perpendicular side.
   if (run.i !== 0 && run.i + 1 !== edge.pts.length - 1) return false;
   // Only this fallback changes a side, and only for the terminal this run
-  // touches — a pinned one is not available for it (§17). The translation above
-  // stays open to it: `slideClamp` moves a seat along its own side, never off it.
-  if (edge.pinned?.[run.i === 0 ? "start" : "end"]) return false;
+  // touches — a pinned one is not available for it (§17), nor on the chosen
+  // layout's box-hug pass one the queue's cap holds (`holdsHubSides`). The
+  // translation above stays open to it: `slideClamp` moves a seat along its
+  // own side, never off it.
+  const end = run.i === 0 ? "start" : "end";
+  if (ctx.holdsHubSides ? sideFixed(edge, end) : edge.pinned?.[end]) return false;
   if (!sideOf(edge.pts[run.i === 0 ? 0 : edge.pts.length - 1], leaves)) return false;
   return resideAtSide(ctx, edge, run, own);
 }
@@ -2110,9 +2127,213 @@ export function reseatAwayTerminals(scene: Scene, titleBoxes: TitleBox[] = []): 
 
 /** Clears routes that hug node borders too closely (readability tier 2 defect). */
 export function clearSideHugs(scene: Scene, titleBoxes: TitleBox[] = []): void {
-  const ctx = createHugContext(scene, titleBoxes);
+  const ctx = createHugContext(scene, titleBoxes, MIN_HUG_SPAN, false);
   for (const edge of scene.edges) clearEdgeHugs(ctx, edge);
 }
+
+/**
+ * Moves runs off the box sides they run along for any length (`boxHug`), one
+ * flow at a time, each move kept only if `keep` says so. A run squeezed
+ * between two boxes, with no room to slide clear of both, is drawn afresh
+ * (`freshUnhugged`). Flows in `frozen` keep their routes, as bystanders too.
+ */
+export function clearBoxHugs(
+  scene: Scene,
+  titleBoxes: TitleBox[],
+  frozen: ReadonlySet<string>,
+  keep: () => boolean,
+): void {
+  const leaves = scene.nodes.filter((node) => !node.container);
+  for (const edge of scene.edges) {
+    if (frozen.has(edge.id) || !wouldHug(edge.pts, leaves)) continue;
+    // The pass may move a bystander's riser too: all of it goes back on a refusal.
+    const was = scene.edges.map((other) => other.pts);
+    const tried = () => {
+      const moved = scene.edges.some((other, i) => other.pts !== was[i]);
+      // A hinted bystander's riser is not ours to move either.
+      const bystander = scene.edges.some(
+        (other, i) => other.pts !== was[i] && frozen.has(other.id),
+      );
+      if (moved && !bystander && keep()) return true;
+      for (const [i, other] of scene.edges.entries()) other.pts = was[i];
+      return false;
+    };
+    clearEdgeHugs(createHugContext(scene, titleBoxes, MIN_BOX_HUG_SPAN, true), edge);
+    if (tried()) continue;
+    for (const route of freshUnhugged(scene, edge, leaves)) {
+      edge.pts = route;
+      if (tried()) break;
+    }
+  }
+}
+
+/** Fresh routes a squeezed run is offered, best first: each costs a render to judge. */
+const MAX_FRESH_TRIES = 8;
+/**
+ * Candidates one search may generate before it stops. The exact search is
+ * seats × seats × middle-runs — six figures per facing side pair on a dense
+ * drawing, and `finishLayout` runs it synchronously. The corpus peaks near
+ * 4,100, so this never binds there.
+ * shortcut: generation stops in side-pair order when it binds, so a route past
+ * the budget goes unfound rather than wrong; raise it with a sweep to weigh.
+ */
+const MAX_FRESH_OFFERS = 20_000;
+
+/**
+ * `edge` drawn afresh with at most two turns, from a seat on any side of its
+ * first box (its own side, if fixed) to a seat on any of its far box's (its
+ * own, if fixed), clear of every box side it does not go to (`routesHold`).
+ *
+ * Exact, not sampled: a run's crossings change only where it meets another
+ * flow's corner or a box edge, so each seat, and the middle run of a two-turn
+ * route, is tried once per interval those coordinates cut (`stepsWithin`), at
+ * its middle — up to `MAX_FRESH_OFFERS` candidates, so a denser drawing keeps
+ * the search's promise only within its first side pairs. Fewest crossings
+ * first, then fewest turns, then the least length run close beside another
+ * flow (`bundledLength`), then the shortest. What each costs beyond crossings
+ * is the caller's to judge.
+ */
+function freshUnhugged(scene: Scene, edge: SceneEdge, leaves: SceneNode[]): Point[][] {
+  const start = sideOf(edge.pts[0], leaves);
+  const far = sideOf(edge.pts[edge.pts.length - 1], leaves);
+  if (!start || !far) return [];
+  const others = scene.edges.filter((other) => other !== edge && other.pts.length > 1);
+  const corners = others.flatMap((other) => other.pts);
+  const cutsX = [...corners.map((p) => p.x), ...leaves.flatMap((n) => [n.x, n.x + n.width])];
+  const cutsY = [...corners.map((p) => p.y), ...leaves.flatMap((n) => [n.y, n.y + n.height])];
+  const seats = (node: SceneNode, side: Side) =>
+    vertical(side)
+      ? stepsWithin(node.y + MIN_ATTACH_GAP, node.y + node.height - MIN_ATTACH_GAP, cutsY)
+      : stepsWithin(node.x + MIN_ATTACH_GAP, node.x + node.width - MIN_ATTACH_GAP, cutsX);
+  const sides = (end: "start" | "end", own: Side) =>
+    sideFixed(edge, end) ? [own] : (["north", "south", "east", "west"] as Side[]);
+  const found: { route: Point[]; crossings: number; bundled: number }[] = [];
+  let offers = 0;
+  const seen = new Set<string>();
+  const offer = (pts: Point[]) => {
+    offers++;
+    const route = straightened(pts);
+    if (!route) return;
+    // Aligned facing seats fold every middle run to the same route: judge,
+    // rank and cap each distinct route once, so copies cannot exhaust the tries.
+    const key = JSON.stringify(route);
+    if (seen.has(key)) return;
+    seen.add(key);
+    const crossings = others.reduce((sum, other) => sum + crossingsOf(route, other.pts), 0);
+    found.push({ route, crossings, bundled: bundledLength(route, others) });
+  };
+  search: for (const side of sides("start", start.side))
+    for (const farSide of sides("end", far.side)) {
+      const out = normalOf(side);
+      const into = normalOf(farSide);
+      for (const a of seats(start.node, side))
+        for (const b of seats(far.node, farSide))
+          for (const pts of shapesBetween(
+            {
+              seat: seatAt(start.node, side, a.at),
+              out,
+              target: seatAt(far.node, farSide, b.at),
+              into,
+            },
+            out.x === 0 ? cutsY : cutsX,
+          )) {
+            offer(pts);
+            if (offers >= MAX_FRESH_OFFERS) break search;
+          }
+    }
+  found.sort(
+    (p, q) =>
+      p.crossings - q.crossings ||
+      p.route.length - q.route.length ||
+      p.bundled - q.bundled ||
+      sharedPathLength(p.route) - sharedPathLength(q.route),
+  );
+  const routes: Point[][] = [];
+  for (const { route } of found) {
+    if (routes.length >= MAX_FRESH_TRIES) break;
+    // Relaxed: labels are seated again, and every count judged, by `keep`.
+    if (routesHold(scene, new Map([[edge, route]]), leaves, true)) routes.push(route);
+  }
+  return routes;
+}
+
+/**
+ * Routes from `seat`, leaving along `out`, to `target`, entering along `into`:
+ * one turn onto a side across from the run out, or two onto the side facing it
+ * with the middle run once per interval of the gap `cuts` make.
+ */
+function shapesBetween(
+  { seat, out, target, into }: { seat: Point; out: Point; target: Point; into: Point },
+  cuts: number[],
+): Point[][] {
+  const reach = (p: Point, from: Point, n: Point) => (p.x - from.x) * n.x + (p.y - from.y) * n.y;
+  if (out.x * into.x + out.y * into.y === 0) {
+    // One turn: the corner out from both seats.
+    const corner = out.x === 0 ? { x: seat.x, y: target.y } : { x: target.x, y: seat.y };
+    const clear =
+      reach(corner, seat, out) >= MIN_ATTACH_GAP && reach(corner, target, into) >= MIN_ATTACH_GAP;
+    return clear ? [[seat, corner, target]] : [];
+  }
+  if (out.x !== -into.x || out.y !== -into.y) return [];
+  // Two turns, the middle run anywhere in the gap between the facing sides.
+  if (reach(target, seat, out) < 2 * MIN_ATTACH_GAP) return [];
+  const [from, to] = out.x === 0 ? [seat.y, target.y] : [seat.x, target.x];
+  const sign = Math.sign(to - from);
+  const [lo, hi] = [from + sign * MIN_ATTACH_GAP, to - sign * MIN_ATTACH_GAP];
+  return stepsWithin(Math.min(lo, hi), Math.max(lo, hi), cuts).map(({ at }) =>
+    out.x === 0
+      ? [seat, { x: seat.x, y: at }, { x: target.x, y: at }, target]
+      : [seat, { x: at, y: seat.y }, { x: at, y: target.y }, target],
+  );
+}
+
+/** Closer than this, two parallel runs read as a bundle rather than two flows. */
+const BUNDLE_GAP = 24;
+
+/** How much of `route` runs within `BUNDLE_GAP` of, and alongside, another flow's run. */
+function bundledLength(route: Point[], others: SceneEdge[]): number {
+  let length = 0;
+  for (let i = 0; i + 1 < route.length; i++) {
+    const [a, b] = [route[i], route[i + 1]];
+    const upright = a.x === b.x;
+    for (const other of others)
+      for (let j = 0; j + 1 < other.pts.length; j++) {
+        const [c, d] = [other.pts[j], other.pts[j + 1]];
+        if (upright ? c.x !== d.x : c.y !== d.y) continue;
+        if (Math.abs(upright ? a.x - c.x : a.y - c.y) >= BUNDLE_GAP) continue;
+        const [lo, hi] = upright ? [a.y, b.y] : [a.x, b.x];
+        const [clo, chi] = upright ? [c.y, d.y] : [c.x, d.x];
+        length += Math.max(
+          0,
+          Math.min(Math.max(lo, hi), Math.max(clo, chi)) -
+            Math.max(Math.min(lo, hi), Math.min(clo, chi)),
+        );
+      }
+  }
+  return length;
+}
+
+/**
+ * One coordinate per interval `cuts` make of [lo, hi], at its middle: a run
+ * anywhere in one meets the same runs, and the middle keeps farthest from the
+ * ones either side.
+ */
+function stepsWithin(lo: number, hi: number, cuts: number[]): { at: number }[] {
+  if (hi < lo) return [];
+  const inner = [...new Set(cuts)].filter((c) => c > lo && c < hi).sort((a, b) => a - b);
+  const bounds = [lo, ...inner, hi];
+  return bounds.slice(1).map((b, i) => ({ at: (bounds[i] + b) / 2 }));
+}
+
+/** The point `along` a side of `node`. */
+const seatAt = (node: SceneNode, side: Side, along: number): Point =>
+  side === "north"
+    ? { x: along, y: node.y }
+    : side === "south"
+      ? { x: along, y: node.y + node.height }
+      : side === "west"
+        ? { x: node.x, y: along }
+        : { x: node.x + node.width, y: along };
 
 /**
  * Swap the seats of two flows sharing a leaf side when that clears a crossing.
@@ -2246,7 +2467,7 @@ function wouldHug(pts: Point[], leaves: SceneNode[]): boolean {
       const shared = vert
         ? Math.min(Math.max(a.y, b.y), node.y + node.height) - Math.max(Math.min(a.y, b.y), node.y)
         : Math.min(Math.max(a.x, b.x), node.x + node.width) - Math.max(Math.min(a.x, b.x), node.x);
-      if (shared <= MIN_HUG_SPAN) continue;
+      if (shared <= MIN_BOX_HUG_SPAN) continue;
       const gap = vert
         ? Math.min(Math.abs(a.x - node.x), Math.abs(a.x - (node.x + node.width)))
         : Math.min(Math.abs(a.y - node.y), Math.abs(a.y - (node.y + node.height)));
@@ -2950,7 +3171,9 @@ function endsAtNode(scene: Scene, node: SceneNode): NodeEnd[] {
 /** Do two routes, read from one node, cross on their first two runs out of it, as the sweep counts? */
 const tangled = (one: Point[], two: Point[]) => {
   const [a, b] = [leavingRuns(one), leavingRuns(two)];
-  return a.some((p, i) => i > 0 && b.some((q, j) => j > 0 && properCross(a[i - 1], p, b[j - 1], q)));
+  return a.some(
+    (p, i) => i > 0 && b.some((q, j) => j > 0 && properCross(a[i - 1], p, b[j - 1], q)),
+  );
 };
 
 /** The first re-seating that clears a tangled pair and passes every local guard, not yet refused. */

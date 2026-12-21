@@ -44,7 +44,7 @@
 <text x="1051.5" y="188.52481771744166" font-size="12.5" text-anchor="middle" fill="#17202c">Payment service</text>
 <text x="1051.5" y="203.02481771744166" font-size="12.5" text-anchor="middle" fill="#17202c">provider (third party)</text>
 <path d="M 95 185.4996665850176 L 222 185.4996665850176 L 222 159.21769035156535" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 89 114.9996665850176 L 89 135.71769035156535 L 183 135.71769035156535" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 89 114.9996665850176 L 89 126.9996665850176 L 183 126.9996665850176" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 258 112.21769035156535 L 258 81.96200432795885 L 441 81.96200432795885" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 555 64.46200432795885 L 572 64.46200432795885 L 572 28 L 972 28" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 297 123.96769035156535 L 611 123.96769035156535" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
