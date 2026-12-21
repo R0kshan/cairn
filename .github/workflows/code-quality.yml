@@ -122,3 +122,7 @@ jobs:
           # tree clean; a diff here means the committed bundles are stale.
           git diff --exit-code --stat -- playground/ \
             || { echo "playground bundles are stale — run: npm run build:playground, commit the result"; exit 1; }
+          # git diff sees tracked edits only: a bundle a PR deletes and the
+          # build recreates lands here as untracked instead, still uncaught.
+          test -z "$(git ls-files --others --exclude-standard -- playground/)" \
+            || { echo "untracked files under playground/ — build output is not committed"; exit 1; }
