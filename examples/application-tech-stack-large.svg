@@ -128,7 +128,7 @@
 <path d="M 1196 399.5 L 1196 365 L 1311 365 A 5 5 0 0 1 1321 365 L 1326 365" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1473 352 L 1646 352 L 1646 301 L 1656 301 A 5 5 0 0 1 1666 301 L 1819 301" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 2014 458 L 1832 458 L 1832 532 L 1652 532 A 5 5 0 0 0 1642 532 L 1517 532 L 1517 456 L 1488 456 A 5 5 0 0 0 1478 456 L 1321 456 A 5 5 0 0 0 1311 456 L 1212 456 L 1212 436 L 1202 436" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 2020 419 L 2020 426 L 1752 426 L 1752 434" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 2014 405.66666666666663 L 1874.25 405.66666666666663 L 1874.25 446.25 L 1822 446.25" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1470 407 L 1483 407 L 1483 403 L 1651 403 L 1651 460 L 1682 460" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1473 371.3333333333333 L 1656 371.3333333333333 A 5 5 0 0 1 1666 371.3333333333333 L 1682 371.3333333333333" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 2014 355 L 1914.5 355 L 1914.5 383 L 1815 383" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -158,7 +158,7 @@
 <text x="1261" y="368.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(in-process)</text>
 <text x="1559.5" y="355.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(JDBC)</text>
 <text x="1725.75" y="535.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
-<text x="1886" y="429.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(AMQP/topic)</text>
+<text x="1874.25" y="429.2083333333333" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(AMQP/topic)</text>
 <text x="1567" y="406.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(AMQP/topic)</text>
 <text x="1577" y="374.5833333333333" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(AMQP/fanout)</text>
 <text x="1914.5" y="372.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(AMQP/fanout)</text>

@@ -36,15 +36,13 @@ import {
  * moved the second consumer of a queue off the cap elk had given it onto the
  * cylinder's flat bottom, for one turn.
  *
- * Only the repair's candidate generation consults this. The §4c re-side, the
- * re-aim and the unweave still own a derived terminal, which is what keeps its
- * `attachAway` count honest (`SceneEdge.hubSided`) — and measured: gating them
- * too sent the corpus `turnHeavy` through its ceiling. Re-measured during the
- * #208 review for the hug-clearing re-side alone: gating it keeps queue
- * terminals on their caps, but costs `application-tech-stack-large`'s wide
- * drawing two crossings (20 → 22) — past the sweep's per-drawing floor, so the
- * cap stays a reason, not a rule, here. Plain booleans on the edge, so nothing
- * here learns what a queue is (§16).
+ * The repair's candidate generation consults this; the §4c re-side reads it
+ * only when clearing box hugs on the chosen layout — gated during candidate
+ * layouts too, it trades crossings for caps. The re-aim and the unweave still
+ * own a derived terminal, which is what keeps its `attachAway` count honest
+ * (`SceneEdge.hubSided`) — and measured: gating them too sent the corpus
+ * `turnHeavy` through its ceiling. Plain booleans on the edge, so nothing here
+ * learns what a queue is (§16).
  */
 const sideFixed = (edge: SceneEdge, end: "start" | "end"): boolean =>
   !!(edge.pinned?.[end] || edge.hubSided?.[end]);
@@ -851,6 +849,8 @@ function runCutsForeignContainer(
 interface HugContext {
   scene: Scene;
   leaves: SceneNode[];
+  /** Clearing box hugs on the chosen layout: a hub-sided terminal (a queue's cap) keeps its side. */
+  holdsHubSides: boolean;
   tier0Blocked(pts: Point[], fromIdx: number, owns: Set<SceneNode>): boolean;
   sideRunsOf(edge: SceneEdge): HugRun[];
   hugTargetOf(
@@ -866,7 +866,12 @@ interface HugContext {
   otherSideRuns: Map<string, HugRun[]>;
 }
 
-function createHugContext(scene: Scene, titleBoxes: TitleBox[], boxSpan: number): HugContext {
+function createHugContext(
+  scene: Scene,
+  titleBoxes: TitleBox[],
+  boxSpan: number,
+  holdsHubSides: boolean,
+): HugContext {
   const SIDE_CLEAR = 8;
   /** How much of `node`'s side a run must share to hug it. */
   const hugSpan = (node: SceneNode) => (node.container ? MIN_HUG_SPAN : boxSpan);
@@ -1036,6 +1041,7 @@ function createHugContext(scene: Scene, titleBoxes: TitleBox[], boxSpan: number)
   return {
     scene,
     leaves,
+    holdsHubSides,
     tier0Blocked,
     sideRunsOf,
     hugTargetOf,
@@ -1745,9 +1751,12 @@ function clearRunHug(ctx: HugContext, edge: SceneEdge, run: HugRun, own: Set<Sce
   // terminal on its own node to an adjacent perpendicular side.
   if (run.i !== 0 && run.i + 1 !== edge.pts.length - 1) return false;
   // Only this fallback changes a side, and only for the terminal this run
-  // touches — a pinned one is not available for it (§17). The translation above
-  // stays open to it: `slideClamp` moves a seat along its own side, never off it.
-  if (edge.pinned?.[run.i === 0 ? "start" : "end"]) return false;
+  // touches — a pinned one is not available for it (§17), nor on the chosen
+  // layout's box-hug pass one the queue's cap holds (`holdsHubSides`). The
+  // translation above stays open to it: `slideClamp` moves a seat along its
+  // own side, never off it.
+  const end = run.i === 0 ? "start" : "end";
+  if (ctx.holdsHubSides ? sideFixed(edge, end) : edge.pinned?.[end]) return false;
   if (!sideOf(edge.pts[run.i === 0 ? 0 : edge.pts.length - 1], leaves)) return false;
   return resideAtSide(ctx, edge, run, own);
 }
@@ -2118,7 +2127,7 @@ export function reseatAwayTerminals(scene: Scene, titleBoxes: TitleBox[] = []): 
 
 /** Clears routes that hug node borders too closely (readability tier 2 defect). */
 export function clearSideHugs(scene: Scene, titleBoxes: TitleBox[] = []): void {
-  const ctx = createHugContext(scene, titleBoxes, MIN_HUG_SPAN);
+  const ctx = createHugContext(scene, titleBoxes, MIN_HUG_SPAN, false);
   for (const edge of scene.edges) clearEdgeHugs(ctx, edge);
 }
 
@@ -2149,7 +2158,7 @@ export function clearBoxHugs(
       for (const [i, other] of scene.edges.entries()) other.pts = was[i];
       return false;
     };
-    clearEdgeHugs(createHugContext(scene, titleBoxes, MIN_BOX_HUG_SPAN), edge);
+    clearEdgeHugs(createHugContext(scene, titleBoxes, MIN_BOX_HUG_SPAN, true), edge);
     if (tried()) continue;
     for (const route of freshUnhugged(scene, edge, leaves)) {
       edge.pts = route;
@@ -2163,8 +2172,8 @@ const MAX_FRESH_TRIES = 8;
 /**
  * Candidates one search may generate before it stops. The exact search is
  * seats × seats × middle-runs — six figures per facing side pair on a dense
- * drawing, and `finishLayout` runs it synchronously. The corpus peaks at 4099
- * (large-fr's F28), so this never binds here.
+ * drawing, and `finishLayout` runs it synchronously. The corpus peaks near
+ * 4,100, so this never binds there.
  * shortcut: generation stops in side-pair order when it binds, so a route past
  * the budget goes unfound rather than wrong; raise it with a sweep to weigh.
  */

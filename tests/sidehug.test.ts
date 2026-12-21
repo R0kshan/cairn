@@ -473,6 +473,39 @@ test("clearing a box hug never moves a hinted bystander's riser", () => {
   assert.deepEqual(hinted.edges[1].pts, route);
 });
 
+test("clearing a box hug never re-sides a terminal the queue's cap holds", () => {
+  // The approach run rides 1px under N's north side, and its only slide
+  // lands on T's corner — the reused repair's remaining move is the re-side.
+  // Where box hugs are cleared on the chosen layout, a hub-sided terminal
+  // keeps its side: the queue's cap is where the flow is read from. Every
+  // shape a redraw could take crosses N here, so the run stays as debt —
+  // a refused repair, not a corrupted terminal.
+  const s = scene(
+    [node("S", 5, 0, 30, 10), node("N", 40, 100, 20, 40), node("T", 80, 98, 40, 40)],
+    [
+      {
+        ...edge("F", [
+          { x: 20, y: 10 },
+          { x: 20, y: 101 },
+          { x: 80, y: 101 },
+        ]),
+        hubSided: { end: true },
+      },
+    ],
+  );
+  const model = {
+    flows: [{ id: "F", from: "S", to: "T" }],
+    style: { font: { size: 12 }, flowLabel: "center" },
+  } as unknown as Parameters<typeof drawingDefects>[1];
+  const hugs = () => drawingDefects(s, model, 0).filter((d) => d.kind === "boxHug").length;
+  assert.equal(hugs(), 1);
+  clearBoxHugs(s, [], new Set(), () => true);
+  const end = s.edges[0].pts.at(-1);
+  assert.ok(end, "the flow keeps its terminal");
+  assert.equal(end.x, 80, "the hub-sided end keeps T's west side");
+  assert.ok(end.y > 98 && end.y < 138, "still seated between T's corners");
+});
+
 test("a run squeezed between two boxes, with no room to slide off either, is drawn afresh", () => {
   // F28 climbs a 20px corridor that shifts 19px on the way: 0.5px off CRM low, off PRICING high.
   const s = scene(
