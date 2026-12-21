@@ -100,7 +100,10 @@ jobs:
       - run: npm run test:npm
 
   # Proves the browser/node playground bundles still build (esbuild fails on a
-  # broken import — e.g. in src/playground.ts).
+  # broken import — e.g. in src/playground.ts) and that the committed ones are
+  # current — Vercel serves them as static files, so a bundle that lags src/
+  # ships an old engine silently: the playground displayed 1.0.0-RC18 for a
+  # month after the 1.0.0 bump because nothing rebuilt it.
   playground:
     runs-on: ubuntu-latest
     steps:
@@ -115,3 +118,7 @@ jobs:
           test -s playground/lib/engine.node.mjs    || { echo "node bundle missing/empty"; exit 1; }
           ! grep -qE '(^|[^.\w$])(process\.[A-Za-z_]|require\(|Buffer\.[A-Za-z_]|__dirname|__filename)' playground/cairn-engine.js \
             || { echo "browser bundle references a Node global — guard it via globalThis"; exit 1; }
+          # esbuild output is deterministic, so a fresh build must leave the
+          # tree clean; a diff here means the committed bundles are stale.
+          git diff --exit-code --stat -- playground/ \
+            || { echo "playground bundles are stale — run: npm run build:playground, commit the result"; exit 1; }
