@@ -30,12 +30,24 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
   if (typeof require !== "undefined") return require.apply(this, arguments);
   throw Error('Dynamic require of "' + x + '" is not supported');
 });
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
 var __commonJS = (cb, mod) => function __require2() {
   try {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   } catch (e) {
     throw mod = 0, e;
   }
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -92157,12 +92169,7 @@ var require_elk_bundled = __commonJS({
   }
 });
 
-// src/playground.ts
-var import_elk_bundled = __toESM(require_elk_bundled(), 1);
-
 // src/elk-engine.ts
-var factory = null;
-var instance = null;
 function setElkFactory(elkFactory) {
   factory = elkFactory;
   instance = null;
@@ -92180,724 +92187,16 @@ async function getElk() {
   instance = factory();
   return instance;
 }
-
-// src/lexer.ts
-var HEX_PATTERN = /^[0-9a-fA-F]{3,8}$/;
-var isIdChar = (char) => /[A-Za-z0-9_\-/.]/.test(char);
-var SINGLE_CHAR_TOKENS = {
-  ":": "colon",
-  "{": "lbrace",
-  "}": "rbrace",
-  "[": "lbrack",
-  "]": "rbrack",
-  "(": "lparen",
-  ")": "rparen",
-  ",": "comma"
-};
-function lex(src, diagnostics) {
-  const tokens = [];
-  let position = 0, line = 1, col = 1;
-  const push = (kind, text, lineNumber, colNumber) => tokens.push({
-    kind,
-    text,
-    span: {
-      line: lineNumber,
-      col: colNumber,
-      len: Math.max(text.length, 1)
-    }
-  });
-  while (position < src.length) {
-    const char = src[position];
-    if (char === "\n") {
-      push("nl", "\n", line, col);
-      position++;
-      line++;
-      col = 1;
-      continue;
-    }
-    if (char === " " || char === "	" || char === "\r") {
-      position++;
-      col++;
-      continue;
-    }
-    if (char === "#") {
-      let scanIndex = position + 1;
-      while (scanIndex < src.length && isIdChar(src[scanIndex])) scanIndex++;
-      const word = src.slice(position + 1, scanIndex);
-      if (HEX_PATTERN.test(word)) {
-        push("color", "#" + word, line, col);
-        col += word.length + 1;
-        position = scanIndex;
-        continue;
-      }
-      while (position < src.length && src[position] !== "\n") {
-        position++;
-        col++;
-      }
-      continue;
-    }
-    if (char === '"') {
-      const startLine = line, startCol = col;
-      let unescaped = "", scanIndex = position + 1;
-      col++;
-      while (scanIndex < src.length && src[scanIndex] !== '"') {
-        if (src[scanIndex] === "\\" && src[scanIndex + 1] === "n") {
-          unescaped += "\n";
-          scanIndex += 2;
-          col += 2;
-        } else if (src[scanIndex] === "\\" && src[scanIndex + 1] === '"') {
-          unescaped += '"';
-          scanIndex += 2;
-          col += 2;
-        } else if (src[scanIndex] === "\n") {
-          break;
-        } else {
-          unescaped += src[scanIndex];
-          scanIndex++;
-          col++;
-        }
-      }
-      if (src[scanIndex] !== '"') {
-        diagnostics.push({
-          code: "E0101",
-          severity: "error",
-          message: "unterminated string",
-          span: {
-            line: startLine,
-            col: startCol,
-            len: scanIndex - position
-          },
-          help: 'add the closing `"` quote'
-        });
-      }
-      push("str", unescaped, startLine, startCol);
-      tokens[tokens.length - 1].span.len = scanIndex - position + 1;
-      position = scanIndex + 1;
-      col++;
-      continue;
-    }
-    const arrowGlyph = ["-->", "..>", "->"].find(
-      (glyph) => src.startsWith(glyph, position) && glyph[0] === char
-    );
-    if (arrowGlyph) {
-      push("arrow", arrowGlyph, line, col);
-      position += arrowGlyph.length;
-      col += arrowGlyph.length;
-      continue;
-    }
-    const singleCharKind = SINGLE_CHAR_TOKENS[char];
-    if (singleCharKind) {
-      push(singleCharKind, char, line, col);
-      position++;
-      col++;
-      continue;
-    }
-    if (/[0-9]/.test(char) || char === "." && /[0-9]/.test(src[position + 1] ?? "")) {
-      let scanIndex = position;
-      while (scanIndex < src.length && /[0-9.]/.test(src[scanIndex])) scanIndex++;
-      push("num", src.slice(position, scanIndex), line, col);
-      col += scanIndex - position;
-      position = scanIndex;
-      continue;
-    }
-    if (isIdChar(char)) {
-      let scanIndex = position;
-      while (scanIndex < src.length && isIdChar(src[scanIndex])) scanIndex++;
-      push("id", src.slice(position, scanIndex), line, col);
-      col += scanIndex - position;
-      position = scanIndex;
-      continue;
-    }
-    diagnostics.push({
-      code: "E0101",
-      severity: "error",
-      message: `unexpected character \`${char}\``,
-      span: { line, col, len: 1 }
-    });
-    position++;
-    col++;
+var factory, instance;
+var init_elk_engine = __esm({
+  "src/elk-engine.ts"() {
+    "use strict";
+    factory = null;
+    instance = null;
   }
-  push("eof", "", line, col);
-  return tokens;
-}
-
-// src/models/ast.ts
-var ATTACH_SIDES = ["left", "right", "top", "bottom"];
-var ATTACH_ROLES = ["producer", "consumer"];
-var defaultDiagramStyle = () => ({
-  crossingHops: true,
-  compact: false,
-  disposition: "wide",
-  legend: "auto",
-  flowText: "full",
-  arrows: "normal",
-  flowColor: "none",
-  flowLabel: "on-line",
-  flowStroke: { color: "#444444", style: "solid", width: 1.3 },
-  flowStrokeColorSet: false,
-  theme: "light",
-  lang: "en",
-  kind: {},
-  font: { family: "Helvetica", size: 12.5 }
 });
 
 // src/themes.ts
-var lightPalette = {
-  background: "white",
-  containerLabel: "#333",
-  containerFill: "#f7f7f7",
-  containerStroke: "#999",
-  nodeText: "#222233",
-  nodeFill: "white",
-  nodeStroke: "#667",
-  actorStroke: "#445566",
-  actorText: "#223344",
-  edge: "#444444",
-  edgeLabel: "#333",
-  techText: "#777",
-  halo: "white",
-  bandTitle: "#555",
-  bandText: "#444",
-  bandMuted: "#666",
-  divider: "#ddd",
-  badgeFill: "white",
-  badgeStroke: "#888",
-  chipFill: "#fdf3d8",
-  chipStroke: "#c9a227",
-  chipText: "#7a6216"
-};
-var darkPalette = {
-  background: "#1e2227",
-  containerLabel: "#e6edf3",
-  containerFill: "#2a2f37",
-  containerStroke: "#4a5560",
-  nodeText: "#e6edf3",
-  nodeFill: "#252a31",
-  nodeStroke: "#5a6673",
-  actorStroke: "#8aa0b8",
-  actorText: "#c9d5e1",
-  edge: "#9aa7b4",
-  edgeLabel: "#d6dde4",
-  techText: "#9aa7b4",
-  halo: "#1e2227",
-  bandTitle: "#b7c2cd",
-  bandText: "#c2ccd6",
-  bandMuted: "#93a0ab",
-  divider: "#3a4149",
-  badgeFill: "#252a31",
-  badgeStroke: "#5a6673",
-  chipFill: "#3a3320",
-  chipStroke: "#b08d2a",
-  chipText: "#e0c068"
-};
-var flowPalette = {
-  light: [
-    "#1f77b4",
-    "#d62728",
-    "#2e8b57",
-    "#9467bd",
-    "#8c564b",
-    "#c1288a",
-    "#0e8ea6",
-    "#9a9a1e",
-    "#e07b00",
-    "#5a5a5a"
-  ],
-  dark: [
-    "#5fa8dc",
-    "#f2695f",
-    "#63c98a",
-    "#b79ae0",
-    "#c08a76",
-    "#e878bd",
-    "#4fc4d6",
-    "#cfcf5a",
-    "#f2a24e",
-    "#a6a6a6"
-  ]
-};
-var containerStyle = (fill, stroke, dashed = false, width = 1.2) => ({
-  fill,
-  stroke: { color: stroke, style: dashed ? "dashed" : "solid", width }
-});
-var leafStyle = (fill, stroke, width = 1.3) => ({
-  fill,
-  stroke: { color: stroke, style: "solid", width }
-});
-var KIND_ROLE_MAP = {
-  "actor-group": "actorGroup",
-  actor: "actor",
-  system: "system",
-  application: "application",
-  module: "leaf",
-  layer: "layer",
-  block: "leaf",
-  external: "external",
-  datastore: "datastore",
-  queue: "datastore",
-  gateway: "authGateway",
-  // The gateway's orange: both sit in the traffic path, and the glyph is what
-  // separates forwarding one way from distributing across many.
-  "load-balancer": "authGateway",
-  firewall: "firewall",
-  auth: "auth",
-  security: "auth",
-  idp: "identityProvider",
-  site: "site",
-  "network-zone": "networkZone",
-  server: "server",
-  // A cluster is a boundary around nodes, styled like the zone it sits in
-  // rather than like the servers it holds.
-  cluster: "cluster",
-  "app-instance": "appInstance"
-};
-var roleForKind = (kind) => KIND_ROLE_MAP[kind] ?? "leaf";
-var buildTheme = (spec) => {
-  const paletteSpec = spec.pal, accentColors = spec.accentColors;
-  const palette = {
-    background: paletteSpec.bg,
-    containerLabel: paletteSpec.text,
-    containerFill: paletteSpec.cFill,
-    containerStroke: paletteSpec.cStroke,
-    nodeText: paletteSpec.text,
-    nodeFill: paletteSpec.nFill,
-    nodeStroke: paletteSpec.nStroke,
-    actorStroke: paletteSpec.aStroke,
-    actorText: paletteSpec.aText,
-    edge: paletteSpec.edge,
-    edgeLabel: paletteSpec.sub,
-    techText: paletteSpec.muted,
-    halo: paletteSpec.halo,
-    bandTitle: paletteSpec.sub,
-    bandText: paletteSpec.text,
-    bandMuted: paletteSpec.muted,
-    divider: paletteSpec.div,
-    badgeFill: paletteSpec.badge[0],
-    badgeStroke: paletteSpec.badge[1],
-    chipFill: paletteSpec.chip[0],
-    chipStroke: paletteSpec.chip[1],
-    chipText: paletteSpec.chip[2]
-  };
-  return {
-    palette,
-    roles: {
-      actor: {},
-      actorGroup: containerStyle(accentColors.blueF, accentColors.blue, true),
-      system: containerStyle(accentColors.amberF, accentColors.amber),
-      application: containerStyle(accentColors.appF, accentColors.app),
-      layer: containerStyle(accentColors.goldF, accentColors.gold, false, 1),
-      external: containerStyle(accentColors.violetF, accentColors.violet, true),
-      leaf: leafStyle(accentColors.leafF, accentColors.leafS),
-      datastore: leafStyle(accentColors.purpleF, accentColors.purple),
-      site: containerStyle(accentColors.siteF, accentColors.siteS, false, 1.4),
-      networkZone: containerStyle(accentColors.greenF, accentColors.green, true),
-      server: containerStyle(accentColors.serverF, accentColors.serverS, false, 1.5),
-      cluster: containerStyle(accentColors.serverF, accentColors.serverS, true, 1.4),
-      appInstance: leafStyle(accentColors.aiF, accentColors.aiS, 1.2),
-      // Accent keys predate the roles that read them: `auth`/`authF` is the
-      // gateway's orange, `authn`/`authnF` the auth middleware's blue. The two
-      // used to share the `node` orange, which is what made a gateway and an
-      // auth middleware indistinguishable in a dense infrastructure view.
-      authGateway: leafStyle(accentColors.authF, accentColors.auth, 1.4),
-      firewall: leafStyle(accentColors.fwF, accentColors.fw, 1.6),
-      auth: leafStyle(accentColors.authnF, accentColors.authn, 1.5),
-      identityProvider: leafStyle(accentColors.idpF, accentColors.idp)
-    }
-  };
-};
-var THEME_SPECS = {
-  light: {
-    pal: {
-      bg: "#ffffff",
-      text: "#17202c",
-      sub: "#3a4553",
-      muted: "#79828f",
-      cFill: "#f5f6f8",
-      cStroke: "#c7ccd3",
-      nFill: "#ffffff",
-      nStroke: "#48546a",
-      edge: "#5a6675",
-      div: "#e6e9ee",
-      halo: "#ffffff",
-      aStroke: "#1f5e91",
-      aText: "#20364c",
-      chip: ["#fff2d4", "#d3a01f", "#6a5111"],
-      badge: ["#ffffff", "#8a94a2"]
-    },
-    accentColors: {
-      blue: "#1f77b4",
-      blueF: "#e9f2fb",
-      amber: "#c17d1c",
-      amberF: "#fbf4e9",
-      app: "#2f83b6",
-      appF: "#e9f3fa",
-      gold: "#cf9f2f",
-      goldF: "#fdfaf0",
-      violet: "#8659a6",
-      violetF: "#f4eff8",
-      red: "#cf4b3f",
-      redF: "#fdecea",
-      purple: "#8a53a8",
-      purpleF: "#f4edf8",
-      green: "#1a8f66",
-      greenF: "#eaf5ef",
-      siteS: "#7c8794",
-      siteF: "#f3f5f6",
-      leafF: "#ffffff",
-      leafS: "#48546a",
-      aiS: "#c88a2e",
-      aiF: "#fdf4e3",
-      node: "#d1600f",
-      nodeF: "#fdefe3",
-      serverS: "#48546a",
-      serverF: "#ffffff",
-      auth: "#b85a30",
-      authF: "#f5e6dd",
-      idp: "#3a8f8f",
-      idpF: "#e0f0f0",
-      fw: "#c0392b",
-      fwF: "#fdecea",
-      authn: "#2f6fb5",
-      authnF: "#e8f1fb"
-    }
-  },
-  dark: {
-    dark: true,
-    pal: {
-      bg: "#1e2530",
-      text: "#e6edf3",
-      sub: "#c2ccd6",
-      muted: "#93a0ab",
-      cFill: "#2a313c",
-      cStroke: "#4a5560",
-      nFill: "#252c37",
-      nStroke: "#5a6673",
-      edge: "#9aa7b4",
-      div: "#3a4149",
-      halo: "#1e2530",
-      aStroke: "#8aa0b8",
-      aText: "#c9d5e1",
-      chip: ["#3a3320", "#b08d2a", "#e0c068"],
-      badge: ["#252c37", "#5a6673"]
-    },
-    accentColors: {
-      blue: "#5aa9e6",
-      blueF: "#233242",
-      amber: "#e0a955",
-      amberF: "#332a1b",
-      app: "#5aa9e6",
-      appF: "#1f2a37",
-      gold: "#d8c15f",
-      goldF: "#2e2a1a",
-      violet: "#b48ad6",
-      violetF: "#2a2436",
-      red: "#e0736a",
-      redF: "#3a2422",
-      purple: "#c085d8",
-      purpleF: "#291f33",
-      green: "#4fc08a",
-      greenF: "#1c2b23",
-      siteS: "#8a95a2",
-      siteF: "#282d34",
-      leafF: "#252c37",
-      leafS: "#6b7885",
-      aiS: "#e0a955",
-      aiF: "#2e2717",
-      node: "#f0894e",
-      nodeF: "#33261c",
-      serverS: "#6b7885",
-      serverF: "#252c37",
-      auth: "#c96a4a",
-      authF: "#332218",
-      idp: "#4fafaf",
-      idpF: "#1a2e2e",
-      fw: "#e5675a",
-      fwF: "#33211f",
-      authn: "#6fa8e0",
-      authnF: "#1d2735"
-    }
-  },
-  slate: {
-    pal: {
-      bg: "#f7f9fb",
-      text: "#26303c",
-      sub: "#465264",
-      muted: "#8792a0",
-      cFill: "#eef2f6",
-      cStroke: "#c2ccd6",
-      nFill: "#ffffff",
-      nStroke: "#516070",
-      edge: "#5b6673",
-      div: "#e0e6ec",
-      halo: "#f7f9fb",
-      aStroke: "#3b6ea5",
-      aText: "#2b4560",
-      chip: ["#eaeef3", "#8595a8", "#48566a"],
-      badge: ["#ffffff", "#93a0b0"]
-    },
-    accentColors: {
-      blue: "#3b6ea5",
-      blueF: "#e8eff6",
-      amber: "#5b7a99",
-      amberF: "#eef2f6",
-      app: "#3b6ea5",
-      appF: "#e8eff6",
-      gold: "#7a94ad",
-      goldF: "#f0f3f6",
-      violet: "#7d6ba8",
-      violetF: "#efecf5",
-      red: "#b5544a",
-      redF: "#f7ebe9",
-      purple: "#8a6fae",
-      purpleF: "#efecf6",
-      green: "#4a8f8a",
-      greenF: "#e9f2f1",
-      siteS: "#8792a0",
-      siteF: "#eef1f4",
-      leafF: "#ffffff",
-      leafS: "#516070",
-      aiS: "#6f86a0",
-      aiF: "#eef2f6",
-      node: "#c0603a",
-      nodeF: "#f8ece7",
-      serverS: "#516070",
-      serverF: "#ffffff",
-      auth: "#a85a30",
-      authF: "#f0e4dd",
-      idp: "#3a8f8f",
-      idpF: "#e4f0f0",
-      fw: "#bd4b3c",
-      fwF: "#f9e9e6",
-      authn: "#3a6ea5",
-      authnF: "#e9f0f8"
-    }
-  },
-  sand: {
-    pal: {
-      bg: "#faf6ee",
-      text: "#3a2f22",
-      sub: "#5c4c38",
-      muted: "#8a795f",
-      cFill: "#f2ebdd",
-      cStroke: "#cdbfa3",
-      nFill: "#fffdf8",
-      nStroke: "#6b5d48",
-      edge: "#6b5d48",
-      div: "#e6dcc9",
-      halo: "#faf6ee",
-      aStroke: "#3f7a8c",
-      aText: "#274852",
-      chip: ["#f4e6c8", "#c19a3f", "#6b5417"],
-      badge: ["#fffdf8", "#b3a488"]
-    },
-    accentColors: {
-      blue: "#3f7a8c",
-      blueF: "#e6f0f1",
-      amber: "#b07d2a",
-      amberF: "#f6ecd8",
-      app: "#3f7a8c",
-      appF: "#e6f0f1",
-      gold: "#c99f45",
-      goldF: "#f8f0dd",
-      violet: "#9c6f4a",
-      violetF: "#f1e9df",
-      red: "#c0562a",
-      redF: "#f7e6da",
-      purple: "#8a5f7a",
-      purpleF: "#f2e8ee",
-      green: "#6f8f4a",
-      greenF: "#eef2e2",
-      siteS: "#8a795f",
-      siteF: "#f2ecdf",
-      leafF: "#fffdf8",
-      leafS: "#6b5d48",
-      aiS: "#b07d2a",
-      aiF: "#f7efe0",
-      node: "#c0562a",
-      nodeF: "#f7e6da",
-      serverS: "#6b5d48",
-      serverF: "#fffdf8",
-      auth: "#a85a30",
-      authF: "#f0e5dd",
-      idp: "#3a7a6f",
-      idpF: "#e5f0ed",
-      fw: "#b8492f",
-      fwF: "#f8e8e0",
-      authn: "#3a6b9a",
-      authnF: "#e9eff7"
-    }
-  },
-  contrast: {
-    pal: {
-      bg: "#ffffff",
-      text: "#000000",
-      sub: "#1a1a1a",
-      muted: "#3a3a3a",
-      cFill: "#f2f2f2",
-      cStroke: "#333333",
-      nFill: "#ffffff",
-      nStroke: "#111111",
-      edge: "#1a1a1a",
-      div: "#cccccc",
-      halo: "#ffffff",
-      aStroke: "#003a66",
-      aText: "#000000",
-      chip: ["#ffe9b0", "#8a6d00", "#3a2e00"],
-      badge: ["#ffffff", "#333333"]
-    },
-    accentColors: {
-      blue: "#005a9c",
-      blueF: "#e0edf7",
-      amber: "#9a4a00",
-      amberF: "#f6e9dd",
-      app: "#005a9c",
-      appF: "#e0edf7",
-      gold: "#8a6d00",
-      goldF: "#f6f0da",
-      violet: "#6a2fa0",
-      violetF: "#eee4f7",
-      red: "#c0341a",
-      redF: "#f9e2dd",
-      purple: "#8a1a6a",
-      purpleF: "#f7e0ef",
-      green: "#00695c",
-      greenF: "#daf0ec",
-      siteS: "#333333",
-      siteF: "#eeeeee",
-      leafF: "#ffffff",
-      leafS: "#111111",
-      aiS: "#9a4a00",
-      aiF: "#f6e9dd",
-      node: "#c0341a",
-      nodeF: "#f9e2dd",
-      serverS: "#111111",
-      serverF: "#ffffff",
-      auth: "#993a1a",
-      authF: "#f6e3dd",
-      idp: "#005a5a",
-      idpF: "#daf0f0",
-      fw: "#a3140a",
-      fwF: "#fbe3df",
-      authn: "#00408f",
-      authnF: "#dfe8fb"
-    }
-  },
-  nord: {
-    dark: true,
-    pal: {
-      bg: "#2e3440",
-      text: "#eceff4",
-      sub: "#d8dee9",
-      muted: "#9aa3b2",
-      cFill: "#3b4252",
-      cStroke: "#4c566a",
-      nFill: "#3b4252",
-      nStroke: "#4c566a",
-      edge: "#abb2bf",
-      div: "#434c5e",
-      halo: "#2e3440",
-      aStroke: "#88c0d0",
-      aText: "#e5e9f0",
-      chip: ["#3b3a2a", "#ebcb8b", "#ebcb8b"],
-      badge: ["#3b4252", "#4c566a"]
-    },
-    accentColors: {
-      blue: "#81a1c1",
-      blueF: "#333b4a",
-      amber: "#ebcb8b",
-      amberF: "#3a3524",
-      app: "#81a1c1",
-      appF: "#2f3a44",
-      gold: "#d0b47a",
-      goldF: "#37331f",
-      violet: "#b48ead",
-      violetF: "#352d38",
-      red: "#bf616a",
-      redF: "#3a2a2d",
-      purple: "#a38bbd",
-      purpleF: "#312a3a",
-      green: "#8fbcbb",
-      greenF: "#26332f",
-      siteS: "#9aa3b2",
-      siteF: "#353c49",
-      leafF: "#3b4252",
-      leafS: "#5a6377",
-      aiS: "#ebcb8b",
-      aiF: "#3a3524",
-      node: "#d08770",
-      nodeF: "#372a24",
-      serverS: "#5a6377",
-      serverF: "#3b4252",
-      auth: "#c96a4a",
-      authF: "#332218",
-      idp: "#6fafaf",
-      idpF: "#203432",
-      fw: "#bf616a",
-      fwF: "#3b2f34",
-      authn: "#81a1c1",
-      authnF: "#333c4a"
-    }
-  },
-  solarized: {
-    pal: {
-      bg: "#fdf6e3",
-      text: "#586e75",
-      sub: "#657b83",
-      muted: "#93a1a1",
-      cFill: "#eee8d5",
-      cStroke: "#c9c1a8",
-      nFill: "#fdf6e3",
-      nStroke: "#93a1a1",
-      edge: "#657b83",
-      div: "#ded8c3",
-      halo: "#fdf6e3",
-      aStroke: "#268bd2",
-      aText: "#073642",
-      chip: ["#f2e9c8", "#b58900", "#5c4a00"],
-      badge: ["#fdf6e3", "#b3aa90"]
-    },
-    accentColors: {
-      blue: "#268bd2",
-      blueF: "#e3edf3",
-      amber: "#b58900",
-      amberF: "#f2ecd6",
-      app: "#268bd2",
-      appF: "#e3edf3",
-      gold: "#cb9b2e",
-      goldF: "#f4eed6",
-      violet: "#6c71c4",
-      violetF: "#e8e6f2",
-      red: "#dc322f",
-      redF: "#f7e2d9",
-      purple: "#d33682",
-      purpleF: "#f6e0ea",
-      green: "#2aa198",
-      greenF: "#dff0ec",
-      siteS: "#93a1a1",
-      siteF: "#eee8d5",
-      leafF: "#fdf6e3",
-      leafS: "#657b83",
-      aiS: "#b58900",
-      aiF: "#f2ecd6",
-      node: "#cb4b16",
-      nodeF: "#f7e4d6",
-      serverS: "#657b83",
-      serverF: "#fdf6e3",
-      auth: "#b85a30",
-      authF: "#f5e6dd",
-      idp: "#2aa198",
-      idpF: "#dff0ec",
-      fw: "#dc322f",
-      fwF: "#f7e3dd",
-      authn: "#268bd2",
-      authnF: "#e3edf5"
-    }
-  }
-};
-var themes = Object.fromEntries(
-  Object.entries(THEME_SPECS).map(([name, spec]) => [name, buildTheme(spec)])
-);
-var themeNames = [...Object.keys(themes), "classic", "classic-dark"];
 function isDarkTheme(name) {
   return name === "classic-dark" || THEME_SPECS[name]?.dark === true;
 }
@@ -92922,6 +92221,568 @@ function applyTheme(theme, view) {
   for (const kind of view.kinds) kinds[kind] = theme.roles[roleForKind(kind)] ?? {};
   return { palette: theme.palette, kinds };
 }
+var lightPalette, darkPalette, flowPalette, containerStyle, leafStyle, KIND_ROLE_MAP, roleForKind, buildTheme, THEME_SPECS, themes, themeNames;
+var init_themes = __esm({
+  "src/themes.ts"() {
+    "use strict";
+    lightPalette = {
+      background: "white",
+      containerLabel: "#333",
+      containerFill: "#f7f7f7",
+      containerStroke: "#999",
+      nodeText: "#222233",
+      nodeFill: "white",
+      nodeStroke: "#667",
+      actorStroke: "#445566",
+      actorText: "#223344",
+      edge: "#444444",
+      edgeLabel: "#333",
+      techText: "#777",
+      halo: "white",
+      bandTitle: "#555",
+      bandText: "#444",
+      bandMuted: "#666",
+      divider: "#ddd",
+      badgeFill: "white",
+      badgeStroke: "#888",
+      chipFill: "#fdf3d8",
+      chipStroke: "#c9a227",
+      chipText: "#7a6216"
+    };
+    darkPalette = {
+      background: "#1e2227",
+      containerLabel: "#e6edf3",
+      containerFill: "#2a2f37",
+      containerStroke: "#4a5560",
+      nodeText: "#e6edf3",
+      nodeFill: "#252a31",
+      nodeStroke: "#5a6673",
+      actorStroke: "#8aa0b8",
+      actorText: "#c9d5e1",
+      edge: "#9aa7b4",
+      edgeLabel: "#d6dde4",
+      techText: "#9aa7b4",
+      halo: "#1e2227",
+      bandTitle: "#b7c2cd",
+      bandText: "#c2ccd6",
+      bandMuted: "#93a0ab",
+      divider: "#3a4149",
+      badgeFill: "#252a31",
+      badgeStroke: "#5a6673",
+      chipFill: "#3a3320",
+      chipStroke: "#b08d2a",
+      chipText: "#e0c068"
+    };
+    flowPalette = {
+      light: [
+        "#1f77b4",
+        "#d62728",
+        "#2e8b57",
+        "#9467bd",
+        "#8c564b",
+        "#c1288a",
+        "#0e8ea6",
+        "#9a9a1e",
+        "#e07b00",
+        "#5a5a5a"
+      ],
+      dark: [
+        "#5fa8dc",
+        "#f2695f",
+        "#63c98a",
+        "#b79ae0",
+        "#c08a76",
+        "#e878bd",
+        "#4fc4d6",
+        "#cfcf5a",
+        "#f2a24e",
+        "#a6a6a6"
+      ]
+    };
+    containerStyle = (fill, stroke, dashed = false, width = 1.2) => ({
+      fill,
+      stroke: { color: stroke, style: dashed ? "dashed" : "solid", width }
+    });
+    leafStyle = (fill, stroke, width = 1.3) => ({
+      fill,
+      stroke: { color: stroke, style: "solid", width }
+    });
+    KIND_ROLE_MAP = {
+      "actor-group": "actorGroup",
+      actor: "actor",
+      system: "system",
+      application: "application",
+      module: "leaf",
+      layer: "layer",
+      block: "leaf",
+      external: "external",
+      datastore: "datastore",
+      queue: "datastore",
+      gateway: "authGateway",
+      // The gateway's orange: both sit in the traffic path, and the glyph is what
+      // separates forwarding one way from distributing across many.
+      "load-balancer": "authGateway",
+      firewall: "firewall",
+      auth: "auth",
+      security: "auth",
+      idp: "identityProvider",
+      site: "site",
+      "network-zone": "networkZone",
+      server: "server",
+      // A cluster is a boundary around nodes, styled like the zone it sits in
+      // rather than like the servers it holds.
+      cluster: "cluster",
+      "app-instance": "appInstance"
+    };
+    roleForKind = (kind) => KIND_ROLE_MAP[kind] ?? "leaf";
+    buildTheme = (spec) => {
+      const paletteSpec = spec.pal, accentColors = spec.accentColors;
+      const palette = {
+        background: paletteSpec.bg,
+        containerLabel: paletteSpec.text,
+        containerFill: paletteSpec.cFill,
+        containerStroke: paletteSpec.cStroke,
+        nodeText: paletteSpec.text,
+        nodeFill: paletteSpec.nFill,
+        nodeStroke: paletteSpec.nStroke,
+        actorStroke: paletteSpec.aStroke,
+        actorText: paletteSpec.aText,
+        edge: paletteSpec.edge,
+        edgeLabel: paletteSpec.sub,
+        techText: paletteSpec.muted,
+        halo: paletteSpec.halo,
+        bandTitle: paletteSpec.sub,
+        bandText: paletteSpec.text,
+        bandMuted: paletteSpec.muted,
+        divider: paletteSpec.div,
+        badgeFill: paletteSpec.badge[0],
+        badgeStroke: paletteSpec.badge[1],
+        chipFill: paletteSpec.chip[0],
+        chipStroke: paletteSpec.chip[1],
+        chipText: paletteSpec.chip[2]
+      };
+      return {
+        palette,
+        roles: {
+          actor: {},
+          actorGroup: containerStyle(accentColors.blueF, accentColors.blue, true),
+          system: containerStyle(accentColors.amberF, accentColors.amber),
+          application: containerStyle(accentColors.appF, accentColors.app),
+          layer: containerStyle(accentColors.goldF, accentColors.gold, false, 1),
+          external: containerStyle(accentColors.violetF, accentColors.violet, true),
+          leaf: leafStyle(accentColors.leafF, accentColors.leafS),
+          datastore: leafStyle(accentColors.purpleF, accentColors.purple),
+          site: containerStyle(accentColors.siteF, accentColors.siteS, false, 1.4),
+          networkZone: containerStyle(accentColors.greenF, accentColors.green, true),
+          server: containerStyle(accentColors.serverF, accentColors.serverS, false, 1.5),
+          cluster: containerStyle(accentColors.serverF, accentColors.serverS, true, 1.4),
+          appInstance: leafStyle(accentColors.aiF, accentColors.aiS, 1.2),
+          // Accent keys predate the roles that read them: `auth`/`authF` is the
+          // gateway's orange, `authn`/`authnF` the auth middleware's blue. The two
+          // used to share the `node` orange, which is what made a gateway and an
+          // auth middleware indistinguishable in a dense infrastructure view.
+          authGateway: leafStyle(accentColors.authF, accentColors.auth, 1.4),
+          firewall: leafStyle(accentColors.fwF, accentColors.fw, 1.6),
+          auth: leafStyle(accentColors.authnF, accentColors.authn, 1.5),
+          identityProvider: leafStyle(accentColors.idpF, accentColors.idp)
+        }
+      };
+    };
+    THEME_SPECS = {
+      light: {
+        pal: {
+          bg: "#ffffff",
+          text: "#17202c",
+          sub: "#3a4553",
+          muted: "#79828f",
+          cFill: "#f5f6f8",
+          cStroke: "#c7ccd3",
+          nFill: "#ffffff",
+          nStroke: "#48546a",
+          edge: "#5a6675",
+          div: "#e6e9ee",
+          halo: "#ffffff",
+          aStroke: "#1f5e91",
+          aText: "#20364c",
+          chip: ["#fff2d4", "#d3a01f", "#6a5111"],
+          badge: ["#ffffff", "#8a94a2"]
+        },
+        accentColors: {
+          blue: "#1f77b4",
+          blueF: "#e9f2fb",
+          amber: "#c17d1c",
+          amberF: "#fbf4e9",
+          app: "#2f83b6",
+          appF: "#e9f3fa",
+          gold: "#cf9f2f",
+          goldF: "#fdfaf0",
+          violet: "#8659a6",
+          violetF: "#f4eff8",
+          red: "#cf4b3f",
+          redF: "#fdecea",
+          purple: "#8a53a8",
+          purpleF: "#f4edf8",
+          green: "#1a8f66",
+          greenF: "#eaf5ef",
+          siteS: "#7c8794",
+          siteF: "#f3f5f6",
+          leafF: "#ffffff",
+          leafS: "#48546a",
+          aiS: "#c88a2e",
+          aiF: "#fdf4e3",
+          node: "#d1600f",
+          nodeF: "#fdefe3",
+          serverS: "#48546a",
+          serverF: "#ffffff",
+          auth: "#b85a30",
+          authF: "#f5e6dd",
+          idp: "#3a8f8f",
+          idpF: "#e0f0f0",
+          fw: "#c0392b",
+          fwF: "#fdecea",
+          authn: "#2f6fb5",
+          authnF: "#e8f1fb"
+        }
+      },
+      dark: {
+        dark: true,
+        pal: {
+          bg: "#1e2530",
+          text: "#e6edf3",
+          sub: "#c2ccd6",
+          muted: "#93a0ab",
+          cFill: "#2a313c",
+          cStroke: "#4a5560",
+          nFill: "#252c37",
+          nStroke: "#5a6673",
+          edge: "#9aa7b4",
+          div: "#3a4149",
+          halo: "#1e2530",
+          aStroke: "#8aa0b8",
+          aText: "#c9d5e1",
+          chip: ["#3a3320", "#b08d2a", "#e0c068"],
+          badge: ["#252c37", "#5a6673"]
+        },
+        accentColors: {
+          blue: "#5aa9e6",
+          blueF: "#233242",
+          amber: "#e0a955",
+          amberF: "#332a1b",
+          app: "#5aa9e6",
+          appF: "#1f2a37",
+          gold: "#d8c15f",
+          goldF: "#2e2a1a",
+          violet: "#b48ad6",
+          violetF: "#2a2436",
+          red: "#e0736a",
+          redF: "#3a2422",
+          purple: "#c085d8",
+          purpleF: "#291f33",
+          green: "#4fc08a",
+          greenF: "#1c2b23",
+          siteS: "#8a95a2",
+          siteF: "#282d34",
+          leafF: "#252c37",
+          leafS: "#6b7885",
+          aiS: "#e0a955",
+          aiF: "#2e2717",
+          node: "#f0894e",
+          nodeF: "#33261c",
+          serverS: "#6b7885",
+          serverF: "#252c37",
+          auth: "#c96a4a",
+          authF: "#332218",
+          idp: "#4fafaf",
+          idpF: "#1a2e2e",
+          fw: "#e5675a",
+          fwF: "#33211f",
+          authn: "#6fa8e0",
+          authnF: "#1d2735"
+        }
+      },
+      slate: {
+        pal: {
+          bg: "#f7f9fb",
+          text: "#26303c",
+          sub: "#465264",
+          muted: "#8792a0",
+          cFill: "#eef2f6",
+          cStroke: "#c2ccd6",
+          nFill: "#ffffff",
+          nStroke: "#516070",
+          edge: "#5b6673",
+          div: "#e0e6ec",
+          halo: "#f7f9fb",
+          aStroke: "#3b6ea5",
+          aText: "#2b4560",
+          chip: ["#eaeef3", "#8595a8", "#48566a"],
+          badge: ["#ffffff", "#93a0b0"]
+        },
+        accentColors: {
+          blue: "#3b6ea5",
+          blueF: "#e8eff6",
+          amber: "#5b7a99",
+          amberF: "#eef2f6",
+          app: "#3b6ea5",
+          appF: "#e8eff6",
+          gold: "#7a94ad",
+          goldF: "#f0f3f6",
+          violet: "#7d6ba8",
+          violetF: "#efecf5",
+          red: "#b5544a",
+          redF: "#f7ebe9",
+          purple: "#8a6fae",
+          purpleF: "#efecf6",
+          green: "#4a8f8a",
+          greenF: "#e9f2f1",
+          siteS: "#8792a0",
+          siteF: "#eef1f4",
+          leafF: "#ffffff",
+          leafS: "#516070",
+          aiS: "#6f86a0",
+          aiF: "#eef2f6",
+          node: "#c0603a",
+          nodeF: "#f8ece7",
+          serverS: "#516070",
+          serverF: "#ffffff",
+          auth: "#a85a30",
+          authF: "#f0e4dd",
+          idp: "#3a8f8f",
+          idpF: "#e4f0f0",
+          fw: "#bd4b3c",
+          fwF: "#f9e9e6",
+          authn: "#3a6ea5",
+          authnF: "#e9f0f8"
+        }
+      },
+      sand: {
+        pal: {
+          bg: "#faf6ee",
+          text: "#3a2f22",
+          sub: "#5c4c38",
+          muted: "#8a795f",
+          cFill: "#f2ebdd",
+          cStroke: "#cdbfa3",
+          nFill: "#fffdf8",
+          nStroke: "#6b5d48",
+          edge: "#6b5d48",
+          div: "#e6dcc9",
+          halo: "#faf6ee",
+          aStroke: "#3f7a8c",
+          aText: "#274852",
+          chip: ["#f4e6c8", "#c19a3f", "#6b5417"],
+          badge: ["#fffdf8", "#b3a488"]
+        },
+        accentColors: {
+          blue: "#3f7a8c",
+          blueF: "#e6f0f1",
+          amber: "#b07d2a",
+          amberF: "#f6ecd8",
+          app: "#3f7a8c",
+          appF: "#e6f0f1",
+          gold: "#c99f45",
+          goldF: "#f8f0dd",
+          violet: "#9c6f4a",
+          violetF: "#f1e9df",
+          red: "#c0562a",
+          redF: "#f7e6da",
+          purple: "#8a5f7a",
+          purpleF: "#f2e8ee",
+          green: "#6f8f4a",
+          greenF: "#eef2e2",
+          siteS: "#8a795f",
+          siteF: "#f2ecdf",
+          leafF: "#fffdf8",
+          leafS: "#6b5d48",
+          aiS: "#b07d2a",
+          aiF: "#f7efe0",
+          node: "#c0562a",
+          nodeF: "#f7e6da",
+          serverS: "#6b5d48",
+          serverF: "#fffdf8",
+          auth: "#a85a30",
+          authF: "#f0e5dd",
+          idp: "#3a7a6f",
+          idpF: "#e5f0ed",
+          fw: "#b8492f",
+          fwF: "#f8e8e0",
+          authn: "#3a6b9a",
+          authnF: "#e9eff7"
+        }
+      },
+      contrast: {
+        pal: {
+          bg: "#ffffff",
+          text: "#000000",
+          sub: "#1a1a1a",
+          muted: "#3a3a3a",
+          cFill: "#f2f2f2",
+          cStroke: "#333333",
+          nFill: "#ffffff",
+          nStroke: "#111111",
+          edge: "#1a1a1a",
+          div: "#cccccc",
+          halo: "#ffffff",
+          aStroke: "#003a66",
+          aText: "#000000",
+          chip: ["#ffe9b0", "#8a6d00", "#3a2e00"],
+          badge: ["#ffffff", "#333333"]
+        },
+        accentColors: {
+          blue: "#005a9c",
+          blueF: "#e0edf7",
+          amber: "#9a4a00",
+          amberF: "#f6e9dd",
+          app: "#005a9c",
+          appF: "#e0edf7",
+          gold: "#8a6d00",
+          goldF: "#f6f0da",
+          violet: "#6a2fa0",
+          violetF: "#eee4f7",
+          red: "#c0341a",
+          redF: "#f9e2dd",
+          purple: "#8a1a6a",
+          purpleF: "#f7e0ef",
+          green: "#00695c",
+          greenF: "#daf0ec",
+          siteS: "#333333",
+          siteF: "#eeeeee",
+          leafF: "#ffffff",
+          leafS: "#111111",
+          aiS: "#9a4a00",
+          aiF: "#f6e9dd",
+          node: "#c0341a",
+          nodeF: "#f9e2dd",
+          serverS: "#111111",
+          serverF: "#ffffff",
+          auth: "#993a1a",
+          authF: "#f6e3dd",
+          idp: "#005a5a",
+          idpF: "#daf0f0",
+          fw: "#a3140a",
+          fwF: "#fbe3df",
+          authn: "#00408f",
+          authnF: "#dfe8fb"
+        }
+      },
+      nord: {
+        dark: true,
+        pal: {
+          bg: "#2e3440",
+          text: "#eceff4",
+          sub: "#d8dee9",
+          muted: "#9aa3b2",
+          cFill: "#3b4252",
+          cStroke: "#4c566a",
+          nFill: "#3b4252",
+          nStroke: "#4c566a",
+          edge: "#abb2bf",
+          div: "#434c5e",
+          halo: "#2e3440",
+          aStroke: "#88c0d0",
+          aText: "#e5e9f0",
+          chip: ["#3b3a2a", "#ebcb8b", "#ebcb8b"],
+          badge: ["#3b4252", "#4c566a"]
+        },
+        accentColors: {
+          blue: "#81a1c1",
+          blueF: "#333b4a",
+          amber: "#ebcb8b",
+          amberF: "#3a3524",
+          app: "#81a1c1",
+          appF: "#2f3a44",
+          gold: "#d0b47a",
+          goldF: "#37331f",
+          violet: "#b48ead",
+          violetF: "#352d38",
+          red: "#bf616a",
+          redF: "#3a2a2d",
+          purple: "#a38bbd",
+          purpleF: "#312a3a",
+          green: "#8fbcbb",
+          greenF: "#26332f",
+          siteS: "#9aa3b2",
+          siteF: "#353c49",
+          leafF: "#3b4252",
+          leafS: "#5a6377",
+          aiS: "#ebcb8b",
+          aiF: "#3a3524",
+          node: "#d08770",
+          nodeF: "#372a24",
+          serverS: "#5a6377",
+          serverF: "#3b4252",
+          auth: "#c96a4a",
+          authF: "#332218",
+          idp: "#6fafaf",
+          idpF: "#203432",
+          fw: "#bf616a",
+          fwF: "#3b2f34",
+          authn: "#81a1c1",
+          authnF: "#333c4a"
+        }
+      },
+      solarized: {
+        pal: {
+          bg: "#fdf6e3",
+          text: "#586e75",
+          sub: "#657b83",
+          muted: "#93a1a1",
+          cFill: "#eee8d5",
+          cStroke: "#c9c1a8",
+          nFill: "#fdf6e3",
+          nStroke: "#93a1a1",
+          edge: "#657b83",
+          div: "#ded8c3",
+          halo: "#fdf6e3",
+          aStroke: "#268bd2",
+          aText: "#073642",
+          chip: ["#f2e9c8", "#b58900", "#5c4a00"],
+          badge: ["#fdf6e3", "#b3aa90"]
+        },
+        accentColors: {
+          blue: "#268bd2",
+          blueF: "#e3edf3",
+          amber: "#b58900",
+          amberF: "#f2ecd6",
+          app: "#268bd2",
+          appF: "#e3edf3",
+          gold: "#cb9b2e",
+          goldF: "#f4eed6",
+          violet: "#6c71c4",
+          violetF: "#e8e6f2",
+          red: "#dc322f",
+          redF: "#f7e2d9",
+          purple: "#d33682",
+          purpleF: "#f6e0ea",
+          green: "#2aa198",
+          greenF: "#dff0ec",
+          siteS: "#93a1a1",
+          siteF: "#eee8d5",
+          leafF: "#fdf6e3",
+          leafS: "#657b83",
+          aiS: "#b58900",
+          aiF: "#f2ecd6",
+          node: "#cb4b16",
+          nodeF: "#f7e4d6",
+          serverS: "#657b83",
+          serverF: "#fdf6e3",
+          auth: "#b85a30",
+          authF: "#f5e6dd",
+          idp: "#2aa198",
+          idpF: "#dff0ec",
+          fw: "#dc322f",
+          fwF: "#f7e3dd",
+          authn: "#268bd2",
+          authnF: "#e3edf5"
+        }
+      }
+    };
+    themes = Object.fromEntries(
+      Object.entries(THEME_SPECS).map(([name, spec]) => [name, buildTheme(spec)])
+    );
+    themeNames = [...Object.keys(themes), "classic", "classic-dark"];
+  }
+});
 
 // src/element-tree.ts
 function subtreeIds(element) {
@@ -92953,36 +92814,13 @@ function indexElementsById(elements) {
   }
   return result;
 }
+var init_element_tree = __esm({
+  "src/element-tree.ts"() {
+    "use strict";
+  }
+});
 
 // src/text-metrics.ts
-var DEFAULT_FONT_SIZE_NODE = 12.5;
-var FONT_SIZE_BASE = 12.5;
-var CHAR_WIDTH = 0.56;
-var GLYPH_GUTTER = 26;
-var LOGO_GUTTER = 30;
-var fontSizes = (base) => {
-  const scale = base / FONT_SIZE_BASE;
-  return {
-    edge: base - 1,
-    node: base,
-    cont: base + 0.5,
-    scale,
-    tech: 9 * scale,
-    chip: 9.5 * scale,
-    tag: 9.5 * scale,
-    band: 10 * scale,
-    bandTitle: 11 * scale,
-    chipH: 19 * scale
-  };
-};
-var measure = (text, fontSize) => {
-  const lines = text.split("\n");
-  return {
-    lines,
-    width: Math.ceil(Math.max(...lines.map((line) => line.length)) * fontSize * CHAR_WIDTH) + 6,
-    height: lines.length * (fontSize + 3) + 4
-  };
-};
 function wrapText(text, maxChars) {
   const words = text.replace(/\n/g, " ").split(/\s+/).filter(Boolean);
   const lines = [];
@@ -92996,2130 +92834,971 @@ function wrapText(text, maxChars) {
   if (currentLine) lines.push(currentLine);
   return lines.join("\n");
 }
-var CHIP_HEIGHT = 19;
-var chipW = (name, scale = 1) => Math.ceil(name.length * 9.5 * scale * CHAR_WIDTH) + Math.round(16 * scale);
-var techText = (tech) => tech?.protocol ? `(${tech.protocol}${tech.format ? ", " + tech.format : ""})` : "";
-var flowLabelBox = (opts) => {
-  const { text, chipNames, fontSize, tech, scale = 1 } = opts;
-  const measured = text ? measure(text, fontSize) : { width: 0, height: 0 };
-  const chips = chipNames.reduce((sum, name) => sum + chipW(name, scale) + 4, -4);
-  const techW = tech ? Math.ceil(tech.length * 9 * scale * CHAR_WIDTH) + 6 : 0;
-  return {
-    width: Math.max(measured.width, chips > 0 ? chips + 4 : 0, techW),
-    height: measured.height + (tech ? 12 * scale : 0) + (chipNames.length ? CHIP_HEIGHT * scale : 0)
-  };
-};
-var nodeSize = (kind, label, fontSize = DEFAULT_FONT_SIZE_NODE, room = {}) => {
-  const { gutter = 0, sidePad } = room;
-  const isActor = kind === "actor";
-  const measured = measure(label, isActor ? fontSize - 1.5 : fontSize);
-  return {
-    width: isActor ? Math.max(64, measured.width + (sidePad ?? 4) * 2) : Math.max(sidePad === void 0 ? 140 : 64, measured.width + (sidePad ?? 8) * 2 + gutter),
-    height: isActor ? 56 + (label.split("\n").length - 1) * 11 : Math.max(46, measured.height + 18)
-  };
-};
-
-// src/parser.ts
-function parseFlow(p, sourceToken) {
-  const { matchToken, advance, reportError, lookAhead, syncToNextLine, model } = p;
-  const arrowToken = advance();
-  if (!matchToken("id")) {
-    reportError(`target identifier expected after \`${arrowToken.text}\``, lookAhead().span);
-    syncToNextLine();
-    return;
-  }
-  const targetToken = advance();
-  const flow = {
-    id: "F" + String(++p.flowSequence.next).padStart(2, "0"),
-    from: sourceToken.text,
-    fromSpan: sourceToken.span,
-    to: targetToken.text,
-    toSpan: targetToken.span,
-    span: {
-      line: sourceToken.span.line,
-      col: sourceToken.span.col,
-      len: targetToken.span.col + targetToken.span.len - sourceToken.span.col
-    }
-  };
-  if (arrowToken.text === "-->") flow.lineStyle = "dashed";
-  else if (arrowToken.text === "..>") flow.lineStyle = "dotted";
-  const hadColon = matchToken("colon");
-  if (hadColon) advance();
-  if (matchToken("str")) flow.label = advance().text;
-  else if (hadColon && !matchToken("lparen") && !matchToken("lbrack") && !matchToken("lbrace") && !matchToken("nl") && !matchToken("rbrace") && !matchToken("eof")) {
-    reportError(
-      "flow label expected after `:`",
-      lookAhead().span,
-      'give a `"label"`, or drop the `:`: `A -> B (HTTPS/443)`'
-    );
-  }
-  if (matchToken("lparen")) {
-    const openParen = advance();
-    const values = [];
-    while ((matchToken("id") || matchToken("num") || matchToken("str")) && values.length < 2) {
-      values.push(advance().text);
-      if (matchToken("comma")) advance();
-    }
-    if (matchToken("rparen")) advance();
-    else
-      reportError(
-        "`)` expected to close the technical attributes",
-        lookAhead().span,
-        'e.g. `A -> B "Envoi" (SFTP, XML)`'
-      );
-    flow.tech = {
-      protocol: values[0],
-      format: values[1],
-      span: openParen.span
+var DEFAULT_FONT_SIZE_NODE, FONT_SIZE_BASE, CHAR_WIDTH, GLYPH_GUTTER, LOGO_GUTTER, fontSizes, measure, CHIP_HEIGHT, chipW, techText, flowLabelBox, nodeSize;
+var init_text_metrics = __esm({
+  "src/text-metrics.ts"() {
+    "use strict";
+    DEFAULT_FONT_SIZE_NODE = 12.5;
+    FONT_SIZE_BASE = 12.5;
+    CHAR_WIDTH = 0.56;
+    GLYPH_GUTTER = 26;
+    LOGO_GUTTER = 30;
+    fontSizes = (base) => {
+      const scale = base / FONT_SIZE_BASE;
+      return {
+        edge: base - 1,
+        node: base,
+        cont: base + 0.5,
+        scale,
+        tech: 9 * scale,
+        chip: 9.5 * scale,
+        tag: 9.5 * scale,
+        band: 10 * scale,
+        bandTitle: 11 * scale,
+        chipH: 19 * scale
+      };
+    };
+    measure = (text, fontSize) => {
+      const lines = text.split("\n");
+      return {
+        lines,
+        width: Math.ceil(Math.max(...lines.map((line) => line.length)) * fontSize * CHAR_WIDTH) + 6,
+        height: lines.length * (fontSize + 3) + 4
+      };
+    };
+    CHIP_HEIGHT = 19;
+    chipW = (name, scale = 1) => Math.ceil(name.length * 9.5 * scale * CHAR_WIDTH) + Math.round(16 * scale);
+    techText = (tech) => tech?.protocol ? `(${tech.protocol}${tech.format ? ", " + tech.format : ""})` : "";
+    flowLabelBox = (opts) => {
+      const { text, chipNames, fontSize, tech, scale = 1 } = opts;
+      const measured = text ? measure(text, fontSize) : { width: 0, height: 0 };
+      const chips = chipNames.reduce((sum, name) => sum + chipW(name, scale) + 4, -4);
+      const techW = tech ? Math.ceil(tech.length * 9 * scale * CHAR_WIDTH) + 6 : 0;
+      return {
+        width: Math.max(measured.width, chips > 0 ? chips + 4 : 0, techW),
+        height: measured.height + (tech ? 12 * scale : 0) + (chipNames.length ? CHIP_HEIGHT * scale : 0)
+      };
+    };
+    nodeSize = (kind, label, fontSize = DEFAULT_FONT_SIZE_NODE, room = {}) => {
+      const { gutter = 0, sidePad } = room;
+      const isActor = kind === "actor";
+      const measured = measure(label, isActor ? fontSize - 1.5 : fontSize);
+      return {
+        width: isActor ? Math.max(64, measured.width + (sidePad ?? 4) * 2) : Math.max(sidePad === void 0 ? 140 : 64, measured.width + (sidePad ?? 8) * 2 + gutter),
+        height: isActor ? 56 + (label.split("\n").length - 1) * 11 : Math.max(46, measured.height + 18)
+      };
     };
   }
-  if (matchToken("lbrack")) {
-    advance();
-    flow.objects = [];
-    while (matchToken("id")) {
-      const token = advance();
-      flow.objects.push({ id: token.text, span: token.span });
-      if (matchToken("comma")) advance();
-    }
-    if (matchToken("rbrack")) advance();
-    else
-      reportError(
-        "`]` expected to close the business-object list",
-        lookAhead().span,
-        'e.g. `A -> B "Validation" [BO_CMD]`'
-      );
-  }
-  if (matchToken("lbrace")) {
-    advance();
-    flow.style = {};
-    p.parseStyleEntries(null, flow.style, flow);
-  }
-  for (const split of [
-    splitEndpoint(sourceToken, flow, "from"),
-    splitEndpoint(targetToken, flow, "to")
-  ])
-    if (split) p.endpointSplits.push(split);
-  model.flows.push(flow);
-}
-function parseElement(p, sourceToken, parent) {
-  const { matchToken, advance, reportError, syncToNextLine, model } = p;
-  if (!matchToken("id")) {
-    reportError(
-      `invalid declaration: \`${sourceToken.text}\` alone on this line`,
-      sourceToken.span,
-      'an element reads `<kind> <ID> "Label"`, a flow `<ID> -> <ID> "label"`'
-    );
-    syncToNextLine();
-    return;
-  }
-  const identifierToken = advance();
-  const element = {
-    kind: sourceToken.text,
-    kindSpan: sourceToken.span,
-    id: identifierToken.text,
-    idSpan: identifierToken.span,
-    children: [],
-    parent: parent ?? void 0
-  };
-  if (matchToken("str")) element.label = advance().text;
-  if (matchToken("lbrace")) {
-    advance();
-    p.parseElementBody(element);
-  }
-  (parent ? parent.children : model.elements).push(element);
-}
-function splitEndpoint(token, flow, end) {
-  const texts = token.text.split(".");
-  if (texts.length < 2 || texts.some((text) => !text)) return null;
-  let col = token.span.col;
-  const parts = texts.map((text) => {
-    const span = { line: token.span.line, col, len: text.length };
-    col += text.length + 1;
-    return { text, span };
-  });
-  return { flow, end, raw: token.text, rawSpan: token.span, parts };
-}
-function resolveEndpointSuffixes(splits, model, diagnostics) {
-  const sideOf2 = (text) => ATTACH_SIDES.includes(text);
-  const roleOf = (text) => ATTACH_ROLES.includes(text);
-  for (const split of splits) {
-    if (model.index.has(split.raw)) {
-      let head = split.parts.length;
-      while (head > 1 && (sideOf2(split.parts[head - 1].text) || roleOf(split.parts[head - 1].text)))
-        head--;
-      const shadowed = split.parts.slice(head).map((part) => part.text);
-      if (shadowed.length) {
-        const base = split.parts.slice(0, head).map((part) => part.text).join(".");
-        const reading = [
-          shadowed.some((text) => roleOf(text)) ? "a role" : "",
-          shadowed.some((text) => sideOf2(text)) ? "an attachment side" : ""
-        ].filter(Boolean);
-        diagnostics.push({
-          code: "W0571",
-          severity: "warning",
-          message: `\`${split.raw}\` is a declared element, so \`.${shadowed.join(".")}\` is not read as ${reading.join(" and ")}`,
-          span: split.rawSpan,
-          note: "a declared id always wins over the `ID.side` reading",
-          help: `rename the element if you meant \`.${shadowed.join(".")}\` on \`${base}\``
-        });
-      }
-      continue;
-    }
-    let cut = 0;
-    for (let take = split.parts.length - 1; take >= 1; take--) {
-      const base = split.parts.slice(0, take).map((part) => part.text).join(".");
-      if (model.index.has(base)) {
-        cut = take;
-        break;
-      }
-    }
-    if (!cut) continue;
-    let side;
-    let role;
-    for (const part of split.parts.slice(cut)) {
-      const partIsSide = sideOf2(part.text);
-      const partIsRole = roleOf(part.text);
-      if (!partIsSide && !partIsRole) {
-        diagnostics.push({
-          code: "E0223",
-          severity: "error",
-          message: `unknown endpoint suffix \`${part.text}\``,
-          span: part.span,
-          note: "an endpoint names either the side it attaches to, as the diagram is read, or its role towards a queue",
-          help: "use `left`, `right`, `top` or `bottom` \u2014 `APP.right -> DB.left` \u2014 or `producer` / `consumer`, e.g. `CAPTURE.producer -> EVENTS`, or one of each: `CAPTURE.producer.top -> EVENTS`"
-        });
-        continue;
-      }
-      const held = partIsSide ? side : role;
-      if (held) {
-        diagnostics.push({
-          code: "E0227",
-          severity: "error",
-          message: `this endpoint already names ${partIsSide ? `the \`${held.value}\` side` : `the \`${held.value}\` role`}`,
-          span: part.span,
-          note: `\`${split.raw}\` names two ${partIsSide ? "attachment sides" : "roles"}, and only one can hold`,
-          help: partIsSide ? "keep one side \u2014 a side and a *role* do accumulate, e.g. `CAPTURE.producer.top`" : "keep one role \u2014 a role and a *side* do accumulate, e.g. `CAPTURE.producer.top`"
-        });
-        continue;
-      }
-      if (partIsSide) side = { value: part.text, span: part.span };
-      else role = { value: part.text, span: part.span };
-    }
-    const baseParts = split.parts.slice(0, cut);
-    const baseText = baseParts.map((part) => part.text).join(".");
-    const baseSpan = { line: split.rawSpan.line, col: split.rawSpan.col, len: baseText.length };
-    if (split.end === "from") {
-      split.flow.from = baseText;
-      split.flow.fromSpan = baseSpan;
-      split.flow.fromSide = side;
-      split.flow.fromRole = role;
-    } else {
-      split.flow.to = baseText;
-      split.flow.toSpan = baseSpan;
-      split.flow.toSide = side;
-      split.flow.toRole = role;
-    }
-  }
-}
-function tryOrderEntry(p, parent) {
-  const { matchToken, advance, reportCoded, save, restore, syncToNextLine } = p;
-  if (!parent || !matchToken("id", "order")) return false;
-  const mark = save();
-  const keyToken = advance();
-  if (!matchToken("colon")) {
-    restore(mark);
-    return false;
-  }
-  advance();
-  const valueToken = matchToken("num") ? advance() : null;
-  const value = valueToken ? Number(valueToken.text) : Number.NaN;
-  if (!Number.isInteger(value) || value < 0) {
-    reportCoded(
-      "E0106",
-      "`order` expects a whole number \u2265 0",
-      (valueToken ?? keyToken).span,
-      "e.g. `order: 1` \u2014 lower comes first in reading order"
-    );
-    syncToNextLine();
-    return true;
-  }
-  parent.order = { value, span: valueToken.span };
-  return true;
-}
-function readOffsetPair(p) {
-  const { matchToken, advance } = p;
-  const readWhole = () => {
-    if (!matchToken("num") && !matchToken("id")) return null;
-    const token = advance();
-    const value = /^-?\d+$/.test(token.text) ? Number(token.text) : Number.NaN;
-    return Number.isInteger(value) ? { value, span: token.span } : null;
-  };
-  const dx = readWhole();
-  if (!dx || !matchToken("comma")) return null;
-  advance();
-  const dy = readWhole();
-  if (!dy) return null;
-  return {
-    dx: dx.value,
-    dy: dy.value,
-    span: { line: dx.span.line, col: dx.span.col, len: dy.span.col + dy.span.len - dx.span.col }
-  };
-}
-function tryPairEntry(p, parent, entry, put) {
-  const { matchToken, advance, reportCoded, save, restore, syncToNextLine } = p;
-  if (!parent || !matchToken("id", entry.key)) return false;
-  const mark = save();
-  const keyToken = advance();
-  if (!matchToken("colon")) {
-    restore(mark);
-    return false;
-  }
-  advance();
-  const pair2 = readOffsetPair(p);
-  if (!pair2) {
-    reportCoded(entry.code, entry.message, keyToken.span, entry.help);
-    syncToNextLine();
-    return true;
-  }
-  put(parent, pair2);
-  return true;
-}
-var tryOffsetEntry = (p, parent) => tryPairEntry(
-  p,
-  parent,
-  {
-    key: "offset",
-    code: "E0109",
-    message: "`offset` expects two whole numbers \u2014 `offset: <dx>, <dy>`",
-    help: "e.g. `offset: 40, -20` \u2014 40px right and 20px up from where the layout put it"
-  },
-  (element, pair2) => {
-    element.offset = pair2;
-  }
-);
-var trySizeEntry = (p, parent) => tryPairEntry(
-  p,
-  parent,
-  {
-    key: "size",
-    code: "E0110",
-    message: "`size` expects two whole numbers \u2014 `size: <dw>, <dh>`",
-    help: "e.g. `size: 120, 40` \u2014 120px wider and 40px taller than the layout made it"
-  },
-  (element, pair2) => {
-    element.size = { dw: pair2.dx, dh: pair2.dy, span: pair2.span };
-  }
-);
-function tryLogoEntry(p, parent) {
-  const { matchToken, advance, reportCoded, save, restore, syncToNextLine } = p;
-  if (!parent || !matchToken("id", "logo")) return false;
-  const mark = save();
-  const keyToken = advance();
-  if (!matchToken("colon")) {
-    restore(mark);
-    return false;
-  }
-  advance();
-  const valueToken = matchToken("id") || matchToken("str") ? advance() : null;
-  if (!valueToken || valueToken.text.length === 0) {
-    reportCoded(
-      "E0105",
-      "`logo` expects a built-in name or a quoted file path",
-      (valueToken ?? keyToken).span,
-      'e.g. `logo: react`, or `logo: "./logos/acme.svg"` for your own'
-    );
-    syncToNextLine();
-    return true;
-  }
-  parent.logo = {
-    value: valueToken.text,
-    source: valueToken.kind === "str" ? "file" : "builtin",
-    span: valueToken.span
-  };
-  return true;
-}
-function tryLegendBlock(p) {
-  const { matchToken, advance, reportError, lookAhead, skipNewlines, syncToNextLine, model } = p;
-  if (!matchToken("id", "legend")) return false;
-  const mark = p.save();
-  advance();
-  if (!matchToken("lbrace")) {
-    p.restore(mark);
-    return false;
-  }
-  advance();
-  skipNewlines();
-  while (!matchToken("rbrace") && !matchToken("eof")) {
-    if (matchToken("id", "note")) {
-      advance();
-      if (matchToken("str")) model.legendNotes.push(advance().text);
-      else
-        reportError(
-          "text expected after `note`",
-          lookAhead().span,
-          'e.g. `note "Named-data flows are subject to GDPR"`'
-        );
-    } else {
-      reportError('legend entries are `note "\u2026"` lines', lookAhead().span);
-      syncToNextLine();
-    }
-    skipNewlines();
-  }
-  if (matchToken("rbrace")) advance();
-  else reportError("`}` expected to close the legend block", lookAhead().span);
-  return true;
-}
-function tryBusinessObject(p) {
-  const { matchToken, advance, reportError, lookAhead, syncToNextLine, model } = p;
-  if (!matchToken("id", "business-object")) return false;
-  advance();
-  if (!matchToken("id")) {
-    reportError(
-      "identifier expected after `business-object`",
-      lookAhead().span,
-      'e.g. `business-object BO_CMD "Commande" "description"`'
-    );
-    syncToNextLine();
-    return true;
-  }
-  const idToken = advance();
-  let name = idToken.text;
-  let description;
-  if (matchToken("str")) name = advance().text;
-  if (matchToken("str")) description = advance().text;
-  model.businessObjects.push({
-    id: idToken.text,
-    idSpan: idToken.span,
-    name,
-    description
-  });
-  return true;
-}
-function parseFlowOrElement(p, parent) {
-  if (!p.matchToken("id")) {
-    p.reportError("declaration expected (element, flow or `style`)", p.lookAhead().span);
-    p.syncToNextLine();
-    return;
-  }
-  const sourceToken = p.advance();
-  if (p.matchToken("arrow")) parseFlow(p, sourceToken);
-  else parseElement(p, sourceToken, parent);
-}
-function parse(src) {
-  const diagnostics = [];
-  const tokens = lex(src, diagnostics);
-  let position = 0;
-  const lookAhead = (offset = 0) => tokens[Math.min(position + offset, tokens.length - 1)];
-  const matchToken = (kind, text) => lookAhead().kind === kind && (text === void 0 || lookAhead().text === text);
-  const advance = () => tokens[position < tokens.length - 1 ? position++ : position];
-  const skipNewlines = () => {
-    while (matchToken("nl")) advance();
-  };
-  const reportCoded = (code, message, span, help) => diagnostics.push({
-    code,
-    severity: "error",
-    message,
-    span,
-    help
-  });
-  const reportError = (message, span, help) => reportCoded("E0101", message, span, help);
-  const syncToNextLine = () => {
-    while (!matchToken("nl") && !matchToken("eof")) advance();
-  };
-  const model = {
-    elements: [],
-    flows: [],
-    businessObjects: [],
-    legendNotes: [],
-    style: defaultDiagramStyle(),
-    index: /* @__PURE__ */ new Map()
-  };
-  const flowSequence = { next: 0 };
-  const endpointSplits = [];
-  skipNewlines();
-  if (matchToken("id", "diagram")) {
-    advance();
-    if (matchToken("id")) {
-      const token = advance();
-      model.type = token.text;
-      model.typeSpan = token.span;
-    } else
-      reportError(
-        "diagram type expected after `diagram`",
-        lookAhead().span,
-        'e.g. `diagram logical "Title"`'
-      );
-    if (matchToken("str")) model.title = advance().text;
-  } else {
-    reportError(
-      "missing `diagram <type>` header on the first line",
-      lookAhead().span,
-      'add `diagram logical "Title"` or scaffold a file with `cairn new --logical-architecture`'
-    );
-  }
-  function parseStyleEntries(target, inline, flow) {
-    skipNewlines();
-    while (!matchToken("rbrace") && !matchToken("eof")) {
-      if (!matchToken("id")) {
-        reportError("style property expected", lookAhead().span);
-        syncToNextLine();
-        skipNewlines();
-        continue;
-      }
-      const keyToken = advance();
-      let styleTargetKind;
-      if (matchToken("id")) {
-        const token = advance();
-        if (token.text === "__proto__" || token.text === "constructor" || token.text === "prototype") {
-          reportError(`\`${token.text}\` is a reserved name and can't be styled`, token.span);
-          syncToNextLine();
-          skipNewlines();
-          continue;
-        }
-        styleTargetKind = token.text;
-      }
-      if (!matchToken("colon")) {
-        reportError("`:` expected after the style property", lookAhead().span);
-        syncToNextLine();
-        skipNewlines();
-        continue;
-      }
-      advance();
-      const values = [];
-      while (!matchToken("nl") && !matchToken("rbrace") && !matchToken("eof")) {
-        if (values.length && matchToken("id") && lookAhead(1).kind === "colon") break;
-        values.push(advance());
-      }
-      applyStyleEntry({
-        key: keyToken,
-        styleTargetKind,
-        values,
-        target,
-        inline,
-        flow,
-        diagnostics
-      });
-      skipNewlines();
-    }
-    if (matchToken("rbrace")) advance();
-    else reportError("`}` expected to close the style block", lookAhead().span);
-  }
-  function parseElementBody(parent) {
-    skipNewlines();
-    while (!matchToken("rbrace") && !matchToken("eof")) {
-      parseStatement(parent);
-      skipNewlines();
-    }
-    if (matchToken("rbrace")) advance();
-    else reportError("`}` expected to close `" + parent.id + "`", lookAhead().span);
-  }
-  function tryStyleBlock(parent) {
-    if (!matchToken("id", "style")) return false;
-    const savedPosition = position;
-    advance();
-    if (!matchToken("lbrace")) {
-      position = savedPosition;
-      return false;
-    }
-    advance();
-    if (parent) {
-      parent.style = parent.style ?? {};
-      parseStyleEntries(null, parent.style);
-    } else parseStyleEntries(model.style, null);
-    return true;
-  }
-  const parser = {
-    model,
-    lookAhead,
-    matchToken,
-    advance,
-    skipNewlines,
-    reportError,
-    reportCoded,
-    syncToNextLine,
-    save: () => position,
-    restore: (mark) => {
-      position = mark;
-    },
-    flowSequence,
-    endpointSplits,
-    parseStyleEntries,
-    parseElementBody
-  };
-  function parseStatement(parent) {
-    if (matchToken("nl")) {
-      advance();
-      return;
-    }
-    if (tryStyleBlock(parent)) return;
-    if (tryOrderEntry(parser, parent)) return;
-    if (tryOffsetEntry(parser, parent) || trySizeEntry(parser, parent)) return;
-    if (tryLogoEntry(parser, parent)) return;
-    if (!parent && tryLegendBlock(parser)) return;
-    if (!parent && tryBusinessObject(parser)) return;
-    parseFlowOrElement(parser, parent);
-  }
-  skipNewlines();
-  while (!matchToken("eof")) {
-    parseStatement(null);
-    skipNewlines();
-  }
-  for (const [id, element] of indexElementsById(model.elements)) {
-    if (!model.index.has(id)) model.index.set(id, element);
-  }
-  resolveEndpointSuffixes(endpointSplits, model, diagnostics);
-  if (model.style.labelWrap) {
-    for (const [, element] of indexElementsById(model.elements)) {
-      if (element.label) element.label = wrapText(element.label, model.style.labelWrap);
-    }
-  }
-  return { model, diags: diagnostics };
-}
-var LINE_STYLES = /* @__PURE__ */ new Set(["solid", "dashed", "dotted"]);
-var LABEL_POSITIONS = /* @__PURE__ */ new Set(["on-line", "above", "below"]);
-var DISPOSITIONS = /* @__PURE__ */ new Set(["wide", "tall", "slide", "page"]);
-var NUMERIC_STYLE_ENTRIES = {
-  "label-wrap": {
-    min: 1,
-    example: 14,
-    assign: (target, amount) => {
-      target.labelWrap = amount;
-    }
-  },
-  "flow-label-wrap": {
-    min: 1,
-    example: 10,
-    assign: (target, amount) => {
-      target.flowLabelWrap = amount;
-    }
-  },
-  "container-padding": {
-    min: 0,
-    example: 4,
-    assign: (target, amount) => {
-      target.containerPadding = amount;
-    }
-  },
-  "label-padding": {
-    min: 0,
-    example: 4,
-    assign: (target, amount) => {
-      target.labelPadding = amount;
-    }
-  }
-};
-var UNIFORM_STYLE_ENTRIES = {
-  "crossing-hops": {
-    kind: "id",
-    allowed: /* @__PURE__ */ new Set(["on", "off"]),
-    assign: (target, value) => {
-      target.crossingHops = value.text === "on";
-    },
-    expected: "`on` or `off`"
-  },
-  compact: {
-    kind: "id",
-    allowed: /* @__PURE__ */ new Set(["on", "off"]),
-    assign: (target, value) => {
-      target.compact = value.text === "on";
-    },
-    expected: "`on` or `off`"
-  },
-  arrows: {
-    kind: "id",
-    allowed: /* @__PURE__ */ new Set(["normal", "large"]),
-    assign: (target, value) => {
-      target.arrows = value.text;
-    },
-    expected: "`normal` or `large`"
-  },
-  "flow-color": {
-    kind: "id",
-    allowed: /* @__PURE__ */ new Set(["none", "by-source"]),
-    assign: (target, value) => {
-      target.flowColor = value.text;
-    },
-    expected: "`none` or `by-source`"
-  },
-  disposition: {
-    kind: "id",
-    allowed: DISPOSITIONS,
-    assign: (target, value) => {
-      target.disposition = value.text;
-    },
-    expected: "`wide` (elongated horizontal), `tall` (elongated vertical), `slide` (balanced 16:9), `page` (balanced A4 portrait)"
-  },
-  legend: {
-    kind: "id",
-    allowed: /* @__PURE__ */ new Set(["auto", "off"]),
-    assign: (target, value) => {
-      target.legend = value.text;
-    },
-    expected: "`auto` or `off`"
-  },
-  "flow-text": {
-    kind: "id",
-    allowed: /* @__PURE__ */ new Set(["full", "numbered"]),
-    assign: (target, value) => {
-      target.flowText = value.text;
-    },
-    expected: "`full` (labels on arrows) or `numbered` (number badges + FLUX table below the diagram)"
-  },
-  "flow-label": {
-    kind: "id",
-    allowed: LABEL_POSITIONS,
-    assign: (target, value) => {
-      target.flowLabel = value.text;
-    },
-    expected: "`on-line`, `above` or `below`"
-  },
-  theme: {
-    kind: "id",
-    allowed: new Set(themeNames),
-    assign: (target, value) => {
-      target.theme = value.text;
-    },
-    expected: "`" + themeNames.join("` | `") + "`"
-  },
-  accent: {
-    kind: "color",
-    assign: (target, value) => {
-      target.accent = value.text;
-    },
-    expected: "`#hex` color (retints flows on top of the theme)"
-  },
-  lang: {
-    kind: "id",
-    allowed: /* @__PURE__ */ new Set(["en", "fr"]),
-    assign: (target, value) => {
-      target.lang = value.text;
-    },
-    expected: "`en` or `fr` (localizes rendered labels; keywords stay English)"
-  },
-  background: {
-    kind: "color",
-    assign: (target, value) => {
-      target.background = value.text;
-    },
-    expected: "`#hex` color (canvas background)"
-  }
-};
-function applyNumericStyleEntry(entry) {
-  const { keyText, target, value, key, reportBadValue } = entry;
-  const numeric = Object.hasOwn(NUMERIC_STYLE_ENTRIES, keyText) ? NUMERIC_STYLE_ENTRIES[keyText] : void 0;
-  if (!numeric) return false;
-  const amount = value?.kind === "num" ? parseFloat(value.text) : Number.NaN;
-  if (Number.isInteger(amount) && amount >= numeric.min) numeric.assign(target, amount);
-  else
-    reportBadValue(
-      value ?? key,
-      `a whole number \u2265 ${numeric.min}, e.g. \`${keyText}: ${numeric.example}\``
-    );
-  return true;
-}
-function applyFlowNudge(key, values, flow, diagnostics) {
-  const keyText = key.text;
-  const segment = keyText === "segment-offset";
-  const numbers = values.length === 3 && values[1].kind === "comma" && values[0].kind !== "str" && values[2].kind !== "str" ? [values[0], values[2]] : [];
-  const parsed = numbers.map((token) => /^-?\d+$/.test(token.text) ? Number(token.text) : NaN);
-  const wellFormed = numbers.length === 2 && parsed.every((value) => Number.isInteger(value)) && (!segment || parsed[0] >= 1);
-  if (!flow || !wellFormed) {
-    diagnostics.push({
-      code: "E0109",
-      severity: "error",
-      message: segment ? "`segment-offset` expects a run number of 1 or more and a whole delta \u2014 `segment-offset: <segment>, <delta>`" : "`label-offset` expects two whole numbers \u2014 `label-offset: <dx>, <dy>`",
-      span: key.span,
-      help: flow ? `e.g. \`A -> B "Sends" { ${keyText}: ${segment ? "2, -18" : "12, -6"} }\`` : `\`${keyText}\` belongs to a flow's inline block`
-    });
-    return;
-  }
-  const [first, last] = [numbers[0].span, numbers[1].span];
-  const span = { line: first.line, col: first.col, len: last.col + last.len - first.col };
-  if (segment) (flow.segmentOffsets ??= []).push({ segment: parsed[0], delta: parsed[1], span });
-  else flow.labelOffset = { dx: parsed[0], dy: parsed[1], span };
-}
-function applyFlowWrapEntry(flow, value, key, reportBadValue) {
-  const amount = value?.kind === "num" ? parseFloat(value.text) : Number.NaN;
-  if (Number.isInteger(amount) && amount >= 1) flow.labelWrap = amount;
-  else reportBadValue(value ?? key, "a whole number \u2265 1, e.g. `flow-label-wrap: 12`");
-}
-function applyStyleEntry(entry) {
-  const { key, styleTargetKind, values, target, inline, flow, diagnostics } = entry;
-  const extractStroke = (tokens, _span) => {
-    const strokeProps = {};
-    for (const token of tokens) {
-      if (token.kind === "color") {
-        if (strokeProps.color) reportDuplicate(token);
-        strokeProps.color = token.text;
-      } else if (token.kind === "num") {
-        if (strokeProps.width) reportDuplicate(token);
-        strokeProps.width = parseFloat(token.text);
-      } else if (token.kind === "id" && LINE_STYLES.has(token.text)) {
-        if (strokeProps.style) reportDuplicate(token);
-        strokeProps.style = token.text;
-      } else
-        reportBadValue(token, "`#hex` color, `solid|dashed|dotted` line style, or numeric width");
-    }
-    return strokeProps;
-  };
-  const reportDuplicate = (value) => diagnostics.push({
-    code: "E0102",
-    severity: "error",
-    message: `conflicting values in \`${key.text}\` : \`${value.text}\``,
-    span: value.span,
-    help: "only one value of each type per property"
-  });
-  const reportBadValue = (value, expected) => diagnostics.push({
-    code: "E0103",
-    severity: "error",
-    message: `invalid value \`${value.text}\` for \`${key.text}\``,
-    span: value.span,
-    help: `expected: ${expected}`
-  });
-  const firstValue = () => values[0];
-  const keyText = key.text;
-  if (keyText === "label-offset" || keyText === "segment-offset") {
-    applyFlowNudge(key, values, flow ?? null, diagnostics);
-    return;
-  }
-  if (keyText === "flow-label-wrap" && flow) {
-    applyFlowWrapEntry(flow, firstValue(), key, reportBadValue);
-    return;
-  }
-  if (inline) {
-    if (keyText === "fill" && firstValue()?.kind === "color") inline.fill = firstValue().text;
-    else if (keyText === "stroke") inline.stroke = extractStroke(values, key.span);
-    else if (keyText === "text" && firstValue()?.kind === "color") inline.text = firstValue().text;
-    else if (keyText === "label" && firstValue()?.kind === "id" && LABEL_POSITIONS.has(firstValue().text))
-      inline.label = firstValue().text;
-    else
-      diagnostics.push({
-        code: "E0104",
-        severity: "error",
-        message: `unknown style property here: \`${keyText}\``,
-        span: key.span,
-        help: "inline properties: fill, stroke, text, label, label-offset, segment-offset, flow-label-wrap"
-      });
-    return;
-  }
-  if (!target) return;
-  const uniform = Object.hasOwn(UNIFORM_STYLE_ENTRIES, keyText) ? UNIFORM_STYLE_ENTRIES[keyText] : void 0;
-  if (uniform) {
-    const value = firstValue();
-    if (value?.kind === uniform.kind && (!uniform.allowed || uniform.allowed.has(value.text)))
-      uniform.assign(target, value);
-    else reportBadValue(value ?? key, uniform.expected);
-    return;
-  }
-  if (applyNumericStyleEntry({
-    keyText,
-    target,
-    value: firstValue(),
-    key,
-    reportBadValue
-  }))
-    return;
-  switch (keyText) {
-    case "flow-stroke": {
-      const stroke = extractStroke(values, key.span);
-      target.flowStroke = { ...target.flowStroke, ...stroke };
-      if (stroke.color) target.flowStrokeColorSet = true;
-      break;
-    }
-    case "fill": {
-      if (styleTargetKind && firstValue()?.kind === "color") {
-        target.kind[styleTargetKind] = {
-          ...target.kind[styleTargetKind],
-          fill: firstValue().text
-        };
-      } else reportBadValue(firstValue() ?? key, "`fill <kind>: #hex`");
-      break;
-    }
-    case "stroke": {
-      if (styleTargetKind)
-        target.kind[styleTargetKind] = {
-          ...target.kind[styleTargetKind],
-          stroke: extractStroke(values, key.span)
-        };
-      else reportBadValue(firstValue() ?? key, "`stroke <kind>: #hex solid|dashed|dotted <width>`");
-      break;
-    }
-    case "text": {
-      if (styleTargetKind && firstValue()?.kind === "color") {
-        target.kind[styleTargetKind] = {
-          ...target.kind[styleTargetKind],
-          text: firstValue().text
-        };
-      } else reportBadValue(firstValue() ?? key, "`text <kind>: #hex`");
-      break;
-    }
-    case "font": {
-      for (const token of values) {
-        if (token.kind === "str") target.font.family = token.text;
-        else if (token.kind === "num") target.font.size = parseFloat(token.text);
-        else reportBadValue(token, '`font: "Family" <size>`');
-      }
-      break;
-    }
-    case "font-size": {
-      const value = firstValue();
-      if (value?.kind === "num") target.font.size = parseFloat(value.text);
-      else reportBadValue(value ?? key, "a number, e.g. `font-size: 14`");
-      break;
-    }
-    default:
-      diagnostics.push({
-        code: "E0104",
-        severity: "error",
-        message: `unknown style property: \`${keyText}\``,
-        span: key.span,
-        help: "properties: theme, accent, lang, background, disposition, legend, flow-text, crossing-hops, compact, arrows, flow-color, flow-label, flow-stroke, fill <kind>, stroke <kind>, text <kind>, font, font-size, label-wrap, flow-label-wrap, container-padding, label-padding"
-      });
-  }
-}
+});
 
 // src/views.ts
-var LINE_STYLES2 = ["solid", "dashed", "dotted"];
-var logicalView = {
-  name: "logical",
-  laneKinds: ["external"],
-  kinds: ["actor-group", "actor", "system", "layer", "block", "external", "security"],
-  containerKinds: ["actor-group", "system", "layer", "external"],
-  // A security capability the business can feel — strong authentication,
-  // anonymisation, encryption of a held record. Named for the capability and not
-  // for the component that would implement it (`auth` in the other two views):
-  // this view is technology-agnostic, and anonymisation is not authentication.
-  glyphKinds: ["security"],
-  // Logical flows carry no technical detail (flowTech* are null below), so the
-  // table is who exchanges what with whom.
-  matrix: { zoneKinds: ["layer", "system"], columns: ["num", "source", "dest", "nature"] },
-  legendNames: {
-    "actor-group": "Actor group",
-    actor: "Actor",
-    system: "System",
-    layer: "Layer",
-    block: "Functional block",
-    external: "External system",
-    security: "Security function"
-  },
-  legendNamesFr: {
-    "actor-group": "Groupe d'acteurs",
-    actor: "Acteur",
-    system: "Syst\xE8me",
-    layer: "Couche",
-    block: "Bloc fonctionnel",
-    external: "Syst\xE8me externe",
-    security: "Fonction de s\xE9curit\xE9"
-  },
-  bandTitles: {
-    flows: "FLOWS",
-    objects: "BUSINESS OBJECTS",
-    legend: "LEGEND"
-  },
-  legendFlowLabel: "Functional flow (label = exchanged data)",
-  legendFlowLabelFr: "Flux fonctionnel (libell\xE9 = donn\xE9es \xE9chang\xE9es)",
-  legendLineStyles: {
-    solid: "Direct exchange",
-    dashed: "Asynchronous or event-driven exchange",
-    dotted: "Dependency \u2014 no data exchanged"
-  },
-  legendLineStylesFr: {
-    solid: "\xC9change direct",
-    dashed: "\xC9change asynchrone ou \xE9v\xE9nementiel",
-    dotted: "D\xE9pendance \u2014 aucune donn\xE9e \xE9chang\xE9e"
-  },
-  flowTechRequired: null,
-  flowTechRecommended: null,
-  businessObjects: true,
-  partitions: { "actor-group": 0, system: 1, security: 1, external: 2 },
-  flowLabelRequired: {
-    code: "E0203",
-    message: "flow without a label",
-    help: 'add a label describing the exchanged data: `A -> B "\u2026"`'
-  },
-  nesting: [
-    {
-      code: "E0210",
-      child: "block",
-      parents: ["layer", "system", "external"],
-      message: "functional block outside any system",
-      help: "move this `block` inside a `layer`, `system` or `external`"
-    },
-    {
-      code: "E0211",
-      child: "actor",
-      parents: ["actor-group"],
-      message: "actor outside any group",
-      help: "move this `actor` inside an `actor-group`"
-    },
-    {
-      code: "E0212",
-      child: "layer",
-      parents: ["system"],
-      message: "layer outside any system",
-      help: "move this `layer` inside a `system`"
-    }
-  ],
-  minCounts: [
-    {
-      code: "W0501",
-      kind: "actor",
-      min: 1,
-      message: "no actor declared"
-    }
-  ],
-  isolatedWarn: {
-    code: "W0510",
-    kinds: ["block", "security"],
-    message: "isolated element: no incoming or outgoing flow"
-  },
-  defaults: {
-    "actor-group": {
-      fill: "#eef4fb",
-      stroke: { color: "#7a9cc4", style: "dashed", width: 1.2 }
-    },
-    system: {
-      fill: "#f6f2ea",
-      stroke: { color: "#b09a6d", style: "solid", width: 1.2 }
-    },
-    layer: {
-      fill: "#fdfbf6",
-      stroke: { color: "#c4b258", style: "solid", width: 1 }
-    },
-    external: {
-      fill: "#f0eef5",
-      stroke: { color: "#9187b3", style: "dashed", width: 1.2 }
-    },
-    block: {
-      fill: "#ffffff",
-      stroke: { color: "#666677", style: "solid", width: 1.3 }
-    },
-    // The blue the other two views give `auth`: a security capability and the
-    // middleware that implements it read as the same idea across views.
-    security: {
-      fill: "#e8f1fb",
-      stroke: { color: "#2f6fb5", style: "solid", width: 1.5 }
-    },
-    actor: {}
-  },
-  defaultsDark: {
-    "actor-group": {
-      fill: "#232a33",
-      stroke: { color: "#5c7fa8", style: "dashed", width: 1.2 }
-    },
-    system: {
-      fill: "#2b2822",
-      stroke: { color: "#9c8558", style: "solid", width: 1.2 }
-    },
-    layer: {
-      fill: "#26241d",
-      stroke: { color: "#a89446", style: "solid", width: 1 }
-    },
-    external: {
-      fill: "#2a2833",
-      stroke: { color: "#7d72a0", style: "dashed", width: 1.2 }
-    },
-    block: {
-      fill: "#252a31",
-      stroke: { color: "#7c8894", style: "solid", width: 1.3 }
-    },
-    security: {
-      fill: "#1d2735",
-      stroke: { color: "#6fa8e0", style: "solid", width: 1.5 }
-    },
-    actor: {}
+var LINE_STYLES2, logicalView, applicationView, infrastructureView, views;
+var init_views = __esm({
+  "src/views.ts"() {
+    "use strict";
+    LINE_STYLES2 = ["solid", "dashed", "dotted"];
+    logicalView = {
+      name: "logical",
+      laneKinds: ["external"],
+      kinds: ["actor-group", "actor", "system", "layer", "block", "external", "security"],
+      containerKinds: ["actor-group", "system", "layer", "external"],
+      // A security capability the business can feel — strong authentication,
+      // anonymisation, encryption of a held record. Named for the capability and not
+      // for the component that would implement it (`auth` in the other two views):
+      // this view is technology-agnostic, and anonymisation is not authentication.
+      glyphKinds: ["security"],
+      // Logical flows carry no technical detail (flowTech* are null below), so the
+      // table is who exchanges what with whom.
+      matrix: { zoneKinds: ["layer", "system"], columns: ["num", "source", "dest", "nature"] },
+      legendNames: {
+        "actor-group": "Actor group",
+        actor: "Actor",
+        system: "System",
+        layer: "Layer",
+        block: "Functional block",
+        external: "External system",
+        security: "Security function"
+      },
+      legendNamesFr: {
+        "actor-group": "Groupe d'acteurs",
+        actor: "Acteur",
+        system: "Syst\xE8me",
+        layer: "Couche",
+        block: "Bloc fonctionnel",
+        external: "Syst\xE8me externe",
+        security: "Fonction de s\xE9curit\xE9"
+      },
+      bandTitles: {
+        flows: "FLOWS",
+        objects: "BUSINESS OBJECTS",
+        legend: "LEGEND"
+      },
+      legendFlowLabel: "Functional flow (label = exchanged data)",
+      legendFlowLabelFr: "Flux fonctionnel (libell\xE9 = donn\xE9es \xE9chang\xE9es)",
+      legendLineStyles: {
+        solid: "Direct exchange",
+        dashed: "Asynchronous or event-driven exchange",
+        dotted: "Dependency \u2014 no data exchanged"
+      },
+      legendLineStylesFr: {
+        solid: "\xC9change direct",
+        dashed: "\xC9change asynchrone ou \xE9v\xE9nementiel",
+        dotted: "D\xE9pendance \u2014 aucune donn\xE9e \xE9chang\xE9e"
+      },
+      flowTechRequired: null,
+      flowTechRecommended: null,
+      businessObjects: true,
+      partitions: { "actor-group": 0, system: 1, security: 1, external: 2 },
+      sideKinds: ["actor-group", "external"],
+      flowLabelRequired: {
+        code: "E0203",
+        message: "flow without a label",
+        help: 'add a label describing the exchanged data: `A -> B "\u2026"`'
+      },
+      nesting: [
+        {
+          code: "E0210",
+          child: "block",
+          parents: ["layer", "system", "external"],
+          message: "functional block outside any system",
+          help: "move this `block` inside a `layer`, `system` or `external`"
+        },
+        {
+          code: "E0211",
+          child: "actor",
+          parents: ["actor-group"],
+          message: "actor outside any group",
+          help: "move this `actor` inside an `actor-group`"
+        },
+        {
+          code: "E0212",
+          child: "layer",
+          parents: ["system"],
+          message: "layer outside any system",
+          help: "move this `layer` inside a `system`"
+        }
+      ],
+      minCounts: [
+        {
+          code: "W0501",
+          kind: "actor",
+          min: 1,
+          message: "no actor declared"
+        }
+      ],
+      isolatedWarn: {
+        code: "W0510",
+        kinds: ["block", "security"],
+        message: "isolated element: no incoming or outgoing flow"
+      },
+      defaults: {
+        "actor-group": {
+          fill: "#eef4fb",
+          stroke: { color: "#7a9cc4", style: "dashed", width: 1.2 }
+        },
+        system: {
+          fill: "#f6f2ea",
+          stroke: { color: "#b09a6d", style: "solid", width: 1.2 }
+        },
+        layer: {
+          fill: "#fdfbf6",
+          stroke: { color: "#c4b258", style: "solid", width: 1 }
+        },
+        external: {
+          fill: "#f0eef5",
+          stroke: { color: "#9187b3", style: "dashed", width: 1.2 }
+        },
+        block: {
+          fill: "#ffffff",
+          stroke: { color: "#666677", style: "solid", width: 1.3 }
+        },
+        // The blue the other two views give `auth`: a security capability and the
+        // middleware that implements it read as the same idea across views.
+        security: {
+          fill: "#e8f1fb",
+          stroke: { color: "#2f6fb5", style: "solid", width: 1.5 }
+        },
+        actor: {}
+      },
+      defaultsDark: {
+        "actor-group": {
+          fill: "#232a33",
+          stroke: { color: "#5c7fa8", style: "dashed", width: 1.2 }
+        },
+        system: {
+          fill: "#2b2822",
+          stroke: { color: "#9c8558", style: "solid", width: 1.2 }
+        },
+        layer: {
+          fill: "#26241d",
+          stroke: { color: "#a89446", style: "solid", width: 1 }
+        },
+        external: {
+          fill: "#2a2833",
+          stroke: { color: "#7d72a0", style: "dashed", width: 1.2 }
+        },
+        block: {
+          fill: "#252a31",
+          stroke: { color: "#7c8894", style: "solid", width: 1.3 }
+        },
+        security: {
+          fill: "#1d2735",
+          stroke: { color: "#6fa8e0", style: "solid", width: 1.5 }
+        },
+        actor: {}
+      }
+    };
+    applicationView = {
+      name: "application",
+      laneKinds: ["external"],
+      hubKinds: ["queue"],
+      kinds: [
+        "actor-group",
+        "actor",
+        "system",
+        "application",
+        "module",
+        "gateway",
+        "auth",
+        "idp",
+        "queue",
+        "datastore",
+        "external"
+      ],
+      containerKinds: ["actor-group", "system", "application", "external"],
+      // A logo says what a thing is built with, so it belongs to the kinds that run
+      // code. `actor` and `actor-group` are people; `system` is a grouping whose
+      // children carry their own stacks. `gateway`, `auth` and `idp` are left out
+      // on purpose: they are drawn with a corner glyph, and the glyph renderer has
+      // no logo slot — a logo on them would reserve width and draw nothing.
+      logoKinds: ["application", "module", "queue", "datastore", "external"],
+      // The same three kinds as the infrastructure view, drawn the same way: an API
+      // gateway, an auth middleware and an identity provider are containers in
+      // their own right at the application level, and the glyph is what tells them
+      // apart from a plain `application` at a glance.
+      glyphKinds: ["gateway", "auth", "idp"],
+      // C4-style `(API_REST, JSON)`: the protocol half is worth tabulating, the port is not.
+      // `zoneOf` walks ancestors nearest-first, so an endpoint inside an application
+      // still reads `Name (App)`; the system only annotates what sits directly in it.
+      matrix: {
+        zoneKinds: ["application", "system"],
+        columns: ["num", "source", "dest", "proto", "nature"]
+      },
+      sideKinds: ["actor-group", "external"],
+      partitions: {
+        "actor-group": 0,
+        system: 1,
+        application: 1,
+        gateway: 1,
+        auth: 1,
+        idp: 1,
+        queue: 1,
+        datastore: 1,
+        external: 2
+      },
+      legendNames: {
+        "actor-group": "Actor group",
+        actor: "Actor",
+        system: "System",
+        application: "Application",
+        module: "Application module",
+        gateway: "Gateway / reverse proxy",
+        auth: "Auth middleware",
+        idp: "Identity provider (IdP)",
+        queue: "Message queue / broker",
+        datastore: "Datastore / registry",
+        external: "External system"
+      },
+      legendNamesFr: {
+        "actor-group": "Groupe d'acteurs",
+        actor: "Acteur",
+        system: "Syst\xE8me",
+        application: "Application",
+        module: "Module applicatif",
+        gateway: "Passerelle / proxy",
+        auth: "Middleware d'authentification",
+        idp: "Fournisseur d'identit\xE9 (IdP)",
+        queue: "File de messages / broker",
+        datastore: "Entrep\xF4t / r\xE9f\xE9rentiel",
+        external: "Syst\xE8me externe"
+      },
+      bandTitles: {
+        flows: "FLOWS",
+        objects: "BUSINESS OBJECTS",
+        legend: "LEGEND"
+      },
+      legendFlowLabel: "Application flow \u2014 (protocol, format) under the label",
+      legendFlowLabelFr: "Flux applicatif \u2014 (protocole, format) sous le libell\xE9",
+      legendLineStyles: {
+        solid: "Synchronous call (request / response)",
+        dashed: "Asynchronous exchange (message, event)",
+        dotted: "Dependency \u2014 no direct call"
+      },
+      legendLineStylesFr: {
+        solid: "Appel synchrone (requ\xEAte / r\xE9ponse)",
+        dashed: "\xC9change asynchrone (message, \xE9v\xE9nement)",
+        dotted: "D\xE9pendance \u2014 sans appel direct"
+      },
+      flowLabelRequired: null,
+      flowTechRequired: null,
+      flowTechRecommended: {
+        code: "W0540",
+        message: "system-to-system flow without protocol",
+        help: 'add the technology: `A -> B "\u2026" (API_REST, JSON)` (C4 practice: label the how, not just the what)'
+      },
+      nesting: [
+        {
+          code: "E0213",
+          child: "module",
+          parents: ["application"],
+          message: "module outside any application",
+          help: "move this `module` inside an `application`"
+        },
+        {
+          code: "E0211",
+          child: "actor",
+          parents: ["actor-group"],
+          message: "actor outside any group",
+          help: "move this `actor` inside an `actor-group`"
+        }
+      ],
+      minCounts: [],
+      isolatedWarn: {
+        code: "W0510",
+        kinds: ["module", "gateway", "auth", "idp", "queue", "datastore"],
+        message: "isolated element: no incoming or outgoing flow"
+      },
+      defaults: {
+        "actor-group": {
+          fill: "#eef4fb",
+          stroke: { color: "#7a9cc4", style: "dashed", width: 1.2 }
+        },
+        // Same palette as the logical view's `system`, so a system boundary reads
+        // the same in both views.
+        system: {
+          fill: "#f6f2ea",
+          stroke: { color: "#b09a6d", style: "solid", width: 1.2 }
+        },
+        application: {
+          fill: "#e8f1f8",
+          stroke: { color: "#5b8db8", style: "solid", width: 1.2 }
+        },
+        module: {
+          fill: "#ffffff",
+          stroke: { color: "#5b7a99", style: "solid", width: 1.3 }
+        },
+        // Same colours as the infrastructure view's `gateway`, `auth` and `idp`: one
+        // thing drawn one way, whichever view it appears in.
+        gateway: {
+          fill: "#f5e6dd",
+          stroke: { color: "#bf5530", style: "solid", width: 1.6 }
+        },
+        auth: {
+          fill: "#e8f1fb",
+          stroke: { color: "#2f6fb5", style: "solid", width: 1.5 }
+        },
+        idp: {
+          fill: "#e0f0f0",
+          stroke: { color: "#3a8f8f", style: "solid", width: 1.3 }
+        },
+        queue: {
+          fill: "#f3eef8",
+          stroke: { color: "#8a6fae", style: "solid", width: 1.3 }
+        },
+        datastore: {
+          fill: "#f3eef8",
+          stroke: { color: "#8a6fae", style: "solid", width: 1.3 }
+        },
+        external: {
+          fill: "#f0eef5",
+          stroke: { color: "#9187b3", style: "dashed", width: 1.2 }
+        },
+        actor: {}
+      },
+      defaultsDark: {
+        "actor-group": {
+          fill: "#232a33",
+          stroke: { color: "#5c7fa8", style: "dashed", width: 1.2 }
+        },
+        system: {
+          fill: "#2b2822",
+          stroke: { color: "#9c8558", style: "solid", width: 1.2 }
+        },
+        application: {
+          fill: "#1f2a33",
+          stroke: { color: "#4a7ba6", style: "solid", width: 1.2 }
+        },
+        module: {
+          fill: "#252a31",
+          stroke: { color: "#5f7f9e", style: "solid", width: 1.3 }
+        },
+        gateway: {
+          fill: "#332218",
+          stroke: { color: "#c96a4a", style: "solid", width: 1.6 }
+        },
+        auth: {
+          fill: "#1d2735",
+          stroke: { color: "#6fa8e0", style: "solid", width: 1.5 }
+        },
+        idp: {
+          fill: "#1a2e2e",
+          stroke: { color: "#4fafaf", style: "solid", width: 1.3 }
+        },
+        queue: {
+          fill: "#2a2433",
+          stroke: { color: "#7a5f9e", style: "solid", width: 1.3 }
+        },
+        datastore: {
+          fill: "#2a2433",
+          stroke: { color: "#7a5f9e", style: "solid", width: 1.3 }
+        },
+        external: {
+          fill: "#2a2833",
+          stroke: { color: "#7d72a0", style: "dashed", width: 1.2 }
+        },
+        actor: {}
+      }
+    };
+    infrastructureView = {
+      name: "infrastructure",
+      laneKinds: ["external"],
+      hubKinds: ["queue"],
+      kinds: [
+        "actor",
+        "device",
+        "site",
+        "network-zone",
+        "cluster",
+        "server",
+        "app-instance",
+        "queue",
+        "datastore",
+        "gateway",
+        "load-balancer",
+        "firewall",
+        "auth",
+        "idp",
+        "external"
+      ],
+      // A cluster holds nodes, so it is a container: drawing an HA pair as one
+      // `server` box is what every example had to do before, and it erases the
+      // redundancy the dossier exists to document.
+      containerKinds: ["site", "network-zone", "server", "cluster"],
+      glyphKinds: ["gateway", "load-balancer", "firewall", "auth", "idp", "device"],
+      // A `device` is a flow origin, so it belongs on the entry side with the
+      // actors rather than in a declaration-order band with the zones.
+      ingressKinds: ["actor", "actor-group", "device"],
+      // The reference shape: the matrice des flux techniques as an EA dossier expects it.
+      matrix: {
+        zoneKinds: ["network-zone", "site"],
+        columns: ["num", "source", "dest", "proto", "port", "nature"]
+      },
+      partitions: { external: 2 },
+      partitionByOrder: true,
+      actorLegend: true,
+      legendNames: {
+        actor: "User / consumer",
+        device: "Device / workstation",
+        site: "Site / data center",
+        "network-zone": "Network zone",
+        cluster: "Cluster / HA group",
+        server: "Server / VM",
+        "app-instance": "Deployed application",
+        queue: "Message queue / broker",
+        datastore: "Database",
+        gateway: "Gateway / reverse proxy",
+        "load-balancer": "Load balancer",
+        firewall: "Firewall",
+        auth: "Auth middleware",
+        idp: "Identity provider (IdP)",
+        external: "External system"
+      },
+      legendNamesFr: {
+        actor: "Utilisateur / consommateur",
+        device: "Poste de travail",
+        site: "Site / centre de donn\xE9es",
+        "network-zone": "Zone r\xE9seau",
+        cluster: "Cluster / groupe de haute disponibilit\xE9",
+        server: "Serveur / VM",
+        "app-instance": "Application d\xE9ploy\xE9e",
+        queue: "File de messages / broker",
+        datastore: "Base de donn\xE9es",
+        gateway: "Passerelle / proxy",
+        "load-balancer": "R\xE9partiteur de charge",
+        firewall: "Pare-feu",
+        auth: "Middleware d'authentification",
+        idp: "Fournisseur d'identit\xE9 (IdP)",
+        external: "Syst\xE8me externe"
+      },
+      bandTitles: {
+        flows: "FLOWS",
+        objects: "BUSINESS OBJECTS",
+        legend: "LEGEND"
+      },
+      legendFlowLabel: "Technical flow (protocol, port)",
+      legendFlowLabelFr: "Flux technique (protocole, port)",
+      legendLineStyles: {
+        solid: "Permanent link \u2014 nominal traffic",
+        dashed: "Asynchronous or intermittent link",
+        dotted: "Dependency \u2014 outside nominal traffic"
+      },
+      legendLineStylesFr: {
+        solid: "Lien permanent \u2014 trafic nominal",
+        dashed: "Lien asynchrone ou intermittent",
+        dotted: "D\xE9pendance \u2014 hors trafic nominal"
+      },
+      flowLabelRequired: null,
+      flowTechRecommended: null,
+      flowTechRequired: {
+        code: "E0240",
+        message: "technical flow without protocol",
+        help: 'the infrastructure view requires a protocol: `A -> B "\u2026" (HTTPS/443)`'
+      },
+      nesting: [
+        {
+          code: "E0214",
+          child: "server",
+          parents: ["network-zone", "site", "cluster"],
+          message: "server outside any network zone or site",
+          help: "move this `server` inside a `network-zone`, `site` or `cluster`"
+        },
+        {
+          code: "E0215",
+          child: "app-instance",
+          parents: ["server", "network-zone", "cluster"],
+          message: "deployed application outside any server or zone",
+          help: "move this `app-instance` inside a `server`, `network-zone` or `cluster`"
+        },
+        {
+          code: "E0217",
+          child: "cluster",
+          parents: ["network-zone", "site"],
+          message: "cluster outside any network zone or site",
+          help: "move this `cluster` inside a `network-zone` or `site`"
+        },
+        {
+          code: "E0216",
+          child: "network-zone",
+          parents: ["site", "network-zone"],
+          message: "network zone outside any site",
+          help: "move this `network-zone` inside a `site` (or nest zones)"
+        }
+      ],
+      minCounts: [],
+      isolatedWarn: {
+        code: "W0510",
+        kinds: [
+          "app-instance",
+          "queue",
+          "datastore",
+          "gateway",
+          "load-balancer",
+          "firewall",
+          "auth",
+          "idp",
+          "device"
+        ],
+        message: "isolated element: no incoming or outgoing flow"
+      },
+      defaults: {
+        actor: {},
+        site: {
+          fill: "#f5f5f4",
+          stroke: { color: "#8a8a85", style: "solid", width: 1.4 }
+        },
+        "network-zone": {
+          fill: "#ecf3ec",
+          stroke: { color: "#6d9a6d", style: "dashed", width: 1.2 }
+        },
+        // Dashed, and only a shade off the server it holds: a cluster is not another
+        // box in the rack, it is the line drawn around the boxes that stand in for
+        // one another.
+        cluster: {
+          fill: "#f7f8f9",
+          stroke: { color: "#55606b", style: "dashed", width: 1.4 }
+        },
+        server: {
+          fill: "#ffffff",
+          stroke: { color: "#55606b", style: "solid", width: 1.5 }
+        },
+        // The server's grey: a workstation is hardware like a server is, and the
+        // monitor glyph is what tells the two apart.
+        device: {
+          fill: "#eef0f2",
+          stroke: { color: "#55606b", style: "solid", width: 1.3 }
+        },
+        "app-instance": {
+          fill: "#fff7e6",
+          stroke: { color: "#b08d2a", style: "solid", width: 1.2 }
+        },
+        // The same purple the application view gives both cylinders: the shape is
+        // what separates a broker lying on its side from a database standing up.
+        datastore: {
+          fill: "#f3eef8",
+          stroke: { color: "#8a6fae", style: "solid", width: 1.3 }
+        },
+        queue: {
+          fill: "#f3eef8",
+          stroke: { color: "#8a6fae", style: "solid", width: 1.3 }
+        },
+        gateway: {
+          fill: "#f5e6dd",
+          stroke: { color: "#bf5530", style: "solid", width: 1.6 }
+        },
+        "load-balancer": {
+          fill: "#f5e6dd",
+          stroke: { color: "#bf5530", style: "solid", width: 1.6 }
+        },
+        firewall: {
+          fill: "#fdecea",
+          stroke: { color: "#c0392b", style: "solid", width: 1.6 }
+        },
+        auth: {
+          fill: "#e8f1fb",
+          stroke: { color: "#2f6fb5", style: "solid", width: 1.5 }
+        },
+        idp: {
+          fill: "#e0f0f0",
+          stroke: { color: "#3a8f8f", style: "solid", width: 1.3 }
+        },
+        external: {
+          fill: "#f0eef5",
+          stroke: { color: "#9187b3", style: "dashed", width: 1.2 }
+        }
+      },
+      defaultsDark: {
+        actor: {},
+        site: {
+          fill: "#26261f",
+          stroke: { color: "#8a8a72", style: "solid", width: 1.4 }
+        },
+        "network-zone": {
+          fill: "#20291f",
+          stroke: { color: "#5f8a5f", style: "dashed", width: 1.2 }
+        },
+        cluster: {
+          fill: "#20252b",
+          stroke: { color: "#6b7885", style: "dashed", width: 1.4 }
+        },
+        server: {
+          fill: "#252a31",
+          stroke: { color: "#6b7885", style: "solid", width: 1.5 }
+        },
+        device: {
+          fill: "#242a30",
+          stroke: { color: "#6b7885", style: "solid", width: 1.3 }
+        },
+        "app-instance": {
+          fill: "#2e2717",
+          stroke: { color: "#b08d2a", style: "solid", width: 1.2 }
+        },
+        datastore: {
+          fill: "#2a2433",
+          stroke: { color: "#7a5f9e", style: "solid", width: 1.3 }
+        },
+        queue: {
+          fill: "#2a2433",
+          stroke: { color: "#7a5f9e", style: "solid", width: 1.3 }
+        },
+        gateway: {
+          fill: "#332218",
+          stroke: { color: "#c96a4a", style: "solid", width: 1.6 }
+        },
+        "load-balancer": {
+          fill: "#332218",
+          stroke: { color: "#c96a4a", style: "solid", width: 1.6 }
+        },
+        firewall: {
+          fill: "#33211f",
+          stroke: { color: "#e5675a", style: "solid", width: 1.6 }
+        },
+        auth: {
+          fill: "#1d2735",
+          stroke: { color: "#6fa8e0", style: "solid", width: 1.5 }
+        },
+        idp: {
+          fill: "#1a2e2e",
+          stroke: { color: "#4fafaf", style: "solid", width: 1.3 }
+        },
+        external: {
+          fill: "#2a2833",
+          stroke: { color: "#7d72a0", style: "dashed", width: 1.2 }
+        }
+      }
+    };
+    views = {
+      logical: logicalView,
+      application: applicationView,
+      infrastructure: infrastructureView
+    };
   }
-};
-var applicationView = {
-  name: "application",
-  laneKinds: ["external"],
-  hubKinds: ["queue"],
-  kinds: [
-    "actor-group",
-    "actor",
-    "system",
-    "application",
-    "module",
-    "gateway",
-    "auth",
-    "idp",
-    "queue",
-    "datastore",
-    "external"
-  ],
-  containerKinds: ["actor-group", "system", "application", "external"],
-  // A logo says what a thing is built with, so it belongs to the kinds that run
-  // code. `actor` and `actor-group` are people; `system` is a grouping whose
-  // children carry their own stacks. `gateway`, `auth` and `idp` are left out
-  // on purpose: they are drawn with a corner glyph, and the glyph renderer has
-  // no logo slot — a logo on them would reserve width and draw nothing.
-  logoKinds: ["application", "module", "queue", "datastore", "external"],
-  // The same three kinds as the infrastructure view, drawn the same way: an API
-  // gateway, an auth middleware and an identity provider are containers in
-  // their own right at the application level, and the glyph is what tells them
-  // apart from a plain `application` at a glance.
-  glyphKinds: ["gateway", "auth", "idp"],
-  // C4-style `(API_REST, JSON)`: the protocol half is worth tabulating, the port is not.
-  // `zoneOf` walks ancestors nearest-first, so an endpoint inside an application
-  // still reads `Name (App)`; the system only annotates what sits directly in it.
-  matrix: {
-    zoneKinds: ["application", "system"],
-    columns: ["num", "source", "dest", "proto", "nature"]
-  },
-  partitions: {
-    "actor-group": 0,
-    system: 1,
-    application: 1,
-    gateway: 1,
-    auth: 1,
-    idp: 1,
-    queue: 1,
-    datastore: 1,
-    external: 2
-  },
-  legendNames: {
-    "actor-group": "Actor group",
-    actor: "Actor",
-    system: "System",
-    application: "Application",
-    module: "Application module",
-    gateway: "Gateway / reverse proxy",
-    auth: "Auth middleware",
-    idp: "Identity provider (IdP)",
-    queue: "Message queue / broker",
-    datastore: "Datastore / registry",
-    external: "External system"
-  },
-  legendNamesFr: {
-    "actor-group": "Groupe d'acteurs",
-    actor: "Acteur",
-    system: "Syst\xE8me",
-    application: "Application",
-    module: "Module applicatif",
-    gateway: "Passerelle / proxy",
-    auth: "Middleware d'authentification",
-    idp: "Fournisseur d'identit\xE9 (IdP)",
-    queue: "File de messages / broker",
-    datastore: "Entrep\xF4t / r\xE9f\xE9rentiel",
-    external: "Syst\xE8me externe"
-  },
-  bandTitles: {
-    flows: "FLOWS",
-    objects: "BUSINESS OBJECTS",
-    legend: "LEGEND"
-  },
-  legendFlowLabel: "Application flow \u2014 (protocol, format) under the label",
-  legendFlowLabelFr: "Flux applicatif \u2014 (protocole, format) sous le libell\xE9",
-  legendLineStyles: {
-    solid: "Synchronous call (request / response)",
-    dashed: "Asynchronous exchange (message, event)",
-    dotted: "Dependency \u2014 no direct call"
-  },
-  legendLineStylesFr: {
-    solid: "Appel synchrone (requ\xEAte / r\xE9ponse)",
-    dashed: "\xC9change asynchrone (message, \xE9v\xE9nement)",
-    dotted: "D\xE9pendance \u2014 sans appel direct"
-  },
-  flowLabelRequired: null,
-  flowTechRequired: null,
-  flowTechRecommended: {
-    code: "W0540",
-    message: "system-to-system flow without protocol",
-    help: 'add the technology: `A -> B "\u2026" (API_REST, JSON)` (C4 practice: label the how, not just the what)'
-  },
-  nesting: [
-    {
-      code: "E0213",
-      child: "module",
-      parents: ["application"],
-      message: "module outside any application",
-      help: "move this `module` inside an `application`"
-    },
-    {
-      code: "E0211",
-      child: "actor",
-      parents: ["actor-group"],
-      message: "actor outside any group",
-      help: "move this `actor` inside an `actor-group`"
-    }
-  ],
-  minCounts: [],
-  isolatedWarn: {
-    code: "W0510",
-    kinds: ["module", "gateway", "auth", "idp", "queue", "datastore"],
-    message: "isolated element: no incoming or outgoing flow"
-  },
-  defaults: {
-    "actor-group": {
-      fill: "#eef4fb",
-      stroke: { color: "#7a9cc4", style: "dashed", width: 1.2 }
-    },
-    // Same palette as the logical view's `system`, so a system boundary reads
-    // the same in both views.
-    system: {
-      fill: "#f6f2ea",
-      stroke: { color: "#b09a6d", style: "solid", width: 1.2 }
-    },
-    application: {
-      fill: "#e8f1f8",
-      stroke: { color: "#5b8db8", style: "solid", width: 1.2 }
-    },
-    module: {
-      fill: "#ffffff",
-      stroke: { color: "#5b7a99", style: "solid", width: 1.3 }
-    },
-    // Same colours as the infrastructure view's `gateway`, `auth` and `idp`: one
-    // thing drawn one way, whichever view it appears in.
-    gateway: {
-      fill: "#f5e6dd",
-      stroke: { color: "#bf5530", style: "solid", width: 1.6 }
-    },
-    auth: {
-      fill: "#e8f1fb",
-      stroke: { color: "#2f6fb5", style: "solid", width: 1.5 }
-    },
-    idp: {
-      fill: "#e0f0f0",
-      stroke: { color: "#3a8f8f", style: "solid", width: 1.3 }
-    },
-    queue: {
-      fill: "#f3eef8",
-      stroke: { color: "#8a6fae", style: "solid", width: 1.3 }
-    },
-    datastore: {
-      fill: "#f3eef8",
-      stroke: { color: "#8a6fae", style: "solid", width: 1.3 }
-    },
-    external: {
-      fill: "#f0eef5",
-      stroke: { color: "#9187b3", style: "dashed", width: 1.2 }
-    },
-    actor: {}
-  },
-  defaultsDark: {
-    "actor-group": {
-      fill: "#232a33",
-      stroke: { color: "#5c7fa8", style: "dashed", width: 1.2 }
-    },
-    system: {
-      fill: "#2b2822",
-      stroke: { color: "#9c8558", style: "solid", width: 1.2 }
-    },
-    application: {
-      fill: "#1f2a33",
-      stroke: { color: "#4a7ba6", style: "solid", width: 1.2 }
-    },
-    module: {
-      fill: "#252a31",
-      stroke: { color: "#5f7f9e", style: "solid", width: 1.3 }
-    },
-    gateway: {
-      fill: "#332218",
-      stroke: { color: "#c96a4a", style: "solid", width: 1.6 }
-    },
-    auth: {
-      fill: "#1d2735",
-      stroke: { color: "#6fa8e0", style: "solid", width: 1.5 }
-    },
-    idp: {
-      fill: "#1a2e2e",
-      stroke: { color: "#4fafaf", style: "solid", width: 1.3 }
-    },
-    queue: {
-      fill: "#2a2433",
-      stroke: { color: "#7a5f9e", style: "solid", width: 1.3 }
-    },
-    datastore: {
-      fill: "#2a2433",
-      stroke: { color: "#7a5f9e", style: "solid", width: 1.3 }
-    },
-    external: {
-      fill: "#2a2833",
-      stroke: { color: "#7d72a0", style: "dashed", width: 1.2 }
-    },
-    actor: {}
-  }
-};
-var infrastructureView = {
-  name: "infrastructure",
-  laneKinds: ["external"],
-  hubKinds: ["queue"],
-  kinds: [
-    "actor",
-    "device",
-    "site",
-    "network-zone",
-    "cluster",
-    "server",
-    "app-instance",
-    "queue",
-    "datastore",
-    "gateway",
-    "load-balancer",
-    "firewall",
-    "auth",
-    "idp",
-    "external"
-  ],
-  // A cluster holds nodes, so it is a container: drawing an HA pair as one
-  // `server` box is what every example had to do before, and it erases the
-  // redundancy the dossier exists to document.
-  containerKinds: ["site", "network-zone", "server", "cluster"],
-  glyphKinds: ["gateway", "load-balancer", "firewall", "auth", "idp", "device"],
-  // A `device` is a flow origin, so it belongs on the entry side with the
-  // actors rather than in a declaration-order band with the zones.
-  ingressKinds: ["actor", "actor-group", "device"],
-  // The reference shape: the matrice des flux techniques as an EA dossier expects it.
-  matrix: {
-    zoneKinds: ["network-zone", "site"],
-    columns: ["num", "source", "dest", "proto", "port", "nature"]
-  },
-  partitions: { external: 2 },
-  partitionByOrder: true,
-  actorLegend: true,
-  legendNames: {
-    actor: "User / consumer",
-    device: "Device / workstation",
-    site: "Site / data center",
-    "network-zone": "Network zone",
-    cluster: "Cluster / HA group",
-    server: "Server / VM",
-    "app-instance": "Deployed application",
-    queue: "Message queue / broker",
-    datastore: "Database",
-    gateway: "Gateway / reverse proxy",
-    "load-balancer": "Load balancer",
-    firewall: "Firewall",
-    auth: "Auth middleware",
-    idp: "Identity provider (IdP)",
-    external: "External system"
-  },
-  legendNamesFr: {
-    actor: "Utilisateur / consommateur",
-    device: "Poste de travail",
-    site: "Site / centre de donn\xE9es",
-    "network-zone": "Zone r\xE9seau",
-    cluster: "Cluster / groupe de haute disponibilit\xE9",
-    server: "Serveur / VM",
-    "app-instance": "Application d\xE9ploy\xE9e",
-    queue: "File de messages / broker",
-    datastore: "Base de donn\xE9es",
-    gateway: "Passerelle / proxy",
-    "load-balancer": "R\xE9partiteur de charge",
-    firewall: "Pare-feu",
-    auth: "Middleware d'authentification",
-    idp: "Fournisseur d'identit\xE9 (IdP)",
-    external: "Syst\xE8me externe"
-  },
-  bandTitles: {
-    flows: "FLOWS",
-    objects: "BUSINESS OBJECTS",
-    legend: "LEGEND"
-  },
-  legendFlowLabel: "Technical flow (protocol, port)",
-  legendFlowLabelFr: "Flux technique (protocole, port)",
-  legendLineStyles: {
-    solid: "Permanent link \u2014 nominal traffic",
-    dashed: "Asynchronous or intermittent link",
-    dotted: "Dependency \u2014 outside nominal traffic"
-  },
-  legendLineStylesFr: {
-    solid: "Lien permanent \u2014 trafic nominal",
-    dashed: "Lien asynchrone ou intermittent",
-    dotted: "D\xE9pendance \u2014 hors trafic nominal"
-  },
-  flowLabelRequired: null,
-  flowTechRecommended: null,
-  flowTechRequired: {
-    code: "E0240",
-    message: "technical flow without protocol",
-    help: 'the infrastructure view requires a protocol: `A -> B "\u2026" (HTTPS/443)`'
-  },
-  nesting: [
-    {
-      code: "E0214",
-      child: "server",
-      parents: ["network-zone", "site", "cluster"],
-      message: "server outside any network zone or site",
-      help: "move this `server` inside a `network-zone`, `site` or `cluster`"
-    },
-    {
-      code: "E0215",
-      child: "app-instance",
-      parents: ["server", "network-zone", "cluster"],
-      message: "deployed application outside any server or zone",
-      help: "move this `app-instance` inside a `server`, `network-zone` or `cluster`"
-    },
-    {
-      code: "E0217",
-      child: "cluster",
-      parents: ["network-zone", "site"],
-      message: "cluster outside any network zone or site",
-      help: "move this `cluster` inside a `network-zone` or `site`"
-    },
-    {
-      code: "E0216",
-      child: "network-zone",
-      parents: ["site", "network-zone"],
-      message: "network zone outside any site",
-      help: "move this `network-zone` inside a `site` (or nest zones)"
-    }
-  ],
-  minCounts: [],
-  isolatedWarn: {
-    code: "W0510",
-    kinds: [
-      "app-instance",
-      "queue",
-      "datastore",
-      "gateway",
-      "load-balancer",
-      "firewall",
-      "auth",
-      "idp",
-      "device"
-    ],
-    message: "isolated element: no incoming or outgoing flow"
-  },
-  defaults: {
-    actor: {},
-    site: {
-      fill: "#f5f5f4",
-      stroke: { color: "#8a8a85", style: "solid", width: 1.4 }
-    },
-    "network-zone": {
-      fill: "#ecf3ec",
-      stroke: { color: "#6d9a6d", style: "dashed", width: 1.2 }
-    },
-    // Dashed, and only a shade off the server it holds: a cluster is not another
-    // box in the rack, it is the line drawn around the boxes that stand in for
-    // one another.
-    cluster: {
-      fill: "#f7f8f9",
-      stroke: { color: "#55606b", style: "dashed", width: 1.4 }
-    },
-    server: {
-      fill: "#ffffff",
-      stroke: { color: "#55606b", style: "solid", width: 1.5 }
-    },
-    // The server's grey: a workstation is hardware like a server is, and the
-    // monitor glyph is what tells the two apart.
-    device: {
-      fill: "#eef0f2",
-      stroke: { color: "#55606b", style: "solid", width: 1.3 }
-    },
-    "app-instance": {
-      fill: "#fff7e6",
-      stroke: { color: "#b08d2a", style: "solid", width: 1.2 }
-    },
-    // The same purple the application view gives both cylinders: the shape is
-    // what separates a broker lying on its side from a database standing up.
-    datastore: {
-      fill: "#f3eef8",
-      stroke: { color: "#8a6fae", style: "solid", width: 1.3 }
-    },
-    queue: {
-      fill: "#f3eef8",
-      stroke: { color: "#8a6fae", style: "solid", width: 1.3 }
-    },
-    gateway: {
-      fill: "#f5e6dd",
-      stroke: { color: "#bf5530", style: "solid", width: 1.6 }
-    },
-    "load-balancer": {
-      fill: "#f5e6dd",
-      stroke: { color: "#bf5530", style: "solid", width: 1.6 }
-    },
-    firewall: {
-      fill: "#fdecea",
-      stroke: { color: "#c0392b", style: "solid", width: 1.6 }
-    },
-    auth: {
-      fill: "#e8f1fb",
-      stroke: { color: "#2f6fb5", style: "solid", width: 1.5 }
-    },
-    idp: {
-      fill: "#e0f0f0",
-      stroke: { color: "#3a8f8f", style: "solid", width: 1.3 }
-    },
-    external: {
-      fill: "#f0eef5",
-      stroke: { color: "#9187b3", style: "dashed", width: 1.2 }
-    }
-  },
-  defaultsDark: {
-    actor: {},
-    site: {
-      fill: "#26261f",
-      stroke: { color: "#8a8a72", style: "solid", width: 1.4 }
-    },
-    "network-zone": {
-      fill: "#20291f",
-      stroke: { color: "#5f8a5f", style: "dashed", width: 1.2 }
-    },
-    cluster: {
-      fill: "#20252b",
-      stroke: { color: "#6b7885", style: "dashed", width: 1.4 }
-    },
-    server: {
-      fill: "#252a31",
-      stroke: { color: "#6b7885", style: "solid", width: 1.5 }
-    },
-    device: {
-      fill: "#242a30",
-      stroke: { color: "#6b7885", style: "solid", width: 1.3 }
-    },
-    "app-instance": {
-      fill: "#2e2717",
-      stroke: { color: "#b08d2a", style: "solid", width: 1.2 }
-    },
-    datastore: {
-      fill: "#2a2433",
-      stroke: { color: "#7a5f9e", style: "solid", width: 1.3 }
-    },
-    queue: {
-      fill: "#2a2433",
-      stroke: { color: "#7a5f9e", style: "solid", width: 1.3 }
-    },
-    gateway: {
-      fill: "#332218",
-      stroke: { color: "#c96a4a", style: "solid", width: 1.6 }
-    },
-    "load-balancer": {
-      fill: "#332218",
-      stroke: { color: "#c96a4a", style: "solid", width: 1.6 }
-    },
-    firewall: {
-      fill: "#33211f",
-      stroke: { color: "#e5675a", style: "solid", width: 1.6 }
-    },
-    auth: {
-      fill: "#1d2735",
-      stroke: { color: "#6fa8e0", style: "solid", width: 1.5 }
-    },
-    idp: {
-      fill: "#1a2e2e",
-      stroke: { color: "#4fafaf", style: "solid", width: 1.3 }
-    },
-    external: {
-      fill: "#2a2833",
-      stroke: { color: "#7d72a0", style: "dashed", width: 1.2 }
-    }
-  }
-};
-var views = {
-  logical: logicalView,
-  application: applicationView,
-  infrastructure: infrastructureView
-};
+});
 
 // src/logos.ts
-var LOGOS = {
-  angular: {
-    title: "Angular",
-    d: "M16.712 17.711H7.288l-1.204 2.916L12 24l5.916-3.373-1.204-2.916ZM14.692 0l7.832 16.855.814-12.856L14.692 0ZM9.308 0 .662 3.999l.814 12.856L9.308 0Zm-.405 13.93h6.198L12 6.396 8.903 13.93Z",
-    license: "CC-BY-4.0",
-    licenseUrl: "https://creativecommons.org/licenses/by/4.0/legalcode",
-    source: "https://angular.dev/press-kit"
-  },
-  apache: {
-    title: "Apache",
-    d: "M17.805 2.197v.066h.156v.44h.072v-.44h.156v-.066zm.9 0l-.175.353-.172-.353h-.087v.506h.067V2.3l.172.35h.045l.172-.35v.404h.066v-.506zm-4.257 1c-.204.31-.424.66-.66 1.06l-.04.062a44.457 44.457 0 00-1.265 2.29c-.187.36-.38.742-.577 1.146l2.267-.25c.66-.302.955-.578 1.242-.976a15.5 15.5 0 00.23-.342c.23-.363.46-.763.663-1.16.197-.386.37-.767.505-1.11.083-.22.15-.422.198-.6.042-.158.074-.307.1-.45-.884.15-1.965.295-2.668.33zM11.894 7.78l-.077.16c-.078.16-.157.32-.236.488-.086.18-.172.364-.26.552l-.132.287a75.265 75.265 0 00-1.427 3.3c-.163.397-.327.807-.493 1.23-.15.38-.297.765-.45 1.164l-.02.06c-.15.396-.3.802-.453 1.22l-.01.027.72-.08a.213.213 0 01-.042-.006c.863-.106 2.01-.75 2.75-1.547.342-.367.652-.8.94-1.306.213-.377.413-.795.604-1.258.168-.405.328-.843.48-1.318-.196.105-.423.18-.673.235a2.184 2.184 0 01-.273.046c.806-.31 1.314-.905 1.683-1.64a2.816 2.816 0 01-.968.428c-.06.012-.116.022-.174.03l-.043.006h.002c.278-.118.514-.248.718-.403a2.571 2.571 0 00.637-.698l.063-.104.077-.154a8.107 8.107 0 00.367-.85l.03-.088a3.04 3.04 0 00.123-.463.733.733 0 01-.094.065c-.243.145-.66.277-.996.34l.663-.074-.664.073h-.017l-.1.017c.006-.003.01-.006.017-.008l-2.265.25-.013.022zM8.27 16.45c-.117.323-.236.654-.355.992l-.005.015c-.016.046-.032.094-.05.142-.08.227-.15.432-.31.9.264.12.475.435.675.793a1.44 1.44 0 00-.466-.99c1.293.06 2.41-.27 2.99-1.217.05-.084.096-.173.14-.268-.26.333-.59.474-1.2.44 0 0-.004 0-.005.002l.004-.002c.9-.404 1.354-.79 1.754-1.433.094-.153.186-.32.28-.503-.788.81-1.702 1.04-2.664.865l-.72.078a6.43 6.43 0 00-.067.183zM15.42.112c-.376.222-1 .85-1.748 1.763l.686 1.294c.48-.687.97-1.307 1.462-1.836l.058-.062c-.02.02-.04.04-.057.062-.16.176-.644.74-1.375 1.863.703-.035 1.784-.18 2.666-.33.262-1.47-.258-2.142-.258-2.142s-.66-1.07-1.436-.61zm-3.084 6.402a40.253 40.253 0 011.306-2.26l.04-.064c.224-.352.45-.693.677-1.02l-.685-1.293-.157.192c-.197.245-.403.51-.613.79a39.853 39.853 0 00-2.016 2.97l-.022.038.893 1.763c.19-.378.38-.752.575-1.118zm-3.73 8.32c.158-.406.319-.81.483-1.225.156-.394.32-.79.484-1.19a91.133 91.133 0 011.6-3.604l.205-.424c.12-.243.237-.485.36-.724a.125.125 0 01.02-.04l-.895-1.763-.044.07c-.207.34-.414.687-.617 1.042a38.056 38.056 0 00-1.092 2.04l-.094.193a24.573 24.573 0 00-1.258 3.087 18.492 18.492 0 00-.52 1.997l.896 1.77c.117-.317.24-.638.364-.963zm-1.376-.476a13.38 13.38 0 00-.234 1.692c0 .02-.004.04-.005.06-.28-.45-1.03-.888-1.026-.884.537.778.944 1.55 1.005 2.31-.29.058-.684-.027-1.14-.195.475.436.83.556.97.588-.434.03-.89.328-1.346.67.668-.27 1.21-.38 1.596-.29-.61 1.74-1.23 3.655-1.843 5.69a.538.538 0 00.364-.354c.11-.368.84-2.786 1.978-5.965l.097-.27.028-.078c.12-.332.246-.672.374-1.02l.09-.237v-.004L7.24 14.3c-.003.02-.01.04-.012.06z",
-    license: "Apache-2.0",
-    licenseUrl: "https://www.apache.org/licenses/LICENSE-2.0.txt",
-    source: "https://www.apache.org/foundation/press/kit"
-  },
-  apachekafka: {
-    title: "Apache Kafka",
-    d: "M9.71 2.136a1.43 1.43 0 0 0-2.047 0h-.007a1.48 1.48 0 0 0-.421 1.042c0 .41.161.777.422 1.039l.007.007c.257.264.616.426 1.019.426.404 0 .766-.162 1.027-.426l.003-.007c.261-.262.421-.629.421-1.039 0-.408-.159-.777-.421-1.042H9.71zM8.683 22.295c.404 0 .766-.167 1.027-.429l.003-.008c.261-.261.421-.631.421-1.036 0-.41-.159-.778-.421-1.044H9.71a1.42 1.42 0 0 0-1.027-.432 1.4 1.4 0 0 0-1.02.432h-.007c-.26.266-.422.634-.422 1.044 0 .406.161.775.422 1.036l.007.008c.258.262.617.429 1.02.429zm7.89-4.462c.359-.096.683-.33.882-.684l.027-.052a1.47 1.47 0 0 0 .114-1.067 1.454 1.454 0 0 0-.675-.896l-.021-.014a1.425 1.425 0 0 0-1.078-.132c-.36.091-.684.335-.881.686-.2.349-.241.75-.146 1.119.099.363.33.691.675.896h.002c.346.203.737.239 1.101.144zm-6.405-7.342a2.083 2.083 0 0 0-1.485-.627c-.58 0-1.103.242-1.482.627-.378.385-.612.916-.612 1.507s.233 1.124.612 1.514a2.08 2.08 0 0 0 2.967 0c.379-.39.612-.923.612-1.514s-.233-1.122-.612-1.507zm-.835-2.51c.843.141 1.6.552 2.178 1.144h.004c.092.093.182.196.265.299l1.446-.851a3.176 3.176 0 0 1-.047-1.808 3.149 3.149 0 0 1 1.456-1.926l.025-.016a3.062 3.062 0 0 1 2.345-.306c.77.21 1.465.721 1.898 1.482v.002c.431.757.518 1.626.313 2.408a3.145 3.145 0 0 1-1.456 1.928l-.198.118h-.02a3.095 3.095 0 0 1-2.154.201 3.127 3.127 0 0 1-1.514-.944l-1.444.848a4.162 4.162 0 0 1 0 2.879l1.444.846c.413-.47.939-.789 1.514-.944a3.041 3.041 0 0 1 2.371.319l.048.023v.002a3.17 3.17 0 0 1 1.408 1.906 3.215 3.215 0 0 1-.313 2.405l-.026.053-.003-.005a3.147 3.147 0 0 1-1.867 1.436 3.096 3.096 0 0 1-2.371-.318v-.006a3.156 3.156 0 0 1-1.456-1.927 3.175 3.175 0 0 1 .047-1.805l-1.446-.848a3.905 3.905 0 0 1-.265.294l-.004.005a3.938 3.938 0 0 1-2.178 1.138v1.699a3.09 3.09 0 0 1 1.56.862l.002.004c.565.572.914 1.368.914 2.243 0 .873-.35 1.664-.914 2.239l-.002.009a3.1 3.1 0 0 1-2.21.931 3.1 3.1 0 0 1-2.206-.93h-.002v-.009a3.186 3.186 0 0 1-.916-2.239c0-.875.35-1.672.916-2.243v-.004h.002a3.1 3.1 0 0 1 1.558-.862v-1.699a3.926 3.926 0 0 1-2.176-1.138l-.006-.005a4.098 4.098 0 0 1-1.173-2.874c0-1.122.452-2.136 1.173-2.872h.006a3.947 3.947 0 0 1 2.176-1.144V6.289a3.137 3.137 0 0 1-1.558-.864h-.002v-.004a3.192 3.192 0 0 1-.916-2.243c0-.871.35-1.669.916-2.243l.002-.002A3.084 3.084 0 0 1 8.683 0c.861 0 1.641.355 2.21.932v.002h.002c.565.574.914 1.372.914 2.243 0 .876-.35 1.667-.914 2.243l-.002.005a3.142 3.142 0 0 1-1.56.864v1.692zm8.121-1.129l-.012-.019a1.452 1.452 0 0 0-.87-.668 1.43 1.43 0 0 0-1.103.146h.002c-.347.2-.58.529-.677.896-.095.365-.054.768.146 1.119l.007.009c.2.347.519.579.874.673.357.103.755.059 1.098-.144l.019-.009a1.47 1.47 0 0 0 .657-.885 1.493 1.493 0 0 0-.141-1.118",
-    license: "Apache-2.0",
-    licenseUrl: "https://www.apache.org/licenses/LICENSE-2.0.txt",
-    source: "https://apache.org/logos"
-  },
-  apachespark: {
-    title: "Apache Spark",
-    d: "M10.812 0c-.425.013-.845.215-1.196.605a3.593 3.593 0 00-.493.722c-.355.667-.425 1.415-.556 2.143a551.9 551.9 0 00-.726 4.087c-.027.16-.096.227-.244.273C5.83 8.386 4.06 8.94 2.3 9.514c-.387.125-.773.289-1.114.506-1.042.665-1.196 1.753-.415 2.71.346.422.79.715 1.284.936 1.1.49 2.202.976 3.3 1.47.019.01.036.013.053.019h-.004l1.306.535c0 .023.002.045 0 .073-.2 2.03-.39 4.063-.58 6.095-.04.419-.012.831.134 1.23.317.87 1.065 1.148 1.881.701.372-.204.666-.497.937-.818 1.372-1.623 2.746-3.244 4.113-4.872.111-.133.205-.15.363-.098.349.117.697.231 1.045.347h.001c.02.012.045.02.073.03l.142.042c1.248.416 2.68.775 3.929 1.19.4.132.622.164 1.045.098.311-.048.592-.062.828-.236.602-.33.995-.957.988-1.682-.005-.427-.154-.813-.35-1.186-.82-1.556-1.637-3.113-2.461-4.666-.078-.148-.076-.243.037-.375 1.381-1.615 2.756-3.236 4.133-4.855.272-.32.513-.658.653-1.058.308-.878-.09-1.57-1-1.741a2.783 2.783 0 00-1.235.069c-1.974.521-3.947 1.041-5.918 1.57-.175.047-.26.015-.355-.144a353.08 353.08 0 00-2.421-4.018 4.61 4.61 0 00-.652-.849c-.371-.37-.802-.549-1.227-.536zm.172 3.703a.592.592 0 01.189.211c.87 1.446 1.742 2.89 2.609 4.338.07.118.135.16.277.121 1.525-.41 3.052-.813 4.579-1.217.367-.098.735-.193 1.103-.289a.399.399 0 01-.1.2c-1.259 1.48-2.516 2.962-3.779 4.438-.11.13-.12.22-.04.37.937 1.803 1.768 3.309 2.498 4.76l-3.696-1.019c-.538-.18-1.077-.358-1.615-.539-.163-.055-.25-.03-.36.1-1.248 1.488-2.504 2.97-3.759 4.454a.398.398 0 01-.18.132c.035-.378.068-.757.104-1.136.149-1.572.297-3.144.451-4.716-.03-.318.117-.405-.322-.545-1.493-.593-3.346-1.321-4.816-1.905a.595.595 0 01.24-.134c1.797-.57 3.595-1.14 5.394-1.705.127-.04.199-.092.211-.233.013-.148.05-.294.076-.441.241-1.363.483-2.726.726-4.088.068-.386.14-.771.21-1.157z",
-    license: "Apache-2.0",
-    licenseUrl: "https://www.apache.org/licenses/LICENSE-2.0.txt",
-    source: "https://apache.org/logos"
-  },
-  django: {
-    title: "Django",
-    d: "M11.146 0h3.924v18.166c-2.013.382-3.491.535-5.096.535-4.791 0-7.288-2.166-7.288-6.32 0-4.002 2.65-6.6 6.753-6.6.637 0 1.121.05 1.707.203zm0 9.143a3.894 3.894 0 00-1.325-.204c-1.988 0-3.134 1.223-3.134 3.365 0 2.09 1.096 3.236 3.109 3.236.433 0 .79-.025 1.35-.102V9.142zM21.314 6.06v9.098c0 3.134-.229 4.638-.917 5.937-.637 1.249-1.478 2.039-3.211 2.905l-3.644-1.733c1.733-.815 2.574-1.53 3.109-2.625.561-1.121.739-2.421.739-5.835V6.059h3.924zM17.39.021h3.924v4.026H17.39z"
-  },
-  docker: {
-    title: "Docker",
-    d: "M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z"
-  },
-  dotnet: {
-    title: ".NET",
-    d: "M24 8.77h-2.468v7.565h-1.425V8.77h-2.462V7.53H24zm-6.852 7.565h-4.821V7.53h4.63v1.24h-3.205v2.494h2.953v1.234h-2.953v2.604h3.396zm-6.708 0H8.882L4.78 9.863a2.896 2.896 0 0 1-.258-.51h-.036c.032.189.048.592.048 1.21v5.772H3.157V7.53h1.659l3.965 6.32c.167.261.275.442.323.54h.024c-.04-.233-.06-.629-.06-1.185V7.529h1.372zm-8.703-.693a.868.829 0 0 1-.869.829.868.829 0 0 1-.868-.83.868.829 0 0 1 .868-.828.868.829 0 0 1 .869.829Z"
-  },
-  elasticsearch: {
-    title: "Elasticsearch",
-    d: "M13.394 0C8.683 0 4.609 2.716 2.644 6.667h15.641a4.77 4.77 0 0 0 3.073-1.11c.446-.375.864-.785 1.247-1.243l.001-.002A11.974 11.974 0 0 0 13.394 0zM1.804 8.889a12.009 12.009 0 0 0 0 6.222h14.7a3.111 3.111 0 1 0 0-6.222zm.84 8.444C4.61 21.283 8.684 24 13.395 24c3.701 0 7.011-1.677 9.212-4.312l-.001-.002a9.958 9.958 0 0 0-1.247-1.243 4.77 4.77 0 0 0-3.073-1.11z"
-  },
-  express: {
-    title: "Express",
-    d: "M12.262 16.666h1.146l6.975-9.325H19.22zm9.778 1.441v.004l-4.334-5.706-.557.74 4.873 6.682H.945V4.173h9.505l5.026 6.7.574-.772-4.374-5.928h.003l-.719-.945H0v17.544h24zM10.917 8.705a3.8 3.8 0 0 0-1.292-1.183q-.796-.45-1.916-.45c-.746 0-1.37.14-1.906.424a3.76 3.76 0 0 0-1.31 1.12 4.9 4.9 0 0 0-.75 1.581 7.17 7.17 0 0 0 0 3.696c.148.567.402 1.101.75 1.573a3.5 3.5 0 0 0 1.31 1.066q.803.39 1.906.389 1.77 0 2.739-.868.966-.867 1.328-2.457h-1.139q-.271 1.084-.977 1.734-.704.651-1.952.65-.812 0-1.392-.342a3.1 3.1 0 0 1-.957-.869 3.5 3.5 0 0 1-.551-1.182 5 5 0 0 1-.17-1.133 9 9 0 0 0-.015-.286 4.5 4.5 0 0 1 .015-.829c.047-.418.147-.83.296-1.223A3.7 3.7 0 0 1 5.54 9.05a2.9 2.9 0 0 1 .922-.742q.541-.28 1.246-.28c.47 0 .869.093 1.23.28q.541.281.922.742.379.461.587 1.057t.225 1.246H5.625l.004.957h6.182a7.3 7.3 0 0 0-.18-1.924 4.9 4.9 0 0 0-.715-1.68z"
-  },
-  fastapi: {
-    title: "FastAPI",
-    d: "M12 .0387C5.3729.0384.0003 5.3931 0 11.9988c-.001 6.6066 5.372 11.9628 12 11.9625 6.628.0003 12.001-5.3559 12-11.9625-.0003-6.6057-5.3729-11.9604-12-11.96m-.829 5.4153h7.55l-7.5805 5.3284h5.1828L5.279 18.5436q2.9466-6.5444 5.892-13.0896"
-  },
-  github: {
-    title: "GitHub",
-    d: "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
-  },
-  gitlab: {
-    title: "GitLab",
-    d: "m23.6004 9.5927-.0337-.0862L20.3.9814a.851.851 0 0 0-.3362-.405.8748.8748 0 0 0-.9997.0539.8748.8748 0 0 0-.29.4399l-2.2055 6.748H7.5375l-2.2057-6.748a.8573.8573 0 0 0-.29-.4412.8748.8748 0 0 0-.9997-.0537.8585.8585 0 0 0-.3362.4049L.4332 9.5015l-.0325.0862a6.0657 6.0657 0 0 0 2.0119 7.0105l.0113.0087.03.0213 4.976 3.7264 2.462 1.8633 1.4995 1.1321a1.0085 1.0085 0 0 0 1.2197 0l1.4995-1.1321 2.4619-1.8633 5.006-3.7489.0125-.01a6.0682 6.0682 0 0 0 2.0094-7.003z"
-  },
-  go: {
-    title: "Go",
-    d: "M1.811 10.231c-.047 0-.058-.023-.035-.059l.246-.315c.023-.035.081-.058.128-.058h4.172c.046 0 .058.035.035.07l-.199.303c-.023.036-.082.07-.117.07zM.047 11.306c-.047 0-.059-.023-.035-.058l.245-.316c.023-.035.082-.058.129-.058h5.328c.047 0 .07.035.058.07l-.093.28c-.012.047-.058.07-.105.07zm2.828 1.075c-.047 0-.059-.035-.035-.07l.163-.292c.023-.035.07-.07.117-.07h2.337c.047 0 .07.035.07.082l-.023.28c0 .047-.047.082-.082.082zm12.129-2.36c-.736.187-1.239.327-1.963.514-.176.046-.187.058-.34-.117-.174-.199-.303-.327-.548-.444-.737-.362-1.45-.257-2.115.175-.795.514-1.204 1.274-1.192 2.22.011.935.654 1.706 1.577 1.835.795.105 1.46-.175 1.987-.77.105-.13.198-.27.315-.434H10.47c-.245 0-.304-.152-.222-.35.152-.362.432-.97.596-1.274a.315.315 0 01.292-.187h4.253c-.023.316-.023.631-.07.947a4.983 4.983 0 01-.958 2.29c-.841 1.11-1.94 1.8-3.33 1.986-1.145.152-2.209-.07-3.143-.77-.865-.655-1.356-1.52-1.484-2.595-.152-1.274.222-2.419.993-3.424.83-1.086 1.928-1.776 3.272-2.02 1.098-.2 2.15-.07 3.096.571.62.41 1.063.97 1.356 1.648.07.105.023.164-.117.2m3.868 6.461c-1.064-.024-2.034-.328-2.852-1.029a3.665 3.665 0 01-1.262-2.255c-.21-1.32.152-2.489.947-3.529.853-1.122 1.881-1.706 3.272-1.95 1.192-.21 2.314-.095 3.33.595.923.63 1.496 1.484 1.648 2.605.198 1.578-.257 2.863-1.344 3.962-.771.783-1.718 1.273-2.805 1.495-.315.06-.63.07-.934.106zm2.78-4.72c-.011-.153-.011-.27-.034-.387-.21-1.157-1.274-1.81-2.384-1.554-1.087.245-1.788.935-2.045 2.033-.21.912.234 1.835 1.075 2.21.643.28 1.285.244 1.905-.07.923-.48 1.425-1.228 1.484-2.233z"
-  },
-  googlecloud: {
-    title: "Google Cloud",
-    d: "M12.19 2.38a9.344 9.344 0 0 0-9.234 6.893c.053-.02-.055.013 0 0-3.875 2.551-3.922 8.11-.247 10.941l.006-.007-.007.03a6.717 6.717 0 0 0 4.077 1.356h5.173l.03.03h5.192c6.687.053 9.376-8.605 3.835-12.35a9.365 9.365 0 0 0-2.821-4.552l-.043.043.006-.05A9.344 9.344 0 0 0 12.19 2.38zm-.358 4.146c1.244-.04 2.518.368 3.486 1.15a5.186 5.186 0 0 1 1.862 4.078v.518c3.53-.07 3.53 5.262 0 5.193h-5.193l-.008.009v-.04H6.785a2.59 2.59 0 0 1-1.067-.23h.001a2.597 2.597 0 1 1 3.437-3.437l3.013-3.012A6.747 6.747 0 0 0 8.11 8.24c.018-.01.04-.026.054-.023a5.186 5.186 0 0 1 3.67-1.69z"
-  },
-  grafana: {
-    title: "Grafana",
-    d: "M23.02 10.59a8.578 8.578 0 0 0-.862-3.034 8.911 8.911 0 0 0-1.789-2.445c.337-1.342-.413-2.505-.413-2.505-1.292-.08-2.113.4-2.416.62-.052-.02-.102-.044-.154-.064-.22-.089-.446-.172-.677-.247-.231-.073-.47-.14-.711-.197a9.867 9.867 0 0 0-.875-.161C14.557.753 12.94 0 12.94 0c-1.804 1.145-2.147 2.744-2.147 2.744l-.018.093c-.098.029-.2.057-.298.088-.138.042-.275.094-.413.143-.138.055-.275.107-.41.166a8.869 8.869 0 0 0-1.557.87l-.063-.029c-2.497-.955-4.716.195-4.716.195-.203 2.658.996 4.33 1.235 4.636a11.608 11.608 0 0 0-.607 2.635C1.636 12.677.953 15.014.953 15.014c1.926 2.214 4.171 2.351 4.171 2.351.003-.002.006-.002.006-.005.285.509.615.994.986 1.446.156.19.32.371.488.548-.704 2.009.099 3.68.099 3.68 2.144.08 3.553-.937 3.849-1.173a9.784 9.784 0 0 0 3.164.501h.08l.055-.003.107-.002.103-.005.003.002c1.01 1.44 2.788 1.646 2.788 1.646 1.264-1.332 1.337-2.653 1.337-2.94v-.058c0-.02-.003-.039-.003-.06.265-.187.52-.387.758-.6a7.875 7.875 0 0 0 1.415-1.7c1.43.083 2.437-.885 2.437-.885-.236-1.49-1.085-2.216-1.264-2.354l-.018-.013-.016-.013a.217.217 0 0 1-.031-.02c.008-.092.016-.18.02-.27.011-.162.016-.323.016-.48v-.253l-.005-.098-.008-.135a1.891 1.891 0 0 0-.01-.13c-.003-.042-.008-.083-.013-.125l-.016-.124-.018-.122a6.215 6.215 0 0 0-2.032-3.73 6.015 6.015 0 0 0-3.222-1.46 6.292 6.292 0 0 0-.85-.048l-.107.002h-.063l-.044.003-.104.008a4.777 4.777 0 0 0-3.335 1.695c-.332.4-.592.84-.768 1.297a4.594 4.594 0 0 0-.312 1.817l.003.091c.005.055.007.11.013.164a3.615 3.615 0 0 0 .698 1.82 3.53 3.53 0 0 0 1.827 1.282c.33.098.66.14.971.137.039 0 .078 0 .114-.002l.063-.003c.02 0 .041-.003.062-.003.034-.002.065-.007.099-.01.007 0 .018-.003.028-.003l.031-.005.06-.008a1.18 1.18 0 0 0 .112-.02c.036-.008.072-.013.109-.024a2.634 2.634 0 0 0 .914-.415c.028-.02.056-.041.085-.065a.248.248 0 0 0 .039-.35.244.244 0 0 0-.309-.06l-.078.042c-.09.044-.184.083-.283.116a2.476 2.476 0 0 1-.475.096c-.028.003-.054.006-.083.006l-.083.002c-.026 0-.054 0-.08-.002l-.102-.006h-.012l-.024.006c-.016-.003-.031-.003-.044-.006-.031-.002-.06-.007-.091-.01a2.59 2.59 0 0 1-.724-.213 2.557 2.557 0 0 1-.667-.438 2.52 2.52 0 0 1-.805-1.475 2.306 2.306 0 0 1-.029-.444l.006-.122v-.023l.002-.031c.003-.021.003-.04.005-.06a3.163 3.163 0 0 1 1.352-2.29 3.12 3.12 0 0 1 .937-.43 2.946 2.946 0 0 1 .776-.101h.06l.07.002.045.003h.026l.07.005a4.041 4.041 0 0 1 1.635.49 3.94 3.94 0 0 1 1.602 1.662 3.77 3.77 0 0 1 .397 1.414l.005.076.003.075c.002.026.002.05.002.075 0 .024.003.052 0 .07v.065l-.002.073-.008.174a6.195 6.195 0 0 1-.08.639 5.1 5.1 0 0 1-.267.927 5.31 5.31 0 0 1-.624 1.13 5.052 5.052 0 0 1-3.237 2.014 4.82 4.82 0 0 1-.649.066l-.039.003h-.287a6.607 6.607 0 0 1-1.716-.265 6.776 6.776 0 0 1-3.4-2.274 6.75 6.75 0 0 1-.746-1.15 6.616 6.616 0 0 1-.714-2.596l-.005-.083-.002-.02v-.056l-.003-.073v-.096l-.003-.104v-.07l.003-.163c.008-.22.026-.45.054-.678a8.707 8.707 0 0 1 .28-1.355c.128-.444.286-.872.473-1.277a7.04 7.04 0 0 1 1.456-2.1 5.925 5.925 0 0 1 .953-.763c.169-.111.343-.213.524-.306.089-.05.182-.091.273-.135.047-.02.093-.042.138-.062a7.177 7.177 0 0 1 .714-.267l.145-.045c.049-.015.098-.026.148-.041.098-.029.197-.052.296-.076.049-.013.1-.02.15-.033l.15-.032.151-.028.076-.013.075-.01.153-.024c.057-.01.114-.013.171-.023l.169-.021c.036-.003.073-.008.106-.01l.073-.008.036-.003.042-.002c.057-.003.114-.008.171-.01l.086-.006h.023l.037-.003.145-.007a7.999 7.999 0 0 1 1.708.125 7.917 7.917 0 0 1 2.048.68 8.253 8.253 0 0 1 1.672 1.09l.09.077.089.078c.06.052.114.107.171.159.057.052.112.106.166.16.052.055.107.107.159.164a8.671 8.671 0 0 1 1.41 1.978c.012.026.028.052.04.078l.04.078.075.156c.023.051.05.1.07.153l.065.15a8.848 8.848 0 0 1 .45 1.34.19.19 0 0 0 .201.142.186.186 0 0 0 .172-.184c.01-.246.002-.532-.024-.856z"
-  },
-  graphql: {
-    title: "GraphQL",
-    d: "M12.002 0a2.138 2.138 0 1 0 0 4.277 2.138 2.138 0 1 0 0-4.277zm8.54 4.931a2.138 2.138 0 1 0 0 4.277 2.138 2.138 0 1 0 0-4.277zm0 9.862a2.138 2.138 0 1 0 0 4.277 2.138 2.138 0 1 0 0-4.277zm-8.54 4.931a2.138 2.138 0 1 0 0 4.276 2.138 2.138 0 1 0 0-4.276zm-8.542-4.93a2.138 2.138 0 1 0 0 4.276 2.138 2.138 0 1 0 0-4.277zm0-9.863a2.138 2.138 0 1 0 0 4.277 2.138 2.138 0 1 0 0-4.277zm8.542-3.378L2.953 6.777v10.448l9.049 5.224 9.047-5.224V6.777zm0 1.601 7.66 13.27H4.34zm-1.387.371L3.97 15.037V7.363zm2.774 0 6.646 3.838v7.674zM5.355 17.44h13.293l-6.646 3.836z"
-  },
-  javascript: {
-    title: "JavaScript",
-    d: "M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z",
-    license: "MIT",
-    licenseUrl: "https://spdx.org/licenses/MIT.html",
-    source: "https://github.com/voodootikigod/logo.js/blob/1544bdeed6d618a6cfe4f0650d04ab8d9cfa76d9/js.svg",
-    copyright: "Copyright (c) 2011 Christopher Williams <chris@iterativedesigns.com>"
-  },
-  kotlin: { title: "Kotlin", d: "M24 24H0V0h24L12 12Z" },
-  kubernetes: {
-    title: "Kubernetes",
-    d: "M10.204 14.35l.007.01-.999 2.413a5.171 5.171 0 0 1-2.075-2.597l2.578-.437.004.005a.44.44 0 0 1 .484.606zm-.833-2.129a.44.44 0 0 0 .173-.756l.002-.011L7.585 9.7a5.143 5.143 0 0 0-.73 3.255l2.514-.725.002-.009zm1.145-1.98a.44.44 0 0 0 .699-.337l.01-.005.15-2.62a5.144 5.144 0 0 0-3.01 1.442l2.147 1.523.004-.002zm.76 2.75l.723.349.722-.347.18-.78-.5-.623h-.804l-.5.623.179.779zm1.5-3.095a.44.44 0 0 0 .7.336l.008.003 2.134-1.513a5.188 5.188 0 0 0-2.992-1.442l.148 2.615.002.001zm10.876 5.97l-5.773 7.181a1.6 1.6 0 0 1-1.248.594l-9.261.003a1.6 1.6 0 0 1-1.247-.596l-5.776-7.18a1.583 1.583 0 0 1-.307-1.34L2.1 5.573c.108-.47.425-.864.863-1.073L11.305.513a1.606 1.606 0 0 1 1.385 0l8.345 3.985c.438.209.755.604.863 1.073l2.062 8.955c.108.47-.005.963-.308 1.34zm-3.289-2.057c-.042-.01-.103-.026-.145-.034-.174-.033-.315-.025-.479-.038-.35-.037-.638-.067-.895-.148-.105-.04-.18-.165-.216-.216l-.201-.059a6.45 6.45 0 0 0-.105-2.332 6.465 6.465 0 0 0-.936-2.163c.052-.047.15-.133.177-.159.008-.09.001-.183.094-.282.197-.185.444-.338.743-.522.142-.084.273-.137.415-.242.032-.024.076-.062.11-.089.24-.191.295-.52.123-.736-.172-.216-.506-.236-.745-.045-.034.027-.08.062-.111.088-.134.116-.217.23-.33.35-.246.25-.45.458-.673.609-.097.056-.239.037-.303.033l-.19.135a6.545 6.545 0 0 0-4.146-2.003l-.012-.223c-.065-.062-.143-.115-.163-.25-.022-.268.015-.557.057-.905.023-.163.061-.298.068-.475.001-.04-.001-.099-.001-.142 0-.306-.224-.555-.5-.555-.275 0-.499.249-.499.555l.001.014c0 .041-.002.092 0 .128.006.177.044.312.067.475.042.348.078.637.056.906a.545.545 0 0 1-.162.258l-.012.211a6.424 6.424 0 0 0-4.166 2.003 8.373 8.373 0 0 1-.18-.128c-.09.012-.18.04-.297-.029-.223-.15-.427-.358-.673-.608-.113-.12-.195-.234-.329-.349-.03-.026-.077-.062-.111-.088a.594.594 0 0 0-.348-.132.481.481 0 0 0-.398.176c-.172.216-.117.546.123.737l.007.005.104.083c.142.105.272.159.414.242.299.185.546.338.743.522.076.082.09.226.1.288l.16.143a6.462 6.462 0 0 0-1.02 4.506l-.208.06c-.055.072-.133.184-.215.217-.257.081-.546.11-.895.147-.164.014-.305.006-.48.039-.037.007-.09.02-.133.03l-.004.002-.007.002c-.295.071-.484.342-.423.608.061.267.349.429.645.365l.007-.001.01-.003.129-.029c.17-.046.294-.113.448-.172.33-.118.604-.217.87-.256.112-.009.23.069.288.101l.217-.037a6.5 6.5 0 0 0 2.88 3.596l-.09.218c.033.084.069.199.044.282-.097.252-.263.517-.452.813-.091.136-.185.242-.268.399-.02.037-.045.095-.064.134-.128.275-.034.591.213.71.248.12.556-.007.69-.282v-.002c.02-.039.046-.09.062-.127.07-.162.094-.301.144-.458.132-.332.205-.68.387-.897.05-.06.13-.082.215-.105l.113-.205a6.453 6.453 0 0 0 4.609.012l.106.192c.086.028.18.042.256.155.136.232.229.507.342.84.05.156.074.295.145.457.016.037.043.09.062.129.133.276.442.402.69.282.247-.118.341-.435.213-.71-.02-.039-.045-.096-.065-.134-.083-.156-.177-.261-.268-.398-.19-.296-.346-.541-.443-.793-.04-.13.007-.21.038-.294-.018-.022-.059-.144-.083-.202a6.499 6.499 0 0 0 2.88-3.622c.064.01.176.03.213.038.075-.05.144-.114.28-.104.266.039.54.138.87.256.154.06.277.128.448.173.036.01.088.019.13.028l.009.003.007.001c.297.064.584-.098.645-.365.06-.266-.128-.537-.423-.608zM16.4 9.701l-1.95 1.746v.005a.44.44 0 0 0 .173.757l.003.01 2.526.728a5.199 5.199 0 0 0-.108-1.674A5.208 5.208 0 0 0 16.4 9.7zm-4.013 5.325a.437.437 0 0 0-.404-.232.44.44 0 0 0-.372.233h-.002l-1.268 2.292a5.164 5.164 0 0 0 3.326.003l-1.27-2.296h-.01zm1.888-1.293a.44.44 0 0 0-.27.036.44.44 0 0 0-.214.572l-.003.004 1.01 2.438a5.15 5.15 0 0 0 2.081-2.615l-2.6-.44-.004.005z"
-  },
-  mongodb: {
-    title: "MongoDB",
-    d: "M17.193 9.555c-1.264-5.58-4.252-7.414-4.573-8.115-.28-.394-.53-.954-.735-1.44-.036.495-.055.685-.523 1.184-.723.566-4.438 3.682-4.74 10.02-.282 5.912 4.27 9.435 4.888 9.884l.07.05A73.49 73.49 0 0111.91 24h.481c.114-1.032.284-2.056.51-3.07.417-.296.604-.463.85-.693a11.342 11.342 0 003.639-8.464c.01-.814-.103-1.662-.197-2.218zm-5.336 8.195s0-8.291.275-8.29c.213 0 .49 10.695.49 10.695-.381-.045-.765-1.76-.765-2.405z"
-  },
-  mysql: {
-    title: "MySQL",
-    d: "M16.405 5.501c-.115 0-.193.014-.274.033v.013h.014c.054.104.146.18.214.273.054.107.1.214.154.32l.014-.015c.094-.066.14-.172.14-.333-.04-.047-.046-.094-.08-.14-.04-.067-.126-.1-.18-.153zM5.77 18.695h-.927a50.854 50.854 0 00-.27-4.41h-.008l-1.41 4.41H2.45l-1.4-4.41h-.01a72.892 72.892 0 00-.195 4.41H0c.055-1.966.192-3.81.41-5.53h1.15l1.335 4.064h.008l1.347-4.064h1.095c.242 2.015.384 3.86.428 5.53zm4.017-4.08c-.378 2.045-.876 3.533-1.492 4.46-.482.716-1.01 1.073-1.583 1.073-.153 0-.34-.046-.566-.138v-.494c.11.017.24.026.386.026.268 0 .483-.075.647-.222.197-.18.295-.382.295-.605 0-.155-.077-.47-.23-.944L6.23 14.615h.91l.727 2.36c.164.536.233.91.205 1.123.4-1.064.678-2.227.835-3.483zm12.325 4.08h-2.63v-5.53h.885v4.85h1.745zm-3.32.135l-1.016-.5c.09-.076.177-.158.255-.25.433-.506.648-1.258.648-2.253 0-1.83-.718-2.746-2.155-2.746-.704 0-1.254.232-1.65.697-.43.508-.646 1.256-.646 2.245 0 .972.19 1.686.574 2.14.35.41.877.615 1.583.615.264 0 .506-.033.725-.098l1.325.772.36-.622zM15.5 17.588c-.225-.36-.337-.94-.337-1.736 0-1.393.424-2.09 1.27-2.09.443 0 .77.167.977.5.224.362.336.936.336 1.723 0 1.404-.424 2.108-1.27 2.108-.445 0-.77-.167-.978-.5zm-1.658-.425c0 .47-.172.856-.516 1.156-.344.3-.803.45-1.384.45-.543 0-1.064-.172-1.573-.515l.237-.476c.438.22.833.328 1.19.328.332 0 .593-.073.783-.22a.754.754 0 00.3-.615c0-.33-.23-.61-.648-.845-.388-.213-1.163-.657-1.163-.657-.422-.307-.632-.636-.632-1.177 0-.45.157-.81.47-1.085.315-.278.72-.415 1.22-.415.512 0 .98.136 1.4.41l-.213.476a2.726 2.726 0 00-1.064-.23c-.283 0-.502.068-.654.206a.685.685 0 00-.248.524c0 .328.234.61.666.85.393.215 1.187.67 1.187.67.433.305.648.63.648 1.168zm9.382-5.852c-.535-.014-.95.04-1.297.188-.1.04-.26.04-.274.167.055.053.063.14.11.214.08.134.218.313.346.407.14.11.28.216.427.31.26.16.555.255.81.416.145.094.293.213.44.313.073.05.12.14.214.172v-.02c-.046-.06-.06-.147-.105-.214-.067-.067-.134-.127-.2-.193a3.223 3.223 0 00-.695-.675c-.214-.146-.682-.35-.77-.595l-.013-.014c.146-.013.32-.066.46-.106.227-.06.435-.047.67-.106.106-.027.213-.06.32-.094v-.06c-.12-.12-.21-.283-.334-.395a8.867 8.867 0 00-1.104-.823c-.21-.134-.476-.22-.697-.334-.08-.04-.214-.06-.26-.127-.12-.146-.19-.34-.275-.514a17.69 17.69 0 01-.547-1.163c-.12-.262-.193-.523-.34-.763-.69-1.137-1.437-1.826-2.586-2.5-.247-.14-.543-.2-.856-.274-.167-.008-.334-.02-.5-.027-.11-.047-.216-.174-.31-.235-.38-.24-1.364-.76-1.644-.072-.18.434.267.862.422 1.082.115.153.26.328.34.5.047.116.06.235.107.356.106.294.207.622.347.897.073.14.153.287.247.413.054.073.146.107.167.227-.094.136-.1.334-.154.5-.24.757-.146 1.693.194 2.25.107.166.362.534.703.393.3-.12.234-.5.32-.835.02-.08.007-.133.048-.187v.015c.094.188.188.367.274.555.206.328.566.668.867.895.16.12.287.328.487.402v-.02h-.015c-.043-.058-.1-.086-.154-.133a3.445 3.445 0 01-.35-.4 8.76 8.76 0 01-.747-1.218c-.11-.21-.202-.436-.29-.643-.04-.08-.04-.2-.107-.24-.1.146-.247.273-.32.453-.127.288-.14.642-.188 1.01-.027.007-.014 0-.027.014-.214-.052-.287-.274-.367-.46-.2-.475-.233-1.238-.06-1.785.047-.14.247-.582.167-.716-.042-.127-.174-.2-.247-.303a2.478 2.478 0 01-.24-.427c-.16-.374-.24-.788-.414-1.162-.08-.173-.22-.354-.334-.513-.127-.18-.267-.307-.368-.52-.033-.073-.08-.194-.027-.274.014-.054.042-.075.094-.09.088-.072.335.022.422.062.247.1.455.194.662.334.094.066.195.193.315.226h.14c.214.047.455.014.655.073.355.114.675.28.962.46a5.953 5.953 0 012.085 2.286c.08.154.115.295.188.455.14.33.313.663.455.982.14.315.275.636.476.897.1.14.502.213.682.286.133.06.34.115.46.188.23.14.454.3.67.454.11.076.443.243.463.378z"
-  },
-  natsdotio: {
-    title: "NATS.io",
-    d: "M12.004 0H.404v18.807h9.938l1.714 1.602v-.026L15.966 24v-5.193h7.63V0H12.003zm7.578 14.45H15.38L6.898 6.519v7.93H4.116V4.376h4.349l8.344 7.784V4.375h2.773V14.45z"
-  },
-  nextdotjs: {
-    title: "Next.js",
-    d: "M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z"
-  },
-  nginx: {
-    title: "NGINX",
-    d: "M12 0L1.605 6v12L12 24l10.395-6V6L12 0zm6 16.59c0 .705-.646 1.29-1.529 1.29-.631 0-1.351-.255-1.801-.81l-6-7.141v6.66c0 .721-.57 1.29-1.274 1.29H7.32c-.721 0-1.29-.6-1.29-1.29V7.41c0-.705.63-1.29 1.5-1.29.646 0 1.38.255 1.83.81l5.97 7.141V7.41c0-.721.6-1.29 1.29-1.29h.075c.72 0 1.29.6 1.29 1.29v9.18H18z"
-  },
-  nodedotjs: {
-    title: "Node.js",
-    d: "M11.998,24c-0.321,0-0.641-0.084-0.922-0.247l-2.936-1.737c-0.438-0.245-0.224-0.332-0.08-0.383 c0.585-0.203,0.703-0.25,1.328-0.604c0.065-0.037,0.151-0.023,0.218,0.017l2.256,1.339c0.082,0.045,0.197,0.045,0.272,0l8.795-5.076 c0.082-0.047,0.134-0.141,0.134-0.238V6.921c0-0.099-0.053-0.192-0.137-0.242l-8.791-5.072c-0.081-0.047-0.189-0.047-0.271,0 L3.075,6.68C2.99,6.729,2.936,6.825,2.936,6.921v10.15c0,0.097,0.054,0.189,0.139,0.235l2.409,1.392 c1.307,0.654,2.108-0.116,2.108-0.89V7.787c0-0.142,0.114-0.253,0.256-0.253h1.115c0.139,0,0.255,0.112,0.255,0.253v10.021 c0,1.745-0.95,2.745-2.604,2.745c-0.508,0-0.909,0-2.026-0.551L2.28,18.675c-0.57-0.329-0.922-0.945-0.922-1.604V6.921 c0-0.659,0.353-1.275,0.922-1.603l8.795-5.082c0.557-0.315,1.296-0.315,1.848,0l8.794,5.082c0.57,0.329,0.924,0.944,0.924,1.603 v10.15c0,0.659-0.354,1.273-0.924,1.604l-8.794,5.078C12.643,23.916,12.324,24,11.998,24z M19.099,13.993 c0-1.9-1.284-2.406-3.987-2.763c-2.731-0.361-3.009-0.548-3.009-1.187c0-0.528,0.235-1.233,2.258-1.233 c1.807,0,2.473,0.389,2.747,1.607c0.024,0.115,0.129,0.199,0.247,0.199h1.141c0.071,0,0.138-0.031,0.186-0.081 c0.048-0.054,0.074-0.123,0.067-0.196c-0.177-2.098-1.571-3.076-4.388-3.076c-2.508,0-4.004,1.058-4.004,2.833 c0,1.925,1.488,2.457,3.895,2.695c2.88,0.282,3.103,0.703,3.103,1.269c0,0.983-0.789,1.402-2.642,1.402 c-2.327,0-2.839-0.584-3.011-1.742c-0.02-0.124-0.126-0.215-0.253-0.215h-1.137c-0.141,0-0.254,0.112-0.254,0.253 c0,1.482,0.806,3.248,4.655,3.248C17.501,17.007,19.099,15.91,19.099,13.993z"
-  },
-  openjdk: {
-    title: "OpenJDK",
-    d: "M11.915 0 11.7.215C9.515 2.4 7.47 6.39 6.046 10.483c-1.064 1.024-3.633 2.81-3.711 3.551-.093.87 1.746 2.611 1.55 3.235-.198.625-1.304 1.408-1.014 1.939.1.188.823.011 1.277-.491a13.389 13.389 0 0 0-.017 2.14c.076.906.27 1.668.643 2.232.372.563.956.911 1.667.911.397 0 .727-.114 1.024-.264.298-.149.571-.33.91-.5.68-.34 1.634-.666 3.53-.604 1.903.062 2.872.39 3.559.704.687.314 1.15.664 1.925.664.767 0 1.395-.336 1.807-.9.412-.563.631-1.33.72-2.24.06-.623.055-1.32 0-2.066.454.45 1.117.604 1.213.424.29-.53-.816-1.314-1.013-1.937-.198-.624 1.642-2.366 1.549-3.236-.08-.748-2.707-2.568-3.748-3.586C16.428 6.374 14.308 2.394 12.13.215zm.175 6.038a2.95 2.95 0 0 1 2.943 2.942 2.95 2.95 0 0 1-2.943 2.943A2.95 2.95 0 0 1 9.148 8.98a2.95 2.95 0 0 1 2.942-2.942zM8.685 7.983a3.515 3.515 0 0 0-.145.997c0 1.951 1.6 3.55 3.55 3.55 1.95 0 3.55-1.598 3.55-3.55 0-.329-.046-.648-.132-.951.334.095.64.208.915.336a42.699 42.699 0 0 1 2.042 5.829c.678 2.545 1.01 4.92.846 6.607-.082.844-.29 1.51-.606 1.94-.315.431-.713.651-1.315.651-.593 0-.932-.27-1.673-.61-.741-.338-1.825-.694-3.792-.758-1.974-.064-3.073.293-3.821.669-.375.188-.659.373-.911.5s-.466.2-.752.2c-.53 0-.876-.209-1.16-.64-.285-.43-.474-1.101-.545-1.948-.141-1.693.176-4.069.823-6.614a43.155 43.155 0 0 1 1.934-5.783c.348-.167.749-.31 1.192-.425zm-3.382 4.362a.216.216 0 0 1 .13.031c-.166.56-.323 1.116-.463 1.665a33.849 33.849 0 0 0-.547 2.555 3.9 3.9 0 0 0-.2-.39c-.58-1.012-.914-1.642-1.16-2.08.315-.24 1.679-1.755 2.24-1.781zm13.394.01c.562.027 1.926 1.543 2.24 1.783-.246.438-.58 1.068-1.16 2.08a4.428 4.428 0 0 0-.163.309 32.354 32.354 0 0 0-.562-2.49 40.579 40.579 0 0 0-.482-1.652.216.216 0 0 1 .127-.03z",
-    license: "BSD-3-Clause",
-    licenseUrl: "https://spdx.org/licenses/BSD-3-Clause.html",
-    source: "https://github.com/openjdk/duke/blob/master/vector/Agent.svg"
-  },
-  postgresql: {
-    title: "PostgreSQL",
-    d: "M23.5594 14.7228a.5269.5269 0 0 0-.0563-.1191c-.139-.2632-.4768-.3418-1.0074-.2321-1.6533.3411-2.2935.1312-2.5256-.0191 1.342-2.0482 2.445-4.522 3.0411-6.8297.2714-1.0507.7982-3.5237.1222-4.7316a1.5641 1.5641 0 0 0-.1509-.235C21.6931.9086 19.8007.0248 17.5099.0005c-1.4947-.0158-2.7705.3461-3.1161.4794a9.449 9.449 0 0 0-.5159-.0816 8.044 8.044 0 0 0-1.3114-.1278c-1.1822-.0184-2.2038.2642-3.0498.8406-.8573-.3211-4.7888-1.645-7.2219.0788C.9359 2.1526.3086 3.8733.4302 6.3043c.0409.818.5069 3.334 1.2423 5.7436.4598 1.5065.9387 2.7019 1.4334 3.582.553.9942 1.1259 1.5933 1.7143 1.7895.4474.1491 1.1327.1441 1.8581-.7279.8012-.9635 1.5903-1.8258 1.9446-2.2069.4351.2355.9064.3625 1.39.3772a.0569.0569 0 0 0 .0004.0041 11.0312 11.0312 0 0 0-.2472.3054c-.3389.4302-.4094.5197-1.5002.7443-.3102.064-1.1344.2339-1.1464.8115-.0025.1224.0329.2309.0919.3268.2269.4231.9216.6097 1.015.6331 1.3345.3335 2.5044.092 3.3714-.6787-.017 2.231.0775 4.4174.3454 5.0874.2212.5529.7618 1.9045 2.4692 1.9043.2505 0 .5263-.0291.8296-.0941 1.7819-.3821 2.5557-1.1696 2.855-2.9059.1503-.8707.4016-2.8753.5388-4.1012.0169-.0703.0357-.1207.057-.1362.0007-.0005.0697-.0471.4272.0307a.3673.3673 0 0 0 .0443.0068l.2539.0223.0149.001c.8468.0384 1.9114-.1426 2.5312-.4308.6438-.2988 1.8057-1.0323 1.5951-1.6698zM2.371 11.8765c-.7435-2.4358-1.1779-4.8851-1.2123-5.5719-.1086-2.1714.4171-3.6829 1.5623-4.4927 1.8367-1.2986 4.8398-.5408 6.108-.13-.0032.0032-.0066.0061-.0098.0094-2.0238 2.044-1.9758 5.536-1.9708 5.7495-.0002.0823.0066.1989.0162.3593.0348.5873.0996 1.6804-.0735 2.9184-.1609 1.1504.1937 2.2764.9728 3.0892.0806.0841.1648.1631.2518.2374-.3468.3714-1.1004 1.1926-1.9025 2.1576-.5677.6825-.9597.5517-1.0886.5087-.3919-.1307-.813-.5871-1.2381-1.3223-.4796-.839-.9635-2.0317-1.4155-3.5126zm6.0072 5.0871c-.1711-.0428-.3271-.1132-.4322-.1772.0889-.0394.2374-.0902.4833-.1409 1.2833-.2641 1.4815-.4506 1.9143-1.0002.0992-.126.2116-.2687.3673-.4426a.3549.3549 0 0 0 .0737-.1298c.1708-.1513.2724-.1099.4369-.0417.156.0646.3078.26.3695.4752.0291.1016.0619.2945-.0452.4444-.9043 1.2658-2.2216 1.2494-3.1676 1.0128zm2.094-3.988-.0525.141c-.133.3566-.2567.6881-.3334 1.003-.6674-.0021-1.3168-.2872-1.8105-.8024-.6279-.6551-.9131-1.5664-.7825-2.5004.1828-1.3079.1153-2.4468.079-3.0586-.005-.0857-.0095-.1607-.0122-.2199.2957-.2621 1.6659-.9962 2.6429-.7724.4459.1022.7176.4057.8305.928.5846 2.7038.0774 3.8307-.3302 4.7363-.084.1866-.1633.3629-.2311.5454zm7.3637 4.5725c-.0169.1768-.0358.376-.0618.5959l-.146.4383a.3547.3547 0 0 0-.0182.1077c-.0059.4747-.054.6489-.115.8693-.0634.2292-.1353.4891-.1794 1.0575-.11 1.4143-.8782 2.2267-2.4172 2.5565-1.5155.3251-1.7843-.4968-2.0212-1.2217a6.5824 6.5824 0 0 0-.0769-.2266c-.2154-.5858-.1911-1.4119-.1574-2.5551.0165-.5612-.0249-1.9013-.3302-2.6462.0044-.2932.0106-.5909.019-.8918a.3529.3529 0 0 0-.0153-.1126 1.4927 1.4927 0 0 0-.0439-.208c-.1226-.4283-.4213-.7866-.7797-.9351-.1424-.059-.4038-.1672-.7178-.0869.067-.276.1831-.5875.309-.9249l.0529-.142c.0595-.16.134-.3257.213-.5012.4265-.9476 1.0106-2.2453.3766-5.1772-.2374-1.0981-1.0304-1.6343-2.2324-1.5098-.7207.0746-1.3799.3654-1.7088.5321a5.6716 5.6716 0 0 0-.1958.1041c.0918-1.1064.4386-3.1741 1.7357-4.4823a4.0306 4.0306 0 0 1 .3033-.276.3532.3532 0 0 0 .1447-.0644c.7524-.5706 1.6945-.8506 2.802-.8325.4091.0067.8017.0339 1.1742.081 1.939.3544 3.2439 1.4468 4.0359 2.3827.8143.9623 1.2552 1.9315 1.4312 2.4543-1.3232-.1346-2.2234.1268-2.6797.779-.9926 1.4189.543 4.1729 1.2811 5.4964.1353.2426.2522.4522.2889.5413.2403.5825.5515.9713.7787 1.2552.0696.087.1372.1714.1885.245-.4008.1155-1.1208.3825-1.0552 1.717-.0123.1563-.0423.4469-.0834.8148-.0461.2077-.0702.4603-.0994.7662zm.8905-1.6211c-.0405-.8316.2691-.9185.5967-1.0105a2.8566 2.8566 0 0 0 .135-.0406 1.202 1.202 0 0 0 .1342.103c.5703.3765 1.5823.4213 3.0068.1344-.2016.1769-.5189.3994-.9533.6011-.4098.1903-1.0957.333-1.7473.3636-.7197.0336-1.0859-.0807-1.1721-.151zm.5695-9.2712c-.0059.3508-.0542.6692-.1054 1.0017-.055.3576-.112.7274-.1264 1.1762-.0142.4368.0404.8909.0932 1.3301.1066.887.216 1.8003-.2075 2.7014a3.5272 3.5272 0 0 1-.1876-.3856c-.0527-.1276-.1669-.3326-.3251-.6162-.6156-1.1041-2.0574-3.6896-1.3193-4.7446.3795-.5427 1.3408-.5661 2.1781-.463zm.2284 7.0137a12.3762 12.3762 0 0 0-.0853-.1074l-.0355-.0444c.7262-1.1995.5842-2.3862.4578-3.4385-.0519-.4318-.1009-.8396-.0885-1.2226.0129-.4061.0666-.7543.1185-1.0911.0639-.415.1288-.8443.1109-1.3505.0134-.0531.0188-.1158.0118-.1902-.0457-.4855-.5999-1.938-1.7294-3.253-.6076-.7073-1.4896-1.4972-2.6889-2.0395.5251-.1066 1.2328-.2035 2.0244-.1859 2.0515.0456 3.6746.8135 4.8242 2.2824a.908.908 0 0 1 .0667.1002c.7231 1.3556-.2762 6.2751-2.9867 10.5405zm-8.8166-6.1162c-.025.1794-.3089.4225-.6211.4225a.5821.5821 0 0 1-.0809-.0056c-.1873-.026-.3765-.144-.5059-.3156-.0458-.0605-.1203-.178-.1055-.2844.0055-.0401.0261-.0985.0925-.1488.1182-.0894.3518-.1226.6096-.0867.3163.0441.6426.1938.6113.4186zm7.9305-.4114c.0111.0792-.049.201-.1531.3102-.0683.0717-.212.1961-.4079.2232a.5456.5456 0 0 1-.075.0052c-.2935 0-.5414-.2344-.5607-.3717-.024-.1765.2641-.3106.5611-.352.297-.0414.6111.0088.6356.1851z"
-  },
-  prometheus: {
-    title: "Prometheus",
-    d: "M12 0C5.373 0 0 5.372 0 12c0 6.627 5.373 12 12 12s12-5.373 12-12c0-6.628-5.373-12-12-12zm0 22.46c-1.885 0-3.414-1.26-3.414-2.814h6.828c0 1.553-1.528 2.813-3.414 2.813zm5.64-3.745H6.36v-2.046h11.28v2.046zm-.04-3.098H6.391c-.037-.043-.075-.086-.111-.13-1.155-1.401-1.427-2.133-1.69-2.879-.005-.025 1.4.287 2.395.511 0 0 .513.119 1.262.255-.72-.843-1.147-1.915-1.147-3.01 0-2.406 1.845-4.508 1.18-6.207.648.053 1.34 1.367 1.387 3.422.689-.951.977-2.69.977-3.755 0-1.103.727-2.385 1.454-2.429-.648 1.069.168 1.984.894 4.256.272.854.237 2.29.447 3.201.07-1.892.395-4.652 1.595-5.605-.529 1.2.079 2.702.494 3.424.671 1.164 1.078 2.047 1.078 3.716a4.642 4.642 0 01-1.11 2.996c.792-.149 1.34-.283 1.34-.283l2.573-.502s-.374 1.538-1.81 3.019z"
-  },
-  python: {
-    title: "Python",
-    d: "M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z"
-  },
-  rabbitmq: {
-    title: "RabbitMQ",
-    d: "M23.035 9.601h-7.677a.956.956 0 01-.962-.962V.962a.956.956 0 00-.962-.956H10.56a.956.956 0 00-.962.956V8.64a.956.956 0 01-.962.962H5.762a.956.956 0 01-.961-.962V.962A.956.956 0 003.839 0H.959a.956.956 0 00-.956.962v22.076A.956.956 0 00.965 24h22.07a.956.956 0 00.962-.962V10.58a.956.956 0 00-.962-.98zm-3.86 8.152a1.437 1.437 0 01-1.437 1.443h-1.924a1.437 1.437 0 01-1.436-1.443v-1.917a1.437 1.437 0 011.436-1.443h1.924a1.437 1.437 0 011.437 1.443z"
-  },
-  react: {
-    title: "React",
-    d: "M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"
-  },
-  redis: {
-    title: "Redis",
-    d: "M22.71 13.145c-1.66 2.092-3.452 4.483-7.038 4.483-3.203 0-4.397-2.825-4.48-5.12.701 1.484 2.073 2.685 4.214 2.63 4.117-.133 6.94-3.852 6.94-7.239 0-4.05-3.022-6.972-8.268-6.972-3.752 0-8.4 1.428-11.455 3.685C2.59 6.937 3.885 9.958 4.35 9.626c2.648-1.904 4.748-3.13 6.784-3.744C8.12 9.244.886 17.05 0 18.425c.1 1.261 1.66 4.648 2.424 4.648.232 0 .431-.133.664-.365a100.49 100.49 0 0 0 5.54-6.765c.222 3.104 1.748 6.898 6.014 6.898 3.819 0 7.604-2.756 9.33-8.965.2-.764-.73-1.361-1.261-.73zm-4.349-5.013c0 1.959-1.926 2.922-3.685 2.922-.941 0-1.664-.247-2.235-.568 1.051-1.592 2.092-3.225 3.21-4.973 1.972.334 2.71 1.43 2.71 2.619z"
-  },
-  spring: {
-    title: "Spring",
-    d: "M21.8537 1.4158a10.4504 10.4504 0 0 1-1.284 2.2471A11.9666 11.9666 0 1 0 3.8518 20.7757l.4445.3951a11.9543 11.9543 0 0 0 19.6316-8.2971c.3457-3.0126-.568-6.8649-2.0743-11.458zM5.5805 20.8745a1.0174 1.0174 0 1 1-.1482-1.4323 1.0396 1.0396 0 0 1 .1482 1.4323zm16.1991-3.5806c-2.9385 3.9263-9.2601 2.5928-13.2852 2.7904 0 0-.7161.0494-1.4323.1481 0 0 .2717-.1234.6174-.2469 2.8398-.9877 4.1732-1.1853 5.9018-2.0743 3.2349-1.6545 6.4698-5.2844 7.1118-9.0379-1.2347 3.6053-4.9881 6.7167-8.3959 7.9761-2.3459.8643-6.5685 1.7039-6.5685 1.7039l-.1729-.0988c-2.8645-1.4076-2.9632-7.6304 2.2718-9.6306 2.2966-.889 4.4696-.395 6.9637-.9877 2.6422-.6174 5.7043-2.5929 6.939-5.1857 1.3828 4.1732 3.062 10.643.0493 14.6434z"
-  },
-  sqlite: {
-    title: "SQLite",
-    d: "M21.678.521c-1.032-.92-2.28-.55-3.513.544a8.71 8.71 0 0 0-.547.535c-2.109 2.237-4.066 6.38-4.674 9.544.237.48.422 1.093.544 1.561a13.044 13.044 0 0 1 .164.703s-.019-.071-.096-.296l-.05-.146a1.689 1.689 0 0 0-.033-.08c-.138-.32-.518-.995-.686-1.289-.143.423-.27.818-.376 1.176.484.884.778 2.4.778 2.4s-.025-.099-.147-.442c-.107-.303-.644-1.244-.772-1.464-.217.804-.304 1.346-.226 1.478.152.256.296.698.422 1.186.286 1.1.485 2.44.485 2.44l.017.224a22.41 22.41 0 0 0 .056 2.748c.095 1.146.273 2.13.5 2.657l.155-.084c-.334-1.038-.47-2.399-.41-3.967.09-2.398.642-5.29 1.661-8.304 1.723-4.55 4.113-8.201 6.3-9.945-1.993 1.8-4.692 7.63-5.5 9.788-.904 2.416-1.545 4.684-1.931 6.857.666-2.037 2.821-2.912 2.821-2.912s1.057-1.304 2.292-3.166c-.74.169-1.955.458-2.362.629-.6.251-.762.337-.762.337s1.945-1.184 3.613-1.72C21.695 7.9 24.195 2.767 21.678.521m-18.573.543A1.842 1.842 0 0 0 1.27 2.9v16.608a1.84 1.84 0 0 0 1.835 1.834h9.418a22.953 22.953 0 0 1-.052-2.707c-.006-.062-.011-.141-.016-.2a27.01 27.01 0 0 0-.473-2.378c-.121-.47-.275-.898-.369-1.057-.116-.197-.098-.31-.097-.432 0-.12.015-.245.037-.386a9.98 9.98 0 0 1 .234-1.045l.217-.028c-.017-.035-.014-.065-.031-.097l-.041-.381a32.8 32.8 0 0 1 .382-1.194l.2-.019c-.008-.016-.01-.038-.018-.053l-.043-.316c.63-3.28 2.587-7.443 4.8-9.791.066-.069.133-.128.198-.194Z"
-  },
-  terraform: {
-    title: "Terraform",
-    d: "M1.44 0v7.575l6.561 3.79V3.787zm21.12 4.227l-6.561 3.791v7.574l6.56-3.787zM8.72 4.23v7.575l6.561 3.787V8.018zm0 8.405v7.575L15.28 24v-7.578z"
-  },
-  typescript: {
-    title: "TypeScript",
-    d: "M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"
-  },
-  vault: {
-    title: "Vault",
-    d: "M0 0l11.955 24L24 0zm13.366 4.827h1.393v1.38h-1.393zm-2.77 5.569H9.22V8.993h1.389zm0-2.087H9.22V6.906h1.389zm0-2.086H9.22V4.819h1.389zm2.087 6.263h-1.377V11.08h1.388zm0-2.09h-1.377V8.993h1.388zm0-2.087h-1.377V6.906h1.388zm0-2.086h-1.377V4.819h1.388zm.683.683h1.393v1.389h-1.393zm0 3.475V8.993h1.389v1.388Z"
+var LOGOS, LOGO_NAMES;
+var init_logos = __esm({
+  "src/logos.ts"() {
+    "use strict";
+    LOGOS = {
+      angular: {
+        title: "Angular",
+        d: "M16.712 17.711H7.288l-1.204 2.916L12 24l5.916-3.373-1.204-2.916ZM14.692 0l7.832 16.855.814-12.856L14.692 0ZM9.308 0 .662 3.999l.814 12.856L9.308 0Zm-.405 13.93h6.198L12 6.396 8.903 13.93Z",
+        license: "CC-BY-4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/4.0/legalcode",
+        source: "https://angular.dev/press-kit"
+      },
+      apache: {
+        title: "Apache",
+        d: "M17.805 2.197v.066h.156v.44h.072v-.44h.156v-.066zm.9 0l-.175.353-.172-.353h-.087v.506h.067V2.3l.172.35h.045l.172-.35v.404h.066v-.506zm-4.257 1c-.204.31-.424.66-.66 1.06l-.04.062a44.457 44.457 0 00-1.265 2.29c-.187.36-.38.742-.577 1.146l2.267-.25c.66-.302.955-.578 1.242-.976a15.5 15.5 0 00.23-.342c.23-.363.46-.763.663-1.16.197-.386.37-.767.505-1.11.083-.22.15-.422.198-.6.042-.158.074-.307.1-.45-.884.15-1.965.295-2.668.33zM11.894 7.78l-.077.16c-.078.16-.157.32-.236.488-.086.18-.172.364-.26.552l-.132.287a75.265 75.265 0 00-1.427 3.3c-.163.397-.327.807-.493 1.23-.15.38-.297.765-.45 1.164l-.02.06c-.15.396-.3.802-.453 1.22l-.01.027.72-.08a.213.213 0 01-.042-.006c.863-.106 2.01-.75 2.75-1.547.342-.367.652-.8.94-1.306.213-.377.413-.795.604-1.258.168-.405.328-.843.48-1.318-.196.105-.423.18-.673.235a2.184 2.184 0 01-.273.046c.806-.31 1.314-.905 1.683-1.64a2.816 2.816 0 01-.968.428c-.06.012-.116.022-.174.03l-.043.006h.002c.278-.118.514-.248.718-.403a2.571 2.571 0 00.637-.698l.063-.104.077-.154a8.107 8.107 0 00.367-.85l.03-.088a3.04 3.04 0 00.123-.463.733.733 0 01-.094.065c-.243.145-.66.277-.996.34l.663-.074-.664.073h-.017l-.1.017c.006-.003.01-.006.017-.008l-2.265.25-.013.022zM8.27 16.45c-.117.323-.236.654-.355.992l-.005.015c-.016.046-.032.094-.05.142-.08.227-.15.432-.31.9.264.12.475.435.675.793a1.44 1.44 0 00-.466-.99c1.293.06 2.41-.27 2.99-1.217.05-.084.096-.173.14-.268-.26.333-.59.474-1.2.44 0 0-.004 0-.005.002l.004-.002c.9-.404 1.354-.79 1.754-1.433.094-.153.186-.32.28-.503-.788.81-1.702 1.04-2.664.865l-.72.078a6.43 6.43 0 00-.067.183zM15.42.112c-.376.222-1 .85-1.748 1.763l.686 1.294c.48-.687.97-1.307 1.462-1.836l.058-.062c-.02.02-.04.04-.057.062-.16.176-.644.74-1.375 1.863.703-.035 1.784-.18 2.666-.33.262-1.47-.258-2.142-.258-2.142s-.66-1.07-1.436-.61zm-3.084 6.402a40.253 40.253 0 011.306-2.26l.04-.064c.224-.352.45-.693.677-1.02l-.685-1.293-.157.192c-.197.245-.403.51-.613.79a39.853 39.853 0 00-2.016 2.97l-.022.038.893 1.763c.19-.378.38-.752.575-1.118zm-3.73 8.32c.158-.406.319-.81.483-1.225.156-.394.32-.79.484-1.19a91.133 91.133 0 011.6-3.604l.205-.424c.12-.243.237-.485.36-.724a.125.125 0 01.02-.04l-.895-1.763-.044.07c-.207.34-.414.687-.617 1.042a38.056 38.056 0 00-1.092 2.04l-.094.193a24.573 24.573 0 00-1.258 3.087 18.492 18.492 0 00-.52 1.997l.896 1.77c.117-.317.24-.638.364-.963zm-1.376-.476a13.38 13.38 0 00-.234 1.692c0 .02-.004.04-.005.06-.28-.45-1.03-.888-1.026-.884.537.778.944 1.55 1.005 2.31-.29.058-.684-.027-1.14-.195.475.436.83.556.97.588-.434.03-.89.328-1.346.67.668-.27 1.21-.38 1.596-.29-.61 1.74-1.23 3.655-1.843 5.69a.538.538 0 00.364-.354c.11-.368.84-2.786 1.978-5.965l.097-.27.028-.078c.12-.332.246-.672.374-1.02l.09-.237v-.004L7.24 14.3c-.003.02-.01.04-.012.06z",
+        license: "Apache-2.0",
+        licenseUrl: "https://www.apache.org/licenses/LICENSE-2.0.txt",
+        source: "https://www.apache.org/foundation/press/kit"
+      },
+      apachekafka: {
+        title: "Apache Kafka",
+        d: "M9.71 2.136a1.43 1.43 0 0 0-2.047 0h-.007a1.48 1.48 0 0 0-.421 1.042c0 .41.161.777.422 1.039l.007.007c.257.264.616.426 1.019.426.404 0 .766-.162 1.027-.426l.003-.007c.261-.262.421-.629.421-1.039 0-.408-.159-.777-.421-1.042H9.71zM8.683 22.295c.404 0 .766-.167 1.027-.429l.003-.008c.261-.261.421-.631.421-1.036 0-.41-.159-.778-.421-1.044H9.71a1.42 1.42 0 0 0-1.027-.432 1.4 1.4 0 0 0-1.02.432h-.007c-.26.266-.422.634-.422 1.044 0 .406.161.775.422 1.036l.007.008c.258.262.617.429 1.02.429zm7.89-4.462c.359-.096.683-.33.882-.684l.027-.052a1.47 1.47 0 0 0 .114-1.067 1.454 1.454 0 0 0-.675-.896l-.021-.014a1.425 1.425 0 0 0-1.078-.132c-.36.091-.684.335-.881.686-.2.349-.241.75-.146 1.119.099.363.33.691.675.896h.002c.346.203.737.239 1.101.144zm-6.405-7.342a2.083 2.083 0 0 0-1.485-.627c-.58 0-1.103.242-1.482.627-.378.385-.612.916-.612 1.507s.233 1.124.612 1.514a2.08 2.08 0 0 0 2.967 0c.379-.39.612-.923.612-1.514s-.233-1.122-.612-1.507zm-.835-2.51c.843.141 1.6.552 2.178 1.144h.004c.092.093.182.196.265.299l1.446-.851a3.176 3.176 0 0 1-.047-1.808 3.149 3.149 0 0 1 1.456-1.926l.025-.016a3.062 3.062 0 0 1 2.345-.306c.77.21 1.465.721 1.898 1.482v.002c.431.757.518 1.626.313 2.408a3.145 3.145 0 0 1-1.456 1.928l-.198.118h-.02a3.095 3.095 0 0 1-2.154.201 3.127 3.127 0 0 1-1.514-.944l-1.444.848a4.162 4.162 0 0 1 0 2.879l1.444.846c.413-.47.939-.789 1.514-.944a3.041 3.041 0 0 1 2.371.319l.048.023v.002a3.17 3.17 0 0 1 1.408 1.906 3.215 3.215 0 0 1-.313 2.405l-.026.053-.003-.005a3.147 3.147 0 0 1-1.867 1.436 3.096 3.096 0 0 1-2.371-.318v-.006a3.156 3.156 0 0 1-1.456-1.927 3.175 3.175 0 0 1 .047-1.805l-1.446-.848a3.905 3.905 0 0 1-.265.294l-.004.005a3.938 3.938 0 0 1-2.178 1.138v1.699a3.09 3.09 0 0 1 1.56.862l.002.004c.565.572.914 1.368.914 2.243 0 .873-.35 1.664-.914 2.239l-.002.009a3.1 3.1 0 0 1-2.21.931 3.1 3.1 0 0 1-2.206-.93h-.002v-.009a3.186 3.186 0 0 1-.916-2.239c0-.875.35-1.672.916-2.243v-.004h.002a3.1 3.1 0 0 1 1.558-.862v-1.699a3.926 3.926 0 0 1-2.176-1.138l-.006-.005a4.098 4.098 0 0 1-1.173-2.874c0-1.122.452-2.136 1.173-2.872h.006a3.947 3.947 0 0 1 2.176-1.144V6.289a3.137 3.137 0 0 1-1.558-.864h-.002v-.004a3.192 3.192 0 0 1-.916-2.243c0-.871.35-1.669.916-2.243l.002-.002A3.084 3.084 0 0 1 8.683 0c.861 0 1.641.355 2.21.932v.002h.002c.565.574.914 1.372.914 2.243 0 .876-.35 1.667-.914 2.243l-.002.005a3.142 3.142 0 0 1-1.56.864v1.692zm8.121-1.129l-.012-.019a1.452 1.452 0 0 0-.87-.668 1.43 1.43 0 0 0-1.103.146h.002c-.347.2-.58.529-.677.896-.095.365-.054.768.146 1.119l.007.009c.2.347.519.579.874.673.357.103.755.059 1.098-.144l.019-.009a1.47 1.47 0 0 0 .657-.885 1.493 1.493 0 0 0-.141-1.118",
+        license: "Apache-2.0",
+        licenseUrl: "https://www.apache.org/licenses/LICENSE-2.0.txt",
+        source: "https://apache.org/logos"
+      },
+      apachespark: {
+        title: "Apache Spark",
+        d: "M10.812 0c-.425.013-.845.215-1.196.605a3.593 3.593 0 00-.493.722c-.355.667-.425 1.415-.556 2.143a551.9 551.9 0 00-.726 4.087c-.027.16-.096.227-.244.273C5.83 8.386 4.06 8.94 2.3 9.514c-.387.125-.773.289-1.114.506-1.042.665-1.196 1.753-.415 2.71.346.422.79.715 1.284.936 1.1.49 2.202.976 3.3 1.47.019.01.036.013.053.019h-.004l1.306.535c0 .023.002.045 0 .073-.2 2.03-.39 4.063-.58 6.095-.04.419-.012.831.134 1.23.317.87 1.065 1.148 1.881.701.372-.204.666-.497.937-.818 1.372-1.623 2.746-3.244 4.113-4.872.111-.133.205-.15.363-.098.349.117.697.231 1.045.347h.001c.02.012.045.02.073.03l.142.042c1.248.416 2.68.775 3.929 1.19.4.132.622.164 1.045.098.311-.048.592-.062.828-.236.602-.33.995-.957.988-1.682-.005-.427-.154-.813-.35-1.186-.82-1.556-1.637-3.113-2.461-4.666-.078-.148-.076-.243.037-.375 1.381-1.615 2.756-3.236 4.133-4.855.272-.32.513-.658.653-1.058.308-.878-.09-1.57-1-1.741a2.783 2.783 0 00-1.235.069c-1.974.521-3.947 1.041-5.918 1.57-.175.047-.26.015-.355-.144a353.08 353.08 0 00-2.421-4.018 4.61 4.61 0 00-.652-.849c-.371-.37-.802-.549-1.227-.536zm.172 3.703a.592.592 0 01.189.211c.87 1.446 1.742 2.89 2.609 4.338.07.118.135.16.277.121 1.525-.41 3.052-.813 4.579-1.217.367-.098.735-.193 1.103-.289a.399.399 0 01-.1.2c-1.259 1.48-2.516 2.962-3.779 4.438-.11.13-.12.22-.04.37.937 1.803 1.768 3.309 2.498 4.76l-3.696-1.019c-.538-.18-1.077-.358-1.615-.539-.163-.055-.25-.03-.36.1-1.248 1.488-2.504 2.97-3.759 4.454a.398.398 0 01-.18.132c.035-.378.068-.757.104-1.136.149-1.572.297-3.144.451-4.716-.03-.318.117-.405-.322-.545-1.493-.593-3.346-1.321-4.816-1.905a.595.595 0 01.24-.134c1.797-.57 3.595-1.14 5.394-1.705.127-.04.199-.092.211-.233.013-.148.05-.294.076-.441.241-1.363.483-2.726.726-4.088.068-.386.14-.771.21-1.157z",
+        license: "Apache-2.0",
+        licenseUrl: "https://www.apache.org/licenses/LICENSE-2.0.txt",
+        source: "https://apache.org/logos"
+      },
+      django: {
+        title: "Django",
+        d: "M11.146 0h3.924v18.166c-2.013.382-3.491.535-5.096.535-4.791 0-7.288-2.166-7.288-6.32 0-4.002 2.65-6.6 6.753-6.6.637 0 1.121.05 1.707.203zm0 9.143a3.894 3.894 0 00-1.325-.204c-1.988 0-3.134 1.223-3.134 3.365 0 2.09 1.096 3.236 3.109 3.236.433 0 .79-.025 1.35-.102V9.142zM21.314 6.06v9.098c0 3.134-.229 4.638-.917 5.937-.637 1.249-1.478 2.039-3.211 2.905l-3.644-1.733c1.733-.815 2.574-1.53 3.109-2.625.561-1.121.739-2.421.739-5.835V6.059h3.924zM17.39.021h3.924v4.026H17.39z"
+      },
+      docker: {
+        title: "Docker",
+        d: "M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z"
+      },
+      dotnet: {
+        title: ".NET",
+        d: "M24 8.77h-2.468v7.565h-1.425V8.77h-2.462V7.53H24zm-6.852 7.565h-4.821V7.53h4.63v1.24h-3.205v2.494h2.953v1.234h-2.953v2.604h3.396zm-6.708 0H8.882L4.78 9.863a2.896 2.896 0 0 1-.258-.51h-.036c.032.189.048.592.048 1.21v5.772H3.157V7.53h1.659l3.965 6.32c.167.261.275.442.323.54h.024c-.04-.233-.06-.629-.06-1.185V7.529h1.372zm-8.703-.693a.868.829 0 0 1-.869.829.868.829 0 0 1-.868-.83.868.829 0 0 1 .868-.828.868.829 0 0 1 .869.829Z"
+      },
+      elasticsearch: {
+        title: "Elasticsearch",
+        d: "M13.394 0C8.683 0 4.609 2.716 2.644 6.667h15.641a4.77 4.77 0 0 0 3.073-1.11c.446-.375.864-.785 1.247-1.243l.001-.002A11.974 11.974 0 0 0 13.394 0zM1.804 8.889a12.009 12.009 0 0 0 0 6.222h14.7a3.111 3.111 0 1 0 0-6.222zm.84 8.444C4.61 21.283 8.684 24 13.395 24c3.701 0 7.011-1.677 9.212-4.312l-.001-.002a9.958 9.958 0 0 0-1.247-1.243 4.77 4.77 0 0 0-3.073-1.11z"
+      },
+      express: {
+        title: "Express",
+        d: "M12.262 16.666h1.146l6.975-9.325H19.22zm9.778 1.441v.004l-4.334-5.706-.557.74 4.873 6.682H.945V4.173h9.505l5.026 6.7.574-.772-4.374-5.928h.003l-.719-.945H0v17.544h24zM10.917 8.705a3.8 3.8 0 0 0-1.292-1.183q-.796-.45-1.916-.45c-.746 0-1.37.14-1.906.424a3.76 3.76 0 0 0-1.31 1.12 4.9 4.9 0 0 0-.75 1.581 7.17 7.17 0 0 0 0 3.696c.148.567.402 1.101.75 1.573a3.5 3.5 0 0 0 1.31 1.066q.803.39 1.906.389 1.77 0 2.739-.868.966-.867 1.328-2.457h-1.139q-.271 1.084-.977 1.734-.704.651-1.952.65-.812 0-1.392-.342a3.1 3.1 0 0 1-.957-.869 3.5 3.5 0 0 1-.551-1.182 5 5 0 0 1-.17-1.133 9 9 0 0 0-.015-.286 4.5 4.5 0 0 1 .015-.829c.047-.418.147-.83.296-1.223A3.7 3.7 0 0 1 5.54 9.05a2.9 2.9 0 0 1 .922-.742q.541-.28 1.246-.28c.47 0 .869.093 1.23.28q.541.281.922.742.379.461.587 1.057t.225 1.246H5.625l.004.957h6.182a7.3 7.3 0 0 0-.18-1.924 4.9 4.9 0 0 0-.715-1.68z"
+      },
+      fastapi: {
+        title: "FastAPI",
+        d: "M12 .0387C5.3729.0384.0003 5.3931 0 11.9988c-.001 6.6066 5.372 11.9628 12 11.9625 6.628.0003 12.001-5.3559 12-11.9625-.0003-6.6057-5.3729-11.9604-12-11.96m-.829 5.4153h7.55l-7.5805 5.3284h5.1828L5.279 18.5436q2.9466-6.5444 5.892-13.0896"
+      },
+      github: {
+        title: "GitHub",
+        d: "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+      },
+      gitlab: {
+        title: "GitLab",
+        d: "m23.6004 9.5927-.0337-.0862L20.3.9814a.851.851 0 0 0-.3362-.405.8748.8748 0 0 0-.9997.0539.8748.8748 0 0 0-.29.4399l-2.2055 6.748H7.5375l-2.2057-6.748a.8573.8573 0 0 0-.29-.4412.8748.8748 0 0 0-.9997-.0537.8585.8585 0 0 0-.3362.4049L.4332 9.5015l-.0325.0862a6.0657 6.0657 0 0 0 2.0119 7.0105l.0113.0087.03.0213 4.976 3.7264 2.462 1.8633 1.4995 1.1321a1.0085 1.0085 0 0 0 1.2197 0l1.4995-1.1321 2.4619-1.8633 5.006-3.7489.0125-.01a6.0682 6.0682 0 0 0 2.0094-7.003z"
+      },
+      go: {
+        title: "Go",
+        d: "M1.811 10.231c-.047 0-.058-.023-.035-.059l.246-.315c.023-.035.081-.058.128-.058h4.172c.046 0 .058.035.035.07l-.199.303c-.023.036-.082.07-.117.07zM.047 11.306c-.047 0-.059-.023-.035-.058l.245-.316c.023-.035.082-.058.129-.058h5.328c.047 0 .07.035.058.07l-.093.28c-.012.047-.058.07-.105.07zm2.828 1.075c-.047 0-.059-.035-.035-.07l.163-.292c.023-.035.07-.07.117-.07h2.337c.047 0 .07.035.07.082l-.023.28c0 .047-.047.082-.082.082zm12.129-2.36c-.736.187-1.239.327-1.963.514-.176.046-.187.058-.34-.117-.174-.199-.303-.327-.548-.444-.737-.362-1.45-.257-2.115.175-.795.514-1.204 1.274-1.192 2.22.011.935.654 1.706 1.577 1.835.795.105 1.46-.175 1.987-.77.105-.13.198-.27.315-.434H10.47c-.245 0-.304-.152-.222-.35.152-.362.432-.97.596-1.274a.315.315 0 01.292-.187h4.253c-.023.316-.023.631-.07.947a4.983 4.983 0 01-.958 2.29c-.841 1.11-1.94 1.8-3.33 1.986-1.145.152-2.209-.07-3.143-.77-.865-.655-1.356-1.52-1.484-2.595-.152-1.274.222-2.419.993-3.424.83-1.086 1.928-1.776 3.272-2.02 1.098-.2 2.15-.07 3.096.571.62.41 1.063.97 1.356 1.648.07.105.023.164-.117.2m3.868 6.461c-1.064-.024-2.034-.328-2.852-1.029a3.665 3.665 0 01-1.262-2.255c-.21-1.32.152-2.489.947-3.529.853-1.122 1.881-1.706 3.272-1.95 1.192-.21 2.314-.095 3.33.595.923.63 1.496 1.484 1.648 2.605.198 1.578-.257 2.863-1.344 3.962-.771.783-1.718 1.273-2.805 1.495-.315.06-.63.07-.934.106zm2.78-4.72c-.011-.153-.011-.27-.034-.387-.21-1.157-1.274-1.81-2.384-1.554-1.087.245-1.788.935-2.045 2.033-.21.912.234 1.835 1.075 2.21.643.28 1.285.244 1.905-.07.923-.48 1.425-1.228 1.484-2.233z"
+      },
+      googlecloud: {
+        title: "Google Cloud",
+        d: "M12.19 2.38a9.344 9.344 0 0 0-9.234 6.893c.053-.02-.055.013 0 0-3.875 2.551-3.922 8.11-.247 10.941l.006-.007-.007.03a6.717 6.717 0 0 0 4.077 1.356h5.173l.03.03h5.192c6.687.053 9.376-8.605 3.835-12.35a9.365 9.365 0 0 0-2.821-4.552l-.043.043.006-.05A9.344 9.344 0 0 0 12.19 2.38zm-.358 4.146c1.244-.04 2.518.368 3.486 1.15a5.186 5.186 0 0 1 1.862 4.078v.518c3.53-.07 3.53 5.262 0 5.193h-5.193l-.008.009v-.04H6.785a2.59 2.59 0 0 1-1.067-.23h.001a2.597 2.597 0 1 1 3.437-3.437l3.013-3.012A6.747 6.747 0 0 0 8.11 8.24c.018-.01.04-.026.054-.023a5.186 5.186 0 0 1 3.67-1.69z"
+      },
+      grafana: {
+        title: "Grafana",
+        d: "M23.02 10.59a8.578 8.578 0 0 0-.862-3.034 8.911 8.911 0 0 0-1.789-2.445c.337-1.342-.413-2.505-.413-2.505-1.292-.08-2.113.4-2.416.62-.052-.02-.102-.044-.154-.064-.22-.089-.446-.172-.677-.247-.231-.073-.47-.14-.711-.197a9.867 9.867 0 0 0-.875-.161C14.557.753 12.94 0 12.94 0c-1.804 1.145-2.147 2.744-2.147 2.744l-.018.093c-.098.029-.2.057-.298.088-.138.042-.275.094-.413.143-.138.055-.275.107-.41.166a8.869 8.869 0 0 0-1.557.87l-.063-.029c-2.497-.955-4.716.195-4.716.195-.203 2.658.996 4.33 1.235 4.636a11.608 11.608 0 0 0-.607 2.635C1.636 12.677.953 15.014.953 15.014c1.926 2.214 4.171 2.351 4.171 2.351.003-.002.006-.002.006-.005.285.509.615.994.986 1.446.156.19.32.371.488.548-.704 2.009.099 3.68.099 3.68 2.144.08 3.553-.937 3.849-1.173a9.784 9.784 0 0 0 3.164.501h.08l.055-.003.107-.002.103-.005.003.002c1.01 1.44 2.788 1.646 2.788 1.646 1.264-1.332 1.337-2.653 1.337-2.94v-.058c0-.02-.003-.039-.003-.06.265-.187.52-.387.758-.6a7.875 7.875 0 0 0 1.415-1.7c1.43.083 2.437-.885 2.437-.885-.236-1.49-1.085-2.216-1.264-2.354l-.018-.013-.016-.013a.217.217 0 0 1-.031-.02c.008-.092.016-.18.02-.27.011-.162.016-.323.016-.48v-.253l-.005-.098-.008-.135a1.891 1.891 0 0 0-.01-.13c-.003-.042-.008-.083-.013-.125l-.016-.124-.018-.122a6.215 6.215 0 0 0-2.032-3.73 6.015 6.015 0 0 0-3.222-1.46 6.292 6.292 0 0 0-.85-.048l-.107.002h-.063l-.044.003-.104.008a4.777 4.777 0 0 0-3.335 1.695c-.332.4-.592.84-.768 1.297a4.594 4.594 0 0 0-.312 1.817l.003.091c.005.055.007.11.013.164a3.615 3.615 0 0 0 .698 1.82 3.53 3.53 0 0 0 1.827 1.282c.33.098.66.14.971.137.039 0 .078 0 .114-.002l.063-.003c.02 0 .041-.003.062-.003.034-.002.065-.007.099-.01.007 0 .018-.003.028-.003l.031-.005.06-.008a1.18 1.18 0 0 0 .112-.02c.036-.008.072-.013.109-.024a2.634 2.634 0 0 0 .914-.415c.028-.02.056-.041.085-.065a.248.248 0 0 0 .039-.35.244.244 0 0 0-.309-.06l-.078.042c-.09.044-.184.083-.283.116a2.476 2.476 0 0 1-.475.096c-.028.003-.054.006-.083.006l-.083.002c-.026 0-.054 0-.08-.002l-.102-.006h-.012l-.024.006c-.016-.003-.031-.003-.044-.006-.031-.002-.06-.007-.091-.01a2.59 2.59 0 0 1-.724-.213 2.557 2.557 0 0 1-.667-.438 2.52 2.52 0 0 1-.805-1.475 2.306 2.306 0 0 1-.029-.444l.006-.122v-.023l.002-.031c.003-.021.003-.04.005-.06a3.163 3.163 0 0 1 1.352-2.29 3.12 3.12 0 0 1 .937-.43 2.946 2.946 0 0 1 .776-.101h.06l.07.002.045.003h.026l.07.005a4.041 4.041 0 0 1 1.635.49 3.94 3.94 0 0 1 1.602 1.662 3.77 3.77 0 0 1 .397 1.414l.005.076.003.075c.002.026.002.05.002.075 0 .024.003.052 0 .07v.065l-.002.073-.008.174a6.195 6.195 0 0 1-.08.639 5.1 5.1 0 0 1-.267.927 5.31 5.31 0 0 1-.624 1.13 5.052 5.052 0 0 1-3.237 2.014 4.82 4.82 0 0 1-.649.066l-.039.003h-.287a6.607 6.607 0 0 1-1.716-.265 6.776 6.776 0 0 1-3.4-2.274 6.75 6.75 0 0 1-.746-1.15 6.616 6.616 0 0 1-.714-2.596l-.005-.083-.002-.02v-.056l-.003-.073v-.096l-.003-.104v-.07l.003-.163c.008-.22.026-.45.054-.678a8.707 8.707 0 0 1 .28-1.355c.128-.444.286-.872.473-1.277a7.04 7.04 0 0 1 1.456-2.1 5.925 5.925 0 0 1 .953-.763c.169-.111.343-.213.524-.306.089-.05.182-.091.273-.135.047-.02.093-.042.138-.062a7.177 7.177 0 0 1 .714-.267l.145-.045c.049-.015.098-.026.148-.041.098-.029.197-.052.296-.076.049-.013.1-.02.15-.033l.15-.032.151-.028.076-.013.075-.01.153-.024c.057-.01.114-.013.171-.023l.169-.021c.036-.003.073-.008.106-.01l.073-.008.036-.003.042-.002c.057-.003.114-.008.171-.01l.086-.006h.023l.037-.003.145-.007a7.999 7.999 0 0 1 1.708.125 7.917 7.917 0 0 1 2.048.68 8.253 8.253 0 0 1 1.672 1.09l.09.077.089.078c.06.052.114.107.171.159.057.052.112.106.166.16.052.055.107.107.159.164a8.671 8.671 0 0 1 1.41 1.978c.012.026.028.052.04.078l.04.078.075.156c.023.051.05.1.07.153l.065.15a8.848 8.848 0 0 1 .45 1.34.19.19 0 0 0 .201.142.186.186 0 0 0 .172-.184c.01-.246.002-.532-.024-.856z"
+      },
+      graphql: {
+        title: "GraphQL",
+        d: "M12.002 0a2.138 2.138 0 1 0 0 4.277 2.138 2.138 0 1 0 0-4.277zm8.54 4.931a2.138 2.138 0 1 0 0 4.277 2.138 2.138 0 1 0 0-4.277zm0 9.862a2.138 2.138 0 1 0 0 4.277 2.138 2.138 0 1 0 0-4.277zm-8.54 4.931a2.138 2.138 0 1 0 0 4.276 2.138 2.138 0 1 0 0-4.276zm-8.542-4.93a2.138 2.138 0 1 0 0 4.276 2.138 2.138 0 1 0 0-4.277zm0-9.863a2.138 2.138 0 1 0 0 4.277 2.138 2.138 0 1 0 0-4.277zm8.542-3.378L2.953 6.777v10.448l9.049 5.224 9.047-5.224V6.777zm0 1.601 7.66 13.27H4.34zm-1.387.371L3.97 15.037V7.363zm2.774 0 6.646 3.838v7.674zM5.355 17.44h13.293l-6.646 3.836z"
+      },
+      javascript: {
+        title: "JavaScript",
+        d: "M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z",
+        license: "MIT",
+        licenseUrl: "https://spdx.org/licenses/MIT.html",
+        source: "https://github.com/voodootikigod/logo.js/blob/1544bdeed6d618a6cfe4f0650d04ab8d9cfa76d9/js.svg",
+        copyright: "Copyright (c) 2011 Christopher Williams <chris@iterativedesigns.com>"
+      },
+      kotlin: { title: "Kotlin", d: "M24 24H0V0h24L12 12Z" },
+      kubernetes: {
+        title: "Kubernetes",
+        d: "M10.204 14.35l.007.01-.999 2.413a5.171 5.171 0 0 1-2.075-2.597l2.578-.437.004.005a.44.44 0 0 1 .484.606zm-.833-2.129a.44.44 0 0 0 .173-.756l.002-.011L7.585 9.7a5.143 5.143 0 0 0-.73 3.255l2.514-.725.002-.009zm1.145-1.98a.44.44 0 0 0 .699-.337l.01-.005.15-2.62a5.144 5.144 0 0 0-3.01 1.442l2.147 1.523.004-.002zm.76 2.75l.723.349.722-.347.18-.78-.5-.623h-.804l-.5.623.179.779zm1.5-3.095a.44.44 0 0 0 .7.336l.008.003 2.134-1.513a5.188 5.188 0 0 0-2.992-1.442l.148 2.615.002.001zm10.876 5.97l-5.773 7.181a1.6 1.6 0 0 1-1.248.594l-9.261.003a1.6 1.6 0 0 1-1.247-.596l-5.776-7.18a1.583 1.583 0 0 1-.307-1.34L2.1 5.573c.108-.47.425-.864.863-1.073L11.305.513a1.606 1.606 0 0 1 1.385 0l8.345 3.985c.438.209.755.604.863 1.073l2.062 8.955c.108.47-.005.963-.308 1.34zm-3.289-2.057c-.042-.01-.103-.026-.145-.034-.174-.033-.315-.025-.479-.038-.35-.037-.638-.067-.895-.148-.105-.04-.18-.165-.216-.216l-.201-.059a6.45 6.45 0 0 0-.105-2.332 6.465 6.465 0 0 0-.936-2.163c.052-.047.15-.133.177-.159.008-.09.001-.183.094-.282.197-.185.444-.338.743-.522.142-.084.273-.137.415-.242.032-.024.076-.062.11-.089.24-.191.295-.52.123-.736-.172-.216-.506-.236-.745-.045-.034.027-.08.062-.111.088-.134.116-.217.23-.33.35-.246.25-.45.458-.673.609-.097.056-.239.037-.303.033l-.19.135a6.545 6.545 0 0 0-4.146-2.003l-.012-.223c-.065-.062-.143-.115-.163-.25-.022-.268.015-.557.057-.905.023-.163.061-.298.068-.475.001-.04-.001-.099-.001-.142 0-.306-.224-.555-.5-.555-.275 0-.499.249-.499.555l.001.014c0 .041-.002.092 0 .128.006.177.044.312.067.475.042.348.078.637.056.906a.545.545 0 0 1-.162.258l-.012.211a6.424 6.424 0 0 0-4.166 2.003 8.373 8.373 0 0 1-.18-.128c-.09.012-.18.04-.297-.029-.223-.15-.427-.358-.673-.608-.113-.12-.195-.234-.329-.349-.03-.026-.077-.062-.111-.088a.594.594 0 0 0-.348-.132.481.481 0 0 0-.398.176c-.172.216-.117.546.123.737l.007.005.104.083c.142.105.272.159.414.242.299.185.546.338.743.522.076.082.09.226.1.288l.16.143a6.462 6.462 0 0 0-1.02 4.506l-.208.06c-.055.072-.133.184-.215.217-.257.081-.546.11-.895.147-.164.014-.305.006-.48.039-.037.007-.09.02-.133.03l-.004.002-.007.002c-.295.071-.484.342-.423.608.061.267.349.429.645.365l.007-.001.01-.003.129-.029c.17-.046.294-.113.448-.172.33-.118.604-.217.87-.256.112-.009.23.069.288.101l.217-.037a6.5 6.5 0 0 0 2.88 3.596l-.09.218c.033.084.069.199.044.282-.097.252-.263.517-.452.813-.091.136-.185.242-.268.399-.02.037-.045.095-.064.134-.128.275-.034.591.213.71.248.12.556-.007.69-.282v-.002c.02-.039.046-.09.062-.127.07-.162.094-.301.144-.458.132-.332.205-.68.387-.897.05-.06.13-.082.215-.105l.113-.205a6.453 6.453 0 0 0 4.609.012l.106.192c.086.028.18.042.256.155.136.232.229.507.342.84.05.156.074.295.145.457.016.037.043.09.062.129.133.276.442.402.69.282.247-.118.341-.435.213-.71-.02-.039-.045-.096-.065-.134-.083-.156-.177-.261-.268-.398-.19-.296-.346-.541-.443-.793-.04-.13.007-.21.038-.294-.018-.022-.059-.144-.083-.202a6.499 6.499 0 0 0 2.88-3.622c.064.01.176.03.213.038.075-.05.144-.114.28-.104.266.039.54.138.87.256.154.06.277.128.448.173.036.01.088.019.13.028l.009.003.007.001c.297.064.584-.098.645-.365.06-.266-.128-.537-.423-.608zM16.4 9.701l-1.95 1.746v.005a.44.44 0 0 0 .173.757l.003.01 2.526.728a5.199 5.199 0 0 0-.108-1.674A5.208 5.208 0 0 0 16.4 9.7zm-4.013 5.325a.437.437 0 0 0-.404-.232.44.44 0 0 0-.372.233h-.002l-1.268 2.292a5.164 5.164 0 0 0 3.326.003l-1.27-2.296h-.01zm1.888-1.293a.44.44 0 0 0-.27.036.44.44 0 0 0-.214.572l-.003.004 1.01 2.438a5.15 5.15 0 0 0 2.081-2.615l-2.6-.44-.004.005z"
+      },
+      mongodb: {
+        title: "MongoDB",
+        d: "M17.193 9.555c-1.264-5.58-4.252-7.414-4.573-8.115-.28-.394-.53-.954-.735-1.44-.036.495-.055.685-.523 1.184-.723.566-4.438 3.682-4.74 10.02-.282 5.912 4.27 9.435 4.888 9.884l.07.05A73.49 73.49 0 0111.91 24h.481c.114-1.032.284-2.056.51-3.07.417-.296.604-.463.85-.693a11.342 11.342 0 003.639-8.464c.01-.814-.103-1.662-.197-2.218zm-5.336 8.195s0-8.291.275-8.29c.213 0 .49 10.695.49 10.695-.381-.045-.765-1.76-.765-2.405z"
+      },
+      mysql: {
+        title: "MySQL",
+        d: "M16.405 5.501c-.115 0-.193.014-.274.033v.013h.014c.054.104.146.18.214.273.054.107.1.214.154.32l.014-.015c.094-.066.14-.172.14-.333-.04-.047-.046-.094-.08-.14-.04-.067-.126-.1-.18-.153zM5.77 18.695h-.927a50.854 50.854 0 00-.27-4.41h-.008l-1.41 4.41H2.45l-1.4-4.41h-.01a72.892 72.892 0 00-.195 4.41H0c.055-1.966.192-3.81.41-5.53h1.15l1.335 4.064h.008l1.347-4.064h1.095c.242 2.015.384 3.86.428 5.53zm4.017-4.08c-.378 2.045-.876 3.533-1.492 4.46-.482.716-1.01 1.073-1.583 1.073-.153 0-.34-.046-.566-.138v-.494c.11.017.24.026.386.026.268 0 .483-.075.647-.222.197-.18.295-.382.295-.605 0-.155-.077-.47-.23-.944L6.23 14.615h.91l.727 2.36c.164.536.233.91.205 1.123.4-1.064.678-2.227.835-3.483zm12.325 4.08h-2.63v-5.53h.885v4.85h1.745zm-3.32.135l-1.016-.5c.09-.076.177-.158.255-.25.433-.506.648-1.258.648-2.253 0-1.83-.718-2.746-2.155-2.746-.704 0-1.254.232-1.65.697-.43.508-.646 1.256-.646 2.245 0 .972.19 1.686.574 2.14.35.41.877.615 1.583.615.264 0 .506-.033.725-.098l1.325.772.36-.622zM15.5 17.588c-.225-.36-.337-.94-.337-1.736 0-1.393.424-2.09 1.27-2.09.443 0 .77.167.977.5.224.362.336.936.336 1.723 0 1.404-.424 2.108-1.27 2.108-.445 0-.77-.167-.978-.5zm-1.658-.425c0 .47-.172.856-.516 1.156-.344.3-.803.45-1.384.45-.543 0-1.064-.172-1.573-.515l.237-.476c.438.22.833.328 1.19.328.332 0 .593-.073.783-.22a.754.754 0 00.3-.615c0-.33-.23-.61-.648-.845-.388-.213-1.163-.657-1.163-.657-.422-.307-.632-.636-.632-1.177 0-.45.157-.81.47-1.085.315-.278.72-.415 1.22-.415.512 0 .98.136 1.4.41l-.213.476a2.726 2.726 0 00-1.064-.23c-.283 0-.502.068-.654.206a.685.685 0 00-.248.524c0 .328.234.61.666.85.393.215 1.187.67 1.187.67.433.305.648.63.648 1.168zm9.382-5.852c-.535-.014-.95.04-1.297.188-.1.04-.26.04-.274.167.055.053.063.14.11.214.08.134.218.313.346.407.14.11.28.216.427.31.26.16.555.255.81.416.145.094.293.213.44.313.073.05.12.14.214.172v-.02c-.046-.06-.06-.147-.105-.214-.067-.067-.134-.127-.2-.193a3.223 3.223 0 00-.695-.675c-.214-.146-.682-.35-.77-.595l-.013-.014c.146-.013.32-.066.46-.106.227-.06.435-.047.67-.106.106-.027.213-.06.32-.094v-.06c-.12-.12-.21-.283-.334-.395a8.867 8.867 0 00-1.104-.823c-.21-.134-.476-.22-.697-.334-.08-.04-.214-.06-.26-.127-.12-.146-.19-.34-.275-.514a17.69 17.69 0 01-.547-1.163c-.12-.262-.193-.523-.34-.763-.69-1.137-1.437-1.826-2.586-2.5-.247-.14-.543-.2-.856-.274-.167-.008-.334-.02-.5-.027-.11-.047-.216-.174-.31-.235-.38-.24-1.364-.76-1.644-.072-.18.434.267.862.422 1.082.115.153.26.328.34.5.047.116.06.235.107.356.106.294.207.622.347.897.073.14.153.287.247.413.054.073.146.107.167.227-.094.136-.1.334-.154.5-.24.757-.146 1.693.194 2.25.107.166.362.534.703.393.3-.12.234-.5.32-.835.02-.08.007-.133.048-.187v.015c.094.188.188.367.274.555.206.328.566.668.867.895.16.12.287.328.487.402v-.02h-.015c-.043-.058-.1-.086-.154-.133a3.445 3.445 0 01-.35-.4 8.76 8.76 0 01-.747-1.218c-.11-.21-.202-.436-.29-.643-.04-.08-.04-.2-.107-.24-.1.146-.247.273-.32.453-.127.288-.14.642-.188 1.01-.027.007-.014 0-.027.014-.214-.052-.287-.274-.367-.46-.2-.475-.233-1.238-.06-1.785.047-.14.247-.582.167-.716-.042-.127-.174-.2-.247-.303a2.478 2.478 0 01-.24-.427c-.16-.374-.24-.788-.414-1.162-.08-.173-.22-.354-.334-.513-.127-.18-.267-.307-.368-.52-.033-.073-.08-.194-.027-.274.014-.054.042-.075.094-.09.088-.072.335.022.422.062.247.1.455.194.662.334.094.066.195.193.315.226h.14c.214.047.455.014.655.073.355.114.675.28.962.46a5.953 5.953 0 012.085 2.286c.08.154.115.295.188.455.14.33.313.663.455.982.14.315.275.636.476.897.1.14.502.213.682.286.133.06.34.115.46.188.23.14.454.3.67.454.11.076.443.243.463.378z"
+      },
+      natsdotio: {
+        title: "NATS.io",
+        d: "M12.004 0H.404v18.807h9.938l1.714 1.602v-.026L15.966 24v-5.193h7.63V0H12.003zm7.578 14.45H15.38L6.898 6.519v7.93H4.116V4.376h4.349l8.344 7.784V4.375h2.773V14.45z"
+      },
+      nextdotjs: {
+        title: "Next.js",
+        d: "M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z"
+      },
+      nginx: {
+        title: "NGINX",
+        d: "M12 0L1.605 6v12L12 24l10.395-6V6L12 0zm6 16.59c0 .705-.646 1.29-1.529 1.29-.631 0-1.351-.255-1.801-.81l-6-7.141v6.66c0 .721-.57 1.29-1.274 1.29H7.32c-.721 0-1.29-.6-1.29-1.29V7.41c0-.705.63-1.29 1.5-1.29.646 0 1.38.255 1.83.81l5.97 7.141V7.41c0-.721.6-1.29 1.29-1.29h.075c.72 0 1.29.6 1.29 1.29v9.18H18z"
+      },
+      nodedotjs: {
+        title: "Node.js",
+        d: "M11.998,24c-0.321,0-0.641-0.084-0.922-0.247l-2.936-1.737c-0.438-0.245-0.224-0.332-0.08-0.383 c0.585-0.203,0.703-0.25,1.328-0.604c0.065-0.037,0.151-0.023,0.218,0.017l2.256,1.339c0.082,0.045,0.197,0.045,0.272,0l8.795-5.076 c0.082-0.047,0.134-0.141,0.134-0.238V6.921c0-0.099-0.053-0.192-0.137-0.242l-8.791-5.072c-0.081-0.047-0.189-0.047-0.271,0 L3.075,6.68C2.99,6.729,2.936,6.825,2.936,6.921v10.15c0,0.097,0.054,0.189,0.139,0.235l2.409,1.392 c1.307,0.654,2.108-0.116,2.108-0.89V7.787c0-0.142,0.114-0.253,0.256-0.253h1.115c0.139,0,0.255,0.112,0.255,0.253v10.021 c0,1.745-0.95,2.745-2.604,2.745c-0.508,0-0.909,0-2.026-0.551L2.28,18.675c-0.57-0.329-0.922-0.945-0.922-1.604V6.921 c0-0.659,0.353-1.275,0.922-1.603l8.795-5.082c0.557-0.315,1.296-0.315,1.848,0l8.794,5.082c0.57,0.329,0.924,0.944,0.924,1.603 v10.15c0,0.659-0.354,1.273-0.924,1.604l-8.794,5.078C12.643,23.916,12.324,24,11.998,24z M19.099,13.993 c0-1.9-1.284-2.406-3.987-2.763c-2.731-0.361-3.009-0.548-3.009-1.187c0-0.528,0.235-1.233,2.258-1.233 c1.807,0,2.473,0.389,2.747,1.607c0.024,0.115,0.129,0.199,0.247,0.199h1.141c0.071,0,0.138-0.031,0.186-0.081 c0.048-0.054,0.074-0.123,0.067-0.196c-0.177-2.098-1.571-3.076-4.388-3.076c-2.508,0-4.004,1.058-4.004,2.833 c0,1.925,1.488,2.457,3.895,2.695c2.88,0.282,3.103,0.703,3.103,1.269c0,0.983-0.789,1.402-2.642,1.402 c-2.327,0-2.839-0.584-3.011-1.742c-0.02-0.124-0.126-0.215-0.253-0.215h-1.137c-0.141,0-0.254,0.112-0.254,0.253 c0,1.482,0.806,3.248,4.655,3.248C17.501,17.007,19.099,15.91,19.099,13.993z"
+      },
+      openjdk: {
+        title: "OpenJDK",
+        d: "M11.915 0 11.7.215C9.515 2.4 7.47 6.39 6.046 10.483c-1.064 1.024-3.633 2.81-3.711 3.551-.093.87 1.746 2.611 1.55 3.235-.198.625-1.304 1.408-1.014 1.939.1.188.823.011 1.277-.491a13.389 13.389 0 0 0-.017 2.14c.076.906.27 1.668.643 2.232.372.563.956.911 1.667.911.397 0 .727-.114 1.024-.264.298-.149.571-.33.91-.5.68-.34 1.634-.666 3.53-.604 1.903.062 2.872.39 3.559.704.687.314 1.15.664 1.925.664.767 0 1.395-.336 1.807-.9.412-.563.631-1.33.72-2.24.06-.623.055-1.32 0-2.066.454.45 1.117.604 1.213.424.29-.53-.816-1.314-1.013-1.937-.198-.624 1.642-2.366 1.549-3.236-.08-.748-2.707-2.568-3.748-3.586C16.428 6.374 14.308 2.394 12.13.215zm.175 6.038a2.95 2.95 0 0 1 2.943 2.942 2.95 2.95 0 0 1-2.943 2.943A2.95 2.95 0 0 1 9.148 8.98a2.95 2.95 0 0 1 2.942-2.942zM8.685 7.983a3.515 3.515 0 0 0-.145.997c0 1.951 1.6 3.55 3.55 3.55 1.95 0 3.55-1.598 3.55-3.55 0-.329-.046-.648-.132-.951.334.095.64.208.915.336a42.699 42.699 0 0 1 2.042 5.829c.678 2.545 1.01 4.92.846 6.607-.082.844-.29 1.51-.606 1.94-.315.431-.713.651-1.315.651-.593 0-.932-.27-1.673-.61-.741-.338-1.825-.694-3.792-.758-1.974-.064-3.073.293-3.821.669-.375.188-.659.373-.911.5s-.466.2-.752.2c-.53 0-.876-.209-1.16-.64-.285-.43-.474-1.101-.545-1.948-.141-1.693.176-4.069.823-6.614a43.155 43.155 0 0 1 1.934-5.783c.348-.167.749-.31 1.192-.425zm-3.382 4.362a.216.216 0 0 1 .13.031c-.166.56-.323 1.116-.463 1.665a33.849 33.849 0 0 0-.547 2.555 3.9 3.9 0 0 0-.2-.39c-.58-1.012-.914-1.642-1.16-2.08.315-.24 1.679-1.755 2.24-1.781zm13.394.01c.562.027 1.926 1.543 2.24 1.783-.246.438-.58 1.068-1.16 2.08a4.428 4.428 0 0 0-.163.309 32.354 32.354 0 0 0-.562-2.49 40.579 40.579 0 0 0-.482-1.652.216.216 0 0 1 .127-.03z",
+        license: "BSD-3-Clause",
+        licenseUrl: "https://spdx.org/licenses/BSD-3-Clause.html",
+        source: "https://github.com/openjdk/duke/blob/master/vector/Agent.svg"
+      },
+      postgresql: {
+        title: "PostgreSQL",
+        d: "M23.5594 14.7228a.5269.5269 0 0 0-.0563-.1191c-.139-.2632-.4768-.3418-1.0074-.2321-1.6533.3411-2.2935.1312-2.5256-.0191 1.342-2.0482 2.445-4.522 3.0411-6.8297.2714-1.0507.7982-3.5237.1222-4.7316a1.5641 1.5641 0 0 0-.1509-.235C21.6931.9086 19.8007.0248 17.5099.0005c-1.4947-.0158-2.7705.3461-3.1161.4794a9.449 9.449 0 0 0-.5159-.0816 8.044 8.044 0 0 0-1.3114-.1278c-1.1822-.0184-2.2038.2642-3.0498.8406-.8573-.3211-4.7888-1.645-7.2219.0788C.9359 2.1526.3086 3.8733.4302 6.3043c.0409.818.5069 3.334 1.2423 5.7436.4598 1.5065.9387 2.7019 1.4334 3.582.553.9942 1.1259 1.5933 1.7143 1.7895.4474.1491 1.1327.1441 1.8581-.7279.8012-.9635 1.5903-1.8258 1.9446-2.2069.4351.2355.9064.3625 1.39.3772a.0569.0569 0 0 0 .0004.0041 11.0312 11.0312 0 0 0-.2472.3054c-.3389.4302-.4094.5197-1.5002.7443-.3102.064-1.1344.2339-1.1464.8115-.0025.1224.0329.2309.0919.3268.2269.4231.9216.6097 1.015.6331 1.3345.3335 2.5044.092 3.3714-.6787-.017 2.231.0775 4.4174.3454 5.0874.2212.5529.7618 1.9045 2.4692 1.9043.2505 0 .5263-.0291.8296-.0941 1.7819-.3821 2.5557-1.1696 2.855-2.9059.1503-.8707.4016-2.8753.5388-4.1012.0169-.0703.0357-.1207.057-.1362.0007-.0005.0697-.0471.4272.0307a.3673.3673 0 0 0 .0443.0068l.2539.0223.0149.001c.8468.0384 1.9114-.1426 2.5312-.4308.6438-.2988 1.8057-1.0323 1.5951-1.6698zM2.371 11.8765c-.7435-2.4358-1.1779-4.8851-1.2123-5.5719-.1086-2.1714.4171-3.6829 1.5623-4.4927 1.8367-1.2986 4.8398-.5408 6.108-.13-.0032.0032-.0066.0061-.0098.0094-2.0238 2.044-1.9758 5.536-1.9708 5.7495-.0002.0823.0066.1989.0162.3593.0348.5873.0996 1.6804-.0735 2.9184-.1609 1.1504.1937 2.2764.9728 3.0892.0806.0841.1648.1631.2518.2374-.3468.3714-1.1004 1.1926-1.9025 2.1576-.5677.6825-.9597.5517-1.0886.5087-.3919-.1307-.813-.5871-1.2381-1.3223-.4796-.839-.9635-2.0317-1.4155-3.5126zm6.0072 5.0871c-.1711-.0428-.3271-.1132-.4322-.1772.0889-.0394.2374-.0902.4833-.1409 1.2833-.2641 1.4815-.4506 1.9143-1.0002.0992-.126.2116-.2687.3673-.4426a.3549.3549 0 0 0 .0737-.1298c.1708-.1513.2724-.1099.4369-.0417.156.0646.3078.26.3695.4752.0291.1016.0619.2945-.0452.4444-.9043 1.2658-2.2216 1.2494-3.1676 1.0128zm2.094-3.988-.0525.141c-.133.3566-.2567.6881-.3334 1.003-.6674-.0021-1.3168-.2872-1.8105-.8024-.6279-.6551-.9131-1.5664-.7825-2.5004.1828-1.3079.1153-2.4468.079-3.0586-.005-.0857-.0095-.1607-.0122-.2199.2957-.2621 1.6659-.9962 2.6429-.7724.4459.1022.7176.4057.8305.928.5846 2.7038.0774 3.8307-.3302 4.7363-.084.1866-.1633.3629-.2311.5454zm7.3637 4.5725c-.0169.1768-.0358.376-.0618.5959l-.146.4383a.3547.3547 0 0 0-.0182.1077c-.0059.4747-.054.6489-.115.8693-.0634.2292-.1353.4891-.1794 1.0575-.11 1.4143-.8782 2.2267-2.4172 2.5565-1.5155.3251-1.7843-.4968-2.0212-1.2217a6.5824 6.5824 0 0 0-.0769-.2266c-.2154-.5858-.1911-1.4119-.1574-2.5551.0165-.5612-.0249-1.9013-.3302-2.6462.0044-.2932.0106-.5909.019-.8918a.3529.3529 0 0 0-.0153-.1126 1.4927 1.4927 0 0 0-.0439-.208c-.1226-.4283-.4213-.7866-.7797-.9351-.1424-.059-.4038-.1672-.7178-.0869.067-.276.1831-.5875.309-.9249l.0529-.142c.0595-.16.134-.3257.213-.5012.4265-.9476 1.0106-2.2453.3766-5.1772-.2374-1.0981-1.0304-1.6343-2.2324-1.5098-.7207.0746-1.3799.3654-1.7088.5321a5.6716 5.6716 0 0 0-.1958.1041c.0918-1.1064.4386-3.1741 1.7357-4.4823a4.0306 4.0306 0 0 1 .3033-.276.3532.3532 0 0 0 .1447-.0644c.7524-.5706 1.6945-.8506 2.802-.8325.4091.0067.8017.0339 1.1742.081 1.939.3544 3.2439 1.4468 4.0359 2.3827.8143.9623 1.2552 1.9315 1.4312 2.4543-1.3232-.1346-2.2234.1268-2.6797.779-.9926 1.4189.543 4.1729 1.2811 5.4964.1353.2426.2522.4522.2889.5413.2403.5825.5515.9713.7787 1.2552.0696.087.1372.1714.1885.245-.4008.1155-1.1208.3825-1.0552 1.717-.0123.1563-.0423.4469-.0834.8148-.0461.2077-.0702.4603-.0994.7662zm.8905-1.6211c-.0405-.8316.2691-.9185.5967-1.0105a2.8566 2.8566 0 0 0 .135-.0406 1.202 1.202 0 0 0 .1342.103c.5703.3765 1.5823.4213 3.0068.1344-.2016.1769-.5189.3994-.9533.6011-.4098.1903-1.0957.333-1.7473.3636-.7197.0336-1.0859-.0807-1.1721-.151zm.5695-9.2712c-.0059.3508-.0542.6692-.1054 1.0017-.055.3576-.112.7274-.1264 1.1762-.0142.4368.0404.8909.0932 1.3301.1066.887.216 1.8003-.2075 2.7014a3.5272 3.5272 0 0 1-.1876-.3856c-.0527-.1276-.1669-.3326-.3251-.6162-.6156-1.1041-2.0574-3.6896-1.3193-4.7446.3795-.5427 1.3408-.5661 2.1781-.463zm.2284 7.0137a12.3762 12.3762 0 0 0-.0853-.1074l-.0355-.0444c.7262-1.1995.5842-2.3862.4578-3.4385-.0519-.4318-.1009-.8396-.0885-1.2226.0129-.4061.0666-.7543.1185-1.0911.0639-.415.1288-.8443.1109-1.3505.0134-.0531.0188-.1158.0118-.1902-.0457-.4855-.5999-1.938-1.7294-3.253-.6076-.7073-1.4896-1.4972-2.6889-2.0395.5251-.1066 1.2328-.2035 2.0244-.1859 2.0515.0456 3.6746.8135 4.8242 2.2824a.908.908 0 0 1 .0667.1002c.7231 1.3556-.2762 6.2751-2.9867 10.5405zm-8.8166-6.1162c-.025.1794-.3089.4225-.6211.4225a.5821.5821 0 0 1-.0809-.0056c-.1873-.026-.3765-.144-.5059-.3156-.0458-.0605-.1203-.178-.1055-.2844.0055-.0401.0261-.0985.0925-.1488.1182-.0894.3518-.1226.6096-.0867.3163.0441.6426.1938.6113.4186zm7.9305-.4114c.0111.0792-.049.201-.1531.3102-.0683.0717-.212.1961-.4079.2232a.5456.5456 0 0 1-.075.0052c-.2935 0-.5414-.2344-.5607-.3717-.024-.1765.2641-.3106.5611-.352.297-.0414.6111.0088.6356.1851z"
+      },
+      prometheus: {
+        title: "Prometheus",
+        d: "M12 0C5.373 0 0 5.372 0 12c0 6.627 5.373 12 12 12s12-5.373 12-12c0-6.628-5.373-12-12-12zm0 22.46c-1.885 0-3.414-1.26-3.414-2.814h6.828c0 1.553-1.528 2.813-3.414 2.813zm5.64-3.745H6.36v-2.046h11.28v2.046zm-.04-3.098H6.391c-.037-.043-.075-.086-.111-.13-1.155-1.401-1.427-2.133-1.69-2.879-.005-.025 1.4.287 2.395.511 0 0 .513.119 1.262.255-.72-.843-1.147-1.915-1.147-3.01 0-2.406 1.845-4.508 1.18-6.207.648.053 1.34 1.367 1.387 3.422.689-.951.977-2.69.977-3.755 0-1.103.727-2.385 1.454-2.429-.648 1.069.168 1.984.894 4.256.272.854.237 2.29.447 3.201.07-1.892.395-4.652 1.595-5.605-.529 1.2.079 2.702.494 3.424.671 1.164 1.078 2.047 1.078 3.716a4.642 4.642 0 01-1.11 2.996c.792-.149 1.34-.283 1.34-.283l2.573-.502s-.374 1.538-1.81 3.019z"
+      },
+      python: {
+        title: "Python",
+        d: "M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z"
+      },
+      rabbitmq: {
+        title: "RabbitMQ",
+        d: "M23.035 9.601h-7.677a.956.956 0 01-.962-.962V.962a.956.956 0 00-.962-.956H10.56a.956.956 0 00-.962.956V8.64a.956.956 0 01-.962.962H5.762a.956.956 0 01-.961-.962V.962A.956.956 0 003.839 0H.959a.956.956 0 00-.956.962v22.076A.956.956 0 00.965 24h22.07a.956.956 0 00.962-.962V10.58a.956.956 0 00-.962-.98zm-3.86 8.152a1.437 1.437 0 01-1.437 1.443h-1.924a1.437 1.437 0 01-1.436-1.443v-1.917a1.437 1.437 0 011.436-1.443h1.924a1.437 1.437 0 011.437 1.443z"
+      },
+      react: {
+        title: "React",
+        d: "M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"
+      },
+      redis: {
+        title: "Redis",
+        d: "M22.71 13.145c-1.66 2.092-3.452 4.483-7.038 4.483-3.203 0-4.397-2.825-4.48-5.12.701 1.484 2.073 2.685 4.214 2.63 4.117-.133 6.94-3.852 6.94-7.239 0-4.05-3.022-6.972-8.268-6.972-3.752 0-8.4 1.428-11.455 3.685C2.59 6.937 3.885 9.958 4.35 9.626c2.648-1.904 4.748-3.13 6.784-3.744C8.12 9.244.886 17.05 0 18.425c.1 1.261 1.66 4.648 2.424 4.648.232 0 .431-.133.664-.365a100.49 100.49 0 0 0 5.54-6.765c.222 3.104 1.748 6.898 6.014 6.898 3.819 0 7.604-2.756 9.33-8.965.2-.764-.73-1.361-1.261-.73zm-4.349-5.013c0 1.959-1.926 2.922-3.685 2.922-.941 0-1.664-.247-2.235-.568 1.051-1.592 2.092-3.225 3.21-4.973 1.972.334 2.71 1.43 2.71 2.619z"
+      },
+      spring: {
+        title: "Spring",
+        d: "M21.8537 1.4158a10.4504 10.4504 0 0 1-1.284 2.2471A11.9666 11.9666 0 1 0 3.8518 20.7757l.4445.3951a11.9543 11.9543 0 0 0 19.6316-8.2971c.3457-3.0126-.568-6.8649-2.0743-11.458zM5.5805 20.8745a1.0174 1.0174 0 1 1-.1482-1.4323 1.0396 1.0396 0 0 1 .1482 1.4323zm16.1991-3.5806c-2.9385 3.9263-9.2601 2.5928-13.2852 2.7904 0 0-.7161.0494-1.4323.1481 0 0 .2717-.1234.6174-.2469 2.8398-.9877 4.1732-1.1853 5.9018-2.0743 3.2349-1.6545 6.4698-5.2844 7.1118-9.0379-1.2347 3.6053-4.9881 6.7167-8.3959 7.9761-2.3459.8643-6.5685 1.7039-6.5685 1.7039l-.1729-.0988c-2.8645-1.4076-2.9632-7.6304 2.2718-9.6306 2.2966-.889 4.4696-.395 6.9637-.9877 2.6422-.6174 5.7043-2.5929 6.939-5.1857 1.3828 4.1732 3.062 10.643.0493 14.6434z"
+      },
+      sqlite: {
+        title: "SQLite",
+        d: "M21.678.521c-1.032-.92-2.28-.55-3.513.544a8.71 8.71 0 0 0-.547.535c-2.109 2.237-4.066 6.38-4.674 9.544.237.48.422 1.093.544 1.561a13.044 13.044 0 0 1 .164.703s-.019-.071-.096-.296l-.05-.146a1.689 1.689 0 0 0-.033-.08c-.138-.32-.518-.995-.686-1.289-.143.423-.27.818-.376 1.176.484.884.778 2.4.778 2.4s-.025-.099-.147-.442c-.107-.303-.644-1.244-.772-1.464-.217.804-.304 1.346-.226 1.478.152.256.296.698.422 1.186.286 1.1.485 2.44.485 2.44l.017.224a22.41 22.41 0 0 0 .056 2.748c.095 1.146.273 2.13.5 2.657l.155-.084c-.334-1.038-.47-2.399-.41-3.967.09-2.398.642-5.29 1.661-8.304 1.723-4.55 4.113-8.201 6.3-9.945-1.993 1.8-4.692 7.63-5.5 9.788-.904 2.416-1.545 4.684-1.931 6.857.666-2.037 2.821-2.912 2.821-2.912s1.057-1.304 2.292-3.166c-.74.169-1.955.458-2.362.629-.6.251-.762.337-.762.337s1.945-1.184 3.613-1.72C21.695 7.9 24.195 2.767 21.678.521m-18.573.543A1.842 1.842 0 0 0 1.27 2.9v16.608a1.84 1.84 0 0 0 1.835 1.834h9.418a22.953 22.953 0 0 1-.052-2.707c-.006-.062-.011-.141-.016-.2a27.01 27.01 0 0 0-.473-2.378c-.121-.47-.275-.898-.369-1.057-.116-.197-.098-.31-.097-.432 0-.12.015-.245.037-.386a9.98 9.98 0 0 1 .234-1.045l.217-.028c-.017-.035-.014-.065-.031-.097l-.041-.381a32.8 32.8 0 0 1 .382-1.194l.2-.019c-.008-.016-.01-.038-.018-.053l-.043-.316c.63-3.28 2.587-7.443 4.8-9.791.066-.069.133-.128.198-.194Z"
+      },
+      terraform: {
+        title: "Terraform",
+        d: "M1.44 0v7.575l6.561 3.79V3.787zm21.12 4.227l-6.561 3.791v7.574l6.56-3.787zM8.72 4.23v7.575l6.561 3.787V8.018zm0 8.405v7.575L15.28 24v-7.578z"
+      },
+      typescript: {
+        title: "TypeScript",
+        d: "M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"
+      },
+      vault: {
+        title: "Vault",
+        d: "M0 0l11.955 24L24 0zm13.366 4.827h1.393v1.38h-1.393zm-2.77 5.569H9.22V8.993h1.389zm0-2.087H9.22V6.906h1.389zm0-2.086H9.22V4.819h1.389zm2.087 6.263h-1.377V11.08h1.388zm0-2.09h-1.377V8.993h1.388zm0-2.087h-1.377V6.906h1.388zm0-2.086h-1.377V4.819h1.388zm.683.683h1.393v1.389h-1.393zm0 3.475V8.993h1.389v1.388Z"
+      }
+    };
+    LOGO_NAMES = Object.keys(LOGOS);
   }
-};
-var LOGO_NAMES = Object.keys(LOGOS);
+});
 
-// src/validator.ts
-function validate(model) {
-  const view = model.type ? views[model.type] : void 0;
-  if (model.type && !view) {
-    return [
-      {
-        code: "E0200",
-        severity: "error",
-        message: `unknown diagram type \`${model.type}\``,
-        span: model.typeSpan,
-        help: `available types: ${Object.keys(views).join(", ")} (application and infrastructure land in phase 3)`
-      }
-    ];
-  }
-  if (!view) return [];
-  const elements = model.elements.flatMap((element) => subtreeElements(element));
-  return [
-    ...checkDuplicateIds(elements),
-    ...checkUnknownKinds(elements, view),
-    ...checkMissingLabels(elements),
-    ...checkNesting(elements, view),
-    ...checkFlows(model, view),
-    ...checkEndpointRoles(model, view),
-    ...checkSizes(elements, view),
-    ...checkLogos(elements, view),
-    ...checkBusinessObjects(model, view),
-    ...checkMinimumCounts(elements, model, view),
-    ...checkIsolatedElements(model, view, elements)
+// src/gutter-lanes.ts
+function laneCrossings(a, pa, b, pb) {
+  if (pa === pb) return 0;
+  const across = (lane, laneAt, other, otherAt) => {
+    const [lo, hi] = span(lane);
+    return other.legs.filter(
+      (leg) => leg.y > lo + 0.5 && leg.y < hi - 0.5 && (leg.side === "left" ? laneAt < otherAt : laneAt > otherAt)
+    ).length;
+  };
+  return across(a, pa, b, pb) + across(b, pb, a, pa);
+}
+function totalCrossings(items, lanes) {
+  let total = 0;
+  for (let i = 0; i < items.length; i++)
+    for (let j = i + 1; j < items.length; j++)
+      total += laneCrossings(items[i], lanes[i], items[j], lanes[j]);
+  return total;
+}
+function assignLanes(items, maxLanes) {
+  const orders = [
+    items.map((_, index) => index),
+    // Longest spans first: they cross the most, so they choose first.
+    items.map((_, index) => index).sort(
+      (a, b) => span(items[b])[1] - span(items[b])[0] - (span(items[a])[1] - span(items[a])[0])
+    ),
+    // Top to bottom by where the lane starts.
+    items.map((_, index) => index).sort((a, b) => span(items[a])[0] - span(items[b])[0])
   ];
-}
-function checkDuplicateIds(elements) {
-  const diagnostics = [];
-  const firstSeen = /* @__PURE__ */ new Map();
-  for (const element of elements) {
-    const previous = firstSeen.get(element.id);
-    if (!previous) {
-      firstSeen.set(element.id, element);
-      continue;
+  let best;
+  let bestCost = Number.POSITIVE_INFINITY;
+  for (const order of orders) {
+    const lanes = place(items, order, maxLanes);
+    const cost = totalCrossings(items, lanes);
+    const count = Math.max(-1, ...lanes) + 1;
+    const bestCount = best ? Math.max(-1, ...best) + 1 : Number.POSITIVE_INFINITY;
+    if (cost < bestCost || cost === bestCost && count < bestCount) {
+      best = lanes;
+      bestCost = cost;
     }
-    diagnostics.push({
-      code: "E0202",
-      severity: "error",
-      message: `duplicate identifier \`${element.id}\``,
-      span: element.idSpan,
-      note: `already declared at line ${previous.idSpan.line}`,
-      help: `rename one of the two, e.g. \`${element.id}_2\` (decision D1: flat unique IDs)`
+  }
+  return best ?? [];
+}
+function place(items, order, maxLanes) {
+  const lanes = [];
+  const fits = (lane, item) => {
+    const [lo, hi] = span(item);
+    return lane.every((other) => {
+      const [olo, ohi] = span(items[other]);
+      return hi + SHARE_PAD <= olo || ohi + SHARE_PAD <= lo;
     });
-  }
-  return diagnostics;
-}
-function checkUnknownKinds(elements, view) {
-  const diagnostics = [];
-  for (const element of elements) {
-    if (view.kinds.includes(element.kind)) continue;
-    const suggestion = nearest(element.kind, view.kinds);
-    diagnostics.push({
-      code: "E0201",
-      severity: "error",
-      message: `unknown element kind \`${element.kind}\``,
-      span: element.kindSpan,
-      note: `the \`${view.name}\` view defines: ${view.kinds.join(", ")}`,
-      help: suggestion ? `did you mean \`${suggestion}\`?` : void 0
-    });
-  }
-  return diagnostics;
-}
-function checkSizes(elements, view) {
-  const diagnostics = [];
-  for (const element of elements) {
-    if (!element.size) continue;
-    if (!view.containerKinds.includes(element.kind))
-      diagnostics.push({
-        code: "E0226",
-        severity: "error",
-        message: `\`${element.kind}\` is not a container, so it has no \`size\` to give`,
-        span: element.size.span,
-        note: `the \`${view.name}\` view accepts \`size\` on: ${view.containerKinds.join(", ")}`,
-        help: "a leaf box is sized by its own label \u2014 set `label-padding:` in `style` to change how tightly, or nudge this one with `offset:`"
-      });
-    else if (!element.children.length)
-      diagnostics.push({
-        code: "E0226",
-        severity: "error",
-        message: `\`${element.id}\` holds nothing, so it is drawn as a plain box rather than a container`,
-        span: element.size.span,
-        note: "a container's size is the room around what it holds \u2014 with no children there is no room to give",
-        help: "put the elements it contains inside it, or drop the `size:` and nudge this one with `offset:`"
-      });
-  }
-  return diagnostics;
-}
-function checkLogos(elements, view) {
-  const diagnostics = [];
-  const logoKinds = view.logoKinds ?? [];
-  for (const element of elements) {
-    const logo = element.logo;
-    if (!logo) continue;
-    if (!logoKinds.includes(element.kind)) {
-      diagnostics.push({
-        code: "E0108",
-        severity: "error",
-        message: `\`${element.kind}\` does not carry a logo`,
-        span: logo.span,
-        note: logoKinds.length ? `the \`${view.name}\` view accepts \`logo\` on: ${logoKinds.join(", ")}` : `the \`${view.name}\` view has no kinds that carry a logo`
-      });
-      continue;
-    }
-    if (logo.source === "builtin") {
-      if (Object.hasOwn(LOGOS, logo.value)) continue;
-      const suggestion = nearest(logo.value, LOGO_NAMES);
-      diagnostics.push({
-        code: "E0107",
-        severity: "error",
-        message: `unknown built-in logo \`${logo.value}\``,
-        span: logo.span,
-        note: `${LOGO_NAMES.length} built-ins available \u2014 run \`cairn logos\` to list them`,
-        help: suggestion !== void 0 ? `did you mean \`${suggestion}\`?` : `use a file instead: \`logo: "./logos/${logo.value}.svg"\``
-      });
-      continue;
-    }
-    if (/^[a-z][a-z0-9+.-]*:/i.test(logo.value) || logo.value.startsWith("//")) {
-      diagnostics.push({
-        code: "E0105",
-        severity: "error",
-        message: `\`logo\` will not fetch \`${logo.value}\``,
-        span: logo.span,
-        note: "a linked logo leaves the diagram depending on a server that can change or vanish",
-        help: 'download it next to the diagram and point at the file: `logo: "./logos/name.svg"`'
-      });
-    }
-  }
-  return diagnostics;
-}
-function checkMissingLabels(elements) {
-  const diagnostics = [];
-  for (const element of elements) {
-    if (element.label) continue;
-    diagnostics.push({
-      code: "W0502",
-      severity: "warning",
-      message: `element without a label (\`${element.id}\` will be displayed as-is)`,
-      span: element.idSpan,
-      help: `add a display label: \`${element.kind} ${element.id} "Readable name"\``
-    });
-  }
-  return diagnostics;
-}
-function checkNesting(elements, view) {
-  const diagnostics = [];
-  for (const rule of view.nesting) {
-    for (const element of elements) {
-      if (element.kind !== rule.child) continue;
-      const parentKind = element.parent?.kind;
-      if (!parentKind || !rule.parents.includes(parentKind)) {
-        diagnostics.push({
-          code: rule.code,
-          severity: "error",
-          message: rule.message + ` (\`${element.id}\`)`,
-          span: element.idSpan,
-          note: parentKind ? `current parent: \`${parentKind}\`` : "declared at the diagram root",
-          help: rule.help
-        });
-      }
-    }
-  }
-  return diagnostics;
-}
-function checkEndpointRoles(model, view) {
-  const diagnostics = [];
-  const hubKinds = new Set(view.hubKinds ?? []);
-  const isHub = (id) => hubKinds.has(model.index.get(id)?.kind ?? "");
-  for (const flow of model.flows) {
-    for (const [role, hubId, hubSide] of [
-      [flow.fromRole, flow.to, flow.toSide],
-      [flow.toRole, flow.from, flow.fromSide]
-    ]) {
-      if (!role) continue;
-      if (!model.index.has(hubId)) continue;
-      if (!isHub(hubId)) {
-        const kinds = [...hubKinds];
-        diagnostics.push({
-          code: "E0224",
-          severity: "error",
-          message: `\`${role.value}\` needs a ${kinds.join(" or ") || "queue"} at the other end of the flow`,
-          span: role.span,
-          note: `\`${hubId}\` is ${model.index.get(hubId)?.kind ? `a \`${model.index.get(hubId).kind}\`` : "not one"}`,
-          help: "a role says what this element does with a queue \u2014 between two ordinary elements the arrow already says it"
-        });
-        continue;
-      }
-      if (hubSide)
-        diagnostics.push({
-          code: "E0225",
-          severity: "error",
-          message: `\`${hubId}.${hubSide.value}\` and \`${role.value}\` both decide where this flow meets the queue`,
-          span: hubSide.span,
-          note: "`producer` means the queue's left cap and `consumer` its right",
-          help: "keep the role and drop the side, or keep the side and drop the role"
-        });
-    }
-  }
-  return diagnostics;
-}
-function checkFlows(model, view) {
-  const diagnostics = [];
-  const isActor = (id) => {
-    const kind = model.index.get(id)?.kind;
-    return kind === "actor" || kind === "actor-group";
   };
-  for (const flow of model.flows) {
-    for (const [reference, span] of [
-      [flow.from, flow.fromSpan],
-      [flow.to, flow.toSpan]
-    ]) {
-      if (!model.index.has(reference)) {
-        const suggestion = nearest(reference, [...model.index.keys()]);
-        diagnostics.push({
-          code: "E0220",
-          severity: "error",
-          message: `unknown reference \`${reference}\``,
-          span,
-          help: suggestion ? `did you mean \`${suggestion}\`?` : "declare this element before referencing it"
-        });
-      }
-    }
-    if (view.flowTechRecommended && !flow.tech?.protocol && !isActor(flow.from) && !isActor(flow.to)) {
-      diagnostics.push({
-        code: view.flowTechRecommended.code,
-        severity: "warning",
-        message: view.flowTechRecommended.message,
-        span: flow.span,
-        note: `completeness check of the \`${view.name}\` view (actor flows are exempt)`,
-        help: view.flowTechRecommended.help
-      });
-    }
-    if (view.flowTechRequired && !flow.tech?.protocol) {
-      diagnostics.push({
-        code: view.flowTechRequired.code,
-        severity: "error",
-        message: view.flowTechRequired.message,
-        span: flow.span,
-        note: `the \`${view.name}\` view requires the protocol on every flow`,
-        help: view.flowTechRequired.help,
-        fix: { insert: " (HTTPS/443)", atEndOfLine: true }
-      });
-    }
-    if (view.flowLabelRequired && !flow.label) {
-      diagnostics.push({
-        code: view.flowLabelRequired.code,
-        severity: "error",
-        message: view.flowLabelRequired.message,
-        span: flow.span,
-        note: `the \`${view.name}\` view forbids unlabelled arrows`,
-        help: view.flowLabelRequired.help,
-        fix: { insert: ' "\u2026"', atEndOfLine: true }
-      });
-    }
-  }
-  return diagnostics;
-}
-function checkForbiddenBusinessObjects(model, view) {
-  const diagnostics = [];
-  for (const businessObject of model.businessObjects) {
-    diagnostics.push({
-      code: "E0222",
-      severity: "error",
-      message: `business objects are not part of the \`${view.name}\` view (\`${businessObject.id}\`)`,
-      span: businessObject.idSpan,
-      help: "business objects belong to the `logical` view \u2014 remove it, or model the exchange with the flow label"
+  const costAt = (item, position, newLane) => {
+    let cost = 0;
+    lanes.forEach((lane, index) => {
+      const at = newLane && index >= position ? index + 1 : index;
+      for (const other of lane) cost += laneCrossings(items[item], position, items[other], at);
     });
-  }
-  for (const flow of model.flows) {
-    for (const objectRef of flow.objects ?? []) {
-      diagnostics.push({
-        code: "E0222",
-        severity: "error",
-        message: `business-object reference \`[${objectRef.id}]\` is not part of the \`${view.name}\` view`,
-        span: objectRef.span,
-        help: "drop the `[\u2026]` reference \u2014 business objects are a logical-view feature"
-      });
-    }
-  }
-  return diagnostics;
-}
-function checkBusinessObjects(model, view) {
-  if (!view.businessObjects) return checkForbiddenBusinessObjects(model, view);
-  const diagnostics = [];
-  const declaredIds = /* @__PURE__ */ new Map();
-  for (const businessObject of model.businessObjects) {
-    const previous = declaredIds.get(businessObject.id);
-    if (previous) {
-      diagnostics.push({
-        code: "E0202",
-        severity: "error",
-        message: `duplicate identifier \`${businessObject.id}\``,
-        span: businessObject.idSpan,
-        note: `already declared at line ${previous.idSpan.line}`,
-        help: `rename one of the two, e.g. \`${businessObject.id}_2\` (decision D1: flat unique IDs)`
-      });
-    } else if (model.index.has(businessObject.id)) {
-      diagnostics.push({
-        code: "E0202",
-        severity: "error",
-        message: `duplicate identifier \`${businessObject.id}\` (already used by an element)`,
-        span: businessObject.idSpan,
-        help: "business objects share the flat ID namespace (decision D1)"
-      });
-    }
-    if (!previous) declaredIds.set(businessObject.id, businessObject);
-  }
-  const carried = /* @__PURE__ */ new Set();
-  for (const flow of model.flows) {
-    for (const objectRef of flow.objects ?? []) {
-      if (declaredIds.has(objectRef.id)) {
-        carried.add(objectRef.id);
-        continue;
-      }
-      const suggestion = nearest(objectRef.id, [...declaredIds.keys()]);
-      diagnostics.push({
-        code: "E0221",
-        severity: "error",
-        message: `unknown business-object reference \`${objectRef.id}\``,
-        span: objectRef.span,
-        help: suggestion ? `did you mean \`${suggestion}\`?` : "declare it: `business-object " + objectRef.id + ' "Name" "description"`'
-      });
-    }
-  }
-  for (const businessObject of model.businessObjects) {
-    if (!carried.has(businessObject.id)) {
-      diagnostics.push({
-        code: "W0530",
-        severity: "warning",
-        message: `business object \`${businessObject.id}\` is never carried by any flow`,
-        span: businessObject.idSpan,
-        note: `completeness check of the \`${view.name}\` view`
-      });
-    }
-  }
-  return diagnostics;
-}
-function checkMinimumCounts(elements, model, view) {
-  const diagnostics = [];
-  for (const rule of view.minCounts) {
-    const declared = elements.filter((element) => element.kind === rule.kind).length;
-    if (declared < rule.min) {
-      diagnostics.push({
-        code: rule.code,
-        severity: "warning",
-        message: rule.message,
-        span: model.typeSpan ?? { line: 1, col: 1, len: 7 },
-        note: `completeness check of the \`${view.name}\` view`
-      });
-    }
-  }
-  return diagnostics;
-}
-function checkIsolatedElements(model, view, elements) {
-  if (!view.isolatedWarn) return [];
-  const diagnostics = [];
-  const connected = /* @__PURE__ */ new Set();
-  const markConnected = (id) => {
-    const element = model.index.get(id);
-    if (!element) return;
-    for (const subtreeId of subtreeIds(element)) connected.add(subtreeId);
-    for (let ancestor = element.parent; ancestor; ancestor = ancestor.parent)
-      connected.add(ancestor.id);
+    return cost;
   };
-  for (const flow of model.flows) {
-    markConnected(flow.from);
-    markConnected(flow.to);
+  for (const item of order) {
+    let choice = { position: lanes.length, newLane: true, cost: Number.POSITIVE_INFINITY };
+    lanes.forEach((lane, position) => {
+      if (!fits(lane, items[item])) return;
+      const cost = costAt(item, position, false);
+      if (cost < choice.cost) choice = { position, newLane: false, cost };
+    });
+    if (lanes.length < maxLanes || choice.cost === Number.POSITIVE_INFINITY)
+      for (let position = 0; position <= lanes.length; position++) {
+        const cost = costAt(item, position, true);
+        if (cost < choice.cost) choice = { position, newLane: true, cost };
+      }
+    if (choice.newLane) lanes.splice(choice.position, 0, [item]);
+    else lanes[choice.position].push(item);
   }
-  for (const element of elements) {
-    if (view.isolatedWarn.kinds.includes(element.kind) && !connected.has(element.id)) {
-      diagnostics.push({
-        code: view.isolatedWarn.code,
-        severity: "warning",
-        message: view.isolatedWarn.message + ` (\`${element.id}\`)`,
-        span: element.idSpan,
-        note: `completeness check of the \`${view.name}\` view`
-      });
-    }
-  }
-  return diagnostics;
+  const result = new Array(items.length);
+  lanes.forEach((lane, index) => {
+    for (const item of lane) result[item] = index;
+  });
+  return result;
 }
-function nearest(word, candidates) {
-  let best, bestDistance = 3;
-  for (const candidate of candidates) {
-    const distance = editDistance(word.toLowerCase(), candidate.toLowerCase(), bestDistance);
-    if (distance < bestDistance) {
-      bestDistance = distance;
-      best = candidate;
-    }
+var SHARE_PAD, span;
+var init_gutter_lanes = __esm({
+  "src/gutter-lanes.ts"() {
+    "use strict";
+    SHARE_PAD = 4;
+    span = (item) => [Math.min(item.y1, item.y2), Math.max(item.y1, item.y2)];
   }
-  return best;
-}
-function editDistance(wordA, wordB, cap) {
-  if (Math.abs(wordA.length - wordB.length) > cap) return cap + 1;
-  const distances = Array.from({ length: wordA.length + 1 }, (_, index) => index);
-  for (let col = 1; col <= wordB.length; col++) {
-    let prev = distances[0];
-    distances[0] = col;
-    for (let row = 1; row <= wordA.length; row++) {
-      const above = distances[row];
-      distances[row] = Math.min(
-        distances[row] + 1,
-        distances[row - 1] + 1,
-        prev + (wordA[row - 1] === wordB[col - 1] ? 0 : 1)
-      );
-      prev = above;
-    }
-  }
-  return distances[wordA.length];
-}
+});
 
 // src/slide-fold.ts
-var PAD_TOP = 30;
-var PAD = 12;
-var LANE_STEP = 10;
-var LANE_V = 11;
-var flowWrapOf = (flow, style) => flow.labelWrap ?? style.flowLabelWrap;
-var foldWrap = (label, wrap, slack = 0) => wrap ? wrapText(label, wrap + slack) : label;
-var LaneAllocator = class {
-  lanes = [];
-  alloc(intervalStart, intervalEnd) {
-    const rangeStart = Math.min(intervalStart, intervalEnd) - 4;
-    const rangeEnd = Math.max(intervalStart, intervalEnd) + 4;
-    for (let laneIndex = 0; laneIndex < this.lanes.length; laneIndex++) {
-      const hasOverlap = this.lanes[laneIndex].some(
-        (existingInterval) => existingInterval.rangeStart < rangeEnd && rangeStart < existingInterval.rangeEnd
-      );
-      if (hasOverlap) continue;
-      this.lanes[laneIndex].push({ rangeStart, rangeEnd });
-      return laneIndex;
-    }
-    this.lanes.push([{ rangeStart, rangeEnd }]);
-    return this.lanes.length - 1;
-  }
-};
 function foldStyle(model, view) {
   const businessObjectNames = new Map(model.businessObjects.map((bo) => [bo.id, bo.name]));
   const numbered = model.style.flowText === "numbered";
@@ -95193,6 +93872,20 @@ function walkFoldedNodes(elkNode, offset, elementById, syntheticIds) {
       { id: child.id, origin, isPort: false, node, box },
       ...walkFoldedNodes(child, origin, elementById, syntheticIds)
     ];
+  });
+}
+function clearToEdge(result, id, side, walk) {
+  const walked = walkFoldedNodes(result, { x: 0, y: 0 }, walk.elementById, walk.syntheticIds);
+  const boxes = walked.filter((entry) => !entry.isPort).map((entry) => entry.box);
+  const own = walked.find((entry) => entry.id === id)?.box;
+  const group = boxes[0];
+  if (!own || !group) return false;
+  const y = own.y + own.height / 2;
+  const [from, to] = side === "right" ? [own.x + own.width, group.x + group.width] : [group.x, own.x];
+  return boxes.every((box) => {
+    const holds = box.x <= own.x && box.y <= own.y && box.x + box.width >= own.x + own.width && box.y + box.height >= own.y + own.height;
+    if (box === own || holds) return true;
+    return !(box.y - 4 < y && y < box.y + box.height + 4 && box.x < to && from < box.x + box.width);
   });
 }
 function collectFoldedEdges(elkNode, rootOffset, ctx) {
@@ -95341,6 +94034,26 @@ function classifyFlow(flow, ctx) {
     return { cls: "E", gutter: rowIndex.get(rootOf.get(flow.from).id) };
   return { cls: "X" };
 }
+function classifyAll(fg, middleResults, ctx) {
+  const { rootOf } = fg;
+  const shortWay = (flow, cls) => {
+    const back = cls === "C" || cls === "D";
+    if (!back && cls !== "E") return cls;
+    const end = back ? flow.to : flow.from;
+    const laid = middleResults.get(rootOf.get(end).id);
+    const clear = !laid || clearToEdge(laid, end, back ? "right" : "left", ctx.walk);
+    return clear ? back ? "R" : "L" : cls;
+  };
+  return fg.interFlows.map((flow) => {
+    const entry = classifyFlow(flow, {
+      partitionOf: ctx.partitionOf,
+      rootOf,
+      rowIndex: ctx.rowIndex
+    });
+    const cls = shortWay(flow, entry.cls);
+    return cls === entry.cls ? { flow, ...entry } : { flow, cls };
+  });
+}
 function layoutMiddleRows(middles, middleResults, geom, style) {
   const rows = [];
   let yCursor = 16 + geom.gutterHeight(0);
@@ -95399,10 +94112,6 @@ function pushCol(placed, scene) {
     }
   }
 }
-var rowOffset = (row) => ({
-  x: row.box.x - row.result.children[0].x,
-  y: row.box.y - row.result.children[0].y
-});
 function pushMiddleRows(rows, scene, elementById, syntheticIds) {
   for (const row of rows) {
     const { element, box, result } = row;
@@ -95436,6 +94145,14 @@ function pushMiddleRows(rows, scene, elementById, syntheticIds) {
 function routeConnector(entry, ends, gut) {
   const { cls } = entry;
   const { dest } = ends;
+  if (cls === "R" || cls === "L") {
+    const laneX2 = (cls === "R" ? gut.laneRightX : gut.laneLeftX)(ends.source.y, dest.y);
+    return {
+      points: [ends.source, { x: laneX2, y: ends.source.y }, { x: laneX2, y: dest.y }, dest],
+      laneIndex: 0,
+      labelY: 0
+    };
+  }
   if (cls === "C" || cls === "D" || cls === "E") {
     const start = cls === "D" ? sideMid(ends.sourceBox, "left") : ends.source;
     const info = gut.gutterInfo(
@@ -95504,10 +94221,83 @@ function connectorLabel(flow, routed, style) {
     textH
   };
 }
-var sideMid = (box, side) => ({
-  x: side === "left" ? box.x : box.x + box.width,
-  y: box.y + box.height / 2
-});
+function connectorEnds(cls, flow, at) {
+  const outPort = at.ports.get(`${flow.id}_out`);
+  if (cls === "L")
+    return { source: sideMid(at.sourceBox, "left"), dest: sideMid(at.destBox, "right") };
+  const source = outPort ?? sideMid(at.sourceBox, at.fromSink ? "left" : "right");
+  if (cls === "R") return { source, dest: sideMid(at.destBox, "right") };
+  return { source, dest: at.ports.get(`${flow.id}_in`) ?? sideMid(at.destBox, "left") };
+}
+function routeConnectors(classified, ctx) {
+  const { rootOf, scene, edgePoints } = ctx;
+  return classified.map((entry) => {
+    const { flow } = entry;
+    const sourceRoot = rootOf.get(flow.from);
+    const destRoot = rootOf.get(flow.to);
+    const sourceBox = scene.absoluteBoxes.get(flow.from) ?? scene.absoluteBoxes.get(sourceRoot.id);
+    const destBox = scene.absoluteBoxes.get(flow.to) ?? scene.absoluteBoxes.get(destRoot.id);
+    const right = entry.cls === "R";
+    const left = entry.cls === "L";
+    const routed = routeConnector(
+      entry,
+      {
+        ...connectorEnds(entry.cls, flow, {
+          sourceBox,
+          destBox,
+          ports: scene.absolutePorts,
+          fromSink: ctx.partitionOf(sourceRoot) === 2
+        }),
+        sourceBox
+      },
+      ctx.gutters
+    );
+    const label = connectorLabel(flow, routed, ctx.style);
+    return {
+      id: flow.id,
+      pts: [
+        ...left ? [] : edgePoints.get(`${flow.id}_oe`) ?? [],
+        ...routed.points,
+        ...right ? [] : edgePoints.get(`${flow.id}_ie`) ?? []
+      ],
+      labels: label ? [label] : []
+    };
+  });
+}
+function orderedLanes(routeAll, laneX) {
+  const requests = { left: [], right: [] };
+  const firstFit = { left: new LaneAllocator(), right: new LaneAllocator() };
+  const seen = [];
+  const record = (side) => (y1, y2) => {
+    const lane = firstFit[side].alloc(y1, y2);
+    seen.push({ side, y1, y2, lane });
+    return lane;
+  };
+  const first = routeAll({ left: record("left"), right: record("right") });
+  for (const { side, y1, y2, lane } of seen) {
+    const x = laneX[side](lane);
+    let legs = [];
+    for (const { pts } of first) {
+      const at = pts.findIndex(
+        (point, index) => index > 0 && index + 2 < pts.length && point.x === x && point.y === y1 && pts[index + 1].x === x && pts[index + 1].y === y2
+      );
+      if (at < 0) continue;
+      legs = [
+        { y: y1, side: pts[at - 1].x < x ? "left" : "right" },
+        { y: y2, side: pts[at + 2].x < x ? "left" : "right" }
+      ];
+      break;
+    }
+    requests[side].push({ y1, y2, legs });
+  }
+  const assigned = {
+    left: assignLanes(requests.left, firstFit.left.lanes.length + 2),
+    right: assignLanes(requests.right, firstFit.right.lanes.length + 2)
+  };
+  const next = { left: 0, right: 0 };
+  const replay = (side) => () => assigned[side][next[side]++];
+  return routeAll({ left: replay("left"), right: replay("right") });
+}
 async function foldedLayout(model, view, elk) {
   const roots = model.elements;
   const style = foldStyle(model, view);
@@ -95543,14 +94333,15 @@ async function foldedLayout(model, view, elk) {
   const sourceColumns = layoutColumn(sources, style);
   const sinkColumns = layoutColumn(sinks, style);
   const rowIndex = new Map(middles.map((middle, middleIndex) => [middle.id, middleIndex]));
-  const classified = fg.interFlows.map((flow) => ({
-    flow,
-    ...classifyFlow(flow, { partitionOf, rootOf, rowIndex })
-  }));
+  const classified = classifyAll(fg, middleResults, {
+    partitionOf,
+    rowIndex,
+    walk: { elementById, syntheticIds: fg.syntheticIds }
+  });
   const gutterDemand = Array(middles.length + 1).fill(0);
   for (const entry of classified) if (entry.gutter !== void 0) gutterDemand[entry.gutter]++;
-  const leftGutterFlowCount = classified.filter((entry) => "ACDE".includes(entry.cls)).length;
-  const rightGutterFlowCount = classified.filter((entry) => "BCDE".includes(entry.cls)).length;
+  const leftGutterFlowCount = classified.filter((entry) => "ACDEL".includes(entry.cls)).length;
+  const rightGutterFlowCount = classified.filter((entry) => "BCDER".includes(entry.cls)).length;
   const LABEL_W = 118;
   const widthLeftGutter = 28 + Math.min(Math.ceil(leftGutterFlowCount / 2), 10) * LANE_STEP + LABEL_W;
   const widthRightGutter = 28 + Math.min(Math.ceil(rightGutterFlowCount / 2), 10) * LANE_STEP + LABEL_W;
@@ -95600,51 +94391,40 @@ async function foldedLayout(model, view, elk) {
     edges.push(...collected.edges);
     for (const [edgeId, points] of collected.edgePoints) edgePoints.set(edgeId, points);
   }
-  const leftLaneAlloc = new LaneAllocator();
-  const rightLaneAlloc = new LaneAllocator();
-  const gutterAllocators = gutterDemand.map(() => new LaneAllocator());
-  const gutters = {
-    laneLeftX: (y1, y2) => xLeftGutter + 14 + leftLaneAlloc.alloc(y1, y2) * LANE_STEP,
-    laneRightX: (y1, y2) => xRightGutter + 14 + rightLaneAlloc.alloc(y1, y2) * LANE_STEP,
-    gutterInfo: (gutterIndex, x1, x2) => {
-      const top = gutterIndex === 0 ? 14 : rows[gutterIndex - 1].box.y + rows[gutterIndex - 1].box.height + 10;
-      const laneIndex = gutterAllocators[gutterIndex].alloc(x1, x2);
-      return {
-        y: top + LABEL_ZONE + laneIndex * LANE_V,
-        laneIndex,
-        labelY: top + 2 + laneIndex % 2 * LABEL_ROW
-      };
-    },
-    xLeftGutter,
-    xRightGutter,
-    xSink
+  const gutterInfo = (gutterIndex, x1, x2) => {
+    const top = gutterIndex === 0 ? 14 : rows[gutterIndex - 1].box.y + rows[gutterIndex - 1].box.height + 10;
+    const laneIndex = gutterAllocators[gutterIndex].alloc(x1, x2);
+    return {
+      y: top + LABEL_ZONE + laneIndex * LANE_V,
+      laneIndex,
+      labelY: top + 2 + laneIndex % 2 * LABEL_ROW
+    };
   };
-  for (const entry of classified) {
-    const { flow } = entry;
-    const sourceRoot = rootOf.get(flow.from);
-    const destRoot = rootOf.get(flow.to);
-    const sourceBox = scene.absoluteBoxes.get(flow.from) ?? scene.absoluteBoxes.get(sourceRoot.id);
-    const destBox = scene.absoluteBoxes.get(flow.to) ?? scene.absoluteBoxes.get(destRoot.id);
-    const routed = routeConnector(
-      entry,
-      {
-        source: scene.absolutePorts.get(`${flow.id}_out`) ?? sideMid(sourceBox, "right"),
-        dest: scene.absolutePorts.get(`${flow.id}_in`) ?? sideMid(destBox, "left"),
-        sourceBox
+  let gutterAllocators = gutterDemand.map(() => new LaneAllocator());
+  const routeAll = (lanes) => {
+    gutterAllocators = gutterDemand.map(() => new LaneAllocator());
+    return routeConnectors(classified, {
+      gutters: {
+        laneLeftX: (y1, y2) => xLeftGutter + 14 + lanes.left(y1, y2) * LANE_STEP,
+        laneRightX: (y1, y2) => xRightGutter + 14 + lanes.right(y1, y2) * LANE_STEP,
+        gutterInfo,
+        xLeftGutter,
+        xRightGutter,
+        xSink
       },
-      gutters
-    );
-    const label = connectorLabel(flow, routed, style);
-    edges.push({
-      id: flow.id,
-      pts: [
-        ...edgePoints.get(`${flow.id}_oe`) ?? [],
-        ...routed.points,
-        ...edgePoints.get(`${flow.id}_ie`) ?? []
-      ],
-      labels: label ? [label] : []
+      rootOf,
+      partitionOf,
+      scene,
+      edgePoints,
+      style
     });
-  }
+  };
+  edges.push(
+    ...orderedLanes(routeAll, {
+      left: (lane) => xLeftGutter + 14 + lane * LANE_STEP,
+      right: (lane) => xRightGutter + 14 + lane * LANE_STEP
+    })
+  );
   return {
     width: Math.ceil(xSink + widthSink + 10),
     height: Math.ceil(
@@ -95659,89 +94439,1122 @@ async function foldedLayout(model, view, elk) {
     layoutMs: 0
   };
 }
+var PAD_TOP, PAD, LANE_STEP, LANE_V, flowWrapOf, foldWrap, LaneAllocator, rowOffset, sideMid;
+var init_slide_fold = __esm({
+  "src/slide-fold.ts"() {
+    "use strict";
+    init_text_metrics();
+    init_element_tree();
+    init_gutter_lanes();
+    PAD_TOP = 30;
+    PAD = 12;
+    LANE_STEP = 10;
+    LANE_V = 11;
+    flowWrapOf = (flow, style) => flow.labelWrap ?? style.flowLabelWrap;
+    foldWrap = (label, wrap, slack = 0) => wrap ? wrapText(label, wrap + slack) : label;
+    LaneAllocator = class {
+      lanes = [];
+      alloc(intervalStart, intervalEnd) {
+        const rangeStart = Math.min(intervalStart, intervalEnd) - 4;
+        const rangeEnd = Math.max(intervalStart, intervalEnd) + 4;
+        for (let laneIndex = 0; laneIndex < this.lanes.length; laneIndex++) {
+          const hasOverlap = this.lanes[laneIndex].some(
+            (existingInterval) => existingInterval.rangeStart < rangeEnd && rangeStart < existingInterval.rangeEnd
+          );
+          if (hasOverlap) continue;
+          this.lanes[laneIndex].push({ rangeStart, rangeEnd });
+          return laneIndex;
+        }
+        this.lanes.push([{ rangeStart, rangeEnd }]);
+        return this.lanes.length - 1;
+      }
+    };
+    rowOffset = (row) => ({
+      x: row.box.x - row.result.children[0].x,
+      y: row.box.y - row.result.children[0].y
+    });
+    sideMid = (box, side) => ({
+      x: side === "left" ? box.x : box.x + box.width,
+      y: box.y + box.height / 2
+    });
+  }
+});
 
 // src/geometry.ts
-var MIN_ATTACH_GAP = 12;
-var boxesOverlap = (boxA, boxB) => !(boxA.x + boxA.width <= boxB.x || boxB.x + boxB.width <= boxA.x || boxA.y + boxA.height <= boxB.y || boxB.y + boxB.height <= boxA.y);
-var boxToSegmentSq = (box, a, b) => {
-  const dx = Math.max(0, box.x - Math.max(a.x, b.x), Math.min(a.x, b.x) - (box.x + box.width));
-  const dy = Math.max(0, box.y - Math.max(a.y, b.y), Math.min(a.y, b.y) - (box.y + box.height));
-  return dx * dx + dy * dy;
-};
-var boxGapSq = (boxA, boxB) => {
-  const dx = Math.max(0, boxA.x - (boxB.x + boxB.width), boxB.x - (boxA.x + boxA.width));
-  const dy = Math.max(0, boxA.y - (boxB.y + boxB.height), boxB.y - (boxA.y + boxA.height));
-  return dx * dx + dy * dy;
-};
-var boundsOf = (points) => {
-  let minX = points[0].x;
-  let maxX = points[0].x;
-  let minY = points[0].y;
-  let maxY = points[0].y;
-  for (const point of points) {
-    if (point.x < minX) minX = point.x;
-    if (point.x > maxX) maxX = point.x;
-    if (point.y < minY) minY = point.y;
-    if (point.y > maxY) maxY = point.y;
+var MIN_ATTACH_GAP, boxesOverlap, boxToSegmentSq, boxGapSq, boundsOf, leavingRuns, pathLength, DETOUR_RATIO, DETOUR_WASTE, isLongDetour, boxToPolylineSq;
+var init_geometry = __esm({
+  "src/geometry.ts"() {
+    "use strict";
+    MIN_ATTACH_GAP = 12;
+    boxesOverlap = (boxA, boxB) => !(boxA.x + boxA.width <= boxB.x || boxB.x + boxB.width <= boxA.x || boxA.y + boxA.height <= boxB.y || boxB.y + boxB.height <= boxA.y);
+    boxToSegmentSq = (box, a, b) => {
+      const dx = Math.max(0, box.x - Math.max(a.x, b.x), Math.min(a.x, b.x) - (box.x + box.width));
+      const dy = Math.max(0, box.y - Math.max(a.y, b.y), Math.min(a.y, b.y) - (box.y + box.height));
+      return dx * dx + dy * dy;
+    };
+    boxGapSq = (boxA, boxB) => {
+      const dx = Math.max(0, boxA.x - (boxB.x + boxB.width), boxB.x - (boxA.x + boxA.width));
+      const dy = Math.max(0, boxA.y - (boxB.y + boxB.height), boxB.y - (boxA.y + boxA.height));
+      return dx * dx + dy * dy;
+    };
+    boundsOf = (points) => {
+      let minX = points[0].x;
+      let maxX = points[0].x;
+      let minY = points[0].y;
+      let maxY = points[0].y;
+      for (const point of points) {
+        if (point.x < minX) minX = point.x;
+        if (point.x > maxX) maxX = point.x;
+        if (point.y < minY) minY = point.y;
+        if (point.y > maxY) maxY = point.y;
+      }
+      return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+    };
+    leavingRuns = (route, runs = 2) => {
+      const points = route.filter((p, i) => i === 0 || p.x !== route[i - 1].x || p.y !== route[i - 1].y);
+      const level = (p, q, axis) => Math.abs(p[axis] - q[axis]) < 0.5;
+      const corners = points.filter(
+        (point, i) => i === 0 || i === points.length - 1 || !(level(points[i - 1], point, "x") && level(point, points[i + 1], "x") || level(points[i - 1], point, "y") && level(point, points[i + 1], "y"))
+      );
+      return corners.slice(0, runs + 1);
+    };
+    pathLength = (points) => {
+      let length = 0;
+      for (let index = 0; index + 1 < points.length; index++)
+        length += Math.abs(points[index + 1].x - points[index].x) + Math.abs(points[index + 1].y - points[index].y);
+      return length;
+    };
+    DETOUR_RATIO = 2.2;
+    DETOUR_WASTE = 400;
+    isLongDetour = (points, boxA, boxB) => {
+      const direct = Math.abs(boxA.x + boxA.width / 2 - (boxB.x + boxB.width / 2)) + Math.abs(boxA.y + boxA.height / 2 - (boxB.y + boxB.height / 2));
+      if (direct <= 0) return false;
+      const length = pathLength(points);
+      return length > DETOUR_RATIO * direct && length - direct > DETOUR_WASTE;
+    };
+    boxToPolylineSq = (box, points) => {
+      let best = Number.POSITIVE_INFINITY;
+      for (let index = 0; index + 1 < points.length; index++) {
+        const distance = boxToSegmentSq(box, points[index], points[index + 1]);
+        if (distance < best) best = distance;
+      }
+      return best;
+    };
   }
-  return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
-};
-var pathLength = (points) => {
-  let length = 0;
-  for (let index = 0; index + 1 < points.length; index++)
-    length += Math.abs(points[index + 1].x - points[index].x) + Math.abs(points[index + 1].y - points[index].y);
-  return length;
-};
-var DETOUR_RATIO = 2.2;
-var DETOUR_WASTE = 400;
-var isLongDetour = (points, boxA, boxB) => {
-  const direct = Math.abs(boxA.x + boxA.width / 2 - (boxB.x + boxB.width / 2)) + Math.abs(boxA.y + boxA.height / 2 - (boxB.y + boxB.height / 2));
-  if (direct <= 0) return false;
-  const length = pathLength(points);
-  return length > DETOUR_RATIO * direct && length - direct > DETOUR_WASTE;
-};
-var boxToPolylineSq = (box, points) => {
-  let best = Number.POSITIVE_INFINITY;
-  for (let index = 0; index + 1 < points.length; index++) {
-    const distance = boxToSegmentSq(box, points[index], points[index + 1]);
-    if (distance < best) best = distance;
+});
+
+// src/label-anchor.ts
+function hostSegment(label, edge) {
+  let host = -1;
+  let hostScore = 0;
+  let hostFits = false;
+  for (let index = 0; index + 1 < edge.pts.length; index++) {
+    const a = edge.pts[index];
+    const b = edge.pts[index + 1];
+    const vertical2 = Math.abs(a.x - b.x) < Math.abs(a.y - b.y);
+    const span2 = vertical2 ? Math.abs(b.y - a.y) : Math.abs(b.x - a.x);
+    const fits = span2 >= (vertical2 ? label.height : label.width);
+    const score = fits ? -boxToSegmentSq(label, a, b) : span2;
+    if (host < 0 || fits && !hostFits || fits === hostFits && score > hostScore) {
+      host = index;
+      hostScore = score;
+      hostFits = fits;
+    }
   }
-  return best;
-};
+  return host;
+}
+function seatAt(label, x, y) {
+  return {
+    x: x - label.width / 2,
+    y: y - textLead(label),
+    width: label.width,
+    height: label.height
+  };
+}
+function createLabelSeatContext(scene, titleBoxes, final = false) {
+  const routes = scene.edges.filter((edge) => edge.pts.length >= 2);
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const containers = scene.nodes.filter((node) => node.container);
+  const nearestOtherSq = (box, own) => {
+    let best = Number.POSITIVE_INFINITY;
+    for (const other of routes) {
+      if (other === own) continue;
+      const d = boxToPolylineSq(box, other.pts);
+      if (d < best) best = d;
+    }
+    return best;
+  };
+  const overlaps = (box, other) => box.x < other.x + other.width && other.x < box.x + box.width && box.y < other.y + other.height && other.y < box.y + box.height;
+  const coversNode = (box) => leaves.some((node) => overlaps(box, node)) || titleBoxes.some((band) => overlaps(box, band));
+  const countBorders = (box, _textH) => {
+    if (!final) return 0;
+    return framesThrough(box, containers).length;
+  };
+  const strikesBorder = (box, textH) => countBorders(box, textH) > 0;
+  const straddledSeat = (box, vertical2, own) => {
+    const lo = vertical2 ? box.x : box.y;
+    const hi = lo + (vertical2 ? box.width : box.height);
+    for (const other of routes) {
+      if (other === own) continue;
+      for (let i = 0; i + 1 < other.pts.length; i++) {
+        const a = other.pts[i];
+        const b = other.pts[i + 1];
+        const runVertical = Math.abs(a.x - b.x) < 0.5;
+        const runHorizontal = Math.abs(a.y - b.y) < 0.5;
+        if (runVertical === runHorizontal) continue;
+        if (runVertical !== vertical2) continue;
+        if (boxToSegmentSq(box, a, b) > 0) continue;
+        const at = vertical2 ? a.x : a.y;
+        if (at > lo + 1 && at < hi - 1) return true;
+      }
+    }
+    return false;
+  };
+  const attributableAt = (label, at, edge) => {
+    const box = { x: at.x, y: at.y, width: label.width, height: label.height };
+    const own = boxToPolylineSq(box, edge.pts);
+    if (own > ADRIFT * ADRIFT) return false;
+    const other = nearestOtherSq(box, edge);
+    if (own > ATTACHED * ATTACHED && other < own) return false;
+    const centre = { x: at.x + label.width / 2, y: at.y + textLead(label), width: 0, height: 0 };
+    const onLine = boxToPolylineSq(centre, edge.pts) <= ON_LINE * ON_LINE;
+    return onLine || other > PIERCE * PIERCE;
+  };
+  return {
+    scene,
+    routes,
+    leaves,
+    titleBoxes,
+    nearestOtherSq,
+    overlaps,
+    coversNode,
+    strikesBorder,
+    countBorders,
+    straddledSeat,
+    attributableAt
+  };
+}
+function framesThrough(box, containers) {
+  const inner = {
+    x: box.x + BORDER_SLACK,
+    y: box.y + BORDER_SLACK,
+    width: Math.max(0, box.width - 2 * BORDER_SLACK),
+    height: Math.max(0, box.height - 2 * BORDER_SLACK)
+  };
+  return containers.filter(
+    (node) => inner.x < node.x + node.width && node.x < inner.x + inner.width && inner.y < node.y + node.height && node.y < inner.y + inner.height && !(inner.x >= node.x && inner.x + inner.width <= node.x + node.width && inner.y >= node.y && inner.y + inner.height <= node.y + node.height)
+  );
+}
+function slideSeats(label, edge, segment) {
+  const a = edge.pts[segment];
+  const b = edge.pts[segment + 1];
+  const vertical2 = segmentIsVertical(edge, segment);
+  const span2 = vertical2 ? Math.abs(b.y - a.y) : Math.abs(b.x - a.x);
+  const room = Math.max(0, (span2 - (vertical2 ? label.height : label.width)) / 2);
+  const fractions = room === 0 ? [0] : [0, -0.5, 0.5, -0.25, 0.25, -1, 1];
+  return fractions.map(
+    (fraction) => vertical2 ? seatAt(label, (a.x + b.x) / 2, (a.y + b.y) / 2 + room * fraction) : seatAt(label, (a.x + b.x) / 2 + room * fraction, (a.y + b.y) / 2)
+  );
+}
+function denseSeats(label, edge, segment) {
+  const a = edge.pts[segment];
+  const b = edge.pts[segment + 1];
+  const vertical2 = segmentIsVertical(edge, segment);
+  const span2 = vertical2 ? Math.abs(b.y - a.y) : Math.abs(b.x - a.x);
+  const room = Math.max(0, (span2 - (vertical2 ? label.height : label.width)) / 2);
+  const seats = [];
+  const step = Math.max(DENSE_STEP, 2 * room / MAX_DENSE);
+  for (let off = -room; off <= room; off += step)
+    seats.push(
+      vertical2 ? seatAt(label, (a.x + b.x) / 2, (a.y + b.y) / 2 + off) : seatAt(label, (a.x + b.x) / 2 + off, (a.y + b.y) / 2)
+    );
+  return seats;
+}
+function chooseSeat(ctx, edge, label, segmentOrder) {
+  const { coversNode, strikesBorder, straddledSeat, nearestOtherSq } = ctx;
+  const pick = (borderClear) => {
+    for (const wantUnpierced of [true, false]) {
+      for (const segment of segmentOrder)
+        for (const candidate of slideSeats(label, edge, segment)) {
+          if (coversNode(candidate)) continue;
+          if (straddledSeat(candidate, segmentIsVertical(edge, segment), edge)) continue;
+          if (wantUnpierced && nearestOtherSq(candidate, edge) <= PIERCE * PIERCE) continue;
+          if (borderClear && strikesBorder(candidate, label.textH)) continue;
+          return candidate;
+        }
+      if (!borderClear) continue;
+      const cramped = segmentOrder.filter((segment) => {
+        const a = edge.pts[segment];
+        const b = edge.pts[segment + 1];
+        const vertical2 = segmentIsVertical(edge, segment);
+        const span2 = vertical2 ? Math.abs(b.y - a.y) : Math.abs(b.x - a.x);
+        return span2 - (vertical2 ? label.height : label.width) < SLIDE_ROOM;
+      });
+      for (const candidate of stretchedSeats(ctx, edge, label, cramped)) {
+        if (strikesBorder(candidate, label.textH)) continue;
+        if (wantUnpierced && nearestOtherSq(candidate, edge) <= PIERCE * PIERCE) continue;
+        const centre = {
+          x: candidate.x + label.width / 2,
+          y: candidate.y + textLead(label),
+          width: 0,
+          height: 0
+        };
+        if (boxToPolylineSq(centre, edge.pts) > ON_LINE * ON_LINE) continue;
+        return candidate;
+      }
+    }
+    return null;
+  };
+  const plain = pick(false);
+  if (!plain || !strikesBorder(plain, label.textH)) return plain;
+  const clear = pick(true);
+  if (clear) {
+    const moved = Math.abs(clear.x - plain.x) + Math.abs(clear.y - plain.y);
+    if (moved <= LOCAL_REACH) return clear;
+  }
+  return plain;
+}
+function stretchedSeats(ctx, edge, label, segmentOrder) {
+  const { coversNode, straddledSeat } = ctx;
+  const out = [];
+  for (const segment of segmentOrder) {
+    const a = edge.pts[segment];
+    const b = edge.pts[segment + 1];
+    const vertical2 = segmentIsVertical(edge, segment);
+    const span2 = vertical2 ? Math.abs(b.y - a.y) : Math.abs(b.x - a.x);
+    const room = Math.max(0, (span2 - (vertical2 ? label.height : label.width)) / 2);
+    const outer = span2 / 2;
+    if (outer <= room) continue;
+    const middle = (room + outer) / 2;
+    for (const offset of [-middle, middle, -outer, outer]) {
+      const candidate = vertical2 ? seatAt(label, (a.x + b.x) / 2, (a.y + b.y) / 2 + offset) : seatAt(label, (a.x + b.x) / 2 + offset, (a.y + b.y) / 2);
+      if (coversNode(candidate)) continue;
+      if (straddledSeat(candidate, vertical2, edge)) continue;
+      out.push(candidate);
+    }
+  }
+  return out;
+}
+function besideRunSeats(ctx, edge, label, segmentOrder) {
+  const { coversNode, straddledSeat, attributableAt } = ctx;
+  const out = [];
+  for (const segment of segmentOrder) {
+    const a = edge.pts[segment];
+    const b = edge.pts[segment + 1];
+    const vertical2 = segmentIsVertical(edge, segment);
+    const span2 = vertical2 ? Math.abs(b.y - a.y) : Math.abs(b.x - a.x);
+    const need = vertical2 ? label.height : label.width;
+    const outer = span2 / 2;
+    const midX = (a.x + b.x) / 2;
+    const midY = (a.y + b.y) / 2;
+    for (const along of [
+      0,
+      -outer / 2,
+      outer / 2,
+      -outer,
+      outer,
+      -outer - need / 2,
+      outer + need / 2
+    ])
+      for (const away of [0, -14, 14, -28, 28, -44, 44]) {
+        const candidate = seatAt(
+          label,
+          midX + (vertical2 ? away : along),
+          midY + (vertical2 ? along : away)
+        );
+        if (coversNode(candidate)) continue;
+        if (away === 0 && straddledSeat(candidate, vertical2, edge)) continue;
+        if (!attributableAt(label, candidate, edge)) continue;
+        out.push(candidate);
+      }
+  }
+  return out;
+}
+function routeShape(pts) {
+  const [first] = pts;
+  return pts.map((point) => ({ x: point.x - first.x, y: point.y - first.y }));
+}
+function keepsShape(shape, pts) {
+  const now = routeShape(pts);
+  return shape.length === now.length && shape.every(
+    (point, index) => Math.abs(point.x - now[index].x) < 0.01 && Math.abs(point.y - now[index].y) < 0.01
+  );
+}
+function seatLabelOnRoute(ctx, edge, label) {
+  const { leaves, overlaps, coversNode, straddledSeat } = ctx;
+  if (!label.width || !label.height) return null;
+  if (label.pinned && keepsShape(label.pinned.route, edge.pts)) {
+    label.x = edge.pts[0].x + label.pinned.dx;
+    label.y = edge.pts[0].y + label.pinned.dy;
+    const at = { x: label.x, y: label.y };
+    return { label, edge, from: at, own: 0, alternatives: [], besideRun: () => [], done: true };
+  }
+  const own = boxToPolylineSq(label, edge.pts);
+  const host = hostSegment(label, edge);
+  if (host < 0) return null;
+  const segmentOrder = [
+    host,
+    ...Array.from({ length: edge.pts.length - 1 }, (_, i) => i).filter((i) => i !== host)
+  ];
+  const seat = chooseSeat(ctx, edge, label, segmentOrder) ?? midpointSeat(label, edge, host);
+  const alternatives = [];
+  const tolerated = [];
+  for (const segment of segmentOrder)
+    for (const candidate of slideSeats(label, edge, segment)) {
+      if (straddledSeat(candidate, segmentIsVertical(edge, segment), edge)) continue;
+      if (!coversNode(candidate)) alternatives.push(candidate);
+      else if (!leaves.some((node) => overlaps(candidate, node))) tolerated.push(candidate);
+    }
+  alternatives.push(...stretchedSeats(ctx, edge, label, segmentOrder));
+  alternatives.push(...tolerated);
+  const entry = {
+    label,
+    edge,
+    from: { x: label.x, y: label.y },
+    own,
+    alternatives,
+    besideRun: () => besideRunSeats(ctx, edge, label, segmentOrder)
+  };
+  label.x = seat.x;
+  label.y = seat.y;
+  return entry;
+}
+function resolveLabelCollision(seated, a, b) {
+  const order = [a, b].sort(
+    (x, y) => seatArea(y) - seatArea(x) || x.label.flowId.localeCompare(y.label.flowId)
+  );
+  for (const rung of [
+    (entry) => entry.alternatives,
+    (entry) => entry.besideRun()
+  ])
+    for (const entry of order) {
+      const free = rung(entry).find((candidate) => clearAt(seated, entry, candidate));
+      if (!free) continue;
+      entry.label.x = free.x;
+      entry.label.y = free.y;
+      return true;
+    }
+  const giving = order.find((entry) => entry.own <= ADRIFT * ADRIFT);
+  if (!giving) return false;
+  giving.label.x = giving.from.x;
+  giving.label.y = giving.from.y;
+  giving.done = true;
+  return true;
+}
+function preferClearBorders(ctx, seated, all = seated) {
+  const { coversNode, countBorders, straddledSeat, nearestOtherSq, attributableAt } = ctx;
+  const xs = [
+    ...ctx.scene.nodes.flatMap((node) => [node.x, node.x + node.width]),
+    ...ctx.routes.flatMap((route) => route.pts.map((point) => point.x))
+  ];
+  const ys = [
+    ...ctx.scene.nodes.flatMap((node) => [node.y, node.y + node.height]),
+    ...ctx.routes.flatMap((route) => route.pts.map((point) => point.y))
+  ];
+  const [left, right, top, bottom] = [
+    Math.min(...xs),
+    Math.max(...xs),
+    Math.min(...ys),
+    Math.max(...ys)
+  ];
+  const overhang = (box, width, height) => Math.max(0, left - box.x) + Math.max(0, box.x + width - right) + Math.max(0, top - box.y) + Math.max(0, box.y + height - bottom);
+  for (const entry of seated) {
+    const { label, edge } = entry;
+    if (label.pinned && keepsShape(label.pinned.route, edge.pts)) continue;
+    const host = hostSegment(label, edge);
+    if (host < 0) continue;
+    const from = { x: label.x, y: label.y };
+    let best = { ...from };
+    let bestCount = countBorders(
+      { ...from, width: label.width, height: label.height },
+      label.textH
+    );
+    const size = [label.width, label.height];
+    let bestOver = overhang(from, ...size);
+    if (!bestCount && !bestOver) continue;
+    const candidates = edge.pts.slice(1).flatMap(
+      (_, segment) => denseSeats(label, edge, segment).map((box) => ({ box, segment, off: segment !== host }))
+    ).sort(
+      (a, b) => Number(a.off) - Number(b.off) || Math.abs(a.box.x - from.x) + Math.abs(a.box.y - from.y) - (Math.abs(b.box.x - from.x) + Math.abs(b.box.y - from.y))
+    );
+    for (const { box: candidate, segment } of candidates) {
+      if (!bestCount && !bestOver) break;
+      const count = countBorders(candidate, label.textH);
+      if (count > bestCount) continue;
+      const over = overhang(candidate, ...size);
+      if (count === bestCount ? over >= bestOver - 0.5 : over > bestOver + 0.5) continue;
+      if (coversNode(candidate)) continue;
+      if (straddledSeat(candidate, segmentIsVertical(edge, segment), edge)) continue;
+      if (nearestOtherSq(candidate, edge) <= PIERCE * PIERCE) continue;
+      if (!attributableAt(label, candidate, edge)) continue;
+      const clash = all.some(
+        (other) => other.label !== label && candidate.x < other.label.x + other.label.width && other.label.x < candidate.x + label.width && candidate.y < other.label.y + other.label.height && other.label.y < candidate.y + label.height
+      );
+      if (clash) continue;
+      best = { x: candidate.x, y: candidate.y };
+      bestCount = count;
+      bestOver = over;
+    }
+    label.x = best.x;
+    label.y = best.y;
+  }
+}
+function clearFrames(scene, titleBoxes) {
+  const ctx = createLabelSeatContext(scene, titleBoxes, true);
+  const seated = scene.edges.flatMap(
+    (edge) => edge.pts.length < 2 ? [] : edge.labels.map((label) => ({
+      label,
+      edge,
+      from: { x: label.x, y: label.y },
+      own: 0,
+      alternatives: [],
+      besideRun: () => []
+    }))
+  );
+  preferClearBorders(ctx, seated);
+}
+function anchorFlowLabels(scene, titleBoxes = [], applyOffsets = true, final = applyOffsets) {
+  const ctx = createLabelSeatContext(scene, titleBoxes, final);
+  const seated = [];
+  for (const edge of scene.edges) {
+    if (edge.pts.length < 2) continue;
+    for (const label of edge.labels) {
+      const entry = seatLabelOnRoute(ctx, edge, label);
+      if (entry) seated.push(entry);
+    }
+  }
+  for (let round = 0; round < 3; round++) {
+    let moved = false;
+    for (let i = 0; i < seated.length; i++)
+      for (let j = i + 1; j < seated.length; j++) {
+        const a = seated[i];
+        const b = seated[j];
+        if (a.done || b.done) continue;
+        if (!labelsOverlap(a.label, b.label)) continue;
+        if (resolveLabelCollision(seated, a, b)) moved = true;
+      }
+    if (!moved) break;
+  }
+  if (final) preferClearBorders(ctx, seated);
+  if (!applyOffsets) return;
+  for (const edge of scene.edges)
+    for (const label of edge.labels)
+      if (label.offset) {
+        label.x += label.offset.dx;
+        label.y += label.offset.dy;
+      }
+}
+var ADRIFT, PIERCE, ATTACHED, ON_LINE, textLead, LOCAL_REACH, SLIDE_ROOM, BORDER_SLACK, segmentIsVertical, midpointSeat, MAX_DENSE, DENSE_STEP, labelsOverlap, seatArea, clearAt;
+var init_label_anchor = __esm({
+  "src/label-anchor.ts"() {
+    "use strict";
+    init_geometry();
+    ADRIFT = 20;
+    PIERCE = 1;
+    ATTACHED = 6;
+    ON_LINE = 2;
+    textLead = (label) => label.textH > 0 ? label.textH / 2 : label.height / 2;
+    LOCAL_REACH = 24;
+    SLIDE_ROOM = 12;
+    BORDER_SLACK = 4;
+    segmentIsVertical = (edge, segment) => {
+      const a = edge.pts[segment];
+      const b = edge.pts[segment + 1];
+      return Math.abs(a.x - b.x) < Math.abs(a.y - b.y);
+    };
+    midpointSeat = (label, edge, segment) => {
+      const a = edge.pts[segment];
+      const b = edge.pts[segment + 1];
+      return seatAt(label, (a.x + b.x) / 2, (a.y + b.y) / 2);
+    };
+    MAX_DENSE = 2e3;
+    DENSE_STEP = 4;
+    labelsOverlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+    seatArea = (entry) => entry.label.width * entry.label.height;
+    clearAt = (seated, entry, at) => {
+      const trial = { ...entry.label, x: at.x, y: at.y };
+      return !seated.some((other) => other !== entry && labelsOverlap(trial, other.label));
+    };
+  }
+});
+
+// src/label-defects.ts
+function straddlerOf(label, own, edges) {
+  const host = hostRunOf(label, own.pts);
+  return host === null ? "" : straddledBy(label, host, own.id, edges);
+}
+function labelDefects(scene, labelPositionOf) {
+  const found = [];
+  let current = "";
+  const note = (kind, detail) => found.push({ kind, edge: current, detail });
+  for (const e of scene.edges) {
+    if (e.pts.length < 2) continue;
+    current = e.id;
+    for (const l of e.labels) {
+      if (!l.width || !l.height) continue;
+      const own = boxToPolylineSq(l, e.pts);
+      let nearestOther = Number.POSITIVE_INFINITY;
+      let nearestId = "";
+      for (const o of scene.edges) {
+        if (o.id === e.id || o.pts.length < 2) continue;
+        const d = boxToPolylineSq(l, o.pts);
+        if (d < nearestOther) {
+          nearestOther = d;
+          nearestId = o.id;
+        }
+      }
+      const text = l.text.replace(/\n/g, " ") || "(annotation)";
+      if (own > LABEL_ADRIFT * LABEL_ADRIFT)
+        note("labelAdrift", `${e.id} "${text}" ${Math.sqrt(own).toFixed(0)}px off its own run`);
+      if (own > LABEL_ATTACHED * LABEL_ATTACHED && nearestOther < own)
+        note(
+          "labelOrphan",
+          `${e.id} "${text}" own=${Math.sqrt(own).toFixed(0)}px ${nearestId}=${Math.sqrt(nearestOther).toFixed(0)}px`
+        );
+      const textCentre = {
+        x: l.x + l.width / 2,
+        y: l.y + (l.textH > 0 ? l.textH / 2 : l.height / 2)
+      };
+      const onRun = boxToPolylineSq(
+        { x: textCentre.x, y: textCentre.y, width: 0, height: 0 },
+        e.pts
+      );
+      const onLine = onRun <= ON_LINE_SLACK * ON_LINE_SLACK;
+      const requested = labelPositionOf(e.id);
+      if (!onLine && requested === "on-line")
+        note(
+          "labelOffLine",
+          `${e.id} "${text}" text centre ${Math.sqrt(onRun).toFixed(0)}px off its run`
+        );
+      if (!onLine && nearestOther <= PIERCE_SLACK * PIERCE_SLACK)
+        note("labelPierced", `${e.id} "${text}" run ${nearestId} crosses its box`);
+      if (onLine) {
+        const host = hostRunOf(l, e.pts);
+        const straddler = host === null ? "" : straddledBy(l, host, e.id, scene.edges);
+        if (straddler)
+          note("labelStraddled", `${e.id} "${text}" run ${straddler} parallel under its words`);
+      }
+    }
+  }
+  return found;
+}
+var LABEL_ADRIFT, LABEL_ATTACHED, PIERCE_SLACK, ON_LINE_SLACK, hostRunOf, straddledBy;
+var init_label_defects = __esm({
+  "src/label-defects.ts"() {
+    "use strict";
+    init_geometry();
+    LABEL_ADRIFT = 20;
+    LABEL_ATTACHED = 6;
+    PIERCE_SLACK = 1;
+    ON_LINE_SLACK = 2;
+    hostRunOf = (l, pts) => {
+      const dot = {
+        x: l.x + l.width / 2,
+        y: l.y + (l.textH > 0 ? l.textH / 2 : l.height / 2),
+        width: 0,
+        height: 0
+      };
+      let best = Number.POSITIVE_INFINITY;
+      let vertical2 = null;
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const runVertical = Math.abs(pts[i].x - pts[i + 1].x) < 0.5;
+        if (runVertical === Math.abs(pts[i].y - pts[i + 1].y) < 0.5) continue;
+        const d = boxToSegmentSq(dot, pts[i], pts[i + 1]);
+        if (d >= best) continue;
+        best = d;
+        vertical2 = runVertical;
+      }
+      return best <= ON_LINE_SLACK * ON_LINE_SLACK ? vertical2 : null;
+    };
+    straddledBy = (l, vertical2, ownId, edges) => {
+      const lo = vertical2 ? l.x : l.y;
+      const hi = lo + (vertical2 ? l.width : l.height);
+      for (const o of edges) {
+        if (o.id === ownId || o.pts.length < 2) continue;
+        for (let i = 0; i + 1 < o.pts.length; i++) {
+          const a = o.pts[i];
+          const b = o.pts[i + 1];
+          const runVertical = Math.abs(a.x - b.x) < 0.5;
+          const runHorizontal = Math.abs(a.y - b.y) < 0.5;
+          if (runVertical === runHorizontal) continue;
+          if (runVertical !== vertical2) continue;
+          if (boxToSegmentSq(l, a, b) > 0) continue;
+          const [from, to] = vertical2 ? [l.y, l.y + l.height] : [l.x, l.x + l.width];
+          const [runFrom, runTo] = vertical2 ? [a.y, b.y] : [a.x, b.x];
+          if (Math.min(to, Math.max(runFrom, runTo)) - Math.max(from, Math.min(runFrom, runTo)) <= 0)
+            continue;
+          const at = vertical2 ? a.x : a.y;
+          if (at > lo + 1 && at < hi - 1) return o.id;
+        }
+      }
+      return "";
+    };
+  }
+});
+
+// src/drawing-defects.ts
+function judgeChanges(changes, fallbackTier) {
+  const tierOf = (kind) => TIER[kind] ?? fallbackTier;
+  const net = /* @__PURE__ */ new Map();
+  for (const { kind, delta } of changes)
+    net.set(tierOf(kind), (net.get(tierOf(kind)) ?? 0) + delta);
+  const shrank = changes.filter((change) => change.delta < 0).map((change) => tierOf(change.kind));
+  const bestKind = Math.min(...shrank);
+  const unpaid = [];
+  const paid = [];
+  for (const { kind, delta } of changes) {
+    if (delta <= 0) continue;
+    const tier = tierOf(kind);
+    if (bestKind < tier) paid.push({ kind, tier, by: bestKind });
+    else if (tier > 0 && (net.get(tier) ?? 0) < 0) paid.push({ kind, tier, by: tier });
+    else unpaid.push({ kind, tier });
+  }
+  const netGains = [...net].filter(([, total]) => total < 0).map(([tier]) => tier);
+  const risen = new Set(changes.filter((c) => c.delta > 0).map((c) => tierOf(c.kind)));
+  const gains = shrank.filter((tier) => !risen.has(tier) || netGains.includes(tier));
+  return { unpaid, paid, gainedAt: Math.min(...gains) };
+}
+function drawingDefects(scene, model, overlaps, frames = false) {
+  const found = [];
+  const flowLabelPos = /* @__PURE__ */ new Map();
+  for (const f of model.flows) if (f.style?.label) flowLabelPos.set(f.id, f.style.label);
+  const m = {
+    scene,
+    model,
+    leaves: scene.nodes.filter((n) => !n.container),
+    flowLabelPos,
+    note: (kind, detail) => found.push({ kind, detail }),
+    V: [],
+    H: [],
+    seats: /* @__PURE__ */ new Map()
+  };
+  if (overlaps > 0) m.note("overlaps", `${overlaps}`);
+  scanRuns(m);
+  scanSideHugs(m);
+  scanThroughBoxes(m);
+  scanSeats(m);
+  scanSeatGaps(m);
+  scanFanTangles(m);
+  scanSideTangles(m);
+  scanLabels(m);
+  scanTurnsAndContainers(m);
+  scanCrossingsAndTitles(m);
+  scanDeadBands(m);
+  scanTerminals(m);
+  if (frames) scanTitlesAndFrames(m);
+  return found;
+}
+function scanRuns(m) {
+  const { scene, note, V, H } = m;
+  for (const e of scene.edges) {
+    for (let i = 0; i + 1 < e.pts.length; i++) {
+      const a = e.pts[i];
+      const b = e.pts[i + 1];
+      const dx = Math.abs(a.x - b.x);
+      const dy = Math.abs(a.y - b.y);
+      if (dx >= 0.5 && dy >= 0.5) note("diagonal", `${e.id}`);
+      else if (dx < 0.5 && dy >= 0.5)
+        V.push({ id: e.id, at: a.x, lo: Math.min(a.y, b.y), hi: Math.max(a.y, b.y) });
+      else if (dy < 0.5 && dx >= 0.5)
+        H.push({ id: e.id, at: a.y, lo: Math.min(a.x, b.x), hi: Math.max(a.x, b.x) });
+    }
+    for (let i = 1; i + 2 < e.pts.length; i++) {
+      const len = Math.abs(e.pts[i + 1].x - e.pts[i].x) + Math.abs(e.pts[i + 1].y - e.pts[i].y);
+      if (len > 0 && len <= 20)
+        note(len <= 6 ? "jog<=6" : "jog<=20", `${e.id} ${len.toFixed(1)}px`);
+    }
+  }
+  for (const list of [V, H])
+    for (let i = 0; i < list.length; i++)
+      for (let j = i + 1; j < list.length; j++) {
+        const a = list[i];
+        const b = list[j];
+        if (a.id === b.id) continue;
+        const gap = Math.abs(a.at - b.at);
+        const shared = Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo);
+        if (gap < 3 && shared > 8) note("coincident", `${a.id}~${b.id} gap=${gap.toFixed(1)}`);
+        else if (gap < 10 && shared > 40)
+          note("nearParallel", `${a.id}~${b.id} gap=${gap.toFixed(1)} run=${shared.toFixed(0)}`);
+      }
+}
+function scanSideHugs(m) {
+  const { scene, model, note, V, H } = m;
+  const edgeEnds = new Map(model.flows.map((f) => [f.id, /* @__PURE__ */ new Set([f.from, f.to])]));
+  for (const [list, vertical2] of [
+    [V, true],
+    [H, false]
+  ])
+    for (const s of list)
+      for (const n of scene.nodes) {
+        if (edgeEnds.get(s.id)?.has(n.id)) continue;
+        const shared = vertical2 ? Math.min(s.hi, n.y + n.height) - Math.max(s.lo, n.y) : Math.min(s.hi, n.x + n.width) - Math.max(s.lo, n.x);
+        if (shared <= (n.container ? 24 : 1)) continue;
+        const gap = vertical2 ? Math.min(Math.abs(s.at - n.x), Math.abs(s.at - (n.x + n.width))) : Math.min(Math.abs(s.at - n.y), Math.abs(s.at - (n.y + n.height)));
+        if (gap < 3)
+          note(
+            n.container ? "sideHug" : "boxHug",
+            `${s.id} ${gap.toFixed(1)}px off ${n.id} ${vertical2 ? "v" : "h"}-side shared=${shared.toFixed(0)}`
+          );
+      }
+}
+function scanThroughBoxes(m) {
+  const { leaves, note, V, H } = m;
+  for (const s of H)
+    for (const n of leaves)
+      if (s.at > n.y + 1 && s.at < n.y + n.height - 1 && s.lo < n.x + n.width - 1 && s.hi > n.x + 1)
+        note("throughBox", `${s.id} through ${n.id}`);
+  for (const s of V)
+    for (const n of leaves)
+      if (s.at > n.x + 1 && s.at < n.x + n.width - 1 && s.lo < n.y + n.height - 1 && s.hi > n.y + 1)
+        note("throughBox", `${s.id} through ${n.id}`);
+}
+function scanSeats(m) {
+  const { scene, leaves, seats } = m;
+  for (const e of scene.edges) {
+    if (!e.pts.length) continue;
+    for (const [p, q, start] of [
+      [e.pts[0], e.pts[e.pts.length - 1], true],
+      [e.pts[e.pts.length - 1], e.pts[0], false]
+    ]) {
+      for (const n of leaves) {
+        const wx = p.x > n.x - 2 && p.x < n.x + n.width + 2;
+        const wy = p.y > n.y - 2 && p.y < n.y + n.height + 2;
+        let side = null;
+        if (wx && Math.abs(p.y - n.y) < 2) side = "north";
+        else if (wx && Math.abs(p.y - (n.y + n.height)) < 2) side = "south";
+        else if (wy && Math.abs(p.x - n.x) < 2) side = "west";
+        else if (wy && Math.abs(p.x - (n.x + n.width)) < 2) side = "east";
+        if (!side) continue;
+        const vert = side === "east" || side === "west";
+        const key = `${n.id}|${side}|${vert ? n.height : n.width}`;
+        seats.set(key, [
+          ...seats.get(key) ?? [],
+          { at: vert ? p.y : p.x, far: vert ? q.y : q.x, id: e.id, start }
+        ]);
+        break;
+      }
+    }
+  }
+}
+function scanSeatGaps(m) {
+  const { note, seats } = m;
+  for (const [key, members] of seats) {
+    if (members.length < 2) continue;
+    const sideLength = Number(key.slice(key.lastIndexOf("|") + 1));
+    const need = Math.min(12, (sideLength - 6) / (members.length - 1));
+    const sorted = [...members].sort((a, b) => a.at - b.at);
+    for (let i = 1; i < sorted.length; i++) {
+      const gap = sorted[i].at - sorted[i - 1].at;
+      if (gap < 6)
+        note("attachShared", `${key} ${sorted[i - 1].id}~${sorted[i].id} ${gap.toFixed(1)}px`);
+      else if (gap < need * 0.8)
+        note("attachTight", `${key} ${gap.toFixed(1)}px need ${need.toFixed(1)}`);
+    }
+  }
+}
+function scanFanTangles(m) {
+  const { scene, leaves, note, seats } = m;
+  const edgeById = new Map(scene.edges.map((e) => [e.id, e]));
+  const nodeById = new Map(leaves.map((n) => [n.id, n]));
+  for (const [key, members] of seats) {
+    if (members.length < 2) continue;
+    const host = nodeById.get(key.slice(0, key.indexOf("|")));
+    if (!host) continue;
+    for (let i = 0; i < members.length; i++)
+      for (let j = i + 1; j < members.length; j++) {
+        const a = members[i];
+        const b = members[j];
+        if (a.id === b.id) continue;
+        const ea = edgeById.get(a.id);
+        const eb = edgeById.get(b.id);
+        let at = null;
+        for (let m2 = 0; m2 + 1 < ea.pts.length && !at; m2++)
+          for (let n = 0; n + 1 < eb.pts.length && !at; n++) {
+            const hit = segmentsCross(ea.pts[m2], ea.pts[m2 + 1], eb.pts[n], eb.pts[n + 1]);
+            if (hit && pointToBoxSq(hit, host) <= FAN_REACH * FAN_REACH) at = hit;
+          }
+        if (!at) continue;
+        const inverted = (a.at - b.at) * (a.far - b.far) < 0;
+        note(
+          "fanTangle",
+          `${key} ${a.id}~${b.id} at ${Math.sqrt(pointToBoxSq(at, host)).toFixed(0)}px${inverted ? " inverted" : ""}`
+        );
+      }
+  }
+}
+function scanSideTangles(m) {
+  const { scene, leaves, note, seats } = m;
+  const edgeById = new Map(scene.edges.map((e) => [e.id, e]));
+  const sidesAt = /* @__PURE__ */ new Map();
+  for (const [key, members] of seats) {
+    const [host, side] = key.split("|");
+    for (const { id, start } of members)
+      sidesAt.set(host, [...sidesAt.get(host) ?? [], { side, id, start }]);
+  }
+  for (const host of leaves) {
+    const ends = sidesAt.get(host.id) ?? [];
+    const leaving = ({ id, start: atStart }) => {
+      const e = edgeById.get(id);
+      return {
+        runs: leavingRuns(atStart ? e.pts : [...e.pts].reverse()),
+        // Pinned by the author, or held on a queue's cap: where it is read from.
+        pinned: atStart ? e.pinned?.start || e.hubSided?.start : e.pinned?.end || e.hubSided?.end
+      };
+    };
+    for (let i = 0; i < ends.length; i++)
+      for (let j = i + 1; j < ends.length; j++) {
+        if (ends[i].side === ends[j].side || ends[i].id === ends[j].id) continue;
+        const a = leaving(ends[i]);
+        const b = leaving(ends[j]);
+        if (a.pinned && b.pinned) continue;
+        let at = null;
+        for (let p = 0; p + 1 < a.runs.length && !at; p++)
+          for (let q = 0; q + 1 < b.runs.length && !at; q++)
+            at = segmentsCross(a.runs[p], a.runs[p + 1], b.runs[q], b.runs[q + 1]);
+        if (at) note("sideTangle", `${host.id} ${ends[i].id}~${ends[j].id}`);
+      }
+  }
+}
+function scanLabels(m) {
+  const { scene, model, flowLabelPos, note } = m;
+  for (const defect of labelDefects(scene, (id) => flowLabelPos.get(id) ?? model.style.flowLabel))
+    note(defect.kind, defect.detail);
+}
+function scanTurnsAndContainers(m) {
+  const { scene, model, note } = m;
+  for (const e of scene.edges) {
+    if (e.pts.length < 2) continue;
+    const turns = e.pts.length - 2;
+    if (turns > 2) note("turnHeavy", `${e.id} ${turns} turns`);
+  }
+  {
+    const holds = /* @__PURE__ */ new Map();
+    for (const box of scene.nodes.filter((n) => n.container)) {
+      const set = /* @__PURE__ */ new Set();
+      for (const n of scene.nodes)
+        if (n !== box && n.x >= box.x - 1 && n.y >= box.y - 1 && n.x + n.width <= box.x + box.width + 1 && n.y + n.height <= box.y + box.height + 1)
+          set.add(n.id);
+      holds.set(box.id, set);
+    }
+    for (const e of scene.edges) {
+      const flow = model.flows.find((f) => f.id === e.id);
+      if (!flow || e.pts.length < 2) continue;
+      for (const box of scene.nodes.filter((n) => n.container)) {
+        const set = holds.get(box.id);
+        if (set.has(flow.from) || set.has(flow.to)) continue;
+        for (let i = 0; i + 1 < e.pts.length; i++) {
+          const a = e.pts[i];
+          const b = e.pts[i + 1];
+          if (Math.min(a.x, b.x) < box.x + box.width - 1 && box.x + 1 < Math.max(a.x, b.x) && Math.min(a.y, b.y) < box.y + box.height - 1 && box.y + 1 < Math.max(a.y, b.y))
+            note("throughContainer", `${e.id} ${flow.from}->${flow.to} through ${box.id}`);
+        }
+      }
+    }
+  }
+}
+function scanCrossingsAndTitles(m) {
+  const { scene, model, note } = m;
+  for (let i = 0; i < scene.edges.length; i++)
+    for (let j = i + 1; j < scene.edges.length; j++) {
+      const A = scene.edges[i];
+      const B = scene.edges[j];
+      for (let m2 = 0; m2 + 1 < A.pts.length; m2++)
+        for (let n = 0; n + 1 < B.pts.length; n++)
+          if (segmentsCross(A.pts[m2], A.pts[m2 + 1], B.pts[n], B.pts[n + 1]))
+            note("crossings", `${A.id}x${B.id}`);
+    }
+  for (const band of titleBoxesOf(scene, model)) {
+    for (const e of scene.edges) {
+      for (let i = 0; i + 1 < e.pts.length; i++) {
+        const a = e.pts[i];
+        const b = e.pts[i + 1];
+        const x1 = Math.min(a.x, b.x);
+        const x2 = Math.max(a.x, b.x);
+        const y1 = Math.min(a.y, b.y);
+        const y2 = Math.max(a.y, b.y);
+        if (x1 < band.x + band.width && band.x < x2 && y1 < band.y + band.height && band.y < y2)
+          note(
+            "titleStruck",
+            `${e.id} run across title at (${band.x.toFixed(0)},${band.y.toFixed(0)})`
+          );
+      }
+      for (const l of e.labels) {
+        if (!l.width || !l.height) continue;
+        if (l.x < band.x + band.width && band.x < l.x + l.width && l.y < band.y + band.height && band.y < l.y + l.height)
+          note(
+            "titleStruck",
+            `${e.id} label across title at (${band.x.toFixed(0)},${band.y.toFixed(0)})`
+          );
+      }
+    }
+  }
+}
+function scanDeadBands(m) {
+  const { scene, note, H } = m;
+  const pinned = scene.nodes.map((n) => [n.y, n.y + n.height]);
+  for (const e of scene.edges) for (const l of e.labels) pinned.push([l.y, l.y + l.height]);
+  for (const s of H) pinned.push([s.at - 1, s.at + 1]);
+  pinned.sort((a, b) => a[0] - b[0]);
+  let reach = 0;
+  let sceneBot = 0;
+  for (const [top, bottom] of pinned) {
+    if (top - reach >= 30)
+      note("deadBand", `${Math.round(top - reach)}px at y=${Math.round(reach)}`);
+    reach = Math.max(reach, bottom);
+    if (bottom > sceneBot) sceneBot = bottom;
+  }
+  const remain = sceneBot - reach;
+  if (remain >= 30) note("deadBand", `${Math.round(remain)}px trailing at y=${Math.round(reach)}`);
+}
+function onBorder(point, box) {
+  const TOL = 1.5;
+  const gapX = Math.max(box.x - point.x, 0, point.x - box.x - box.width);
+  const gapY = Math.max(box.y - point.y, 0, point.y - box.y - box.height);
+  const inside = point.x > box.x + TOL && point.x < box.x + box.width - TOL && point.y > box.y + TOL && point.y < box.y + box.height - TOL;
+  return Math.hypot(gapX, gapY) <= TOL && !inside;
+}
+function meetsSquarely(at, next, box) {
+  const TOL = 1.5;
+  const onX = Math.abs(at.x - box.x) <= TOL || Math.abs(at.x - box.x - box.width) <= TOL;
+  const onY = Math.abs(at.y - box.y) <= TOL || Math.abs(at.y - box.y - box.height) <= TOL;
+  const flat = Math.abs(next.y - at.y) < 0.5 && Math.abs(next.x - at.x) >= 0.5;
+  const upright = Math.abs(next.x - at.x) < 0.5 && Math.abs(next.y - at.y) >= 0.5;
+  if (onX && onY) return false;
+  return onX && flat || onY && upright;
+}
+function scanTerminals(m) {
+  const { scene, model, note } = m;
+  const ATTACH_AWAY_TOL = 24;
+  const byId = new Map(scene.nodes.map((n) => [n.id, n]));
+  for (const e of scene.edges) {
+    if (e.pts.length < 2) continue;
+    const flow = model.flows.find((f) => f.id === e.id);
+    const from = byId.get(flow?.from ?? "");
+    const to = byId.get(flow?.to ?? "");
+    if (!from || !to) continue;
+    for (const [end, box, at] of [
+      ["start", from, e.pts[0]],
+      ["end", to, e.pts[e.pts.length - 1]]
+    ])
+      if (!onBorder(at, box)) note("detached", `${e.id} ${end} off ${box.id}`);
+    for (const [end, box, at, next] of [
+      ["start", from, e.pts[0], e.pts[1]],
+      ["end", to, e.pts[e.pts.length - 1], e.pts[e.pts.length - 2]]
+    ])
+      if (onBorder(at, box) && !meetsSquarely(at, next, box))
+        note("alongSide", `${e.id} ${end} along ${box.id}`);
+    if (e.detour) continue;
+    const centerOf2 = (n) => ({ x: n.x + n.width / 2, y: n.y + n.height / 2 });
+    const away = (seg, target) => Math.abs(seg.x) >= 0.5 && Math.abs(target.x) > ATTACH_AWAY_TOL && seg.x * target.x < 0 || Math.abs(seg.y) >= 0.5 && Math.abs(target.y) > ATTACH_AWAY_TOL && seg.y * target.y < 0;
+    const p0 = e.pts[0];
+    const p1 = e.pts[1];
+    const pn = e.pts[e.pts.length - 1];
+    const pm = e.pts[e.pts.length - 2];
+    const toCenter = centerOf2(to);
+    const fromCenter = centerOf2(from);
+    if (!e.pinned?.start && away({ x: p1.x - p0.x, y: p1.y - p0.y }, { x: toCenter.x - p0.x, y: toCenter.y - p0.y }))
+      note("attachAway", `${e.id} ${flow.from}->${flow.to} departs away`);
+    if (!e.pinned?.end && away({ x: pn.x - pm.x, y: pn.y - pm.y }, { x: pn.x - fromCenter.x, y: pn.y - fromCenter.y }))
+      note("attachAway", `${e.id} ${flow.from}->${flow.to} arrives from beyond`);
+  }
+  for (const e of scene.edges) {
+    const flow = model.flows.find((f) => f.id === e.id);
+    const a = byId.get(flow?.from ?? "");
+    const b = byId.get(flow?.to ?? "");
+    if (!a || !b) continue;
+    let len = 0;
+    for (let i = 1; i < e.pts.length; i++)
+      len += Math.abs(e.pts[i].x - e.pts[i - 1].x) + Math.abs(e.pts[i].y - e.pts[i - 1].y);
+    const direct = Math.abs(a.x + a.width / 2 - b.x - b.width / 2) + Math.abs(a.y + a.height / 2 - b.y - b.height / 2);
+    if (direct > 0 && len > 2.2 * direct && len - direct > 400)
+      note("longDetour", `${e.id} ${flow.from}->${flow.to} r=${(len / direct).toFixed(1)}`);
+  }
+}
+function scanTitlesAndFrames(m) {
+  const { scene, model, note } = m;
+  const containers = scene.nodes.filter((node) => node.container);
+  const bands = titleBoxesOf(scene, model);
+  containers.forEach((node, index) => {
+    const textRight = bands[index].x + bands[index].width - 6;
+    if (textRight > node.x + node.width || textRight > scene.width)
+      note(
+        "titleOverflow",
+        `${node.id} title ends ${(textRight - node.x - node.width).toFixed(0)}px past its frame`
+      );
+  });
+  for (const edge of scene.edges)
+    for (const label of edge.labels)
+      if (label.width && label.height)
+        for (const node of framesThrough(label, containers))
+          note("labelOnFrame", `${edge.id} label across ${node.id}'s frame`);
+}
+var TIER, FAN_REACH, segmentsCross, pointToBoxSq;
+var init_drawing_defects = __esm({
+  "src/drawing-defects.ts"() {
+    "use strict";
+    init_geometry();
+    init_label_anchor();
+    init_label_defects();
+    init_route_detour();
+    TIER = {
+      diagonal: 0,
+      throughBox: 0,
+      throughContainer: 0,
+      coincident: 0,
+      attachShared: 0,
+      labelAdrift: 0,
+      // An end that stops short of its box, or runs into it: which box is it?
+      detached: 0,
+      // An arrow lying along the side it meets: which box, and which way?
+      alongSide: 0,
+      labelPierced: 0,
+      titleStruck: 0,
+      deadBand: 0,
+      labelOrphan: 1,
+      labelOffLine: 1,
+      labelStraddled: 1,
+      crossings: 2,
+      fanTangle: 2,
+      // Two flows of one node crossing as they leave it: each left where the other should.
+      sideTangle: 2,
+      nearParallel: 2,
+      // A run riding a node or container side it does not attach to destroys the
+      // reading of the frame — the flow merges with the border and the eye cannot
+      // tell them apart, which is an attribution failure, not eye travel. Rated
+      // one tier above crossings by explicit design decision: a hug fix may be
+      // paid for with a crossing (verified geometrically forced on logical-archi's
+      // F02, where every re-side crosses F11's riser), never the reverse.
+      sideHug: 1,
+      // A flow running along a box's side, however briefly: which box is it going to?
+      boxHug: 0,
+      // A container's name running out of its frame loses the end of the name.
+      titleOverflow: 0,
+      // A label across a container's border: which side of the frame is it on?
+      labelOnFrame: 1,
+      turnHeavy: 3,
+      "jog<=6": 3,
+      "jog<=20": 3,
+      attachAway: 3,
+      longDetour: 3,
+      attachTight: 4
+    };
+    FAN_REACH = 48;
+    segmentsCross = (a1, a2, b1, b2) => {
+      const side = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+      if (side(b1, b2, a1) * side(b1, b2, a2) >= 0) return null;
+      if (side(a1, a2, b1) * side(a1, a2, b2) >= 0) return null;
+      const aVertical = Math.abs(a1.x - a2.x) < 0.5;
+      return aVertical ? { x: a1.x, y: b1.y } : { x: b1.x, y: a1.y };
+    };
+    pointToBoxSq = (p, box) => {
+      const dx = Math.max(0, box.x - p.x, p.x - (box.x + box.width));
+      const dy = Math.max(0, box.y - p.y, p.y - (box.y + box.height));
+      return dx * dx + dy * dy;
+    };
+  }
+});
 
 // src/route-detour.ts
-var RATIO_THRESHOLD = 1.4;
-var MIN_WASTE = 300;
-var CHANNEL_GAP = 10;
-var LINE_CLEARANCE = 12;
-var MIN_PARALLEL_RUN = 40;
-var RISER_DELTAS = [
-  0,
-  -8,
-  8,
-  -16,
-  16,
-  -24,
-  24,
-  -32,
-  32,
-  -40,
-  40,
-  -48,
-  48,
-  -56,
-  56,
-  -64,
-  64,
-  -72,
-  72
-];
-var WEST_DESCENT_DELTAS = [-10, -18, -26, -34, -42, -50, -58, -66, -74, -82, -90, -98, -106];
-var EAST_DESCENT_DELTAS = [10, 14, 18, 22, 26, 30, 34, 42, 50, 58, 66, 74, 82, 90, 98, 106];
-var ENTRY_Y_DELTAS_DOWN = [0, 6, 12, 18, 24, -6, -12, -18, -24];
-var ENTRY_Y_DELTAS_UP = [0, -6, -12, -18, -24, 6, 12, 18, 24];
-var TITLE_CLEARANCE = 8;
-var MIN_DEPTH_GAIN = 24;
 function titleBoxesOf(scene, model) {
   const { cont: containerFontSize } = fontSizes(model.style.font.size);
   const compact = model.style.compact;
@@ -95752,12 +95565,6 @@ function titleBoxesOf(scene, model) {
     height: (compact ? 11 : 13) + node.label.split("\n").length * 14
   }));
 }
-var INF = 1e9;
-var centerX = (node) => node.x + node.width / 2;
-var centerY = (node) => node.y + node.height / 2;
-var flowNumberOf = (edge) => parseInt(edge.id.slice(1), 10);
-var isTop = (plan) => plan.entry.kind === "north" || plan.entry.kind === "westTop" || plan.entry.kind === "eastTop";
-var isBottom = (plan) => !isTop(plan);
 function detourCandidates(scene, model) {
   const nodeById = new Map(scene.nodes.map((node) => [node.id, node]));
   const flowById = new Map(model.flows.map((flow) => [flow.id, flow]));
@@ -95786,23 +95593,6 @@ function verticalConflict(segment, x, top, bottom) {
   const gap = Math.abs(segment.x - x);
   return gap < 7 || gap < LINE_CLEARANCE && shared > MIN_PARALLEL_RUN;
 }
-var blockedBelowBy = (leafBoxes, x, top) => leafBoxes.some(
-  (node) => x >= node.x - 2 && x <= node.x + node.width + 2 && node.y + node.height > top + 1
-);
-var blockedAboveBy = (leafBoxes, titleBoxes, x, bottom) => leafBoxes.some(
-  (node) => x >= node.x - 2 && x <= node.x + node.width + 2 && node.y < bottom - 1
-) || titleBoxes.some(
-  (box) => x >= box.x - TITLE_CLEARANCE && x <= box.x + box.width + TITLE_CLEARANCE && box.y < bottom - 1
-);
-var horizontalBlocked = (leafBoxes, y, probe) => leafBoxes.some(
-  (node) => node !== probe.target && node.y - 2 <= y && node.y + node.height + 2 >= y && node.x < probe.xEnd && node.x + node.width > probe.xStart
-);
-var crossesForeignContainer = (containerBoxes, y, probe) => {
-  const { target, xStart, xEnd } = probe;
-  return containerBoxes.some(
-    (box) => !(box.x <= target.x && target.x + target.width <= box.x + box.width && box.y <= target.y && target.y + target.height <= box.y + box.height) && box.y < y && y < box.y + box.height && box.x < xEnd && box.x + box.width > xStart
-  );
-};
 function createChannel(scene, titleBoxes, candidates) {
   const leafBoxes = scene.nodes.filter((node) => !node.container);
   const containerBoxes = scene.nodes.filter((node) => node.container);
@@ -96106,9 +95896,6 @@ function bandConflicts(bands, rect, exempt) {
     return band.top < rect.bottom && rect.top < band.bottom && shared > band.minOverlap;
   });
 }
-var enclosersOf = (containerNodes, node) => containerNodes.filter(
-  (box) => box.id !== node.id && box.x <= node.x && node.x + node.width <= box.x + box.width && box.y <= node.y && node.y + node.height <= box.y + box.height
-);
 function sharedEnclosers(containerNodes, plan) {
   const around = new Set(enclosersOf(containerNodes, plan.source).map((box) => box.id));
   return new Set(
@@ -96132,10 +95919,7 @@ function makeAllocator() {
     return lanes.length - 1;
   };
 }
-var spanLeft = (plan) => Math.min(plan.exitX, plan.entry.x);
-var spanRight = (plan) => Math.max(plan.exitX, plan.entry.x);
-var enclosedBy = (inner, outer) => spanLeft(outer) <= spanLeft(inner) && spanRight(inner) <= spanRight(outer) && spanRight(inner) - spanLeft(inner) < spanRight(outer) - spanLeft(outer);
-function assignLanes(subset, laneIndexOf, alloc) {
+function assignLanes2(subset, laneIndexOf, alloc) {
   const remaining = [...subset].sort(
     (planA, planB) => flowNumberOf(planA.edge) - flowNumberOf(planB.edge)
   );
@@ -96155,21 +95939,21 @@ function createLaneContext(scene, rerouted) {
     laneIndexOf: /* @__PURE__ */ new Map()
   };
 }
-function spanAnchor(scene, span, direction, anchor) {
+function spanAnchor(scene, span2, direction, anchor) {
   const spanned = scene.nodes.filter(
-    (node) => !span.exempt.has(node.id) && node.x < span.right && node.x + node.width > span.left
+    (node) => !span2.exempt.has(node.id) && node.x < span2.right && node.x + node.width > span2.left
   );
   if (!spanned.length) return anchor;
   return direction > 0 ? Math.max(...spanned.map((node) => node.y + node.height)) : Math.min(...spanned.map((node) => node.y));
 }
-function resolveLanePosition(lc, span, direction) {
-  const { left, right, exempt, labelHeight } = span;
+function resolveLanePosition(lc, span2, direction) {
+  const { left, right, exempt, labelHeight } = span2;
   const fits = (candidate) => !bandConflicts(
     lc.bands,
     direction > 0 ? { top: candidate - 1, bottom: candidate + labelHeight + 3, left, right } : { top: candidate - labelHeight - 3, bottom: candidate + 1, left, right },
     exempt
   );
-  let position = span.start;
+  let position = span2.start;
   if (!fits(position))
     for (const gap of [8, 6, 4]) {
       const tighter = position - direction * (CHANNEL_GAP - gap);
@@ -96210,10 +95994,10 @@ function laneOffsets(lc, subset, direction, anchor) {
     }
   return positions;
 }
-function placeLaneLabels(edge, span, laneY, outward) {
+function placeLaneLabels(edge, span2, laneY, outward) {
   for (const label of edge.labels) {
-    const segmentStart = Math.min(span.from, span.to);
-    const segmentEnd = Math.max(span.from, span.to);
+    const segmentStart = Math.min(span2.from, span2.to);
+    const segmentEnd = Math.max(span2.from, span2.to);
     const midpoint = (segmentStart + segmentEnd) / 2 - label.width / 2;
     label.x = Math.min(Math.max(midpoint, segmentStart + 4), segmentEnd - 4 - label.width);
     label.y = outward > 0 ? laneY + 3 : laneY - label.height - 3;
@@ -96302,6 +96086,14 @@ function shiftAboveOrigin(scene) {
     for (const label of edge.labels) label.y += shift;
   }
 }
+function crossingsAgainst(pts, others) {
+  let count = 0;
+  for (let i = 0; i + 1 < pts.length; i++)
+    for (const other of others)
+      for (let j = 0; j + 1 < other.pts.length; j++)
+        if (segmentsCross(pts[i], pts[i + 1], other.pts[j], other.pts[j + 1])) count++;
+  return count;
+}
 function resizeScene(scene) {
   let maxX = 0;
   let maxY = 0;
@@ -96322,7 +96114,8 @@ function resizeScene(scene) {
   scene.width = Math.ceil(maxX + 10);
   scene.height = Math.ceil(maxY + 10);
 }
-function rerouteDetours(scene, model, numbered, titleBoxes = []) {
+function rerouteDetours(scene, model, numbered, options = {}) {
+  const titleBoxes = options.titleBoxes ?? [];
   const candidates = detourCandidates(scene, model);
   if (!candidates.length) return;
   const channel = createChannel(scene, titleBoxes, candidates);
@@ -96338,24 +96131,127 @@ function rerouteDetours(scene, model, numbered, titleBoxes = []) {
   const lanes = createLaneContext(scene, new Set(plans.map((plan) => plan.edge.id)));
   const bottomPlans = plans.filter(isBottom);
   const topPlans = plans.filter(isTop);
-  assignLanes(bottomPlans, lanes.laneIndexOf, makeAllocator());
-  assignLanes(topPlans, lanes.laneIndexOf, makeAllocator());
+  assignLanes2(bottomPlans, lanes.laneIndexOf, makeAllocator());
+  assignLanes2(topPlans, lanes.laneIndexOf, makeAllocator());
   const bottomLaneY = laneOffsets(lanes, bottomPlans, 1, channel.maxNodeBottom);
   const topLaneY = laneOffsets(lanes, topPlans, -1, channel.minNodeTop);
+  const before = new Map(
+    plans.map(({ edge }) => [
+      edge.id,
+      {
+        pts: edge.pts.map((point) => ({ ...point })),
+        labels: edge.labels.map((label) => ({ ...label })),
+        detour: edge.detour
+      }
+    ])
+  );
   for (const plan of plans) {
     if (isTop(plan)) emitTopRoute(plan, topLaneY.get(plan.edge.id), numbered);
     else if (isBottom(plan)) emitBottomRoute(plan, bottomLaneY.get(plan.edge.id), numbered);
   }
-  if (topPlans.length) shiftAboveOrigin(scene);
+  const asElkRouted = (edge) => ({ ...edge, pts: before.get(edge.id)?.pts ?? edge.pts });
+  const putBack = putBackUntilStable(
+    options.crossingFree ? plans : [],
+    (plan) => {
+      const others = scene.edges.filter((edge) => edge !== plan.edge);
+      const elkCrossings = crossingsAgainst(before.get(plan.edge.id).pts, others.map(asElkRouted));
+      return crossingsAgainst(plan.edge.pts, others) > elkCrossings;
+    },
+    (plan) => {
+      const kept = before.get(plan.edge.id);
+      plan.edge.pts = kept.pts;
+      plan.edge.labels = kept.labels;
+      plan.edge.detour = kept.detour;
+    }
+  );
+  if (topPlans.some((plan) => !putBack.has(plan))) shiftAboveOrigin(scene);
   resizeScene(scene);
 }
+function putBackUntilStable(items, worse, restore2) {
+  const putBack = /* @__PURE__ */ new Set();
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (const item of items) {
+      if (putBack.has(item) || !worse(item)) continue;
+      restore2(item);
+      putBack.add(item);
+      changed = true;
+    }
+  }
+  return putBack;
+}
+var RATIO_THRESHOLD, MIN_WASTE, CHANNEL_GAP, LINE_CLEARANCE, MIN_PARALLEL_RUN, RISER_DELTAS, WEST_DESCENT_DELTAS, EAST_DESCENT_DELTAS, ENTRY_Y_DELTAS_DOWN, ENTRY_Y_DELTAS_UP, TITLE_CLEARANCE, MIN_DEPTH_GAIN, INF, centerX, centerY, flowNumberOf, isTop, isBottom, blockedBelowBy, blockedAboveBy, horizontalBlocked, crossesForeignContainer, enclosersOf, spanLeft, spanRight, enclosedBy;
+var init_route_detour = __esm({
+  "src/route-detour.ts"() {
+    "use strict";
+    init_drawing_defects();
+    init_text_metrics();
+    init_geometry();
+    RATIO_THRESHOLD = 1.4;
+    MIN_WASTE = 300;
+    CHANNEL_GAP = 10;
+    LINE_CLEARANCE = 12;
+    MIN_PARALLEL_RUN = 40;
+    RISER_DELTAS = [
+      0,
+      -8,
+      8,
+      -16,
+      16,
+      -24,
+      24,
+      -32,
+      32,
+      -40,
+      40,
+      -48,
+      48,
+      -56,
+      56,
+      -64,
+      64,
+      -72,
+      72
+    ];
+    WEST_DESCENT_DELTAS = [-10, -18, -26, -34, -42, -50, -58, -66, -74, -82, -90, -98, -106];
+    EAST_DESCENT_DELTAS = [10, 14, 18, 22, 26, 30, 34, 42, 50, 58, 66, 74, 82, 90, 98, 106];
+    ENTRY_Y_DELTAS_DOWN = [0, 6, 12, 18, 24, -6, -12, -18, -24];
+    ENTRY_Y_DELTAS_UP = [0, -6, -12, -18, -24, 6, 12, 18, 24];
+    TITLE_CLEARANCE = 8;
+    MIN_DEPTH_GAIN = 24;
+    INF = 1e9;
+    centerX = (node) => node.x + node.width / 2;
+    centerY = (node) => node.y + node.height / 2;
+    flowNumberOf = (edge) => parseInt(edge.id.slice(1), 10);
+    isTop = (plan) => plan.entry.kind === "north" || plan.entry.kind === "westTop" || plan.entry.kind === "eastTop";
+    isBottom = (plan) => !isTop(plan);
+    blockedBelowBy = (leafBoxes, x, top) => leafBoxes.some(
+      (node) => x >= node.x - 2 && x <= node.x + node.width + 2 && node.y + node.height > top + 1
+    );
+    blockedAboveBy = (leafBoxes, titleBoxes, x, bottom) => leafBoxes.some(
+      (node) => x >= node.x - 2 && x <= node.x + node.width + 2 && node.y < bottom - 1
+    ) || titleBoxes.some(
+      (box) => x >= box.x - TITLE_CLEARANCE && x <= box.x + box.width + TITLE_CLEARANCE && box.y < bottom - 1
+    );
+    horizontalBlocked = (leafBoxes, y, probe) => leafBoxes.some(
+      (node) => node !== probe.target && node.y - 2 <= y && node.y + node.height + 2 >= y && node.x < probe.xEnd && node.x + node.width > probe.xStart
+    );
+    crossesForeignContainer = (containerBoxes, y, probe) => {
+      const { target, xStart, xEnd } = probe;
+      return containerBoxes.some(
+        (box) => !(box.x <= target.x && target.x + target.width <= box.x + box.width && box.y <= target.y && target.y + target.height <= box.y + box.height) && box.y < y && y < box.y + box.height && box.x < xEnd && box.x + box.width > xStart
+      );
+    };
+    enclosersOf = (containerNodes, node) => containerNodes.filter(
+      (box) => box.id !== node.id && box.x <= node.x && node.x + node.width <= box.x + box.width && box.y <= node.y && node.y + node.height <= box.y + box.height
+    );
+    spanLeft = (plan) => Math.min(plan.exitX, plan.entry.x);
+    spanRight = (plan) => Math.max(plan.exitX, plan.entry.x);
+    enclosedBy = (inner, outer) => spanLeft(outer) <= spanLeft(inner) && spanRight(inner) <= spanRight(outer) && spanRight(inner) - spanLeft(inner) < spanRight(outer) - spanLeft(outer);
+  }
+});
 
 // src/compact.ts
-var KEEP_GAP = 14;
-var COLUMN_GAP = 20;
-var COLUMN_MIN_SAVING = 24;
-var EDGE_MARGIN = 22;
-var MIN_SAVING = 4;
 function compactVertical(scene) {
   const pinned = [];
   for (const node of scene.nodes) pinned.push({ top: node.y, bottom: node.y + node.height });
@@ -96415,7 +96311,213 @@ function compactVertical(scene) {
   }
   scene.height = Math.ceil(heightAfter + bottomMargin);
 }
-var CANVAS_MARGIN = 10;
+function meetBorders(scene, ends) {
+  const REACH = 8;
+  const byId = new Map(scene.nodes.map((node) => [node.id, node]));
+  for (const edge of scene.edges) {
+    const flow = ends.get(edge.id);
+    if (!flow || edge.pts.length < 2) continue;
+    for (const [box, at, next] of [
+      [byId.get(flow.from), 0, 1],
+      [byId.get(flow.to), edge.pts.length - 1, edge.pts.length - 2]
+    ]) {
+      if (!box) continue;
+      const end = edge.pts[at];
+      const toward = edge.pts[next];
+      const flat = Math.abs(end.y - toward.y) < 0.5;
+      const upright = Math.abs(end.x - toward.x) < 0.5;
+      if (flat && end.y > box.y && end.y < box.y + box.height) {
+        const side = Math.abs(end.x - box.x) < Math.abs(end.x - box.x - box.width) ? box.x : box.x + box.width;
+        if (reaches({ end, toward }, "x", side, box)) end.x = side;
+      } else if (upright && end.x > box.x && end.x < box.x + box.width) {
+        const side = Math.abs(end.y - box.y) < Math.abs(end.y - box.y - box.height) ? box.y : box.y + box.height;
+        if (reaches({ end, toward }, "y", side, box)) end.y = side;
+      }
+    }
+  }
+  function reaches({ end, toward }, axis, side, box) {
+    if (Math.abs(toward[axis] - side) <= 0.5) return false;
+    if (Math.abs(end[axis] - side) <= REACH) return true;
+    const [own, ownSize] = axis === "x" ? [box.x, box.width] : [box.y, box.height];
+    if (end[axis] > own && end[axis] < own + ownSize) return false;
+    if ((end[axis] - side) * (toward[axis] - side) <= 0) return false;
+    if (Math.abs(toward[axis] - side) < Math.abs(end[axis] - side)) return false;
+    const cross = axis === "x" ? "y" : "x";
+    const [lo, hi] = [Math.min(end[axis], side), Math.max(end[axis], side)];
+    return scene.nodes.every((node) => {
+      if (node === box) return true;
+      const [start, size] = axis === "x" ? [node.x, node.width] : [node.y, node.height];
+      const [crossStart, crossSize] = axis === "x" ? [node.y, node.height] : [node.x, node.width];
+      if (end[cross] < crossStart || end[cross] > crossStart + crossSize) return true;
+      return [start, start + size].every((edge) => edge <= lo || edge >= hi);
+    });
+  }
+}
+function squareEnds(scene, ends, keep = (apply) => {
+  apply();
+  return true;
+}) {
+  const byId = new Map(scene.nodes.map((node) => [node.id, node]));
+  for (const edge of scene.edges) {
+    const flow = ends.get(edge.id);
+    const from = flow && byId.get(flow.from);
+    const to = flow && byId.get(flow.to);
+    if (!from || !to) continue;
+    for (const atEnd of [true, false]) {
+      const [box, other] = atEnd ? [to, from] : [from, to];
+      const pts = atEnd ? edge.pts : [...edge.pts].reverse();
+      for (const route of squaredRoutes(pts, box, other, atEnd)) {
+        const now = atEnd ? route : route.reverse();
+        const pointsWere = edge.pts.map((point) => ({ ...point }));
+        const labelsWere = edge.labels.map((label) => ({ ...label }));
+        const apply = () => {
+          followRoute(edge.labels, pointsWere, now);
+          edge.pts.splice(0, edge.pts.length, ...now);
+        };
+        if (keep(apply)) break;
+        edge.pts.splice(0, edge.pts.length, ...pointsWere);
+        for (const [i, label] of edge.labels.entries()) Object.assign(label, labelsWere[i]);
+      }
+    }
+  }
+}
+function squaredRoutes(route, box, other, head) {
+  const level = (p, q, axis) => Math.abs(p[axis] - q[axis]) < 0.5;
+  const pts = route.filter(
+    (point, i) => i === 0 || i === route.length - 1 || !(level(route[i - 1], point, "x") && level(point, route[i + 1], "x") || level(route[i - 1], point, "y") && level(point, route[i + 1], "y"))
+  );
+  const TOL = 1.5;
+  const ROOM = 6;
+  const last = head ? 12 : ROOM;
+  const MARGIN = 10;
+  const n = pts.length;
+  if (n < 2) return [];
+  const end = pts[n - 1];
+  const prev = pts[n - 2];
+  const upright = Math.abs(end.x - prev.x) < 0.5 && Math.abs(end.y - prev.y) >= 0.5;
+  const flat = Math.abs(end.y - prev.y) < 0.5 && Math.abs(end.x - prev.x) >= 0.5;
+  if (!upright && !flat) return [];
+  const [a, c, aSize, cSize] = upright ? ["y", "x", "height", "width"] : ["x", "y", "width", "height"];
+  const at = (along, across) => a === "x" ? { x: along, y: across } : { x: across, y: along };
+  const lo = box[c];
+  const hi = box[c] + box[cSize];
+  if (Math.abs(end[c] - lo) > TOL && Math.abs(end[c] - hi) > TOL) return [];
+  if (end[a] < box[a] - TOL || end[a] > box[a] + box[aSize] + TOL) return [];
+  const copy = pts.map((point) => ({ ...point }));
+  if (prev[a] >= box[a] - TOL && prev[a] <= box[a] + box[aSize] + TOL) {
+    if (n === 2) return [];
+    copy.pop();
+    const turn = copy[n - 2];
+    turn[c] = Math.abs(turn[c] - lo) < Math.abs(turn[c] - hi) ? lo : hi;
+    const levelled = copy.map((point) => ({ ...point }));
+    levelled[n - 2][a] = end[a];
+    levelled[n - 3][a] = end[a];
+    const first = levelled[0][a];
+    const held = n > 3 || first >= other[a] + ROOM && first <= other[a] + other[aSize] - ROOM;
+    return square(held ? [levelled, copy] : [copy]);
+  }
+  const low = n === 2 ? Math.max(lo, other[c]) : lo;
+  const high = n === 2 ? Math.min(hi, other[c] + other[cSize]) : hi;
+  const slide = (across) => {
+    const route2 = copy.map((point) => ({ ...point }));
+    const [e, p] = [route2[n - 1], route2[n - 2]];
+    e[c] = p[c] = across;
+    e[a] = p[a] < box[a] ? box[a] : box[a] + box[aSize];
+    if (n === 2) p[a] = e[a] < other[a] ? other[a] : other[a] + other[aSize];
+    return route2;
+  };
+  const margin = Math.min(MARGIN, (high - low) / 2);
+  const routes = [];
+  if (margin >= ROOM)
+    for (const across of /* @__PURE__ */ new Set([
+      Math.min(Math.max(end[c], low + margin), high - margin),
+      (low + high) / 2,
+      low + margin,
+      high - margin
+    ]))
+      routes.push(slide(across));
+  if (n === 2) {
+    const mid = (b, axis) => b[axis] + (axis === "x" ? b.width : b.height) / 2;
+    const ahead = Math.sign(end[a] - prev[a]);
+    const sideA = ahead > 0 ? other[a] + other[aSize] : other[a];
+    const outC = mid(other, c);
+    const faceC = outC < lo ? lo : hi;
+    if ((mid(box, a) - sideA) * ahead >= ROOM && Math.abs(faceC - outC) >= last && (outC < lo - TOL || outC > hi + TOL))
+      routes.push([at(sideA, outC), at(mid(box, a), outC), at(mid(box, a), faceC)]);
+    const toward = Math.sign(mid(box, c) - outC);
+    const faceOut = toward > 0 ? other[c] + other[cSize] : other[c];
+    const outA = mid(other, a);
+    const sideIn = outA < box[a] ? box[a] : box[a] + box[aSize];
+    if ((mid(box, c) - faceOut) * toward >= ROOM && Math.abs(sideIn - outA) >= last && (outA < box[a] - TOL || outA > box[a] + box[aSize] + TOL))
+      routes.push([at(outA, faceOut), at(outA, mid(box, c)), at(sideIn, mid(box, c))]);
+    const outward = Math.abs(end[c] - lo) <= TOL ? -1 : 1;
+    const lane = Math.min(
+      Math.max(end[c] + outward * last, other[c] + ROOM),
+      other[c] + other[cSize] - ROOM
+    );
+    const seat = Math.min(Math.max(end[a], box[a] + ROOM), box[a] + box[aSize] - ROOM);
+    if ((lane - end[c]) * outward >= last)
+      routes.push([at(prev[a], lane), at(seat, lane), at(seat, end[c])]);
+  }
+  if (margin > TOL && margin < ROOM) routes.push(slide((low + high) / 2));
+  return square(routes);
+  function square(candidates) {
+    return candidates.filter((r) => meetsSquarely(r[r.length - 1], r[r.length - 2], box));
+  }
+}
+function followRoute(labels, was, now) {
+  const runs = (pts) => pts.slice(1).map((b, i) => ({ a: pts[i], b, upright: Math.abs(pts[i].x - b.x) < 0.5 }));
+  const kept = (run) => runs(now).some(
+    (other) => Math.hypot(other.a.x - run.a.x, other.a.y - run.a.y) < 0.5 && Math.hypot(other.b.x - run.b.x, other.b.y - run.b.y) < 0.5
+  );
+  for (const label of labels) {
+    const centre = { x: label.x + label.width / 2, y: label.y + label.height / 2 };
+    const distance = (run) => {
+      const x = Math.min(
+        Math.max(centre.x, Math.min(run.a.x, run.b.x)),
+        Math.max(run.a.x, run.b.x)
+      );
+      const y = Math.min(
+        Math.max(centre.y, Math.min(run.a.y, run.b.y)),
+        Math.max(run.a.y, run.b.y)
+      );
+      return Math.hypot(centre.x - x, centre.y - y);
+    };
+    const read = runs(was).sort((p, q) => distance(p) - distance(q))[0];
+    if (!read || kept(read)) continue;
+    const [along, across, size] = read.upright ? ["y", "x", "height"] : ["x", "y", "width"];
+    const onto = runs(now).filter((run) => run.upright === read.upright).sort((p, q) => Math.abs(q.a[along] - q.b[along]) - Math.abs(p.a[along] - p.b[along]))[0];
+    if (!onto) continue;
+    const start = Math.min(onto.a[along], onto.b[along]);
+    const stop = Math.max(onto.a[along], onto.b[along]);
+    const half = label[size] / 2;
+    const mid = stop - start > 2 * half ? Math.min(Math.max(centre[along], start + half), stop - half) : (start + stop) / 2;
+    label[along] = Math.max(0, label[along] + mid - centre[along]);
+    label[across] = Math.max(0, label[across] + onto.a[across] - read.a[across]);
+  }
+}
+function translateScene(scene, dx, dy) {
+  for (const node of scene.nodes) {
+    node.x += dx;
+    node.y += dy;
+  }
+  for (const band of scene.pinnedBands ?? []) {
+    band.top += dy;
+    band.bottom += dy;
+  }
+  for (const edge of scene.edges) {
+    for (const point of [...edge.pts, ...edge.repairedFrom ?? []]) {
+      point.x += dx;
+      point.y += dy;
+    }
+    for (const label of edge.labels) {
+      label.x += dx;
+      label.y += dy;
+    }
+  }
+  scene.width += dx;
+  scene.height += dy;
+}
 function fitCanvas(scene) {
   let maxX = 0;
   let maxY = 0;
@@ -96463,10 +96565,10 @@ function compactHorizontal(scene, titleBoxes) {
   if (!pinned.length) return;
   pinned.sort((spanA, spanB) => spanA.lo - spanB.lo || spanA.hi - spanB.hi);
   const merged = [];
-  for (const span of pinned) {
+  for (const span2 of pinned) {
     const last = merged[merged.length - 1];
-    if (last && span.lo <= last.hi) last.hi = Math.max(last.hi, span.hi);
-    else merged.push({ ...span });
+    if (last && span2.lo <= last.hi) last.hi = Math.max(last.hi, span2.hi);
+    else merged.push({ ...span2 });
   }
   const cuts = [];
   const addCut = (from, to, keep, floor = MIN_SAVING) => {
@@ -96507,16 +96609,21 @@ function compactHorizontal(scene, titleBoxes) {
     widthAfter = Math.max(widthAfter, title.x - shiftAt(title.x) + title.width);
   scene.width = Math.ceil(widthAfter + rightMargin);
 }
+var KEEP_GAP, COLUMN_GAP, COLUMN_MIN_SAVING, EDGE_MARGIN, MIN_SAVING, CANVAS_MARGIN;
+var init_compact = __esm({
+  "src/compact.ts"() {
+    "use strict";
+    init_drawing_defects();
+    KEEP_GAP = 14;
+    COLUMN_GAP = 20;
+    COLUMN_MIN_SAVING = 24;
+    EDGE_MARGIN = 22;
+    MIN_SAVING = 4;
+    CANVAS_MARGIN = 10;
+  }
+});
 
 // src/readability.ts
-var FAN_REACH = 48;
-var JOG_LIMIT = 20;
-var MAX_TURNS = 2;
-var AWAY_TOL = 24;
-var ARROW_ROOM = 14;
-var HUG_CLEAR = 8;
-var HUG_RUN = 12;
-var orthOf = (a, b) => Math.abs(a.x - b.x) < 0.5;
 function crossAt(a1, a2, b1, b2) {
   const side = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
   const d1 = side(b1, b2, a1) > 0;
@@ -96551,8 +96658,6 @@ function boundsOf2(pts) {
   }
   return { x1, y1, x2, y2 };
 }
-var farApart = (a, b) => a.x2 + 10 < b.x1 || b.x2 + 10 < a.x1 || a.y2 + 10 < b.y1 || b.y2 + 10 < a.y1;
-var pair = (a, b) => a < b ? `${a}~${b}` : `${b}~${a}`;
 function seatOf(leaves, p) {
   for (const node of leaves) {
     const withinX = p.x > node.x - 2 && p.x < node.x + node.width + 2;
@@ -96590,8 +96695,16 @@ function memoise(derive) {
   };
 }
 function scanDestroyed(ctx, subj, profile) {
-  const { leaves, boxes, holds, titleBoxes } = ctx;
+  const { holds, titleBoxes } = ctx;
   const { edge, pts, ends } = subj;
+  const extent = boundsOf2(pts);
+  const reached = (box) => extent.x1 < box.x + box.width - 1 && box.x + 1 < extent.x2 && extent.y1 < box.y + box.height - 1 && box.y + 1 < extent.y2;
+  const leaves = ctx.leaves.filter(reached);
+  const boxes = ctx.boxes.filter((box) => {
+    if (!reached(box)) return false;
+    const inside = holds.get(box.id);
+    return !ends.some((end) => end && inside.has(end.node.id));
+  });
   for (let index = 0; index + 1 < pts.length; index++) {
     const a = pts[index];
     const b = pts[index + 1];
@@ -96605,8 +96718,6 @@ function scanDestroyed(ctx, subj, profile) {
       if (x1 < node.x + node.width - 1 && node.x + 1 < x2 && y1 < node.y + node.height - 1 && node.y + 1 < y2)
         profile.set(`leaf:${edge.id}~${node.id}`, 0);
     for (const box of boxes) {
-      const inside = holds.get(box.id);
-      if (ends.some((end) => end && inside.has(end.node.id))) continue;
       if (x1 < box.x + box.width - 1 && box.x + 1 < x2 && y1 < box.y + box.height - 1 && box.y + 1 < y2)
         profile.set(`box:${edge.id}~${box.id}`, 0);
     }
@@ -96615,7 +96726,6 @@ function scanDestroyed(ctx, subj, profile) {
         profile.set(`title:${edge.id}~${band.x},${band.y}`, 0);
   }
 }
-var SEAT_CLEAR = 4;
 function seatOverhangsFlow(ctx, ownId, seatBox) {
   const x1 = seatBox.x1 - SEAT_CLEAR;
   const x2 = seatBox.x2 + SEAT_CLEAR;
@@ -96650,9 +96760,9 @@ function labelSeatable(ctx, subj, label) {
     const q = pts[index + 1];
     const dx = Math.abs(q.x - p.x);
     const dy = Math.abs(q.y - p.y);
-    const vertical = dy > dx;
-    if ((vertical ? dy : dx) < (vertical ? label.height : label.width)) continue;
-    if (vertical && dy < label.width && dy < longest) continue;
+    const vertical2 = dy > dx;
+    if ((vertical2 ? dy : dx) < (vertical2 ? label.height : label.width)) continue;
+    if (vertical2 && dy < label.width && dy < longest) continue;
     const sx = (p.x + q.x) / 2 - label.width / 2;
     const sy = (p.y + q.y) / 2 - lead;
     const sx2 = sx + label.width;
@@ -96663,7 +96773,7 @@ function labelSeatable(ctx, subj, label) {
         blocked = true;
         break;
       }
-    if (!blocked && vertical && dy < label.width)
+    if (!blocked && vertical2 && dy < label.width)
       blocked = seatOverhangsFlow(ctx, subj.edge.id, { x1: sx, y1: sy, x2: sx2, y2: sy2 });
     if (!blocked) return true;
   }
@@ -96681,13 +96791,17 @@ function scanArrowRoom(subj, profile) {
     [0, 1],
     [pts.length - 1, pts.length - 2]
   ]) {
-    const span = Math.abs(pts[to].x - pts[from].x) + Math.abs(pts[to].y - pts[from].y);
-    if (span > 0 && span < ARROW_ROOM) profile.set(`cramped:${edge.id}:${from}`, 2);
+    const span2 = Math.abs(pts[to].x - pts[from].x) + Math.abs(pts[to].y - pts[from].y);
+    if (span2 > 0 && span2 < ARROW_ROOM) profile.set(`cramped:${edge.id}:${from}`, 2);
   }
 }
 function scanBorderHugs(ctx, subj, profile) {
   const { edge, pts, ends } = subj;
   const mineNodes = [ends[0]?.node, ends[1]?.node];
+  const extent = boundsOf2(pts);
+  const near = ctx.leaves.filter(
+    (box) => !mineNodes.includes(box) && box.x - HUG_CLEAR < extent.x2 && extent.x1 < box.x + box.width + HUG_CLEAR && box.y - HUG_CLEAR < extent.y2 && extent.y1 < box.y + box.height + HUG_CLEAR
+  );
   for (let index = 0; index + 1 < pts.length; index++) {
     const a = pts[index];
     const b = pts[index + 1];
@@ -96696,8 +96810,7 @@ function scanBorderHugs(ctx, subj, profile) {
     const at = horizontal ? a.y : a.x;
     const lo = Math.min(horizontal ? a.x : a.y, horizontal ? b.x : b.y);
     const hi = Math.max(horizontal ? a.x : a.y, horizontal ? b.x : b.y);
-    for (const box of ctx.leaves) {
-      if (mineNodes.includes(box)) continue;
+    for (const box of near) {
       const along = horizontal ? [box.x, box.x + box.width] : [box.y, box.y + box.height];
       if (Math.min(hi, along[1]) - Math.max(lo, along[0]) < HUG_RUN) continue;
       const sides = horizontal ? [box.y, box.y + box.height] : [box.x, box.x + box.width];
@@ -96745,7 +96858,7 @@ function scanCrossings(a, b, key, profile) {
         if (!end) continue;
         const dx = Math.max(0, end.node.x - hit.x, hit.x - (end.node.x + end.node.width));
         const dy = Math.max(0, end.node.y - hit.y, hit.y - (end.node.y + end.node.height));
-        if (dx * dx + dy * dy <= FAN_REACH * FAN_REACH) profile.set(`fan:${key}@${end.node.id}`, 2);
+        if (dx * dx + dy * dy <= FAN_REACH2 * FAN_REACH2) profile.set(`fan:${key}@${end.node.id}`, 2);
       }
     }
 }
@@ -96765,13 +96878,13 @@ function scanSharedSeats(a, b, key, profile) {
       if (!seatA || !seatB || seatA.node !== seatB.node || seatA.side !== seatB.side) continue;
       const p = ai === 0 ? a.pts[0] : a.pts[a.pts.length - 1];
       const q = bi === 0 ? b.pts[0] : b.pts[b.pts.length - 1];
-      const vertical = seatA.side === "east" || seatA.side === "west";
-      const apart = Math.abs((vertical ? p.y : p.x) - (vertical ? q.y : q.x));
+      const vertical2 = seatA.side === "east" || seatA.side === "west";
+      const apart = Math.abs((vertical2 ? p.y : p.x) - (vertical2 ? q.y : q.x));
       if (apart < 6) {
         profile.set(`seat:${key}@${seatA.node.id}|${seatA.side}`, 0);
         continue;
       }
-      const side = vertical ? seatA.node.height : seatA.node.width;
+      const side = vertical2 ? seatA.node.height : seatA.node.width;
       const need = Math.min(12, (side - 6) / 2);
       if (apart < need * 0.8) profile.set(`tight:${key}@${seatA.node.id}|${seatA.side}`, 4);
     }
@@ -96807,11 +96920,12 @@ function inspect(scene, titleBoxes = []) {
   const endsOf = (pts) => [sideOf2(pts[0]), sideOf2(pts[pts.length - 1])];
   const runs = memoise(runsOf);
   const ends = memoise(endsOf);
-  const bounds = memoise(boundsOf2);
+  const bounds2 = memoise(boundsOf2);
   const forget = (id) => {
     runs.drop(id);
     ends.drop(id);
-    bounds.drop(id);
+    bounds2.drop(id);
+    lastSolo = null;
   };
   const ctx = {
     scene,
@@ -96822,24 +96936,60 @@ function inspect(scene, titleBoxes = []) {
     blockers: [...leaves, ...titleBoxes],
     runsFor: runs.get,
     endsFor: ends.get,
-    boundsFor: bounds.get
+    boundsFor: bounds2.get
   };
+  const boxScans = /* @__PURE__ */ new Map();
+  const againstBoxes = (route, which, profile, scan) => {
+    let entry = boxScans.get(route);
+    if (!entry) boxScans.set(route, entry = {});
+    let found = entry[which];
+    if (!found) {
+      const into = /* @__PURE__ */ new Map();
+      scan(into);
+      found = entry[which] = [...into];
+    }
+    for (const [defect, tier] of found) profile.set(defect, tier);
+  };
+  const keys = /* @__PURE__ */ new WeakMap();
+  const routeKey = (id, pts) => {
+    const known = keys.get(pts);
+    if (known && known.id === id && known.coords.length === pts.length * 2) {
+      let same = true;
+      for (let i = 0; same && i < pts.length; i++)
+        same = known.coords[2 * i] === pts[i].x && known.coords[2 * i + 1] === pts[i].y;
+      if (same) return known.key;
+    }
+    let key = id;
+    const coords = [];
+    for (const point of pts) {
+      key += `|${point.x},${point.y}`;
+      coords.push(point.x, point.y);
+    }
+    keys.set(pts, { id, coords, key });
+    return key;
+  };
+  let lastSolo = null;
   const local = (ids, overrides, soloOnly = false) => {
-    const profile = /* @__PURE__ */ new Map();
+    const reuse = !soloOnly && lastSolo?.ids === ids && lastSolo.overrides === overrides;
+    const profile = reuse && lastSolo ? new Map(lastSolo.profile) : /* @__PURE__ */ new Map();
     const query = { ids, overrides, profile };
     for (const edge of scene.edges) {
       if (!ids.has(edge.id)) continue;
       const pts = overrides.get(edge.id) ?? edge.pts;
       if (pts.length < 2) continue;
       const subj = { edge, pts, ends: ctx.endsFor(edge, pts, overrides.has(edge.id)) };
-      scanDestroyed(ctx, subj, profile);
-      scanLabelSeats(ctx, subj, profile);
-      scanArrowRoom(subj, profile);
-      scanBorderHugs(ctx, subj, profile);
-      scanEyeTravel(subj, profile);
+      if (!reuse) {
+        const route = routeKey(edge.id, pts);
+        againstBoxes(route, "destroyed", profile, (into) => scanDestroyed(ctx, subj, into));
+        scanLabelSeats(ctx, subj, profile);
+        scanArrowRoom(subj, profile);
+        againstBoxes(route, "hugs", profile, (into) => scanBorderHugs(ctx, subj, into));
+        scanEyeTravel(subj, profile);
+      }
       if (soloOnly) continue;
       scanPairs(ctx, subj, query);
     }
+    if (soloOnly) lastSolo = { ids, overrides, profile: new Map(profile) };
     return profile;
   };
   return { local, sideOf: sideOf2, endsOf, forget, leaves, boxes, holds };
@@ -96857,30 +97007,25 @@ function ladderVerdict(before, after) {
   }
   return -1;
 }
+var FAN_REACH2, JOG_LIMIT, MAX_TURNS, AWAY_TOL, ARROW_ROOM, HUG_CLEAR, HUG_RUN, orthOf, farApart, pair, SEAT_CLEAR;
+var init_readability = __esm({
+  "src/readability.ts"() {
+    "use strict";
+    FAN_REACH2 = 48;
+    JOG_LIMIT = 20;
+    MAX_TURNS = 2;
+    AWAY_TOL = 24;
+    ARROW_ROOM = 14;
+    HUG_CLEAR = 8;
+    HUG_RUN = 12;
+    orthOf = (a, b) => Math.abs(a.x - b.x) < 0.5;
+    farApart = (a, b) => a.x2 + 10 < b.x1 || b.x2 + 10 < a.x1 || a.y2 + 10 < b.y1 || b.y2 + 10 < a.y1;
+    pair = (a, b) => a < b ? `${a}~${b}` : `${b}~${a}`;
+    SEAT_CLEAR = 4;
+  }
+});
 
 // src/edge-tidy.ts
-var sideFixed = (edge, end) => !!(edge.pinned?.[end] || edge.hubSided?.[end]);
-var ORTHOGONAL_EPSILON = 0.5;
-var MIN_HUG_SPAN = 24;
-var CHANNEL_INSET = 24;
-var SNAP = 6;
-var JOG_SNAP = 6;
-var SIDE_INSET = 6;
-var MIN_SIDE_INSET = 3;
-var FAN_REACH2 = 48;
-var SEAT_OFFSETS = [0, -18, 18, -36, 36];
-var segmentsCross = (a1, a2, b1, b2) => {
-  const side = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
-  const d1 = side(b1, b2, a1) > 0;
-  const d2 = side(b1, b2, a2) > 0;
-  const d3 = side(a1, a2, b1) > 0;
-  const d4 = side(a1, a2, b2) > 0;
-  if (d1 === d2 || d3 === d4) return null;
-  const aVertical = Math.abs(a1.x - a2.x) < ORTHOGONAL_EPSILON;
-  return aVertical ? { x: a1.x, y: b1.y } : { x: b1.x, y: a1.y };
-};
-var segmentLength = (a, b) => Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
-var wouldMerge = (gap, shared) => gap < 4 && shared > 6 || gap < 11 && shared > 36;
 function snapNearDiagonals(pts) {
   for (let index = 0; index + 1 < pts.length; index++) {
     const deltaX = pts[index + 1].x - pts[index].x;
@@ -96920,22 +97065,22 @@ function collapseOneJog(pts, skipped, runIsClear) {
     const beforeLength = hasBefore ? segmentLength(pts[index - 1], pts[index]) : -1;
     const afterLength = hasAfter ? segmentLength(pts[index + 1], pts[index + 2]) : -1;
     const anchors = (beforeLength >= afterLength ? [hasBefore ? pts[index - 1] : null, hasAfter ? pts[index + 2] : null] : [hasAfter ? pts[index + 2] : null, hasBefore ? pts[index - 1] : null]).filter((point) => point !== null);
-    const vertical = Math.abs(pts[index + 1].x - pts[index].x) < ORTHOGONAL_EPSILON;
+    const vertical2 = Math.abs(pts[index + 1].x - pts[index].x) < ORTHOGONAL_EPSILON;
     const touched = [pts[index], pts[index + 1]];
     if (hasBefore) touched.push(pts[index - 1]);
     if (hasAfter) touched.push(pts[index + 2]);
-    const spanOf = (point) => vertical ? point.x : point.y;
+    const spanOf = (point) => vertical2 ? point.x : point.y;
     const from = Math.min(...touched.map(spanOf));
     const to = Math.max(...touched.map(spanOf));
     const anchor = anchors.find(
-      (candidate) => runIsClear(!vertical, vertical ? candidate.y : candidate.x, from, to)
+      (candidate) => runIsClear(!vertical2, vertical2 ? candidate.y : candidate.x, from, to)
     );
     if (!anchor) {
       skipped.add(index);
       continue;
     }
     for (const point of touched) {
-      if (vertical) point.y = anchor.y;
+      if (vertical2) point.y = anchor.y;
       else point.x = anchor.x;
     }
     return true;
@@ -96983,13 +97128,13 @@ function sideOf(point, nodes) {
   return null;
 }
 function nodeHitTest(leaves) {
-  return (vertical, at, from, to) => {
+  return (vertical2, at, from, to) => {
     const lo = Math.min(from, to);
     const hi = Math.max(from, to);
     return leaves.some((node) => {
-      const across = vertical ? at > node.x + 1 && at < node.x + node.width - 1 : at > node.y + 1 && at < node.y + node.height - 1;
+      const across = vertical2 ? at > node.x + 1 && at < node.x + node.width - 1 : at > node.y + 1 && at < node.y + node.height - 1;
       if (!across) return false;
-      return vertical ? node.y < hi - 1 && node.y + node.height > lo + 1 : node.x < hi - 1 && node.x + node.width > lo + 1;
+      return vertical2 ? node.y < hi - 1 && node.y + node.height > lo + 1 : node.x < hi - 1 && node.x + node.width > lo + 1;
     });
   };
 }
@@ -97009,14 +97154,14 @@ function enforceOrthogonalOn(edge, leaves) {
       const deltaY = pts[index + 1].y - pts[index].y;
       if (Math.abs(deltaX) < ORTHOGONAL_EPSILON || Math.abs(deltaY) < ORTHOGONAL_EPSILON) continue;
       const axis = Math.abs(deltaX) >= Math.abs(deltaY) ? "y" : "x";
-      const movable = (candidate) => candidate !== 0 && candidate !== pts.length - 1 || borderAxis(candidate) !== axis;
-      const options = [index + 1, index].filter(movable);
+      const movable2 = (candidate) => candidate !== 0 && candidate !== pts.length - 1 || borderAxis(candidate) !== axis;
+      const options = [index + 1, index].filter(movable2);
       if (!options.length) continue;
       const clear = options.find((candidate) => {
         const other = candidate === index + 1 ? index : index + 1;
         const at = pts[other][axis];
-        const span = axis === "y" ? [pts[index].x, pts[index + 1].x] : [pts[index].y, pts[index + 1].y];
-        return !hitsNode(axis === "x", at, span[0], span[1]);
+        const span2 = axis === "y" ? [pts[index].x, pts[index + 1].x] : [pts[index].y, pts[index + 1].y];
+        return !hitsNode(axis === "x", at, span2[0], span2[1]);
       });
       const target = clear ?? options[0];
       pts[target][axis] = pts[target === index + 1 ? index : index + 1][axis];
@@ -97038,41 +97183,41 @@ function wantedAlongs(members, low, high) {
   }
   return wanted;
 }
-function farEndCanFollow(leaves, neighbourPoint, target, vertical) {
+function farEndCanFollow(leaves, neighbourPoint, target, vertical2) {
   const farSeat = sideOf(neighbourPoint, leaves);
   if (!farSeat) return false;
   const farVertical = farSeat.side === "east" || farSeat.side === "west";
-  if (farVertical !== vertical) return false;
-  const farStart = vertical ? farSeat.node.y : farSeat.node.x;
-  const farLength = vertical ? farSeat.node.height : farSeat.node.width;
+  if (farVertical !== vertical2) return false;
+  const farStart = vertical2 ? farSeat.node.y : farSeat.node.x;
+  const farLength = vertical2 ? farSeat.node.height : farSeat.node.width;
   return target >= farStart + MIN_SIDE_INSET && target <= farStart + farLength - MIN_SIDE_INSET;
 }
 function spreadTargetClear(ctx, member, move) {
-  const { target, vertical, relaxed, siblings } = move;
+  const { target, vertical: vertical2, relaxed, siblings } = move;
   const terminalPoint = member.edge.pts[member.terminal];
   const neighbourPoint = member.edge.pts[member.neighbour];
   const others = ctx.runsExcept(...siblings.map((sibling) => sibling.edge.id));
-  const runFrom = vertical ? terminalPoint.x : terminalPoint.y;
-  const runTo = vertical ? neighbourPoint.x : neighbourPoint.y;
-  const list = vertical ? others.horizontal : others.vertical;
-  if (ctx.runHitsNode(!vertical, target, runFrom, runTo)) return false;
+  const runFrom = vertical2 ? terminalPoint.x : terminalPoint.y;
+  const runTo = vertical2 ? neighbourPoint.x : neighbourPoint.y;
+  const list = vertical2 ? others.horizontal : others.vertical;
+  if (ctx.runHitsNode(!vertical2, target, runFrom, runTo)) return false;
   if (!relaxed) return ctx.runIsClear(list, target, runFrom, runTo);
   return !list.some(
     (other) => Math.abs(other.at - target) < 4 && Math.min(other.hi, Math.max(runFrom, runTo)) - Math.max(other.lo, Math.min(runFrom, runTo)) > 6
   );
 }
 function shiftAttachment(ctx, member, move) {
-  const { target, vertical } = move;
+  const { target, vertical: vertical2 } = move;
   if (Math.abs(target - member.along) < 0.01) return;
   const { edge, terminal, neighbour } = member;
   const terminalPoint = edge.pts[terminal];
   const neighbourPoint = edge.pts[neighbour];
-  const straightRun = vertical ? Math.abs(neighbourPoint.y - terminalPoint.y) < ORTHOGONAL_EPSILON : Math.abs(neighbourPoint.x - terminalPoint.x) < ORTHOGONAL_EPSILON;
+  const straightRun = vertical2 ? Math.abs(neighbourPoint.y - terminalPoint.y) < ORTHOGONAL_EPSILON : Math.abs(neighbourPoint.x - terminalPoint.x) < ORTHOGONAL_EPSILON;
   if (!straightRun) return;
-  if (edge.pts.length === 2 && !farEndCanFollow(ctx.leaves, neighbourPoint, target, vertical))
+  if (edge.pts.length === 2 && !farEndCanFollow(ctx.leaves, neighbourPoint, target, vertical2))
     return;
   if (!spreadTargetClear(ctx, member, move)) return;
-  if (vertical) {
+  if (vertical2) {
     terminalPoint.y = target;
     neighbourPoint.y = target;
   } else {
@@ -97081,24 +97226,96 @@ function shiftAttachment(ctx, member, move) {
   }
   member.along = target;
 }
+function arrivalAlong(member, vertical2) {
+  const { edge, terminal, neighbour } = member;
+  const step = neighbour - terminal;
+  const before = neighbour + step;
+  const runStart = before + step;
+  if (runStart < 0 || runStart >= edge.pts.length) return void 0;
+  const [jogFrom, jogTo, runFrom] = [edge.pts[neighbour], edge.pts[before], edge.pts[runStart]];
+  const coordinate = (point) => vertical2 ? point.y : point.x;
+  const jog = Math.abs(coordinate(jogTo) - coordinate(jogFrom));
+  if (jog < ORTHOGONAL_EPSILON || jog > ARRIVAL_JOG) return void 0;
+  const jogAlongSide = vertical2 ? Math.abs(jogTo.x - jogFrom.x) < ORTHOGONAL_EPSILON : Math.abs(jogTo.y - jogFrom.y) < ORTHOGONAL_EPSILON;
+  const runLevel = Math.abs(coordinate(runFrom) - coordinate(jogTo)) < ORTHOGONAL_EPSILON;
+  return jogAlongSide && runLevel ? coordinate(jogTo) : void 0;
+}
+function stubStaysClear(ctx, member, vertical2, target) {
+  const terminal = member.edge.pts[member.terminal];
+  const neighbour = member.edge.pts[member.neighbour];
+  const from = vertical2 ? Math.min(terminal.x, neighbour.x) : Math.min(terminal.y, neighbour.y);
+  const to = vertical2 ? Math.max(terminal.x, neighbour.x) : Math.max(terminal.y, neighbour.y);
+  const stub = vertical2 ? { x: from, y: target, width: to - from, height: 0 } : { x: target, y: from, width: 0, height: to - from };
+  const crosses = (box) => stub.x <= box.x + box.width && box.x <= stub.x + stub.width && stub.y <= box.y + box.height && box.y <= stub.y + stub.height;
+  if (ctx.labels.some((label) => label.flowId !== member.edge.id && crosses(label))) return false;
+  const at = vertical2 ? terminal.y : terminal.x;
+  const was = vertical2 ? { ...stub, y: at } : { ...stub, x: at };
+  const hits = (line, box) => line.x < box.x + box.width && box.x < line.x + line.width && line.y < box.y + box.height && box.y < line.y + line.height;
+  if (ctx.titleBoxes.some((title) => hits(stub, title) && !hits(was, title))) return false;
+  const own = sideOf(terminal, ctx.leaves)?.node;
+  return !ctx.leaves.some((node) => {
+    if (node === own) return false;
+    const sides = vertical2 ? [node.y, node.y + node.height] : [node.x, node.x + node.width];
+    const shared = vertical2 ? Math.min(to, node.x + node.width) - Math.max(from, node.x) : Math.min(to, node.y + node.height) - Math.max(from, node.y);
+    return shared > 24 && sides.some((side) => Math.abs(side - target) < 3);
+  });
+}
+function crossingCount(pts, others) {
+  let count = 0;
+  for (let i = 0; i + 1 < pts.length; i++)
+    for (const other of others)
+      for (let j = 0; j + 1 < other.pts.length; j++)
+        if (segmentsCross2(pts[i], pts[i + 1], other.pts[j], other.pts[j + 1])) count++;
+  return count;
+}
+function seatLevelWithRuns(ctx, members, vertical2, span2) {
+  const { low, high } = span2;
+  for (const member of members) {
+    const target = arrivalAlong(member, vertical2);
+    if (target === void 0 || target < low || target > high) continue;
+    const others = members.filter((other) => other !== member);
+    const nearest2 = Math.min(...others.map((other) => Math.abs(other.along - member.along)));
+    const keeps = Math.max(SHARED_SEAT, Math.min(MIN_ATTACH_GAP, nearest2));
+    const fits = others.every(
+      (other) => Math.abs(other.along - target) >= keeps && Math.sign(other.along - target) === Math.sign(other.along - member.along)
+    );
+    if (!fits || !stubStaysClear(ctx, member, vertical2, target)) continue;
+    const { edge } = member;
+    const rest = ctx.edges.filter((other) => other !== edge);
+    const kept = edge.pts.map((point) => ({ ...point }));
+    const before = crossingCount(edge.pts, rest);
+    shiftAttachment(ctx, member, { target, vertical: vertical2, relaxed: false, siblings: members });
+    if (crossingCount(edge.pts, rest) > before) {
+      for (const [index, point] of edge.pts.entries()) Object.assign(point, kept[index]);
+      member.along = vertical2 ? kept[member.terminal].y : kept[member.terminal].x;
+      continue;
+    }
+    if (Math.abs(member.along - target) < 0.01) ctx.levelled.add(member.edge);
+  }
+}
 function spreadSide(ctx, group) {
   const { node, side, members } = group;
-  if (members.length < 2) return;
-  const vertical = side === "east" || side === "west";
+  const vertical2 = side === "east" || side === "west";
   for (const member of members)
-    member.along = vertical ? member.edge.pts[member.terminal].y : member.edge.pts[member.terminal].x;
-  const start = vertical ? node.y : node.x;
-  const length = vertical ? node.height : node.width;
+    member.along = vertical2 ? member.edge.pts[member.terminal].y : member.edge.pts[member.terminal].x;
+  const start = vertical2 ? node.y : node.x;
+  const length = vertical2 ? node.height : node.width;
   const needed = (members.length - 1) * MIN_ATTACH_GAP;
   const inset = length - 2 * SIDE_INSET >= needed ? SIDE_INSET : Math.max(MIN_SIDE_INSET, (length - needed) / 2);
   members.sort(
     (memberA, memberB) => memberA.along - memberB.along || parseInt(memberA.edge.id.slice(1), 10) - parseInt(memberB.edge.id.slice(1), 10)
   );
+  const low = start + inset;
+  const high = start + length - inset;
+  if (ctx.levelJogs) {
+    seatLevelWithRuns(ctx, members, vertical2, { low, high });
+    return;
+  }
   if (members.every(
     (member, index) => index === 0 || member.along - members[index - 1].along >= MIN_ATTACH_GAP
   ))
     return;
-  const wanted = wantedAlongs(members, start + inset, start + length - inset);
+  const wanted = wantedAlongs(members, low, high);
   for (const relaxed of [false, true]) {
     if (relaxed) {
       const sorted = [...members].sort((a, b) => a.along - b.along);
@@ -97108,16 +97325,22 @@ function spreadSide(ctx, group) {
       if (!stillShared) break;
     }
     members.forEach((member, index) => {
-      shiftAttachment(ctx, member, { target: wanted[index], vertical, relaxed, siblings: members });
+      shiftAttachment(ctx, member, { target: wanted[index], vertical: vertical2, relaxed, siblings: members });
     });
   }
 }
 function spreadAttachments(scene) {
+  attachmentPass(scene, false);
+}
+function levelJoggedSeats(scene, titleBoxes = []) {
+  return attachmentPass(scene, true, titleBoxes);
+}
+function attachmentPass(scene, levelJogs, titleBoxes = []) {
   const leaves = scene.nodes.filter((node) => !node.container);
-  if (!leaves.length) return;
+  if (!leaves.length) return false;
   const runsExcept = (...edgeIds) => {
     const horizontal = [];
-    const vertical = [];
+    const vertical2 = [];
     for (const edge of scene.edges) {
       if (edgeIds.includes(edge.id)) continue;
       for (let index = 0; index + 1 < edge.pts.length; index++) {
@@ -97126,10 +97349,10 @@ function spreadAttachments(scene) {
         if (Math.abs(a.y - b.y) < ORTHOGONAL_EPSILON && Math.abs(a.x - b.x) >= ORTHOGONAL_EPSILON)
           horizontal.push({ lo: Math.min(a.x, b.x), hi: Math.max(a.x, b.x), at: a.y });
         else if (Math.abs(a.x - b.x) < ORTHOGONAL_EPSILON && Math.abs(a.y - b.y) >= ORTHOGONAL_EPSILON)
-          vertical.push({ lo: Math.min(a.y, b.y), hi: Math.max(a.y, b.y), at: a.x });
+          vertical2.push({ lo: Math.min(a.y, b.y), hi: Math.max(a.y, b.y), at: a.x });
       }
     }
-    return { horizontal, vertical };
+    return { horizontal, vertical: vertical2 };
   };
   const runHitsNode = nodeHitTest(leaves);
   const runIsClear = (others, at, from, to) => !others.some((other) => {
@@ -97147,23 +97370,38 @@ function spreadAttachments(scene) {
     ]) {
       const seat = sideOf(edge.pts[terminal], leaves);
       if (!seat) continue;
-      const vertical = seat.side === "east" || seat.side === "west";
+      const vertical2 = seat.side === "east" || seat.side === "west";
       const key = `${seat.node.id}|${seat.side}`;
       const group = groups.get(key) ?? { node: seat.node, side: seat.side, members: [] };
       group.members.push({
         edge,
         terminal,
         neighbour,
-        along: vertical ? edge.pts[terminal].y : edge.pts[terminal].x
+        along: vertical2 ? edge.pts[terminal].y : edge.pts[terminal].x
       });
       groups.set(key, group);
     }
   }
-  const ctx = { leaves, runsExcept, runHitsNode, runIsClear };
+  const ctx = {
+    leaves,
+    levelJogs,
+    levelled: /* @__PURE__ */ new Set(),
+    labels: scene.edges.flatMap(
+      (edge) => edge.labels.filter((label) => label.width && label.height)
+    ),
+    titleBoxes,
+    edges: scene.edges,
+    runsExcept,
+    runHitsNode,
+    runIsClear
+  };
   const sortedKeys = [...groups.keys()].sort();
-  for (let round = 0; round < 3; round++)
+  for (let round = 0; round < (levelJogs ? 1 : 3); round++)
     for (const key of sortedKeys) spreadSide(ctx, groups.get(key));
-  for (const edge of scene.edges) if (edge.pts.length >= 2) enforceOrthogonal(edge);
+  for (const edge of ctx.levelled) while (dropStraightPoint(edge.pts)) ;
+  for (const edge of levelJogs ? ctx.levelled : scene.edges)
+    if (edge.pts.length >= 2) enforceOrthogonal(edge);
+  return ctx.levelled.size > 0;
 }
 function containersHolding(scene, owns) {
   const owned = /* @__PURE__ */ new Set();
@@ -97194,8 +97432,9 @@ function runCutsForeignContainer(scene, owned, run) {
   }
   return false;
 }
-function createHugContext(scene, titleBoxes) {
+function createHugContext(scene, titleBoxes, boxSpan, holdsHubSides) {
   const SIDE_CLEAR = 8;
+  const hugSpan = (node) => node.container ? MIN_HUG_SPAN : boxSpan;
   const HUG_REACH = 3.25;
   const SKIM_REACH = 4.5;
   const leaves = scene.nodes.filter((node) => !node.container);
@@ -97233,7 +97472,7 @@ function createHugContext(scene, titleBoxes) {
     const spanLo = run.vert ? node.y : node.x;
     const spanHi = run.vert ? node.y + node.height : node.x + node.width;
     const shared = Math.min(run.hi, spanHi) - Math.max(run.lo, spanLo);
-    if (shared <= MIN_HUG_SPAN) return null;
+    if (shared <= hugSpan(node)) return null;
     const nearLo = run.vert ? node.x : node.y;
     const nearHi = run.vert ? node.x + node.width : node.y + node.height;
     if (Math.abs(run.at - nearLo) < HUG_REACH)
@@ -97248,9 +97487,9 @@ function createHugContext(scene, titleBoxes) {
     const shared = Math.min(run.hi, spanHi) - Math.max(run.lo, spanLo);
     const nearLo = run.vert ? node.x : node.y;
     const nearHi = run.vert ? node.x + node.width : node.y + node.height;
-    const within = (at, lo, hi) => at >= lo - 1 && at <= hi + 1;
-    const skimsOut = shared <= MIN_HUG_SPAN && node.container && within(run.at, nearLo, nearHi) && within(run.lo, spanLo, spanHi) !== within(run.hi, spanLo, spanHi);
-    if (shared <= MIN_HUG_SPAN && !skimsOut) return [];
+    const within2 = (at, lo, hi) => at >= lo - 1 && at <= hi + 1;
+    const skimsOut = shared <= MIN_HUG_SPAN && node.container && within2(run.at, nearLo, nearHi) && within2(run.lo, spanLo, spanHi) !== within2(run.hi, spanLo, spanHi);
+    if (shared <= hugSpan(node) && !skimsOut) return [];
     const reach = skimsOut ? SKIM_REACH : HUG_REACH;
     let sign = 0;
     let side = 0;
@@ -97279,6 +97518,7 @@ function createHugContext(scene, titleBoxes) {
   return {
     scene,
     leaves,
+    holdsHubSides,
     tier0Blocked,
     sideRunsOf,
     hugTargetOf,
@@ -97367,8 +97607,8 @@ function movedRunConflicts(ctx, edge, pts, move) {
       } else {
         const oA = o.vert ? { x: o.at, y: o.lo } : { x: o.lo, y: o.at };
         const oB = o.vert ? { x: o.at, y: o.hi } : { x: o.hi, y: o.at };
-        const crossedBefore = segmentsCross(edge.pts[run.i], edge.pts[run.i + 1], oA, oB);
-        const crossedAfter = segmentsCross(movedA, movedB, oA, oB);
+        const crossedBefore = segmentsCross2(edge.pts[run.i], edge.pts[run.i + 1], oA, oB);
+        const crossedAfter = segmentsCross2(movedA, movedB, oA, oB);
         if (!crossedBefore && crossedAfter) newCrossings++;
       }
     }
@@ -97440,11 +97680,11 @@ function relocationCrossingsOk(ctx, foreign, pts, blocked) {
     const otherPts = other.id === blocked.edge.id ? blocked.pts : other.pts;
     for (let oi = 0; oi + 1 < otherPts.length; oi++) {
       for (let fi = 0; fi + 1 < pts.length; fi++) {
-        const after = segmentsCross(pts[fi], pts[fi + 1], otherPts[oi], otherPts[oi + 1]);
+        const after = segmentsCross2(pts[fi], pts[fi + 1], otherPts[oi], otherPts[oi + 1]);
         if (other.id === blocked.edge.id) {
           if (after) trade++;
         } else {
-          const before = segmentsCross(
+          const before = segmentsCross2(
             foreign.pts[fi],
             foreign.pts[fi + 1],
             other.pts[oi],
@@ -97573,13 +97813,13 @@ function gainedCrossings(ctx, edge, route) {
     for (let oi = 0; oi + 1 < other.pts.length; oi++) {
       for (let ni = fromIdx; ni + 1 < pts.length; ni++) {
         const oldIdx = replaceMap[ni];
-        const before = oldIdx >= 0 ? segmentsCross(
+        const before = oldIdx >= 0 ? segmentsCross2(
           edge.pts[oldIdx],
           edge.pts[oldIdx + 1],
           other.pts[oi],
           other.pts[oi + 1]
         ) : false;
-        const after = segmentsCross(pts[ni], pts[ni + 1], other.pts[oi], other.pts[oi + 1]);
+        const after = segmentsCross2(pts[ni], pts[ni + 1], other.pts[oi], other.pts[oi + 1]);
         if (!before && after) crossedAfterPairs.add(other.id);
         if (before && !after) crossedBeforePairs.add(other.id);
       }
@@ -97591,14 +97831,14 @@ function newSeatUnusable(ctx, edge, terminal) {
   const { scene, leaves } = ctx;
   const newSeat = sideOf(terminal, leaves);
   if (!newSeat) return true;
-  const vertical = newSeat.side === "east" || newSeat.side === "west";
-  const myAlong = vertical ? terminal.y : terminal.x;
+  const vertical2 = newSeat.side === "east" || newSeat.side === "west";
+  const myAlong = vertical2 ? terminal.y : terminal.x;
   for (const other of scene.edges) {
     if (other.id === edge.id || other.pts.length < 2) continue;
     for (const q of [other.pts[0], other.pts[other.pts.length - 1]]) {
       const qSeat = sideOf(q, leaves);
       if (qSeat && qSeat.node === newSeat.node && qSeat.side === newSeat.side) {
-        const along = vertical ? q.y : q.x;
+        const along = vertical2 ? q.y : q.x;
         if (Math.abs(along - myAlong) < 6) return true;
       }
     }
@@ -97632,16 +97872,16 @@ function tryResideCandidate(ctx, edge, cand, own) {
   return false;
 }
 function sideGeometry(node, side) {
-  const vertical = side === "west" || side === "east";
+  const vertical2 = side === "west" || side === "east";
   return {
     value: side === "west" ? node.x : side === "east" ? node.x + node.width : side === "north" ? node.y : node.y + node.height,
-    spanLo: vertical ? node.y : node.x,
-    spanHi: vertical ? node.y + node.height : node.x + node.width
+    spanLo: vertical2 ? node.y : node.x,
+    spanHi: vertical2 ? node.y + node.height : node.x + node.width
   };
 }
-function resideAlongs(ctx, edge, target, span) {
+function resideAlongs(ctx, edge, target, span2) {
   const { scene, leaves } = ctx;
-  const { spanLo, spanHi } = span;
+  const { spanLo, spanHi } = span2;
   const sideLength = spanHi - spanLo;
   const siblings = scene.edges.filter((e) => e.id !== edge.id && e.pts.length >= 2).flatMap((e) => [e.pts[0], e.pts[e.pts.length - 1]]).map((p) => {
     const s = sideOf(p, leaves);
@@ -97765,7 +98005,8 @@ function clearRunHug(ctx, edge, run, own) {
     if (attemptHugFix(ctx, edge, { run, axis, target }, own)) return true;
   }
   if (run.i !== 0 && run.i + 1 !== edge.pts.length - 1) return false;
-  if (edge.pinned?.[run.i === 0 ? "start" : "end"]) return false;
+  const end = run.i === 0 ? "start" : "end";
+  if (ctx.holdsHubSides ? sideFixed(edge, end) : edge.pinned?.[end]) return false;
   if (!sideOf(edge.pts[run.i === 0 ? 0 : edge.pts.length - 1], leaves)) return false;
   return resideAtSide(ctx, edge, run, own);
 }
@@ -97783,18 +98024,11 @@ function clearEdgeHugs(ctx, edge) {
     if (!applied) break;
   }
 }
-var OPPOSITE = {
-  north: "south",
-  south: "north",
-  west: "east",
-  east: "west"
-};
 function faceToward(node, other) {
   const dx = other.x + other.width / 2 - (node.x + node.width / 2);
   const dy = other.y + other.height / 2 - (node.y + node.height / 2);
   return Math.abs(dx) >= Math.abs(dy) ? dx < 0 ? "west" : "east" : dy < 0 ? "north" : "south";
 }
-var faceOf = (node, side) => side === "west" || side === "east" ? { at: side === "west" ? node.x : node.x + node.width, lo: node.y, hi: node.y + node.height } : { at: side === "north" ? node.y : node.y + node.height, lo: node.x, hi: node.x + node.width };
 function departsTheFrame(edge, terminal, neighbour, frame) {
   const axis = Math.abs(neighbour.x - terminal.x) >= ORTHOGONAL_EPSILON ? "x" : "y";
   const sign = Math.sign(neighbour[axis] - terminal[axis]);
@@ -97805,7 +98039,6 @@ function departsTheFrame(edge, terminal, neighbour, frame) {
   const wall = axis === "x" ? sign > 0 ? frame.x + frame.width : frame.x : sign > 0 ? frame.y + frame.height : frame.y;
   return reach >= sign * (wall - terminal[axis]);
 }
-var FRAME_REACH = 48;
 function defectTally(scene, titleBoxes) {
   const every = new Set(scene.edges.map((edge) => edge.id));
   const tally = /* @__PURE__ */ new Map();
@@ -97815,38 +98048,36 @@ function defectTally(scene, titleBoxes) {
   }
   return tally;
 }
-var LEAVING_REACH = 6;
-var LEAVING_CLEAR = 8;
 function terminalHolds(edge, move, leaves) {
-  const { i, vertical, target } = move;
+  const { i, vertical: vertical2, target } = move;
   const last = edge.pts.length - 1;
   for (const index of [i, i + 1]) {
     if (index !== 0 && index !== last) continue;
     const seat = sideOf(edge.pts[index], leaves);
     if (!seat) continue;
     const alongX = seat.side === "north" || seat.side === "south";
-    if (vertical !== alongX) return false;
-    const lo = vertical ? seat.node.x : seat.node.y;
-    const hi = lo + (vertical ? seat.node.width : seat.node.height);
+    if (vertical2 !== alongX) return false;
+    const lo = vertical2 ? seat.node.x : seat.node.y;
+    const hi = lo + (vertical2 ? seat.node.width : seat.node.height);
     if (target < lo + SIDE_INSET || target > hi - SIDE_INSET) return false;
   }
   return true;
 }
 function leavingTarget(a, b, frame) {
-  const vertical = Math.abs(a.x - b.x) < ORTHOGONAL_EPSILON;
-  if (vertical === Math.abs(a.y - b.y) < ORTHOGONAL_EPSILON) return null;
-  const lo = vertical ? Math.min(a.y, b.y) : Math.min(a.x, b.x);
-  const hi = vertical ? Math.max(a.y, b.y) : Math.max(a.x, b.x);
+  const vertical2 = Math.abs(a.x - b.x) < ORTHOGONAL_EPSILON;
+  if (vertical2 === Math.abs(a.y - b.y) < ORTHOGONAL_EPSILON) return null;
+  const lo = vertical2 ? Math.min(a.y, b.y) : Math.min(a.x, b.x);
+  const hi = vertical2 ? Math.max(a.y, b.y) : Math.max(a.x, b.x);
   if (hi - lo <= MIN_HUG_SPAN) return null;
-  const acrossLo = vertical ? frame.y : frame.x;
-  const acrossHi = vertical ? frame.y + frame.height : frame.x + frame.width;
+  const acrossLo = vertical2 ? frame.y : frame.x;
+  const acrossHi = vertical2 ? frame.y + frame.height : frame.x + frame.width;
   if (hi <= acrossLo || lo >= acrossHi) return null;
-  const at = vertical ? a.x : a.y;
-  const nearLo = vertical ? frame.x : frame.y;
-  const nearHi = vertical ? frame.x + frame.width : frame.y + frame.height;
+  const at = vertical2 ? a.x : a.y;
+  const nearLo = vertical2 ? frame.x : frame.y;
+  const nearHi = vertical2 ? frame.x + frame.width : frame.y + frame.height;
   if (at <= nearLo || at >= nearHi) return null;
-  if (at - nearLo < LEAVING_REACH) return { vertical, target: nearLo - LEAVING_CLEAR };
-  if (nearHi - at < LEAVING_REACH) return { vertical, target: nearHi + LEAVING_CLEAR };
+  if (at - nearLo < LEAVING_REACH) return { vertical: vertical2, target: nearLo - LEAVING_CLEAR };
+  if (nearHi - at < LEAVING_REACH) return { vertical: vertical2, target: nearHi + LEAVING_CLEAR };
   return null;
 }
 function clearLeavingRuns(scene, titleBoxes = []) {
@@ -97869,11 +98100,11 @@ function clearLeavingRuns(scene, titleBoxes = []) {
       for (let i = 0; i + 1 < edge.pts.length; i++) {
         const spot = leavingTarget(edge.pts[i], edge.pts[i + 1], frame);
         if (!spot) continue;
-        const { vertical, target } = spot;
-        if (!terminalHolds(edge, { i, vertical, target }, leaves)) continue;
+        const { vertical: vertical2, target } = spot;
+        if (!terminalHolds(edge, { i, vertical: vertical2, target }, leaves)) continue;
         const was = before ??= defectTally(scene, titleBoxes);
         const undo = edge.pts.map((point) => ({ ...point }));
-        for (const index of [i, i + 1]) edge.pts[index][vertical ? "x" : "y"] = target;
+        for (const index of [i, i + 1]) edge.pts[index][vertical2 ? "x" : "y"] = target;
         const after = defectTally(scene, titleBoxes);
         if ([...after].every(([kind, count]) => count <= (was.get(kind) ?? 0))) before = after;
         else edge.pts = undo;
@@ -97904,14 +98135,14 @@ function reseatAwayTerminals(scene, titleBoxes = []) {
     if (departsTheFrame(edge, edge.pts[0], edge.pts[1], frameOf(head.node))) continue;
     const from = faceOf(head.node, headFace);
     const to = faceOf(tail.node, tailFace);
-    const vertical = headFace === "north" || headFace === "south";
-    if (vertical !== (tailFace === "north" || tailFace === "south")) continue;
+    const vertical2 = headFace === "north" || headFace === "south";
+    if (vertical2 !== (tailFace === "north" || tailFace === "south")) continue;
     const lo = Math.max(from.lo, to.lo) + SIDE_INSET;
     const hi = Math.min(from.hi, to.hi) - SIDE_INSET;
     if (lo > hi) continue;
-    const arrival = vertical ? edge.pts[last].x : edge.pts[last].y;
+    const arrival = vertical2 ? edge.pts[last].x : edge.pts[last].y;
     const along = Math.min(Math.max(arrival, lo), hi);
-    const straight = vertical ? [
+    const straight = vertical2 ? [
       { x: along, y: from.at },
       { x: along, y: to.at }
     ] : [
@@ -97927,25 +98158,125 @@ function reseatAwayTerminals(scene, titleBoxes = []) {
   }
 }
 function clearSideHugs(scene, titleBoxes = []) {
-  const ctx = createHugContext(scene, titleBoxes);
+  const ctx = createHugContext(scene, titleBoxes, MIN_HUG_SPAN, false);
   for (const edge of scene.edges) clearEdgeHugs(ctx, edge);
 }
-var seatWithAlong = (p, leaves) => {
-  const s = sideOf(p, leaves);
-  if (!s) return null;
-  return {
-    node: s.node,
-    side: s.side,
-    along: s.side === "east" || s.side === "west" ? p.y : p.x
+function clearBoxHugs(scene, titleBoxes, frozen, keep) {
+  const leaves = scene.nodes.filter((node) => !node.container);
+  for (const edge of scene.edges) {
+    if (frozen.has(edge.id) || !wouldHug(edge.pts, leaves)) continue;
+    const was = scene.edges.map((other) => other.pts);
+    const tried = () => {
+      const moved = scene.edges.some((other, i) => other.pts !== was[i]);
+      const bystander = scene.edges.some(
+        (other, i) => other.pts !== was[i] && frozen.has(other.id)
+      );
+      if (moved && !bystander && keep()) return true;
+      for (const [i, other] of scene.edges.entries()) other.pts = was[i];
+      return false;
+    };
+    clearEdgeHugs(createHugContext(scene, titleBoxes, MIN_BOX_HUG_SPAN, true), edge);
+    if (tried()) continue;
+    for (const route of freshUnhugged(scene, edge, leaves)) {
+      edge.pts = route;
+      if (tried()) break;
+    }
+  }
+}
+function freshUnhugged(scene, edge, leaves) {
+  const start = sideOf(edge.pts[0], leaves);
+  const far = sideOf(edge.pts[edge.pts.length - 1], leaves);
+  if (!start || !far) return [];
+  const others = scene.edges.filter((other) => other !== edge && other.pts.length > 1);
+  const corners = others.flatMap((other) => other.pts);
+  const cutsX = [...corners.map((p) => p.x), ...leaves.flatMap((n) => [n.x, n.x + n.width])];
+  const cutsY = [...corners.map((p) => p.y), ...leaves.flatMap((n) => [n.y, n.y + n.height])];
+  const seats = (node, side) => vertical(side) ? stepsWithin(node.y + MIN_ATTACH_GAP, node.y + node.height - MIN_ATTACH_GAP, cutsY) : stepsWithin(node.x + MIN_ATTACH_GAP, node.x + node.width - MIN_ATTACH_GAP, cutsX);
+  const sides = (end, own) => sideFixed(edge, end) ? [own] : ["north", "south", "east", "west"];
+  const found = [];
+  let offers = 0;
+  const seen = /* @__PURE__ */ new Set();
+  const offer = (pts) => {
+    offers++;
+    const route = straightened(pts);
+    if (!route) return;
+    const key = JSON.stringify(route);
+    if (seen.has(key)) return;
+    seen.add(key);
+    const crossings = others.reduce((sum, other) => sum + crossingsOf(route, other.pts), 0);
+    found.push({ route, crossings, bundled: bundledLength(route, others) });
   };
-};
-var crossingsOf = (a, b) => {
-  let count = 0;
-  for (let i = 0; i + 1 < a.length; i++)
-    for (let j = 0; j + 1 < b.length; j++)
-      if (segmentsCross(a[i], a[i + 1], b[j], b[j + 1])) count++;
-  return count;
-};
+  search: for (const side of sides("start", start.side))
+    for (const farSide of sides("end", far.side)) {
+      const out = normalOf(side);
+      const into = normalOf(farSide);
+      for (const a of seats(start.node, side))
+        for (const b of seats(far.node, farSide))
+          for (const pts of shapesBetween(
+            {
+              seat: seatAt2(start.node, side, a.at),
+              out,
+              target: seatAt2(far.node, farSide, b.at),
+              into
+            },
+            out.x === 0 ? cutsY : cutsX
+          )) {
+            offer(pts);
+            if (offers >= MAX_FRESH_OFFERS) break search;
+          }
+    }
+  found.sort(
+    (p, q) => p.crossings - q.crossings || p.route.length - q.route.length || p.bundled - q.bundled || pathLength(p.route) - pathLength(q.route)
+  );
+  const routes = [];
+  for (const { route } of found) {
+    if (routes.length >= MAX_FRESH_TRIES) break;
+    if (routesHold(scene, /* @__PURE__ */ new Map([[edge, route]]), leaves, true)) routes.push(route);
+  }
+  return routes;
+}
+function shapesBetween({ seat, out, target, into }, cuts) {
+  const reach = (p, from2, n) => (p.x - from2.x) * n.x + (p.y - from2.y) * n.y;
+  if (out.x * into.x + out.y * into.y === 0) {
+    const corner = out.x === 0 ? { x: seat.x, y: target.y } : { x: target.x, y: seat.y };
+    const clear = reach(corner, seat, out) >= MIN_ATTACH_GAP && reach(corner, target, into) >= MIN_ATTACH_GAP;
+    return clear ? [[seat, corner, target]] : [];
+  }
+  if (out.x !== -into.x || out.y !== -into.y) return [];
+  if (reach(target, seat, out) < 2 * MIN_ATTACH_GAP) return [];
+  const [from, to] = out.x === 0 ? [seat.y, target.y] : [seat.x, target.x];
+  const sign = Math.sign(to - from);
+  const [lo, hi] = [from + sign * MIN_ATTACH_GAP, to - sign * MIN_ATTACH_GAP];
+  return stepsWithin(Math.min(lo, hi), Math.max(lo, hi), cuts).map(
+    ({ at }) => out.x === 0 ? [seat, { x: seat.x, y: at }, { x: target.x, y: at }, target] : [seat, { x: at, y: seat.y }, { x: at, y: target.y }, target]
+  );
+}
+function bundledLength(route, others) {
+  let length = 0;
+  for (let i = 0; i + 1 < route.length; i++) {
+    const [a, b] = [route[i], route[i + 1]];
+    const upright = a.x === b.x;
+    for (const other of others)
+      for (let j = 0; j + 1 < other.pts.length; j++) {
+        const [c, d] = [other.pts[j], other.pts[j + 1]];
+        if (upright ? c.x !== d.x : c.y !== d.y) continue;
+        if (Math.abs(upright ? a.x - c.x : a.y - c.y) >= BUNDLE_GAP) continue;
+        const [lo, hi] = upright ? [a.y, b.y] : [a.x, b.x];
+        const [clo, chi] = upright ? [c.y, d.y] : [c.x, d.x];
+        length += Math.max(
+          0,
+          Math.min(Math.max(lo, hi), Math.max(clo, chi)) - Math.max(Math.min(lo, hi), Math.min(clo, chi))
+        );
+      }
+  }
+  return length;
+}
+function stepsWithin(lo, hi, cuts) {
+  if (hi < lo) return [];
+  const inner = [...new Set(cuts)].filter((c) => c > lo && c < hi).sort((a, b) => a - b);
+  const bounds2 = [lo, ...inner, hi];
+  return bounds2.slice(1).map((b, i) => ({ at: (bounds2[i] + b) / 2 }));
+}
 function buildSwap(edge, move, leaves) {
   const { terminalIdx, newAlong, newLane } = move;
   const pts = edge.pts.map((p) => ({ ...p }));
@@ -98009,7 +98340,7 @@ function wouldHug(pts, leaves) {
     for (const node of leaves) {
       if (own.has(node)) continue;
       const shared = vert ? Math.min(Math.max(a.y, b.y), node.y + node.height) - Math.max(Math.min(a.y, b.y), node.y) : Math.min(Math.max(a.x, b.x), node.x + node.width) - Math.max(Math.min(a.x, b.x), node.x);
-      if (shared <= MIN_HUG_SPAN) continue;
+      if (shared <= MIN_BOX_HUG_SPAN) continue;
       const gap = vert ? Math.min(Math.abs(a.x - node.x), Math.abs(a.x - (node.x + node.width))) : Math.min(Math.abs(a.y - node.y), Math.abs(a.y - (node.y + node.height)));
       if (gap < 3) return true;
     }
@@ -98037,46 +98368,89 @@ function straightRunsOf(pts) {
   for (let i = 0; i + 1 < pts.length; i++) {
     const a = pts[i];
     const b = pts[i + 1];
-    const vertical = Math.abs(a.x - b.x) < ORTHOGONAL_EPSILON;
-    if (vertical === Math.abs(a.y - b.y) < ORTHOGONAL_EPSILON) continue;
-    const at = vertical ? a.x : a.y;
-    const lo = vertical ? Math.min(a.y, b.y) : Math.min(a.x, b.x);
-    const hi = vertical ? Math.max(a.y, b.y) : Math.max(a.x, b.x);
+    const vertical2 = Math.abs(a.x - b.x) < ORTHOGONAL_EPSILON;
+    if (vertical2 === Math.abs(a.y - b.y) < ORTHOGONAL_EPSILON) continue;
+    const at = vertical2 ? a.x : a.y;
+    const lo = vertical2 ? Math.min(a.y, b.y) : Math.min(a.x, b.x);
+    const hi = vertical2 ? Math.max(a.y, b.y) : Math.max(a.x, b.x);
     const last = out[out.length - 1];
-    if (last && last.vertical === vertical && Math.abs(last.at - at) < ORTHOGONAL_EPSILON) {
+    if (last && last.vertical === vertical2 && Math.abs(last.at - at) < ORTHOGONAL_EPSILON) {
       last.lo = Math.min(last.lo, lo);
       last.hi = Math.max(last.hi, hi);
       continue;
     }
-    out.push({ vertical, at, lo, hi });
+    out.push({ vertical: vertical2, at, lo, hi });
   }
   return out;
 }
 function labelAxisVertical(edge, label) {
   const cx = label.x + label.width / 2;
   const cy = label.y + label.height / 2;
+  const pts = edge.pts;
   let best = null;
-  for (const run of straightRunsOf(edge.pts)) {
-    const distance = run.vertical ? Math.abs(cx - run.at) : Math.abs(cy - run.at);
-    if (!best || distance < best.distance) best = { vertical: run.vertical, distance };
+  let bestDistance = Number.POSITIVE_INFINITY;
+  let lastVertical = null;
+  let lastAt = 0;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    const vertical2 = Math.abs(a.x - b.x) < ORTHOGONAL_EPSILON;
+    if (vertical2 === Math.abs(a.y - b.y) < ORTHOGONAL_EPSILON) continue;
+    const at = vertical2 ? a.x : a.y;
+    if (lastVertical === vertical2 && Math.abs(lastAt - at) < ORTHOGONAL_EPSILON) continue;
+    lastVertical = vertical2;
+    lastAt = at;
+    const distance = vertical2 ? Math.abs(cx - at) : Math.abs(cy - at);
+    if (best === null || distance < bestDistance) {
+      best = vertical2;
+      bestDistance = distance;
+    }
   }
-  return best?.vertical ?? null;
+  return best;
+}
+function labelsAlong(scene, ownId, search) {
+  const { spanLo, spanHi, vertical: vertical2 } = search;
+  const found = [];
+  for (const other of scene.edges) {
+    if (other.id === ownId) continue;
+    for (const label of other.labels) {
+      if (!label.width || !label.height) continue;
+      const alongLo = vertical2 ? label.x : label.y;
+      const alongHi = alongLo + (vertical2 ? label.width : label.height);
+      if (!(alongLo < spanHi && spanLo < alongHi)) continue;
+      if (labelAxisVertical(other, label) !== !vertical2) continue;
+      found.push(label);
+    }
+  }
+  return found;
 }
 function straddledLabels(pts, scene, skip) {
   const hit = /* @__PURE__ */ new Set();
   const runs = straightRunsOf(pts);
+  let minX = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  for (const point of pts) {
+    minX = Math.min(minX, point.x);
+    maxX = Math.max(maxX, point.x);
+    minY = Math.min(minY, point.y);
+    maxY = Math.max(maxY, point.y);
+  }
   for (const other of scene.edges) {
     if (skip.has(other.id) || other.pts.length < 2) continue;
     for (const [index, label] of other.labels.entries()) {
       if (!label.width || !label.height) continue;
-      const vertical = labelAxisVertical(other, label);
-      if (vertical === null) continue;
-      const lo = vertical ? label.x : label.y;
-      const hi = lo + (vertical ? label.width : label.height);
-      const acrossLo = vertical ? label.y : label.x;
-      const acrossHi = acrossLo + (vertical ? label.height : label.width);
+      if (label.x > maxX || label.x + label.width < minX || label.y > maxY || label.y + label.height < minY)
+        continue;
+      const vertical2 = labelAxisVertical(other, label);
+      if (vertical2 === null) continue;
+      const lo = vertical2 ? label.x : label.y;
+      const hi = lo + (vertical2 ? label.width : label.height);
+      const acrossLo = vertical2 ? label.y : label.x;
+      const acrossHi = acrossLo + (vertical2 ? label.height : label.width);
       for (const run of runs) {
-        if (run.vertical !== vertical) continue;
+        if (run.vertical !== vertical2) continue;
         if (run.at <= lo + 1 || run.at >= hi - 1) continue;
         if (run.hi <= acrossLo || run.lo >= acrossHi) continue;
         hit.add(`${other.id}#${index}`);
@@ -98090,8 +98464,9 @@ function routeStraddlesLabels(pts, scene, ownId) {
   return straddledLabels(pts, scene, /* @__PURE__ */ new Set([ownId])).size > 0;
 }
 function routesMerge(one, two) {
+  const theirs = straightRunsOf(two);
   return straightRunsOf(one).some(
-    (a) => straightRunsOf(two).some(
+    (a) => theirs.some(
       (b) => a.vertical === b.vertical && Math.abs(a.at - b.at) < 3 && Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo) > 8
     )
   );
@@ -98140,9 +98515,27 @@ function trySwapSeats(scene, pair2, match, leaves) {
   for (const shape of shapes) {
     if (!shape.a || !shape.b) continue;
     if (crossingsOf(shape.a, shape.b) > 0) continue;
-    if (applySwap(scene, pair2, { match, next: { a: shape.a, b: shape.b }, moved: shape.moved }, leaves))
+    if (applySwap(
+      scene,
+      pair2,
+      { match, next: { a: shape.a, b: shape.b }, moved: shape.moved },
+      leaves
+    ))
       return;
   }
+}
+function entersLeaf(pts, leaves) {
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    const [x0, x1] = [Math.min(a.x, b.x), Math.max(a.x, b.x)];
+    const [y0, y1] = [Math.min(a.y, b.y), Math.max(a.y, b.y)];
+    if (leaves.some(
+      (node) => x1 > node.x + 1 && x0 < node.x + node.width - 1 && y1 > node.y + 1 && y0 < node.y + node.height - 1
+    ))
+      return true;
+  }
+  return false;
 }
 function applySwap(scene, pair2, swap, leaves) {
   const { match, next } = swap;
@@ -98152,6 +98545,7 @@ function applySwap(scene, pair2, swap, leaves) {
   {
     if (swapAddsCrossings(scene, pair2, { a: aCandidate, b: bCandidate })) return false;
     if (wouldHug(aCandidate, leaves) || wouldHug(bCandidate, leaves)) return false;
+    if (entersLeaf(aCandidate, leaves) || entersLeaf(bCandidate, leaves)) return false;
     if (swapMerges(scene, pair2, { a: aCandidate, b: bCandidate })) return false;
     const swapped = /* @__PURE__ */ new Set([A.id, B.id]);
     const gained = (pts, edge) => {
@@ -98163,8 +98557,14 @@ function applySwap(scene, pair2, swap, leaves) {
       return false;
     };
     if (swap.moved && (gained(aCandidate, A) || gained(bCandidate, B))) return false;
-    const aNewSeat = seatWithAlong(aCandidate[match.aIdx === 0 ? 0 : aCandidate.length - 1], leaves);
-    const bNewSeat = seatWithAlong(bCandidate[match.bIdx === 0 ? 0 : bCandidate.length - 1], leaves);
+    const aNewSeat = seatWithAlong(
+      aCandidate[match.aIdx === 0 ? 0 : aCandidate.length - 1],
+      leaves
+    );
+    const bNewSeat = seatWithAlong(
+      bCandidate[match.bIdx === 0 ? 0 : bCandidate.length - 1],
+      leaves
+    );
     if (!aNewSeat || !bNewSeat) return false;
     if (swapSeatsCollide(scene, pair2, [aNewSeat, bNewSeat], leaves)) return false;
     A.pts = aCandidate;
@@ -98200,9 +98600,9 @@ function straightenCarriedRuns(scene, titleBoxes, only) {
     const downwards = dst.node.y > src.node.y;
     const srcSide = alongY ? rightwards ? "east" : "west" : downwards ? "south" : "north";
     const dstSide = alongY ? rightwards ? "west" : "east" : downwards ? "north" : "south";
-    const span = (node) => alongY ? [node.y + MIN_SIDE_INSET, node.y + node.height - MIN_SIDE_INSET] : [node.x + MIN_SIDE_INSET, node.x + node.width - MIN_SIDE_INSET];
-    const [srcLo, srcHi] = span(src.node);
-    const [dstLo, dstHi] = span(dst.node);
+    const span2 = (node) => alongY ? [node.y + MIN_SIDE_INSET, node.y + node.height - MIN_SIDE_INSET] : [node.x + MIN_SIDE_INSET, node.x + node.width - MIN_SIDE_INSET];
+    const [srcLo, srcHi] = span2(src.node);
+    const [dstLo, dstHi] = span2(dst.node);
     const low = Math.max(srcLo, dstLo);
     const high = Math.min(srcHi, dstHi);
     if (low > high) continue;
@@ -98245,10 +98645,351 @@ function swapCrossingSiblingSeats(scene) {
     }
   }
 }
+async function swapCrossingSideSeats(scene, titleBoxes, keep) {
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const plan = planSideSwaps(scene, leaves, titleBoxes);
+  if (plan.size) {
+    const was = new Map([...plan.keys()].map((edge) => [edge, edge.pts]));
+    for (const [edge, pts] of plan) edge.pts = pts;
+    if (!await keep()) for (const [edge, pts] of was) edge.pts = pts;
+  }
+  const refused = /* @__PURE__ */ new Set();
+  for (let tries = 0; tries < 24; tries++) {
+    const swap = nextSideSwap(scene, leaves, titleBoxes, refused);
+    if (!swap) return;
+    const was = new Map([...swap.next.keys()].map((edge) => [edge, edge.pts]));
+    for (const [edge, pts] of swap.next) edge.pts = pts;
+    if (await keep()) continue;
+    for (const [edge, pts] of was) edge.pts = pts;
+    refused.add(swap.key);
+  }
+}
+function planSideSwaps(scene, leaves, titleBoxes) {
+  const score = () => [tangledPairs(scene, leaves), allCrossings(scene)];
+  const better = (a, b) => a[0] < b[0] || a[0] === b[0] && a[1] < b[1];
+  const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+  const start = score();
+  if (!start[0]) return /* @__PURE__ */ new Map();
+  const original = new Map(scene.edges.map((edge) => [edge, edge.pts]));
+  let current = start;
+  for (let step = 0; step < 4 && current[0]; step++) {
+    let best = null;
+    for (const swap of sideSwapOptions(scene, leaves, titleBoxes)) {
+      const was = new Map([...swap.next.keys()].map((edge) => [edge, edge.pts]));
+      for (const [edge, pts] of swap.next) edge.pts = pts;
+      const after = score();
+      if (!best || better(after, best.score) || same(after, best.score) && swap.order < best.order)
+        best = { next: swap.next, score: after, order: swap.order };
+      for (const [edge, pts] of was) edge.pts = pts;
+    }
+    if (!best || !better(best.score, current)) break;
+    for (const [edge, pts] of best.next) edge.pts = pts;
+    current = best.score;
+  }
+  const moved = /* @__PURE__ */ new Map();
+  for (const [edge, pts] of original) if (edge.pts !== pts) moved.set(edge, edge.pts);
+  for (const [edge, pts] of original) edge.pts = pts;
+  return current[0] < start[0] && current[1] <= start[1] ? moved : /* @__PURE__ */ new Map();
+}
+function sideSwapOptions(scene, leaves, titleBoxes) {
+  const options = [];
+  for (const node of leaves) {
+    const ends = endsAtNode(scene, node);
+    for (let i = 0; i < ends.length; i++)
+      for (let j = i + 1; j < ends.length; j++) {
+        const [x, y] = [ends[i], ends[j]];
+        if (x.side === y.side || x.fixed && y.fixed) continue;
+        if (!tangled(x.route, y.route)) continue;
+        options.push(
+          ...uncrossPair(scene, { node, x, y, ends }, leaves, {
+            titleBoxes,
+            refused: /* @__PURE__ */ new Set(),
+            relaxed: true
+          })
+        );
+      }
+  }
+  return options;
+}
+function tangledPairs(scene, leaves) {
+  let count = 0;
+  for (const node of leaves) {
+    const ends = endsAtNode(scene, node);
+    for (let i = 0; i < ends.length; i++)
+      for (let j = i + 1; j < ends.length; j++)
+        if (ends[i].side !== ends[j].side && !(ends[i].fixed && ends[j].fixed) && tangled(ends[i].route, ends[j].route))
+          count++;
+  }
+  return count;
+}
+function allCrossings(scene) {
+  let count = 0;
+  for (let i = 0; i < scene.edges.length; i++)
+    for (let j = i + 1; j < scene.edges.length; j++)
+      count += crossingsOf(scene.edges[i].pts, scene.edges[j].pts);
+  return count;
+}
+function endsAtNode(scene, node) {
+  const ends = [];
+  for (const edge of scene.edges) {
+    if (edge.pts.length < 2) continue;
+    const seats = [sideOf(edge.pts[0], [node]), sideOf(edge.pts[edge.pts.length - 1], [node])];
+    if (seats[0] && seats[1]) continue;
+    const atStart = !!seats[0];
+    const seat = seats[0] ?? seats[1];
+    if (!seat) continue;
+    ends.push({
+      edge,
+      atStart,
+      side: seat.side,
+      fixed: sideFixed(edge, atStart ? "start" : "end"),
+      route: atStart ? edge.pts : [...edge.pts].reverse()
+    });
+  }
+  return ends;
+}
+function nextSideSwap(scene, leaves, titleBoxes, refused) {
+  for (const node of leaves) {
+    const ends = endsAtNode(scene, node);
+    for (let i = 0; i < ends.length; i++)
+      for (let j = i + 1; j < ends.length; j++) {
+        const [x, y] = [ends[i], ends[j]];
+        if (x.side === y.side || x.fixed && y.fixed) continue;
+        if (!tangled(x.route, y.route)) continue;
+        const [swap] = uncrossPair(scene, { node, x, y, ends }, leaves, { titleBoxes, refused });
+        if (swap) return swap;
+      }
+  }
+  return null;
+}
+function uncrossPair(scene, pair2, leaves, seen) {
+  const { node, x, y, ends } = pair2;
+  const { titleBoxes, refused, relaxed = false } = seen;
+  const found = [];
+  const vertical2 = (side) => side === "east" || side === "west";
+  const seatOn = (side, along) => side === "north" ? { x: along, y: node.y } : side === "south" ? { x: along, y: node.y + node.height } : side === "west" ? { x: node.x, y: along } : { x: node.x + node.width, y: along };
+  const alongOf = (end) => vertical2(end.side) ? end.route[0].y : end.route[0].x;
+  const spanOf = (side) => vertical2(side) ? [node.y + MIN_ATTACH_GAP, node.y + node.height - MIN_ATTACH_GAP] : [node.x + MIN_ATTACH_GAP, node.x + node.width - MIN_ATTACH_GAP];
+  const rejoin = (end, side, along) => rejoinRoute(seatOn(side, along), side, end.route, leaves);
+  const fresh = (end, side, along) => freshRoutes(seatOn(side, along), side, end, leaves);
+  const shapes = [];
+  const offer = (routes, rank) => {
+    if ([...routes.values()].every((route) => route))
+      shapes.push({ routes, rank });
+  };
+  for (const [mover, partner] of [
+    [x, y],
+    [y, x]
+  ]) {
+    if (mover.fixed) continue;
+    const side = partner.side;
+    const [lo, hi] = spanOf(side);
+    if (hi < lo) continue;
+    const seated = ends.filter((end) => end.side === side && end !== mover).sort((p, q) => alongOf(p) - alongOf(q));
+    for (let at = 0; at <= seated.length; at++) {
+      const order = [...seated.slice(0, at), mover, ...seated.slice(at)];
+      const routes = /* @__PURE__ */ new Map();
+      for (const [k, end] of order.entries()) {
+        const along = lo + (hi - lo) * (k + 1) / (order.length + 1);
+        const same = end !== mover && Math.abs(along - alongOf(end)) < ORTHOGONAL_EPSILON;
+        routes.set(end, same ? end.route : rejoin(end, side, along));
+      }
+      offer(routes, 1);
+    }
+    for (let k = 1; k < 8; k++) {
+      const along = lo + (hi - lo) * k / 8;
+      offer(/* @__PURE__ */ new Map([[mover, rejoin(mover, side, along)]]), 0);
+      for (const route of fresh(mover, side, along)) offer(/* @__PURE__ */ new Map([[mover, route]]), 0);
+    }
+  }
+  if (!x.fixed && !y.fixed)
+    offer(
+      /* @__PURE__ */ new Map([
+        [x, rejoin(x, y.side, alongOf(y))],
+        [y, rejoin(y, x.side, alongOf(x))]
+      ]),
+      2
+    );
+  for (const end of [x, y]) {
+    const [lo, hi] = spanOf(end.side);
+    for (let k = 1; k < 8 && hi >= lo; k++) {
+      const along = lo + (hi - lo) * k / 8;
+      offer(/* @__PURE__ */ new Map([[end, rejoin(end, end.side, along)]]), 2);
+      for (const route of fresh(end, end.side, along)) offer(/* @__PURE__ */ new Map([[end, route]]), 2);
+    }
+  }
+  const length = (shape) => [...shape.routes.values()].reduce((sum, route) => sum + pathLength(route), 0);
+  shapes.sort((p, q) => p.rank - q.rank || length(p) - length(q));
+  const struck = (pts) => pts.slice(1).filter((b, i) => segmentOverlapsTitle(titleBoxes, pts[i], b)).length;
+  for (const [index, shape] of shapes.entries()) {
+    const key = `${node.id} ${x.edge.id}~${y.edge.id} ${index}`;
+    if (refused.has(key)) continue;
+    const routeOf = (end) => shape.routes.get(end) ?? end.route;
+    if (!relaxed && ends.some(
+      (p, i) => ends.some((q, j) => j > i && tangled(routeOf(p), routeOf(q)) && !tangled(p.route, q.route))
+    ))
+      continue;
+    if (tangled(routeOf(x), routeOf(y))) continue;
+    const next = /* @__PURE__ */ new Map();
+    for (const [end, route] of shape.routes)
+      next.set(end.edge, end.atStart ? route : [...route].reverse());
+    if (!routesHold(scene, next, leaves, relaxed)) continue;
+    if ([...next].some(([edge, pts]) => struck(pts) > struck(edge.pts))) continue;
+    found.push({ key, next, order: index });
+    if (!relaxed) break;
+  }
+  return found;
+}
+function routesHold(scene, next, leaves, relaxed = false) {
+  const now = (edge) => next.get(edge) ?? edge.pts;
+  if (tightSeats(scene.edges, (edge) => next.get(edge) ?? edge.pts, leaves) > tightSeats(scene.edges, (edge) => edge.pts, leaves))
+    return false;
+  let crossings = 0;
+  for (const [edge, pts] of next)
+    for (const other of scene.edges) {
+      if (other === edge || next.has(other) && other.id < edge.id) continue;
+      crossings += crossingsOf(pts, now(other)) - crossingsOf(edge.pts, other.pts);
+    }
+  if (crossings > 0 && !relaxed) return false;
+  for (const [edge, pts] of next) {
+    for (const other of scene.edges) {
+      if (other === edge || next.has(other) && other.id < edge.id) continue;
+      if (!routesMerge(edge.pts, other.pts) && routesMerge(pts, now(other))) return false;
+    }
+    if (wouldHug(pts, leaves) || entersLeaf(pts, leaves)) return false;
+    const own = new Set([...next.keys()].map((moved) => moved.id));
+    const was = relaxed ? /* @__PURE__ */ new Set() : straddledLabels(edge.pts, scene, own);
+    for (const label of relaxed ? [] : straddledLabels(pts, scene, own))
+      if (!was.has(label)) return false;
+    if (seatTaken(scene, { edge, pts, now }, leaves)) return false;
+  }
+  return true;
+}
+function seatTaken(scene, moved, leaves) {
+  const { edge, pts, now } = moved;
+  for (const point of [pts[0], pts[pts.length - 1]]) {
+    const seat = seatWithAlong(point, leaves);
+    if (!seat) return true;
+    for (const other of scene.edges) {
+      const route = now(other);
+      if (other === edge || !route.length) continue;
+      for (const p of [route[0], route[route.length - 1]]) {
+        const theirs = seatWithAlong(p, leaves);
+        if (theirs && theirs.node === seat.node && theirs.side === seat.side) {
+          if (Math.abs(theirs.along - seat.along) < 6) return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+function freshRoutes(seat, side, end, leaves) {
+  const last = end.route[end.route.length - 1];
+  const far = sideOf(last, leaves);
+  if (!far) return [];
+  const farFixed = sideFixed(end.edge, end.atStart ? "end" : "start");
+  const out = normalOf(side);
+  const routes = [];
+  for (const farSide of farFixed ? [far.side] : ["north", "south", "east", "west"]) {
+    const into = normalOf(farSide);
+    const node = far.node;
+    const [lo, hi] = vertical(farSide) ? [node.y + MIN_ATTACH_GAP, node.y + node.height - MIN_ATTACH_GAP] : [node.x + MIN_ATTACH_GAP, node.x + node.width - MIN_ATTACH_GAP];
+    if (hi < lo) continue;
+    for (const k of [1, 2, 3]) {
+      const along = lo + (hi - lo) * k / 4;
+      const target = farSide === "north" ? { x: along, y: node.y } : farSide === "south" ? { x: along, y: node.y + node.height } : farSide === "west" ? { x: node.x, y: along } : { x: node.x + node.width, y: along };
+      const reach = (p, from, n) => (p.x - from.x) * n.x + (p.y - from.y) * n.y;
+      if (out.x * into.x + out.y * into.y === 0) {
+        const corner = out.x === 0 ? { x: seat.x, y: target.y } : { x: target.x, y: seat.y };
+        if (reach(corner, seat, out) >= MIN_ATTACH_GAP && reach(corner, target, into) >= MIN_ATTACH_GAP)
+          routes.push([seat, corner, target]);
+      } else if (out.x === -into.x && out.y === -into.y) {
+        const gap = reach(target, seat, out);
+        if (gap < 2 * MIN_ATTACH_GAP) continue;
+        const a = { x: seat.x + out.x * gap / 2, y: seat.y + out.y * gap / 2 };
+        const b = out.x === 0 ? { x: target.x, y: a.y } : { x: a.x, y: target.y };
+        const route = straightened([seat, a, b, target]);
+        if (route) routes.push(route);
+      }
+    }
+  }
+  return routes;
+}
+function tightSeats(edges, ptsOf, leaves) {
+  const sides = /* @__PURE__ */ new Map();
+  for (const edge of edges) {
+    const pts = ptsOf(edge);
+    if (!pts.length) continue;
+    for (const point of [pts[0], pts[pts.length - 1]]) {
+      const seat = seatWithAlong(point, leaves);
+      if (!seat) continue;
+      const key = `${seat.node.id}|${seat.side}`;
+      const length = vertical(seat.side) ? seat.node.height : seat.node.width;
+      sides.set(key, [...sides.get(key) ?? [], { along: seat.along, length }]);
+    }
+  }
+  let tight = 0;
+  for (const members of sides.values()) {
+    if (members.length < 2) continue;
+    const need = Math.min(12, (members[0].length - 6) / (members.length - 1));
+    const sorted = members.map(({ along }) => along).sort((a, b) => a - b);
+    for (let i = 1; i < sorted.length; i++) if (sorted[i] - sorted[i - 1] < need * 0.8) tight++;
+  }
+  return tight;
+}
+function rejoinRoute(seat, side, route, leaves) {
+  const out = side === "north" ? { x: 0, y: -1 } : side === "south" ? { x: 0, y: 1 } : side === "west" ? { x: -1, y: 0 } : { x: 1, y: 0 };
+  const axis = (p, q) => Math.abs(p.x - q.x) < ORTHOGONAL_EPSILON ? "y" : "x";
+  const last = route.length - 1;
+  const arrives = axis(route[last - 1], route[last]);
+  const routes = [];
+  for (let k = 1; k <= last; k++) {
+    const reach = (route[k].x - seat.x) * out.x + (route[k].y - seat.y) * out.y;
+    if (reach < MIN_ATTACH_GAP) continue;
+    const turn = { x: seat.x + out.x * reach, y: seat.y + out.y * reach };
+    const pts = straightened([seat, turn, ...route.slice(k)]);
+    if (pts && axis(pts[pts.length - 2], pts[pts.length - 1]) === arrives) routes.push(pts);
+    if (k < last) continue;
+    const far = sideOf(route[last], leaves);
+    if (!far || vertical(far.side) !== (out.x !== 0)) continue;
+    const span2 = vertical(far.side) ? [far.node.y + MIN_SIDE_INSET, far.node.y + far.node.height - MIN_SIDE_INSET] : [far.node.x + MIN_SIDE_INSET, far.node.x + far.node.width - MIN_SIDE_INSET];
+    const along = out.x !== 0 ? seat.y : seat.x;
+    if (along >= span2[0] && along <= span2[1])
+      routes.push([
+        seat,
+        out.x !== 0 ? { x: route[last].x, y: seat.y } : { x: seat.x, y: route[last].y }
+      ]);
+  }
+  routes.sort((p, q) => pathLength(p) - pathLength(q) || p.length - q.length);
+  return routes[0] ?? null;
+}
+function straightened(pts) {
+  const out = [];
+  for (const point of pts) {
+    const last = out[out.length - 1];
+    if (last && Math.abs(last.x - point.x) < ORTHOGONAL_EPSILON && Math.abs(last.y - point.y) < ORTHOGONAL_EPSILON)
+      continue;
+    if (last && Math.abs(last.x - point.x) >= ORTHOGONAL_EPSILON && Math.abs(last.y - point.y) >= ORTHOGONAL_EPSILON)
+      return null;
+    const before = out[out.length - 2];
+    if (before && last) {
+      const dx1 = last.x - before.x;
+      const dy1 = last.y - before.y;
+      const dx2 = point.x - last.x;
+      const dy2 = point.y - last.y;
+      if (Math.abs(dx1 * dy2 - dy1 * dx2) < ORTHOGONAL_EPSILON) {
+        if (dx1 * dx2 + dy1 * dy2 < 0) return null;
+        out.pop();
+      }
+    }
+    out.push({ ...point });
+  }
+  return out.length >= 2 ? out : null;
+}
 function createTidyContext(scene, leaves, titleBoxes, folded) {
   const runsExcept = (...edgeIds) => {
     const horizontal = [];
-    const vertical = [];
+    const vertical2 = [];
     for (const edge of scene.edges) {
       if (edgeIds.includes(edge.id)) continue;
       for (let index = 0; index + 1 < edge.pts.length; index++) {
@@ -98257,10 +98998,10 @@ function createTidyContext(scene, leaves, titleBoxes, folded) {
         if (Math.abs(a.y - b.y) < ORTHOGONAL_EPSILON && Math.abs(a.x - b.x) >= ORTHOGONAL_EPSILON)
           horizontal.push({ lo: Math.min(a.x, b.x), hi: Math.max(a.x, b.x), at: a.y });
         else if (Math.abs(a.x - b.x) < ORTHOGONAL_EPSILON && Math.abs(a.y - b.y) >= ORTHOGONAL_EPSILON)
-          vertical.push({ lo: Math.min(a.y, b.y), hi: Math.max(a.y, b.y), at: a.x });
+          vertical2.push({ lo: Math.min(a.y, b.y), hi: Math.max(a.y, b.y), at: a.x });
       }
     }
-    return { horizontal, vertical };
+    return { horizontal, vertical: vertical2 };
   };
   const runHitsNode = nodeHitTest(leaves);
   const runIsClear = (others, at, from, to) => !others.some((other) => {
@@ -98326,7 +99067,7 @@ function crossingsNearNode(node, pts, other) {
   let count = 0;
   for (let start = 0; start + 1 < pts.length; start++)
     for (let otherStart = 0; otherStart + 1 < other.length; otherStart++) {
-      const hit = segmentsCross(
+      const hit = segmentsCross2(
         pts[start],
         pts[start + 1],
         other[otherStart],
@@ -98335,7 +99076,7 @@ function crossingsNearNode(node, pts, other) {
       if (!hit) continue;
       const gapX = Math.max(0, node.x - hit.x, hit.x - (node.x + node.width));
       const gapY = Math.max(0, node.y - hit.y, hit.y - (node.y + node.height));
-      if (gapX * gapX + gapY * gapY <= FAN_REACH2 * FAN_REACH2) count++;
+      if (gapX * gapX + gapY * gapY <= FAN_REACH3 * FAN_REACH3) count++;
     }
   return count;
 }
@@ -98420,7 +99161,7 @@ function straightenAndCollapseEdge(ctx, edge) {
   const others = runsExcept(edge.id);
   const after = straighten(
     edge.pts,
-    (vertical, at, from, to) => !runHitsNode(vertical, at, from, to) && runIsClear(vertical ? others.vertical : others.horizontal, at, from, to)
+    (vertical2, at, from, to) => !runHitsNode(vertical2, at, from, to) && runIsClear(vertical2 ? others.vertical : others.horizontal, at, from, to)
   );
   clampTerminalsToBorders(after, before, leaves);
   edge.pts = after;
@@ -98513,7 +99254,7 @@ function generateReaimCandidates(AWAY_TOL2, from, to) {
     );
     return side === "north" ? { x: alongX, y: node.y } : side === "south" ? { x: alongX, y: node.y + node.height } : side === "west" ? { x: node.x, y: alongY } : { x: node.x + node.width, y: alongY };
   };
-  const facingSides = (from2, toward) => {
+  const facingSides2 = (from2, toward) => {
     const dx = toward.x - (from2.x + from2.width / 2);
     const dy = toward.y - (from2.y + from2.height / 2);
     const sides = [];
@@ -98528,14 +99269,14 @@ function generateReaimCandidates(AWAY_TOL2, from, to) {
     }
     return sides;
   };
-  const normalOf = (side) => side === "north" ? { x: 0, y: -1 } : side === "south" ? { x: 0, y: 1 } : side === "west" ? { x: -1, y: 0 } : { x: 1, y: 0 };
+  const normalOf2 = (side) => side === "north" ? { x: 0, y: -1 } : side === "south" ? { x: 0, y: 1 } : side === "west" ? { x: -1, y: 0 } : { x: 1, y: 0 };
   const candidates = [];
-  const srcSides = from.keepSide ? [from.keepSide] : facingSides(src, dstC);
-  const dstSides = to.keepSide ? [to.keepSide] : facingSides(dst, srcC);
+  const srcSides = from.keepSide ? [from.keepSide] : facingSides2(src, dstC);
+  const dstSides = to.keepSide ? [to.keepSide] : facingSides2(dst, srcC);
   for (const srcSide of srcSides)
     for (const dstSide of dstSides) {
-      const na = normalOf(srcSide);
-      const nb = normalOf(dstSide);
+      const na = normalOf2(srcSide);
+      const nb = normalOf2(dstSide);
       const horizontalA = na.x !== 0;
       const horizontalB = nb.x !== 0;
       for (const srcOffset of SEAT_OFFSETS)
@@ -98570,7 +99311,7 @@ function returnLegCrossings(rctx, edge, ends, pts) {
     if (!isReturnLeg) continue;
     for (let i = 0; i + 1 < pts.length; i++)
       for (let j = 0; j + 1 < other.pts.length; j++)
-        if (segmentsCross(pts[i], pts[i + 1], other.pts[j], other.pts[j + 1])) total++;
+        if (segmentsCross2(pts[i], pts[i + 1], other.pts[j], other.pts[j + 1])) total++;
   }
   return total;
 }
@@ -98596,11 +99337,11 @@ function tanglesAtNewSeats(rctx, edge, pts) {
       if (!seated) continue;
       for (let i = 0; i + 1 < pts.length; i++)
         for (let j = 0; j + 1 < other.pts.length; j++) {
-          const hit = segmentsCross(pts[i], pts[i + 1], other.pts[j], other.pts[j + 1]);
+          const hit = segmentsCross2(pts[i], pts[i + 1], other.pts[j], other.pts[j + 1]);
           if (!hit) continue;
           const dx = Math.max(0, seat.node.x - hit.x, hit.x - (seat.node.x + seat.node.width));
           const dy = Math.max(0, seat.node.y - hit.y, hit.y - (seat.node.y + seat.node.height));
-          if (dx * dx + dy * dy <= FAN_REACH2 * FAN_REACH2) return true;
+          if (dx * dx + dy * dy <= FAN_REACH3 * FAN_REACH3) return true;
         }
     }
   }
@@ -98611,14 +99352,14 @@ function disturbsNeighbourSeats(rctx, edge, pts) {
   for (const terminal of [pts[0], pts[pts.length - 1]]) {
     const seat = sideOf(terminal, leaves);
     if (!seat) continue;
-    const vertical = seat.side === "east" || seat.side === "west";
-    const along = vertical ? terminal.y : terminal.x;
+    const vertical2 = seat.side === "east" || seat.side === "west";
+    const along = vertical2 ? terminal.y : terminal.x;
     for (const other of scene.edges) {
       if (other === edge || other.pts.length < 2) continue;
       for (const p of [other.pts[0], other.pts[other.pts.length - 1]]) {
         const otherSeat = sideOf(p, leaves);
         if (otherSeat?.node !== seat.node || otherSeat?.side !== seat.side) continue;
-        if (Math.abs((vertical ? p.y : p.x) - along) < MIN_ATTACH_GAP) return true;
+        if (Math.abs((vertical2 ? p.y : p.x) - along) < MIN_ATTACH_GAP) return true;
       }
     }
   }
@@ -98663,10 +99404,10 @@ function labelsRideRoute(rctx, edge, pts, outside) {
 }
 function skewedSeat(pts, srcSide, dstSide) {
   const along = (side, terminal, neighbour) => {
-    const vertical = Math.abs(terminal.x - neighbour.x) < ORTHOGONAL_EPSILON;
+    const vertical2 = Math.abs(terminal.x - neighbour.x) < ORTHOGONAL_EPSILON;
     const horizontal = Math.abs(terminal.y - neighbour.y) < ORTHOGONAL_EPSILON;
-    if (vertical === horizontal) return false;
-    return side === "north" || side === "south" ? horizontal : vertical;
+    if (vertical2 === horizontal) return false;
+    return side === "north" || side === "south" ? horizontal : vertical2;
   };
   return along(srcSide, pts[0], pts[1]) || along(dstSide, pts[pts.length - 1], pts[pts.length - 2]);
 }
@@ -98880,7 +99621,7 @@ function nestCorridorRisers(ctx) {
     let total = 0;
     for (let i = 0; i + 1 < a.length; i++)
       for (let j = 0; j + 1 < b.length; j++)
-        if (segmentsCross(a[i], a[i + 1], b[j], b[j + 1])) total++;
+        if (segmentsCross2(a[i], a[i + 1], b[j], b[j + 1])) total++;
     return total;
   };
   const flowRank = (edge) => Number.parseInt(edge.id.slice(1), 10) || 0;
@@ -99049,7 +99790,7 @@ function createUnweaveContext(ctx) {
       if (other.id === exceptId || other.pts.length < 2) continue;
       for (let i = 0; i + 1 < pts.length; i++)
         for (let j = 0; j + 1 < other.pts.length; j++)
-          if (segmentsCross(pts[i], pts[i + 1], other.pts[j], other.pts[j + 1]))
+          if (segmentsCross2(pts[i], pts[i + 1], other.pts[j], other.pts[j + 1]))
             partners.add(other.id);
     }
     return partners;
@@ -99074,14 +99815,14 @@ function createUnweaveContext(ctx) {
 }
 function unweaveSeatFree(uctx, edge, point, seat) {
   const { scene, leaves } = uctx;
-  const vertical = seat.side === "east" || seat.side === "west";
-  const at = vertical ? point.y : point.x;
+  const vertical2 = seat.side === "east" || seat.side === "west";
+  const at = vertical2 ? point.y : point.x;
   for (const other of scene.edges) {
     if (other.id === edge.id || other.pts.length < 2) continue;
     for (const p of [other.pts[0], other.pts[other.pts.length - 1]]) {
+      if (Math.abs((vertical2 ? p.y : p.x) - at) >= MIN_ATTACH_GAP) continue;
       const s = sideOf(p, leaves);
-      if (s?.node !== seat.node || s.side !== seat.side) continue;
-      if (Math.abs((vertical ? p.y : p.x) - at) < MIN_ATTACH_GAP) return false;
+      if (s?.node === seat.node && s.side === seat.side) return false;
     }
   }
   return true;
@@ -99132,11 +99873,11 @@ function fanTanglesOf(uctx, edge, pts) {
       if (!sibling) continue;
       for (let i = 0; i + 1 < pts.length; i++)
         for (let j = 0; j + 1 < other.pts.length; j++) {
-          const hit = segmentsCross(pts[i], pts[i + 1], other.pts[j], other.pts[j + 1]);
+          const hit = segmentsCross2(pts[i], pts[i + 1], other.pts[j], other.pts[j + 1]);
           if (!hit) continue;
           const dx = Math.max(0, seat.node.x - hit.x, hit.x - (seat.node.x + seat.node.width));
           const dy = Math.max(0, seat.node.y - hit.y, hit.y - (seat.node.y + seat.node.height));
-          if (dx * dx + dy * dy <= FAN_REACH2 * FAN_REACH2) total++;
+          if (dx * dx + dy * dy <= FAN_REACH3 * FAN_REACH3) total++;
         }
     }
   }
@@ -99273,9 +100014,6 @@ function labelsSeated(edge) {
     return best <= SLACK_SQ;
   });
 }
-var ESCAPE_CLEARS = 3;
-var SEAT_GRID = [0, -18, 18];
-var SEAT_CLEAR2 = 14;
 function createSeatModel(titleBoxes) {
   const blockedSpan = (node, side) => {
     const alongX = side === "north" || side === "south";
@@ -99296,10 +100034,10 @@ function createSeatModel(titleBoxes) {
     const key = `${node.id}|${side}`;
     const hit = seatOffsetCache.get(key);
     if (hit) return hit;
-    const span = blockedSpan(node, side);
+    const span2 = blockedSpan(node, side);
     const alongX = side === "north" || side === "south";
     const centre = alongX ? node.x + node.width / 2 : node.y + node.height / 2;
-    const made = span ? [...SEAT_GRID, span[0] - SEAT_CLEAR2 - centre, span[1] + SEAT_CLEAR2 - centre] : SEAT_GRID;
+    const made = span2 ? [...SEAT_GRID, span2[0] - SEAT_CLEAR2 - centre, span2[1] + SEAT_CLEAR2 - centre] : SEAT_GRID;
     seatOffsetCache.set(key, made);
     return made;
   };
@@ -99441,9 +100179,28 @@ function repairToFixpoint(o) {
     if (!changed) break;
   }
 }
-var CHANNEL_MARGIN = 10;
-var CHANNEL_STEP = 24;
-var CHANNEL_CLEAR = 10;
+function boxBlocksFor(inspector, titleBoxes) {
+  const cache = /* @__PURE__ */ new Map();
+  return (own, vertical2) => {
+    const key = `${vertical2}|${[...own].join("|")}`;
+    const hit = cache.get(key);
+    if (hit) return hit;
+    const blocks = [];
+    const push = (x, y, w, h) => blocks.push(
+      vertical2 ? { alongLo: x, alongHi: x + w, acrossLo: y, acrossHi: y + h } : { alongLo: y, alongHi: y + h, acrossLo: x, acrossHi: x + w }
+    );
+    for (const leaf of inspector.leaves)
+      if (!own.has(leaf.id)) push(leaf.x, leaf.y, leaf.width, leaf.height);
+    for (const box of inspector.boxes) {
+      const inside = inspector.holds.get(box.id);
+      if (own.has(box.id) || [...own].some((id) => inside.has(id))) continue;
+      push(box.x, box.y, box.width, box.height);
+    }
+    for (const band of titleBoxes) push(band.x, band.y, band.width, band.height);
+    cache.set(key, blocks);
+    return blocks;
+  };
+}
 function createLaneModel(deps) {
   const { scene, inspector, titleBoxes, clock, horizontalSide } = deps;
   const contentTop = Math.min(...scene.nodes.map((node) => node.y));
@@ -99451,22 +100208,22 @@ function createLaneModel(deps) {
   const contentLeft = Math.min(...scene.nodes.map((node) => node.x));
   const contentRight = Math.max(...scene.nodes.map((node) => node.x + node.width));
   const STRADDLE_MARGIN = 2;
-  const runReach = (edge, vertical) => {
+  const runReach = (edge, vertical2) => {
     let reach = CHANNEL_CLEAR;
     for (const label of edge.labels) {
       if (!label.width || !label.height) continue;
-      const across = (vertical ? label.height : label.width) / 2 + STRADDLE_MARGIN;
+      const across = (vertical2 ? label.height : label.width) / 2 + STRADDLE_MARGIN;
       if (across > reach) reach = across;
     }
     return reach;
   };
   const runBlockCache = /* @__PURE__ */ new Map();
-  const parallelRunBlocks = (edge, vertical) => {
-    const key = `${edge.id}|${vertical}`;
+  const parallelRunBlocks = (edge, vertical2) => {
+    const key = `${edge.id}|${vertical2}`;
     const hit = runBlockCache.get(key);
     if (hit && hit.at === clock.generation) return hit.blocks;
-    const laneVertical = !vertical;
-    const slack = runReach(edge, vertical) - CHANNEL_CLEAR;
+    const laneVertical = !vertical2;
+    const slack = runReach(edge, vertical2) - CHANNEL_CLEAR;
     const blocks = [];
     for (const other of scene.edges) {
       if (other.id === edge.id || other.pts.length < 2) continue;
@@ -99491,38 +100248,33 @@ function createLaneModel(deps) {
     runBlockCache.set(key, { at: clock.generation, blocks });
     return blocks;
   };
+  const boxBlocks = boxBlocksFor(inspector, titleBoxes);
   const laneBeyond = (search, subject, clearRuns) => {
-    const { spanLo, spanHi, vertical, before } = search;
+    const { spanLo, spanHi, vertical: vertical2, before } = search;
     const { ends, edge } = subject;
     const own = /* @__PURE__ */ new Set();
     for (const end of ends) if (end) own.add(end.node.id);
     const blocks = [];
-    const push = (x, y, w, h) => blocks.push(
-      vertical ? { alongLo: x, alongHi: x + w, acrossLo: y, acrossHi: y + h } : { alongLo: y, alongHi: y + h, acrossLo: x, acrossHi: x + w }
-    );
-    for (const leaf of inspector.leaves)
-      if (!own.has(leaf.id)) push(leaf.x, leaf.y, leaf.width, leaf.height);
-    for (const box of inspector.boxes) {
-      const inside = inspector.holds.get(box.id);
-      if (own.has(box.id) || [...own].some((id) => inside.has(id))) continue;
-      push(box.x, box.y, box.width, box.height);
-    }
-    for (const band of titleBoxes) push(band.x, band.y, band.width, band.height);
+    const push = (x, y, w, h) => {
+      const alongLo = vertical2 ? x : y;
+      const alongHi = alongLo + (vertical2 ? w : h);
+      if (!(alongLo < spanHi && spanLo < alongHi)) return;
+      blocks.push(
+        vertical2 ? { alongLo, alongHi, acrossLo: y, acrossHi: y + h } : { alongLo, alongHi, acrossLo: x, acrossHi: x + w }
+      );
+    };
+    for (const block of boxBlocks(own, vertical2))
+      if (block.alongLo < spanHi && spanLo < block.alongHi) blocks.push(block);
     if (clearRuns) {
-      for (const other of scene.edges) {
-        if (other.id === edge.id) continue;
-        for (const label of other.labels) {
-          if (!label.width || !label.height) continue;
-          if (labelAxisVertical(other, label) !== !vertical) continue;
-          push(label.x, label.y, label.width, label.height);
-        }
-      }
-      for (const block of parallelRunBlocks(edge, vertical)) blocks.push(block);
+      for (const label of labelsAlong(scene, edge.id, search))
+        push(label.x, label.y, label.width, label.height);
+      for (const block of parallelRunBlocks(edge, vertical2))
+        if (block.alongLo < spanHi && spanLo < block.alongHi) blocks.push(block);
     }
     let lane = search.start;
     for (let guard = 0; guard <= blocks.length; guard++) {
       const hit = blocks.find(
-        (block) => block.alongLo < spanHi && spanLo < block.alongHi && lane > block.acrossLo - CHANNEL_CLEAR && lane < block.acrossHi + CHANNEL_CLEAR
+        (block) => lane > block.acrossLo - CHANNEL_CLEAR && lane < block.acrossHi + CHANNEL_CLEAR
       );
       if (!hit) return lane;
       lane = before ? hit.acrossLo - CHANNEL_CLEAR : hit.acrossHi + CHANNEL_CLEAR;
@@ -99530,26 +100282,26 @@ function createLaneModel(deps) {
     return null;
   };
   const channelU = (a, b, side, subject) => {
-    const vertical = !horizontalSide(side);
-    const near = vertical ? Math.min(a.y, b.y) : Math.min(a.x, b.x);
-    const far = vertical ? Math.max(a.y, b.y) : Math.max(a.x, b.x);
+    const vertical2 = !horizontalSide(side);
+    const near = vertical2 ? Math.min(a.y, b.y) : Math.min(a.x, b.x);
+    const far = vertical2 ? Math.max(a.y, b.y) : Math.max(a.x, b.x);
     const before = side === "north" || side === "west";
     const search = {
-      spanLo: vertical ? Math.min(a.x, b.x) : Math.min(a.y, b.y),
-      spanHi: vertical ? Math.max(a.x, b.x) : Math.max(a.y, b.y),
+      spanLo: vertical2 ? Math.min(a.x, b.x) : Math.min(a.y, b.y),
+      spanHi: vertical2 ? Math.max(a.x, b.x) : Math.max(a.y, b.y),
       start: before ? near - CHANNEL_STEP : far + CHANNEL_STEP,
-      vertical,
+      vertical: vertical2,
       before
     };
     const derived = laneBeyond(search, subject, false);
     const clear = laneBeyond(search, subject, true);
-    const outside = before ? (vertical ? contentTop : contentLeft) - CHANNEL_MARGIN : (vertical ? contentBottom : contentRight) + CHANNEL_MARGIN;
-    const limit = vertical ? scene.height : scene.width;
+    const outside = before ? (vertical2 ? contentTop : contentLeft) - CHANNEL_MARGIN : (vertical2 ? contentBottom : contentRight) + CHANNEL_MARGIN;
+    const limit = vertical2 ? scene.height : scene.width;
     const lanes = [derived, clear, outside].filter(
       (lane, index, all) => lane !== null && all.indexOf(lane) === index
     );
     const routes = lanes.filter((lane) => before ? lane >= 2 && lane < near : lane <= limit - 2 && lane > far).map(
-      (lane) => vertical ? [a, { x: a.x, y: lane }, { x: b.x, y: lane }, b] : [a, { x: lane, y: a.y }, { x: lane, y: b.y }, b]
+      (lane) => vertical2 ? [a, { x: a.x, y: lane }, { x: b.x, y: lane }, b] : [a, { x: lane, y: a.y }, { x: lane, y: b.y }, b]
     );
     const offLabels = routes.filter(
       (route) => !routeStraddlesLabels(route, scene, subject.edge.id)
@@ -99711,2323 +100463,1085 @@ function optimiseRoutes(scene, titleBoxes = [], folded = false, only) {
   }
   for (const edge of scene.edges) if (edge.pts.length >= 2) enforceOrthogonal(edge);
 }
-
-// src/label-anchor.ts
-var ADRIFT = 20;
-var PIERCE = 1;
-var ATTACHED = 6;
-var ON_LINE = 2;
-function hostSegment(label, edge) {
-  let host = -1;
-  let hostScore = 0;
-  let hostFits = false;
-  for (let index = 0; index + 1 < edge.pts.length; index++) {
-    const a = edge.pts[index];
-    const b = edge.pts[index + 1];
-    const vertical = Math.abs(a.x - b.x) < Math.abs(a.y - b.y);
-    const span = vertical ? Math.abs(b.y - a.y) : Math.abs(b.x - a.x);
-    const fits = span >= (vertical ? label.height : label.width);
-    const score = fits ? -boxToSegmentSq(label, a, b) : span;
-    if (host < 0 || fits && !hostFits || fits === hostFits && score > hostScore) {
-      host = index;
-      hostScore = score;
-      hostFits = fits;
-    }
+var sideFixed, ORTHOGONAL_EPSILON, MIN_HUG_SPAN, MIN_BOX_HUG_SPAN, CHANNEL_INSET, SNAP, JOG_SNAP, ARRIVAL_JOG, SIDE_INSET, MIN_SIDE_INSET, FAN_REACH3, SEAT_OFFSETS, segmentsCross2, segmentLength, wouldMerge, SHARED_SEAT, OPPOSITE, faceOf, FRAME_REACH, LEAVING_REACH, LEAVING_CLEAR, MAX_FRESH_TRIES, MAX_FRESH_OFFERS, BUNDLE_GAP, seatAt2, seatWithAlong, crossingsOf, tangled, normalOf, vertical, ESCAPE_CLEARS, SEAT_GRID, SEAT_CLEAR2, CHANNEL_MARGIN, CHANNEL_STEP, CHANNEL_CLEAR;
+var init_edge_tidy = __esm({
+  "src/edge-tidy.ts"() {
+    "use strict";
+    init_drawing_defects();
+    init_readability();
+    init_geometry();
+    sideFixed = (edge, end) => !!(edge.pinned?.[end] || edge.hubSided?.[end]);
+    ORTHOGONAL_EPSILON = 0.5;
+    MIN_HUG_SPAN = 24;
+    MIN_BOX_HUG_SPAN = 1;
+    CHANNEL_INSET = 24;
+    SNAP = 6;
+    JOG_SNAP = 6;
+    ARRIVAL_JOG = 20;
+    SIDE_INSET = 6;
+    MIN_SIDE_INSET = 3;
+    FAN_REACH3 = 48;
+    SEAT_OFFSETS = [0, -18, 18, -36, 36];
+    segmentsCross2 = (a1, a2, b1, b2) => {
+      const side = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+      const d1 = side(b1, b2, a1) > 0;
+      const d2 = side(b1, b2, a2) > 0;
+      const d3 = side(a1, a2, b1) > 0;
+      const d4 = side(a1, a2, b2) > 0;
+      if (d1 === d2 || d3 === d4) return null;
+      const aVertical = Math.abs(a1.x - a2.x) < ORTHOGONAL_EPSILON;
+      return aVertical ? { x: a1.x, y: b1.y } : { x: b1.x, y: a1.y };
+    };
+    segmentLength = (a, b) => Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
+    wouldMerge = (gap, shared) => gap < 4 && shared > 6 || gap < 11 && shared > 36;
+    SHARED_SEAT = 6;
+    OPPOSITE = {
+      north: "south",
+      south: "north",
+      west: "east",
+      east: "west"
+    };
+    faceOf = (node, side) => side === "west" || side === "east" ? { at: side === "west" ? node.x : node.x + node.width, lo: node.y, hi: node.y + node.height } : { at: side === "north" ? node.y : node.y + node.height, lo: node.x, hi: node.x + node.width };
+    FRAME_REACH = 48;
+    LEAVING_REACH = 6;
+    LEAVING_CLEAR = 8;
+    MAX_FRESH_TRIES = 8;
+    MAX_FRESH_OFFERS = 2e4;
+    BUNDLE_GAP = 24;
+    seatAt2 = (node, side, along) => side === "north" ? { x: along, y: node.y } : side === "south" ? { x: along, y: node.y + node.height } : side === "west" ? { x: node.x, y: along } : { x: node.x + node.width, y: along };
+    seatWithAlong = (p, leaves) => {
+      const s = sideOf(p, leaves);
+      if (!s) return null;
+      return {
+        node: s.node,
+        side: s.side,
+        along: s.side === "east" || s.side === "west" ? p.y : p.x
+      };
+    };
+    crossingsOf = (a, b) => {
+      let count = 0;
+      for (let i = 0; i + 1 < a.length; i++)
+        for (let j = 0; j + 1 < b.length; j++)
+          if (segmentsCross2(a[i], a[i + 1], b[j], b[j + 1])) count++;
+      return count;
+    };
+    tangled = (one, two) => {
+      const [a, b] = [leavingRuns(one), leavingRuns(two)];
+      return a.some(
+        (p, i) => i > 0 && b.some((q, j) => j > 0 && segmentsCross(a[i - 1], p, b[j - 1], q))
+      );
+    };
+    normalOf = (side) => side === "north" ? { x: 0, y: -1 } : side === "south" ? { x: 0, y: 1 } : side === "west" ? { x: -1, y: 0 } : { x: 1, y: 0 };
+    vertical = (side) => side === "east" || side === "west";
+    ESCAPE_CLEARS = 3;
+    SEAT_GRID = [0, -18, 18];
+    SEAT_CLEAR2 = 14;
+    CHANNEL_MARGIN = 10;
+    CHANNEL_STEP = 24;
+    CHANNEL_CLEAR = 10;
   }
-  return host;
+});
+
+// src/label-room.ts
+function gateState(scene, model, frames = false, overlaps = 0) {
+  const counts = /* @__PURE__ */ new Map();
+  const serious = /* @__PURE__ */ new Set();
+  for (const { kind, detail } of drawingDefects(scene, model, overlaps, frames)) {
+    if (kind === "alongSide") continue;
+    counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    if ((TIER[kind] ?? 0) === 0 && !LABEL_KINDS.includes(kind)) serious.add(`${kind} ${detail}`);
+  }
+  return { counts, serious };
 }
-var textLead = (label) => label.textH > 0 ? label.textH / 2 : label.height / 2;
-function seatAt(label, x, y) {
-  return {
-    x: x - label.width / 2,
-    y: y - textLead(label),
-    width: label.width,
-    height: label.height
+function seatEnds(scene, model, ends, overlaps) {
+  meetBorders(scene, ends);
+  const free = new Map([...ends].filter(([, flow]) => !flow.segmentOffsets?.length));
+  withoutNudges(scene, () => squareEnds(scene, free, keepIfNoWorse(scene, model, overlaps)));
+}
+function keepIfNoWorse(scene, model, overlaps) {
+  let before;
+  return (apply) => {
+    before ??= gateState(scene, model, true, overlaps());
+    const was = before;
+    apply();
+    const now = gateState(scene, model, true, overlaps());
+    if ([...now.counts].some(([kind, count]) => count > (was.counts.get(kind) ?? 0))) return false;
+    if ([...now.serious].some((defect) => !was.serious.has(defect))) return false;
+    before = now;
+    return true;
   };
 }
-function createLabelSeatContext(scene, titleBoxes, final = false) {
-  const routes = scene.edges.filter((edge) => edge.pts.length >= 2);
+function freeGain(before, after) {
+  if ([...after.counts].some(([kind, count]) => count > (before.counts.get(kind) ?? 0)))
+    return false;
+  if ([...after.serious].some((defect) => !before.serious.has(defect))) return false;
+  const labels = (state) => LABEL_KINDS.reduce((sum, kind) => sum + (state.counts.get(kind) ?? 0), 0);
+  return labels(after) < labels(before);
+}
+function roomOffFrames(scene, titleBoxes, model, overlaps) {
+  withoutNudges(scene, () => clearFramesByRoom(scene, titleBoxes, model, overlaps));
+}
+function withoutNudges(scene, pass) {
+  const nudged = scene.edges.flatMap((edge) => edge.labels.filter((label) => label.offset));
+  for (const label of nudged) {
+    label.x -= label.offset.dx;
+    label.y -= label.offset.dy;
+  }
+  pass();
+  for (const label of nudged) {
+    label.x += label.offset.dx;
+    label.y += label.offset.dy;
+  }
+}
+function bounds(scene) {
+  const boxes = [
+    ...scene.nodes,
+    ...scene.edges.flatMap((edge) => [
+      ...edge.pts.map((point) => ({ ...point, width: 0, height: 0 })),
+      ...edge.labels
+    ])
+  ];
+  return {
+    left: Math.min(...boxes.map((box) => box.x)),
+    top: Math.min(...boxes.map((box) => box.y)),
+    right: Math.max(...boxes.map((box) => box.x + box.width)),
+    bottom: Math.max(...boxes.map((box) => box.y + box.height))
+  };
+}
+function growFrame(scene, node, { side, by }, maxArea = area(bounds(scene))) {
+  const horizontal = side === "left" || side === "right";
+  const outward = side === "right" || side === "bottom" ? 1 : -1;
+  const edgeOf = (box) => side === "left" ? box.x : side === "right" ? box.x + box.width : side === "top" ? box.y : box.y + box.height;
+  const inner = edgeOf(node);
+  const frames = [node, ...scene.nodes.filter((outer) => outer.container && within(node, outer))];
+  const moves = frames.map((frame) => {
+    const was = edgeOf(frame);
+    const gap = (was - inner) * outward;
+    return {
+      frame,
+      was,
+      to: frame === node ? inner + outward * by : outward * Math.max(was * outward, (inner + outward * by) * outward + gap)
+    };
+  });
+  const drawn = bounds(scene);
+  const reach = (outward > 0 ? Math.max : Math.min)(...moves.map(({ to }) => to));
+  if (side === "left") drawn.left = Math.min(drawn.left, reach);
+  else if (side === "right") drawn.right = Math.max(drawn.right, reach);
+  else if (side === "top") drawn.top = Math.min(drawn.top, reach);
+  else drawn.bottom = Math.max(drawn.bottom, reach);
+  if ((drawn.right - drawn.left) * (drawn.bottom - drawn.top) > maxArea + 0.5) return null;
+  for (const { frame, was, to } of moves) {
+    if (to === was) continue;
+    const strip = horizontal ? { x: Math.min(was, to), y: frame.y, width: Math.abs(to - was), height: frame.height } : { x: frame.x, y: Math.min(was, to), width: frame.width, height: Math.abs(to - was) };
+    const taken = scene.nodes.some(
+      (other) => other !== frame && !within(other, frame) && !within(frame, other) && other.x < strip.x + strip.width && strip.x < other.x + other.width && other.y < strip.y + strip.height && strip.y < other.y + other.height
+    );
+    if (taken) return null;
+  }
+  const saved = snapshot(scene);
+  const boxes = moves.map(({ frame }) => ({ ...frame }));
+  const axis = horizontal ? "x" : "y";
+  const across = horizontal ? "y" : "x";
+  for (const { frame, was, to } of moves) {
+    const lo = horizontal ? frame.y : frame.x;
+    const hi = lo + (horizontal ? frame.height : frame.width);
+    for (const edge of scene.edges)
+      for (const [end, next] of [
+        [0, 1],
+        [edge.pts.length - 1, edge.pts.length - 2]
+      ]) {
+        const point = edge.pts[end];
+        const toward = edge.pts[next];
+        if (toward && Math.abs(point[axis] - was) < 0.5 && point[across] > lo && point[across] < hi && Math.abs(toward[across] - point[across]) < 0.5 && (toward[axis] - to) * outward > 0)
+          point[axis] = to;
+      }
+    if (side === "right") frame.width = to - frame.x;
+    else if (side === "bottom") frame.height = to - frame.y;
+    else if (side === "left") {
+      frame.width += frame.x - to;
+      frame.x = to;
+    } else {
+      frame.height += frame.y - to;
+      frame.y = to;
+    }
+  }
+  return () => {
+    for (const [index, { frame }] of moves.entries()) Object.assign(frame, boxes[index]);
+    restore(scene, saved);
+  };
+}
+function roomInFrames(scene, model, overlaps) {
+  withoutNudges(scene, () => {
+    const budget = area(bounds(scene)) * 1.05;
+    roomForNames(scene, model, overlaps, budget);
+    roomAroundLabels(scene, model, overlaps, budget);
+  });
+  const left = Math.min(...scene.nodes.map((node) => node.x));
+  const top = Math.min(...scene.nodes.map((node) => node.y));
+  if (left < 0 || top < 0)
+    translateScene(scene, left < 0 ? EDGE - left : 0, top < 0 ? EDGE - top : 0);
+}
+function roomForNames(scene, model, overlaps, budget) {
+  let state = gateState(scene, model, true, overlaps());
+  if (!state.counts.get("titleOverflow")) return;
+  const containers = scene.nodes.filter((node) => node.container);
+  const bands = titleBoxesOf(scene, model);
+  for (const [index, node] of containers.entries()) {
+    const missing = Math.ceil(bands[index].x + bands[index].width - 6 - node.x - node.width);
+    if (missing <= 0) continue;
+    const undo = growFrame(scene, node, { side: "right", by: missing }, budget);
+    if (!undo) continue;
+    const now = gateState(scene, model, true, overlaps());
+    if (fewerOf("titleOverflow", state, now)) state = now;
+    else undo();
+  }
+}
+function roomAroundLabels(scene, model, overlaps, budget) {
+  let state = gateState(scene, model, true, overlaps());
+  if (!state.counts.get("labelOnFrame")) return;
+  const containers = scene.nodes.filter((node) => node.container);
+  for (const edge of scene.edges)
+    for (const label of edge.labels) {
+      if (!label.width || !label.height) continue;
+      for (const frame of framesThrough(label, containers)) {
+        const pad = CLEAR + BORDER_SLACK;
+        const reach = [
+          ["right", label.x + label.width + pad - frame.x - frame.width],
+          ["bottom", label.y + label.height + pad - frame.y - frame.height],
+          ["left", frame.x - label.x + pad],
+          ["top", frame.y - label.y + pad]
+        ];
+        const through = reach.filter(([, by]) => by > 0 && by < (label.width + label.height) * 2).sort((a, b) => a[1] - b[1]);
+        for (const [side, by] of through) {
+          const undo = growFrame(scene, frame, { side, by: Math.ceil(by) }, budget);
+          if (!undo) continue;
+          const now = gateState(scene, model, true, overlaps());
+          if (fewerOf("labelOnFrame", state, now)) {
+            state = now;
+            break;
+          }
+          undo();
+        }
+      }
+    }
+}
+function clearFramesByRoom(scene, titleBoxes, model, overlaps) {
   const leaves = scene.nodes.filter((node) => !node.container);
   const containers = scene.nodes.filter((node) => node.container);
-  const nearestOtherSq = (box, own) => {
-    let best = Number.POSITIVE_INFINITY;
-    for (const other of routes) {
-      if (other === own) continue;
-      const d = boxToPolylineSq(box, other.pts);
-      if (d < best) best = d;
-    }
-    return best;
-  };
-  const overlaps = (box, other) => box.x < other.x + other.width && other.x < box.x + box.width && box.y < other.y + other.height && other.y < box.y + box.height;
-  const coversNode = (box) => leaves.some((node) => overlaps(box, node)) || titleBoxes.some((band) => overlaps(box, band));
-  const countBorders = (box, textH) => {
-    if (!final) return 0;
-    const words = {
-      x: box.x + BORDER_SLACK,
-      y: box.y,
-      width: Math.max(0, box.width - 2 * BORDER_SLACK),
-      height: textH > 0 ? textH : box.height
-    };
-    return containers.filter(
-      (node) => overlaps(words, node) && !(words.x >= node.x && words.x + words.width <= node.x + node.width && words.y >= node.y && words.y + words.height <= node.y + node.height)
-    ).length;
-  };
-  const strikesBorder = (box, textH) => countBorders(box, textH) > 0;
-  const straddledSeat = (box, vertical, own) => {
-    const lo = vertical ? box.x : box.y;
-    const hi = lo + (vertical ? box.width : box.height);
-    for (const other of routes) {
-      if (other === own) continue;
-      for (let i = 0; i + 1 < other.pts.length; i++) {
-        const a = other.pts[i];
-        const b = other.pts[i + 1];
-        const runVertical = Math.abs(a.x - b.x) < 0.5;
-        const runHorizontal = Math.abs(a.y - b.y) < 0.5;
-        if (runVertical === runHorizontal) continue;
-        if (runVertical !== vertical) continue;
-        if (boxToSegmentSq(box, a, b) > 0) continue;
-        const at = vertical ? a.x : a.y;
-        if (at > lo + 1 && at < hi - 1) return true;
-      }
-    }
-    return false;
-  };
-  const attributableAt = (label, at, edge) => {
-    const box = { x: at.x, y: at.y, width: label.width, height: label.height };
-    const own = boxToPolylineSq(box, edge.pts);
-    if (own > ADRIFT * ADRIFT) return false;
-    const other = nearestOtherSq(box, edge);
-    if (own > ATTACHED * ATTACHED && other < own) return false;
-    const centre = { x: at.x + label.width / 2, y: at.y + textLead(label), width: 0, height: 0 };
-    const onLine = boxToPolylineSq(centre, edge.pts) <= ON_LINE * ON_LINE;
-    return onLine || other > PIERCE * PIERCE;
-  };
-  return {
-    scene,
-    routes,
-    leaves,
-    titleBoxes,
-    nearestOtherSq,
-    overlaps,
-    coversNode,
-    strikesBorder,
-    countBorders,
-    straddledSeat,
-    attributableAt
-  };
-}
-var LOCAL_REACH = 24;
-var SLIDE_ROOM = 12;
-var BORDER_SLACK = 4;
-var segmentIsVertical = (edge, segment) => {
-  const a = edge.pts[segment];
-  const b = edge.pts[segment + 1];
-  return Math.abs(a.x - b.x) < Math.abs(a.y - b.y);
-};
-var midpointSeat = (label, edge, segment) => {
-  const a = edge.pts[segment];
-  const b = edge.pts[segment + 1];
-  return seatAt(label, (a.x + b.x) / 2, (a.y + b.y) / 2);
-};
-function slideSeats(label, edge, segment) {
-  const a = edge.pts[segment];
-  const b = edge.pts[segment + 1];
-  const vertical = segmentIsVertical(edge, segment);
-  const span = vertical ? Math.abs(b.y - a.y) : Math.abs(b.x - a.x);
-  const room = Math.max(0, (span - (vertical ? label.height : label.width)) / 2);
-  const fractions = room === 0 ? [0] : [0, -0.5, 0.5, -0.25, 0.25, -1, 1];
-  return fractions.map(
-    (fraction) => vertical ? seatAt(label, (a.x + b.x) / 2, (a.y + b.y) / 2 + room * fraction) : seatAt(label, (a.x + b.x) / 2 + room * fraction, (a.y + b.y) / 2)
+  const judge = () => gateState(scene, model, true, overlaps());
+  let state = judge();
+  if (!state.counts.get("labelOnFrame")) return;
+  const onCanvas = () => scene.edges.every(
+    (edge) => edge.pts.every((point) => point.x >= 0 && point.y >= 0) && edge.labels.every((label) => label.x >= 0 && label.y >= 0)
   );
-}
-function chooseSeat(ctx, edge, label, segmentOrder) {
-  const { coversNode, strikesBorder, straddledSeat, nearestOtherSq } = ctx;
-  const pick = (borderClear) => {
-    for (const wantUnpierced of [true, false]) {
-      for (const segment of segmentOrder)
-        for (const candidate of slideSeats(label, edge, segment)) {
-          if (coversNode(candidate)) continue;
-          if (straddledSeat(candidate, segmentIsVertical(edge, segment), edge)) continue;
-          if (wantUnpierced && nearestOtherSq(candidate, edge) <= PIERCE * PIERCE) continue;
-          if (borderClear && strikesBorder(candidate, label.textH)) continue;
-          return candidate;
+  const fewerOnFrames = (now) => onCanvas() && (now.counts.get("labelOnFrame") ?? 0) < (state.counts.get("labelOnFrame") ?? 0) && ![...now.counts].some(
+    ([kind, count]) => kind !== "labelOnFrame" && count > (state.counts.get(kind) ?? 0)
+  ) && ![...now.serious].some((defect) => !state.serious.has(defect));
+  const before = snapshot(scene);
+  clearFrames(scene, titleBoxes);
+  const stepped = judge();
+  if (fewerOnFrames(stepped)) state = stepped;
+  else restore(scene, before);
+  for (let round = 0; round < ROUNDS; round++) {
+    let moved = false;
+    for (const edge of scene.edges)
+      for (const label of edge.labels) {
+        if (!label.width || !label.height) continue;
+        if (!framesThrough(label, containers).length) continue;
+        for (const run of [
+          ...framesUnder(scene, edge, label),
+          ...runsUnder(scene, edge, label),
+          ...sideSteps(edge, label)
+        ]) {
+          const kept = run.targets.some((target) => {
+            const move = { i: run.i, vertical: run.vertical, target };
+            if (!movable(run.edge, move, leaves)) return false;
+            const saved = snapshot(scene);
+            const axis = run.vertical ? "x" : "y";
+            const shift = target - run.edge.pts[run.i][axis];
+            for (const own of run.edge.labels)
+              if (hostRun(run.edge, own, run.vertical) === run.i) own[axis] += shift;
+            for (const index of [run.i, run.i + 1]) run.edge.pts[index][axis] = target;
+            clearFrames(scene, titleBoxes);
+            const now = judge();
+            if (fewerOnFrames(now)) {
+              state = now;
+              return true;
+            }
+            restore(scene, saved);
+            return false;
+          });
+          if (kept) {
+            moved = true;
+            break;
+          }
         }
-      if (!borderClear) continue;
-      const cramped = segmentOrder.filter((segment) => {
-        const a = edge.pts[segment];
-        const b = edge.pts[segment + 1];
-        const vertical = segmentIsVertical(edge, segment);
-        const span = vertical ? Math.abs(b.y - a.y) : Math.abs(b.x - a.x);
-        return span - (vertical ? label.height : label.width) < SLIDE_ROOM;
-      });
-      for (const candidate of stretchedSeats(ctx, edge, label, cramped)) {
-        if (strikesBorder(candidate, label.textH)) continue;
-        if (wantUnpierced && nearestOtherSq(candidate, edge) <= PIERCE * PIERCE) continue;
-        const centre = {
-          x: candidate.x + label.width / 2,
-          y: candidate.y + textLead(label),
-          width: 0,
-          height: 0
-        };
-        if (boxToPolylineSq(centre, edge.pts) > ON_LINE * ON_LINE) continue;
-        return candidate;
+      }
+    if (!moved) break;
+  }
+}
+function runsUnder(scene, edge, label) {
+  const found = [];
+  for (const other of scene.edges) {
+    if (other === edge) continue;
+    for (let i = 0; i + 1 < other.pts.length; i++) {
+      const a = other.pts[i];
+      const b = other.pts[i + 1];
+      const vertical2 = Math.abs(a.x - b.x) < 0.5;
+      if (vertical2 === Math.abs(a.y - b.y) < 0.5) continue;
+      const lo = vertical2 ? label.x : label.y;
+      const hi = lo + (vertical2 ? label.width : label.height);
+      const at = vertical2 ? a.x : a.y;
+      if (at <= lo + 1 || at >= hi - 1) continue;
+      const from = vertical2 ? Math.min(a.y, b.y) : Math.min(a.x, b.x);
+      const to = vertical2 ? Math.max(a.y, b.y) : Math.max(a.x, b.x);
+      const boxFrom = vertical2 ? label.y : label.x;
+      const boxTo = boxFrom + (vertical2 ? label.height : label.width);
+      if (to <= boxFrom || from >= boxTo) continue;
+      const own = Math.max(
+        0,
+        ...other.labels.map((mine) => (vertical2 ? mine.width : mine.height) / 2)
+      );
+      const near = [lo - CLEAR, hi + CLEAR].sort((p, q) => Math.abs(p - at) - Math.abs(q - at));
+      const far = [lo - CLEAR - own, hi + CLEAR + own].sort(
+        (p, q) => Math.abs(p - at) - Math.abs(q - at)
+      );
+      const targets = own ? [...near, ...far] : near;
+      found.push({ edge: other, i, vertical: vertical2, targets });
+      const host = hostRun(edge, label, vertical2);
+      if (host !== null) {
+        const half = (vertical2 ? label.width : label.height) / 2 + CLEAR;
+        const mine = vertical2 ? edge.pts[host].x : edge.pts[host].y;
+        const away = Math.sign(mine - at) || 1;
+        found.push({ edge, i: host, vertical: vertical2, targets: [at + away * half, at - away * half] });
       }
     }
-    return null;
-  };
-  const plain = pick(false);
-  if (!plain || !strikesBorder(plain, label.textH)) return plain;
-  const clear = pick(true);
-  if (clear) {
-    const moved = Math.abs(clear.x - plain.x) + Math.abs(clear.y - plain.y);
-    if (moved <= LOCAL_REACH) return clear;
   }
-  return plain;
+  return found;
 }
-function stretchedSeats(ctx, edge, label, segmentOrder) {
-  const { coversNode, straddledSeat } = ctx;
-  const out = [];
-  for (const segment of segmentOrder) {
-    const a = edge.pts[segment];
-    const b = edge.pts[segment + 1];
-    const vertical = segmentIsVertical(edge, segment);
-    const span = vertical ? Math.abs(b.y - a.y) : Math.abs(b.x - a.x);
-    const room = Math.max(0, (span - (vertical ? label.height : label.width)) / 2);
-    const outer = span / 2;
-    if (outer <= room) continue;
-    const middle = (room + outer) / 2;
-    for (const offset of [-middle, middle, -outer, outer]) {
-      const candidate = vertical ? seatAt(label, (a.x + b.x) / 2, (a.y + b.y) / 2 + offset) : seatAt(label, (a.x + b.x) / 2 + offset, (a.y + b.y) / 2);
-      if (coversNode(candidate)) continue;
-      if (straddledSeat(candidate, vertical, edge)) continue;
-      out.push(candidate);
+function framesUnder(scene, edge, label) {
+  const found = [];
+  for (const frame of framesThrough(
+    label,
+    scene.nodes.filter((node) => node.container)
+  ))
+    for (const vertical2 of [true, false]) {
+      const host = hostRun(edge, label, vertical2);
+      if (host === null) continue;
+      const lo = vertical2 ? label.x : label.y;
+      const hi = lo + (vertical2 ? label.width : label.height);
+      const half = (hi - lo) / 2 + CLEAR + BORDER_SLACK;
+      const mine = vertical2 ? edge.pts[host].x : edge.pts[host].y;
+      for (const line of vertical2 ? [frame.x, frame.x + frame.width] : [frame.y, frame.y + frame.height]) {
+        if (line <= lo + BORDER_SLACK || line >= hi - BORDER_SLACK) continue;
+        const away = Math.sign(mine - line) || 1;
+        found.push({ edge, i: host, vertical: vertical2, targets: [line + away * half, line - away * half] });
+      }
+    }
+  return found;
+}
+function sideSteps(edge, label) {
+  const found = [];
+  for (const vertical2 of [true, false]) {
+    const host = hostRun(edge, label, vertical2);
+    if (host === null) continue;
+    const mine = vertical2 ? edge.pts[host].x : edge.pts[host].y;
+    found.push({
+      edge,
+      i: host,
+      vertical: vertical2,
+      targets: SIDE_STEPS.flatMap((step) => [mine + step, mine - step])
+    });
+  }
+  return found;
+}
+function hostRun(edge, label, vertical2) {
+  const cx = label.x + label.width / 2;
+  const cy = label.y + label.height / 2;
+  let best = null;
+  let gap = Number.POSITIVE_INFINITY;
+  for (let i = 0; i + 1 < edge.pts.length; i++) {
+    const a = edge.pts[i];
+    const b = edge.pts[i + 1];
+    if (Math.abs(a.x - b.x) < 0.5 !== vertical2 || Math.abs(a.y - b.y) < 0.5 === vertical2) continue;
+    const along = vertical2 ? cy : cx;
+    const [from, to] = vertical2 ? [Math.min(a.y, b.y), Math.max(a.y, b.y)] : [Math.min(a.x, b.x), Math.max(a.x, b.x)];
+    if (along < from || along > to) continue;
+    const distance = Math.abs(vertical2 ? a.x - cx : a.y - cy);
+    if (distance < gap) {
+      gap = distance;
+      best = i;
     }
   }
-  return out;
+  return gap <= (vertical2 ? label.width : label.height) ? best : null;
 }
-function besideRunSeats(ctx, edge, label, segmentOrder) {
-  const { coversNode, straddledSeat, attributableAt } = ctx;
-  const out = [];
-  for (const segment of segmentOrder) {
-    const a = edge.pts[segment];
-    const b = edge.pts[segment + 1];
-    const vertical = segmentIsVertical(edge, segment);
-    const span = vertical ? Math.abs(b.y - a.y) : Math.abs(b.x - a.x);
-    const need = vertical ? label.height : label.width;
-    const outer = span / 2;
+function movable(edge, move, leaves) {
+  const { i, vertical: vertical2, target } = move;
+  const coordinate = (point) => vertical2 ? point.x : point.y;
+  for (const [end, beyond] of [
+    [i, i - 1],
+    [i + 1, i + 2]
+  ]) {
+    if (beyond < 0 || beyond >= edge.pts.length) continue;
+    const far = coordinate(edge.pts[beyond]);
+    const was = coordinate(edge.pts[end]) - far;
+    const now = target - far;
+    if (Math.abs(now) < 2 || Math.sign(now) !== Math.sign(was)) return false;
+  }
+  return terminalHolds(edge, move, leaves);
+}
+function makeRoomForLabels(scene, titleBoxes, model) {
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const settle = () => anchorFlowLabels(scene, titleBoxes, false, true);
+  settle();
+  let state = gateState(scene, model);
+  if (!LABEL_KINDS.some((kind) => state.counts.get(kind))) return;
+  for (let round = 0; round < ROUNDS; round++) {
+    let moved = false;
+    for (const edge of scene.edges)
+      for (const label of edge.labels) {
+        if (!label.width || !label.height) continue;
+        for (const run of runsUnder(scene, edge, label)) {
+          const kept = run.targets.some((target) => {
+            const move = { i: run.i, vertical: run.vertical, target };
+            if (!movable(run.edge, move, leaves)) return false;
+            const saved = snapshot(scene);
+            for (const index of [run.i, run.i + 1])
+              run.edge.pts[index][run.vertical ? "x" : "y"] = target;
+            settle();
+            const now = gateState(scene, model);
+            if (freeGain(state, now)) {
+              state = now;
+              run.edge.repairedFrom = void 0;
+              return true;
+            }
+            restore(scene, saved);
+            return false;
+          });
+          if (kept) {
+            moved = true;
+            break;
+          }
+        }
+      }
+    if (!moved) break;
+  }
+}
+var CLEAR, ROUNDS, snapshot, restore, LABEL_KINDS, area, within, fewerOf, EDGE, SIDE_STEPS;
+var init_label_room = __esm({
+  "src/label-room.ts"() {
+    "use strict";
+    init_drawing_defects();
+    init_edge_tidy();
+    init_label_anchor();
+    init_compact();
+    init_route_detour();
+    CLEAR = 4;
+    ROUNDS = 2;
+    snapshot = (scene) => ({
+      pts: scene.edges.map((edge) => edge.pts.map((point) => ({ ...point }))),
+      labels: scene.edges.map((edge) => edge.labels.map((label) => ({ x: label.x, y: label.y })))
+    });
+    restore = (scene, saved) => {
+      for (const [index, edge] of scene.edges.entries()) {
+        edge.pts = saved.pts[index].map((point) => ({ ...point }));
+        for (const [k, label] of edge.labels.entries()) Object.assign(label, saved.labels[index][k]);
+      }
+    };
+    LABEL_KINDS = [
+      "labelAdrift",
+      "labelPierced",
+      "labelOrphan",
+      "labelOffLine",
+      "labelStraddled"
+    ];
+    area = (box) => (box.right - box.left) * (box.bottom - box.top);
+    within = (inner, outer) => inner !== outer && inner.x >= outer.x && inner.y >= outer.y && inner.x + inner.width <= outer.x + outer.width && inner.y + inner.height <= outer.y + outer.height;
+    fewerOf = (kind, before, now) => (now.counts.get(kind) ?? 0) < (before.counts.get(kind) ?? 0) && ![...now.counts].some(
+      ([other, count]) => other !== kind && count > (before.counts.get(other) ?? 0)
+    ) && ![...now.serious].some((defect) => !before.serious.has(defect) && !defect.startsWith(`${kind} `));
+    EDGE = 4;
+    SIDE_STEPS = [12, 24, 36];
+  }
+});
+
+// src/label-reseat.ts
+function seatAt3(label, x, y) {
+  const lead = label.textH > 0 ? label.textH / 2 : label.height / 2;
+  return { x: x - label.width / 2, y: y - lead };
+}
+function seatsOn(edge, label) {
+  const seats = [];
+  for (let i = 0; i + 1 < edge.pts.length; i++) {
+    const a = edge.pts[i];
+    const b = edge.pts[i + 1];
+    const vertical2 = Math.abs(a.x - b.x) < 0.5;
+    if (vertical2 === Math.abs(a.y - b.y) < 0.5) continue;
+    const span2 = vertical2 ? Math.abs(b.y - a.y) : Math.abs(b.x - a.x);
+    if (span2 < MIN_RUN) continue;
+    const room = Math.max(0, (span2 - (vertical2 ? label.height : label.width)) / 2);
+    const fractions = room ? ALONG : [0];
     const midX = (a.x + b.x) / 2;
     const midY = (a.y + b.y) / 2;
-    for (const along of [
-      0,
-      -outer / 2,
-      outer / 2,
-      -outer,
-      outer,
-      -outer - need / 2,
-      outer + need / 2
-    ])
-      for (const away of [0, -14, 14, -28, 28, -44, 44]) {
-        const candidate = seatAt(
-          label,
-          midX + (vertical ? away : along),
-          midY + (vertical ? along : away)
-        );
-        if (coversNode(candidate)) continue;
-        if (away === 0 && straddledSeat(candidate, vertical, edge)) continue;
-        if (!attributableAt(label, candidate, edge)) continue;
-        out.push(candidate);
-      }
-  }
-  return out;
-}
-function seatLabelOnRoute(ctx, edge, label) {
-  const { leaves, overlaps, coversNode, straddledSeat } = ctx;
-  if (!label.width || !label.height) return null;
-  const own = boxToPolylineSq(label, edge.pts);
-  const host = hostSegment(label, edge);
-  if (host < 0) return null;
-  const segmentOrder = [
-    host,
-    ...Array.from({ length: edge.pts.length - 1 }, (_, i) => i).filter((i) => i !== host)
-  ];
-  const seat = chooseSeat(ctx, edge, label, segmentOrder) ?? midpointSeat(label, edge, host);
-  const alternatives = [];
-  const tolerated = [];
-  for (const segment of segmentOrder)
-    for (const candidate of slideSeats(label, edge, segment)) {
-      if (straddledSeat(candidate, segmentIsVertical(edge, segment), edge)) continue;
-      if (!coversNode(candidate)) alternatives.push(candidate);
-      else if (!leaves.some((node) => overlaps(candidate, node))) tolerated.push(candidate);
-    }
-  alternatives.push(...stretchedSeats(ctx, edge, label, segmentOrder));
-  alternatives.push(...tolerated);
-  const entry = {
-    label,
-    edge,
-    from: { x: label.x, y: label.y },
-    own,
-    alternatives,
-    besideRun: () => besideRunSeats(ctx, edge, label, segmentOrder)
-  };
-  label.x = seat.x;
-  label.y = seat.y;
-  return entry;
-}
-var labelsOverlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-var seatArea = (entry) => entry.label.width * entry.label.height;
-var clearAt = (seated, entry, at) => {
-  const trial = { ...entry.label, x: at.x, y: at.y };
-  return !seated.some((other) => other !== entry && labelsOverlap(trial, other.label));
-};
-function resolveLabelCollision(seated, a, b) {
-  const order = [a, b].sort(
-    (x, y) => seatArea(y) - seatArea(x) || x.label.flowId.localeCompare(y.label.flowId)
-  );
-  for (const rung of [
-    (entry) => entry.alternatives,
-    (entry) => entry.besideRun()
-  ])
-    for (const entry of order) {
-      const free = rung(entry).find((candidate) => clearAt(seated, entry, candidate));
-      if (!free) continue;
-      entry.label.x = free.x;
-      entry.label.y = free.y;
-      return true;
-    }
-  const giving = order.find((entry) => entry.own <= ADRIFT * ADRIFT);
-  if (!giving) return false;
-  giving.label.x = giving.from.x;
-  giving.label.y = giving.from.y;
-  giving.done = true;
-  return true;
-}
-function preferClearBorders(ctx, seated) {
-  const { coversNode, countBorders, straddledSeat, nearestOtherSq } = ctx;
-  for (const entry of seated) {
-    const { label, edge } = entry;
-    const host = hostSegment(label, edge);
-    if (host < 0) continue;
-    const from = { x: label.x, y: label.y };
-    let best = { ...from };
-    let bestCount = countBorders({ ...from, width: label.width, height: label.height }, label.textH);
-    if (!bestCount) continue;
-    for (const candidate of slideSeats(label, edge, host)) {
-      if (coversNode(candidate)) continue;
-      if (straddledSeat(candidate, segmentIsVertical(edge, host), edge)) continue;
-      if (nearestOtherSq(candidate, edge) <= PIERCE * PIERCE) continue;
-      const count = countBorders(candidate, label.textH);
-      if (count >= bestCount) continue;
-      const clash = seated.some(
-        (other) => other !== entry && candidate.x < other.label.x + other.label.width && other.label.x < candidate.x + label.width && candidate.y < other.label.y + other.label.height && other.label.y < candidate.y + label.height
+    for (const fraction of fractions)
+      seats.push(
+        vertical2 ? seatAt3(label, midX, midY + room * fraction) : seatAt3(label, midX + room * fraction, midY)
       );
-      if (clash) continue;
-      best = { x: candidate.x, y: candidate.y };
-      bestCount = count;
-    }
-    label.x = best.x;
-    label.y = best.y;
   }
+  return seats;
 }
-function anchorFlowLabels(scene, titleBoxes = [], applyOffsets = true, final = applyOffsets) {
-  const ctx = createLabelSeatContext(scene, titleBoxes, final);
-  const seated = [];
-  for (const edge of scene.edges) {
-    if (edge.pts.length < 2) continue;
-    for (const label of edge.labels) {
-      const entry = seatLabelOnRoute(ctx, edge, label);
-      if (entry) seated.push(entry);
-    }
+function stateOf(defects) {
+  const counts = /* @__PURE__ */ new Map();
+  const serious = /* @__PURE__ */ new Set();
+  for (const { kind, detail } of defects) {
+    counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    if ((TIER[kind] ?? 0) === 0 && !LABEL_KINDS.includes(kind)) serious.add(`${kind} ${detail}`);
   }
-  for (let round = 0; round < 3; round++) {
-    let moved = false;
-    for (let i = 0; i < seated.length; i++)
-      for (let j = i + 1; j < seated.length; j++) {
-        const a = seated[i];
-        const b = seated[j];
-        if (a.done || b.done) continue;
-        if (!labelsOverlap(a.label, b.label)) continue;
-        if (resolveLabelCollision(seated, a, b)) moved = true;
-      }
-    if (!moved) break;
-  }
-  if (final) preferClearBorders(ctx, seated);
-  if (!applyOffsets) return;
-  for (const edge of scene.edges)
-    for (const label of edge.labels)
-      if (label.offset) {
-        label.x += label.offset.dx;
-        label.y += label.offset.dy;
-      }
+  return { counts, serious };
 }
-
-// src/scene-layout.ts
-function computeIngressExternalElements(model) {
-  const ingressExternalElements = /* @__PURE__ */ new Set();
-  for (const element of model.elements) {
-    if (element.kind !== "external") continue;
-    const ids = new Set(subtreeIds(element));
-    const feedsInto = model.flows.some((flow) => ids.has(flow.from) && !ids.has(flow.to));
-    const receivesFrom = model.flows.some((flow) => ids.has(flow.to) && !ids.has(flow.from));
-    if (feedsInto && !receivesFrom) ingressExternalElements.add(element.id);
-  }
-  return ingressExternalElements;
+function accepted(before, after) {
+  if ([...after.serious].some((defect) => !before.serious.has(defect))) return false;
+  const kinds = /* @__PURE__ */ new Set([...before.counts.keys(), ...after.counts.keys()]);
+  const changes = [...kinds].map((kind) => ({
+    kind,
+    delta: (after.counts.get(kind) ?? 0) - (before.counts.get(kind) ?? 0)
+  }));
+  const { unpaid, gainedAt } = judgeChanges(changes, 0);
+  return !unpaid.length && gainedAt <= 1;
 }
-var orderOption = (element) => element.order ? { "elk.position": `(0,${element.order.value})` } : {};
-var semiInteractiveOption = (children) => children.some((child) => child.order) ? { "elk.layered.crossingMinimization.semiInteractive": "true" } : {};
-var ACTOR_MIN_WIDTH = 64;
-function toElkNode2(element, sizing, root = false) {
-  const { compact, fonts, glyphKinds, containerPadding, labelPadding } = sizing;
-  const { cont: containerFontSize, node: nodeFontSize } = fonts;
-  if (element.children.length) {
-    const lineCount = (element.label ?? element.id).split("\n").length;
-    const side = containerPadding ?? (compact ? 7 : 9);
-    return {
-      id: element.id,
-      layoutOptions: {
-        "elk.padding": `[top=${(compact ? 11 : 13) + lineCount * 14},left=${side},bottom=${side},right=${side}]`,
-        ...root ? {} : orderOption(element),
-        ...semiInteractiveOption(element.children)
-      },
-      labels: [
-        {
-          text: element.label ?? element.id,
-          ...measure(element.label ?? element.id, containerFontSize)
-        }
-      ],
-      children: element.children.map((child) => toElkNode2(child, sizing))
-    };
-  }
-  const measured = measure(element.label ?? element.id, nodeFontSize);
-  const isActor = element.kind === "actor";
-  const gutter = (glyphKinds.has(element.kind) ? GLYPH_GUTTER : 0) + (element.logo ? LOGO_GUTTER : 0);
-  const sidePad = labelPadding ?? (compact ? 5 : 6);
-  const minWidth = labelPadding === void 0 ? compact ? 98 : 108 : ACTOR_MIN_WIDTH;
-  const actorSidePad = labelPadding ?? 4;
-  return {
-    id: element.id,
-    ...element.order && !root ? { layoutOptions: orderOption(element) } : {},
-    width: isActor ? Math.max(
-      ACTOR_MIN_WIDTH,
-      measure(element.label ?? element.id, nodeFontSize - 1.5).width + actorSidePad * 2
-    ) : Math.max(minWidth, measured.width + sidePad * 2 + gutter),
-    height: isActor ? 54 + ((element.label ?? element.id).split("\n").length - 1) * 11 : Math.max(compact ? 36 : 38, measured.height + (compact ? 10 : 12))
-  };
-}
-function walkElkNodes(elkNode, offsetX, offsetY, kindOf) {
-  return (elkNode.children ?? []).flatMap((child) => {
-    const absoluteX = offsetX + child.x;
-    const absoluteY = offsetY + child.y;
-    const element = kindOf.get(child.id);
-    const node = {
-      id: child.id,
-      kind: element.kind,
-      label: element.label ?? child.id,
-      x: absoluteX,
-      y: absoluteY,
-      width: child.width,
-      height: child.height,
-      container: !!child.children?.length
-    };
-    return [
-      { id: child.id, x: absoluteX, y: absoluteY, node },
-      ...walkElkNodes(child, absoluteX, absoluteY, kindOf)
-    ];
-  });
-}
-function collectSceneEdges(elkNode, origins, numbered, edgeFontSize) {
-  const ownEdges = (elkNode.edges ?? []).map((edge) => {
-    const origin = edge.container && origins[edge.container] || { x: 0, y: 0 };
-    const section = edge.sections?.[0];
-    const points = section ? [section.startPoint, ...section.bendPoints ?? [], section.endPoint].map((point) => ({
-      x: point.x + origin.x,
-      y: point.y + origin.y
-    })) : [];
-    const labels = (edge.labels ?? []).map((label) => {
-      let labelX = label.x + origin.x, labelY = label.y + origin.y;
-      if (numbered && points.length >= 2) {
-        const last = points[points.length - 1], secondLast = points[points.length - 2];
-        const segmentLength2 = Math.hypot(last.x - secondLast.x, last.y - secondLast.y) || 1;
-        const unitX = (last.x - secondLast.x) / segmentLength2, unitY = (last.y - secondLast.y) / segmentLength2;
-        const rawStepBack = 20 + label.width / 2;
-        const stepBack = rawStepBack < 0 ? 0 : rawStepBack > segmentLength2 - 2 ? segmentLength2 - 2 : rawStepBack;
-        let perpX = -unitY, perpY = unitX;
-        if (perpY > 0) {
-          perpX = -perpX;
-          perpY = -perpY;
-        }
-        const offset = label.height / 2 + 2;
-        labelX = last.x - unitX * stepBack + perpX * offset - label.width / 2;
-        labelY = last.y - unitY * stepBack + perpY * offset - label.height / 2;
-      }
-      return {
-        flowId: edge.id,
-        text: label.text,
-        x: labelX,
-        y: labelY,
-        width: label.width,
-        height: label.height,
-        // Mirrors `measure()` in text-metrics, which is what sized the box.
-        textH: label.text ? label.text.split("\n").length * (edgeFontSize + 3) + 4 : 0
-      };
-    });
-    return { id: edge.id, pts: points, labels };
-  });
-  const childEdges = (elkNode.children ?? []).flatMap(
-    (child) => collectSceneEdges(child, origins, numbered, edgeFontSize)
+async function reseatLabels(scene, job) {
+  const { titleBoxes, model, judge, initial } = job;
+  let defects = initial;
+  const charged = () => new Set(
+    defects.filter(({ kind }) => LABEL_KINDS.includes(kind)).map(({ detail }) => detail.split(" ")[0])
   );
-  return [...ownEdges, ...childEdges];
-}
-function transpose(scene, titleBoxes) {
-  for (const node of scene.nodes) {
-    [node.x, node.y] = [node.y, node.x];
-    [node.width, node.height] = [node.height, node.width];
-  }
-  for (const edge of scene.edges) {
-    for (const point of edge.pts) [point.x, point.y] = [point.y, point.x];
-    for (const label of edge.labels) {
-      [label.x, label.y] = [label.y, label.x];
-      [label.width, label.height] = [label.height, label.width];
-    }
-  }
-  for (const box of titleBoxes) {
-    [box.x, box.y] = [box.y, box.x];
-    [box.width, box.height] = [box.height, box.width];
-  }
-  [scene.width, scene.height] = [scene.height, scene.width];
-}
-var PORT_PASS_ROUNDS = 2;
-function beatsRelayout(round, best) {
-  if (!best) return true;
-  if (round.tier !== best.tier) return round.tier < best.tier;
-  return round.detours < best.detours;
-}
-function attachAwayOf(scene, model) {
-  const ATTACH_AWAY_TOL = 24;
-  const byId = new Map(scene.nodes.map((node) => [node.id, node]));
-  const flagged = /* @__PURE__ */ new Set();
-  for (const e of scene.edges) {
-    if (e.pts.length < 2 || e.detour) continue;
-    const flow = model.flows.find((f) => f.id === e.id);
-    const from = byId.get(flow?.from ?? "");
-    const to = byId.get(flow?.to ?? "");
-    if (!from || !to) continue;
-    const centerOf2 = (n) => ({ x: n.x + n.width / 2, y: n.y + n.height / 2 });
-    const away = (seg, target) => Math.abs(seg.x) >= 0.5 && Math.abs(target.x) > ATTACH_AWAY_TOL && seg.x * target.x < 0 || Math.abs(seg.y) >= 0.5 && Math.abs(target.y) > ATTACH_AWAY_TOL && seg.y * target.y < 0;
-    const p0 = e.pts[0];
-    const p1 = e.pts[1];
-    const pn = e.pts[e.pts.length - 1];
-    const pm = e.pts[e.pts.length - 2];
-    const toCenter = centerOf2(to);
-    const fromCenter = centerOf2(from);
-    if (!e.pinned?.start && away({ x: p1.x - p0.x, y: p1.y - p0.y }, { x: toCenter.x - p0.x, y: toCenter.y - p0.y }))
-      flagged.add(e.id);
-    if (!e.pinned?.end && away({ x: pn.x - pm.x, y: pn.y - pm.y }, { x: pn.x - fromCenter.x, y: pn.y - fromCenter.y }))
-      flagged.add(e.id);
-    if (!e.pinned && isLongDetour(e.pts, from, to)) flagged.add(e.id);
-  }
-  return flagged;
-}
-function longDetourCount(scene, model) {
-  const byId = new Map(scene.nodes.map((node) => [node.id, node]));
-  let count = 0;
-  for (const edge of scene.edges) {
-    if (edge.pts.length < 2) continue;
-    const flow = model.flows.find((f) => f.id === edge.id);
-    const from = byId.get(flow?.from ?? "");
-    const to = byId.get(flow?.to ?? "");
-    if (!from || !to) continue;
-    if (isLongDetour(edge.pts, from, to)) count++;
-  }
-  return count;
-}
-function selectionExtras(scene, model) {
-  const extra = /* @__PURE__ */ new Map();
-  const edgeEnds = new Map(model.flows.map((flow) => [flow.id, /* @__PURE__ */ new Set([flow.from, flow.to])]));
-  const bands = titleBoxesOf(scene, model);
-  for (const e of scene.edges) {
-    for (let i = 0; i + 1 < e.pts.length; i++) {
-      const a = e.pts[i];
-      const b = e.pts[i + 1];
-      const vert = Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) >= 0.5;
-      const horiz = Math.abs(a.y - b.y) < 0.5 && Math.abs(a.x - b.x) >= 0.5;
-      if (!vert && !horiz) continue;
-      for (const n of scene.nodes) {
-        if (edgeEnds.get(e.id)?.has(n.id)) continue;
-        const shared = vert ? Math.min(Math.max(a.y, b.y), n.y + n.height) - Math.max(Math.min(a.y, b.y), n.y) : Math.min(Math.max(a.x, b.x), n.x + n.width) - Math.max(Math.min(a.x, b.x), n.x);
-        if (shared <= 24) continue;
-        const gap = vert ? Math.min(Math.abs(a.x - n.x), Math.abs(a.x - (n.x + n.width))) : Math.min(Math.abs(a.y - n.y), Math.abs(a.y - (n.y + n.height)));
-        if (gap < 3) extra.set(`sidehug:${e.id}:${i}@${n.id}`, 2);
-      }
-    }
-    for (const l of e.labels) {
-      if (!l.width || !l.height) continue;
-      for (const band of bands)
-        if (l.x < band.x + band.width && band.x < l.x + l.width && l.y < band.y + band.height && band.y < l.y + l.height)
-          extra.set(`titlelabel:${e.id}@${band.x},${band.y}`, 0);
-    }
-  }
-  return extra;
-}
-function tallyProfile(profile) {
-  const normalize = (key) => key.replace(/@[-\d.,]+$/, "").replace(/:\d+(?=@|$)/, "");
-  const out = /* @__PURE__ */ new Map();
-  for (const [key, tier] of profile) {
-    const id = normalize(key);
-    const entry = out.get(id) ?? { tier, count: 0 };
-    entry.count++;
-    out.set(id, entry);
-  }
-  return out;
-}
-function relayoutVerdict(before, after) {
-  const was = tallyProfile(before);
-  const now = tallyProfile(after);
-  for (let tier = 0; tier < 5; tier++) {
-    let gained = false;
-    let lost = false;
-    for (const key of /* @__PURE__ */ new Set([...was.keys(), ...now.keys()])) {
-      const w = was.get(key);
-      const n = now.get(key);
-      if ((w ?? n).tier !== tier) continue;
-      if ((n?.count ?? 0) > (w?.count ?? 0)) gained = true;
-      if ((n?.count ?? 0) < (w?.count ?? 0)) lost = true;
-    }
-    if (gained) return -1;
-    if (lost) return tier;
-  }
-  return -1;
-}
-function noLadderRegression(before, after) {
-  const perTier = (profile) => {
-    const totals = [0, 0, 0, 0, 0];
-    for (const { tier, count } of tallyProfile(profile).values()) totals[tier] += count;
-    return totals;
-  };
-  const was = perTier(before);
-  const now = perTier(after);
-  return now.every((count, tier) => count <= was[tier]);
-}
-function nodeCoverage(scene) {
-  if (!scene.nodes.length) return 1;
-  const left = Math.min(...scene.nodes.map((n) => n.x));
-  const top = Math.min(...scene.nodes.map((n) => n.y));
-  const right = Math.max(...scene.nodes.map((n) => n.x + n.width));
-  const bottom = Math.max(...scene.nodes.map((n) => n.y + n.height));
-  const width = right - left;
-  const height = bottom - top;
-  if (width <= 0 || height <= 0) return 1;
-  const COLUMNS = 32;
-  const ROWS = 16;
-  let covered = 0;
-  for (let row = 0; row < ROWS; row++) {
-    for (let column = 0; column < COLUMNS; column++) {
-      const cellLeft = left + column * width / COLUMNS;
-      const cellRight = left + (column + 1) * width / COLUMNS;
-      const cellTop = top + row * height / ROWS;
-      const cellBottom = top + (row + 1) * height / ROWS;
-      if (scene.nodes.some(
-        (n) => n.x < cellRight && n.x + n.width > cellLeft && n.y < cellBottom && n.y + n.height > cellTop
-      ))
-        covered++;
-    }
-  }
-  return covered / (COLUMNS * ROWS);
-}
-async function denserLayout(base, elkPass) {
-  const densitySpecs = [
-    { minLayers: true, dense: true },
-    { placement: "LINEAR_SEGMENTS", dense: true }
-  ];
-  const laidOut = await Promise.allSettled(densitySpecs.map((spec) => elkPass.layout(spec)));
-  const areaOf = (scene) => scene.width * scene.height;
-  const baseProfile = elkPass.profile(base);
-  let bestArea = areaOf(base) * DENSITY_GAIN;
-  let winner = null;
-  for (const [index, settled] of laidOut.entries()) {
-    if (settled.status !== "fulfilled") continue;
-    const candidate = elkPass.toScene(settled.value);
-    if (areaOf(candidate) > bestArea) continue;
-    if (!noLadderRegression(baseProfile, elkPass.profile(candidate))) continue;
-    bestArea = areaOf(candidate);
-    winner = { scene: candidate, options: densitySpecs[index] };
-  }
-  return winner;
-}
-var centerOf = (n) => ({ x: n.x + n.width / 2, y: n.y + n.height / 2 });
-function sideToward(from, to) {
-  const dx = centerOf(to).x - centerOf(from).x;
-  const dy = centerOf(to).y - centerOf(from).y;
-  return Math.abs(dx) >= Math.abs(dy) ? dx < 0 ? "WEST" : "EAST" : dy < 0 ? "NORTH" : "SOUTH";
-}
-function sideOn(p, n) {
-  if (p.x > n.x - 2 && p.x < n.x + n.width + 2) {
-    if (Math.abs(p.y - n.y) < 2) return "NORTH";
-    if (Math.abs(p.y - (n.y + n.height)) < 2) return "SOUTH";
-  }
-  if (p.y > n.y - 2 && p.y < n.y + n.height + 2) {
-    if (Math.abs(p.x - n.x) < 2) return "WEST";
-    if (Math.abs(p.x - (n.x + n.width)) < 2) return "EAST";
-  }
-  return null;
-}
-function firstPassSide(scene, flowId, role, sceneNode) {
-  const edge = scene.edges.find((candidate) => candidate.id === flowId);
-  if (!edge || edge.pts.length < 2) return null;
-  return sideOn(role === "src" ? edge.pts[0] : edge.pts[edge.pts.length - 1], sceneNode);
-}
-var isElkSource = (flow, end) => end === "src" !== laidOutReversed(flow);
-var elkPortId = (flow, end) => `${flow.id}#${isElkSource(flow, end) ? "out" : "in"}`;
-function constrainPorts(graph, scene, flagged, model) {
-  const nodeById = new Map(scene.nodes.map((node) => [node.id, node]));
-  const elkById = /* @__PURE__ */ new Map();
-  const register = (node) => {
-    elkById.set(node.id, node);
-    for (const child of node.children ?? []) register(child);
-  };
-  register(graph);
-  const flaggedNodes = /* @__PURE__ */ new Set();
-  for (const flow of model.flows)
-    if (flagged.has(flow.id)) {
-      flaggedNodes.add(flow.from);
-      flaggedNodes.add(flow.to);
-    }
-  for (const nodeId of flaggedNodes) {
-    const elkNode = elkById.get(nodeId);
-    const sceneNode = nodeById.get(nodeId);
-    if (!elkNode || !sceneNode) continue;
-    const ports = [];
-    for (const flow of model.flows) {
-      if (flow.from !== nodeId && flow.to !== nodeId) continue;
-      const role = flow.from === nodeId ? "src" : "dst";
-      const other = nodeById.get(role === "src" ? flow.to : flow.from);
-      if (!other) continue;
-      const side = flagged.has(flow.id) ? sideToward(sceneNode, other) : firstPassSide(scene, flow.id, role, sceneNode) ?? sideToward(sceneNode, other);
-      const portId = elkPortId(flow, role);
-      if ((elkNode.ports ?? []).some((port) => port.id === portId)) continue;
-      ports.push({ id: portId, width: 1, height: 1, layoutOptions: { "elk.port.side": side } });
-      const elkEdge = (graph.edges ?? []).find((edge) => edge.id === flow.id);
-      if (elkEdge) {
-        if (isElkSource(flow, role)) elkEdge.sources = [portId];
-        else elkEdge.targets = [portId];
-      }
-    }
-    if (!ports.length) continue;
-    elkNode.layoutOptions = { ...elkNode.layoutOptions, "elk.portConstraints": "FIXED_SIDE" };
-    elkNode.ports = [...elkNode.ports ?? [], ...ports];
-  }
-}
-var DENSE_ENOUGH = 0.6;
-var DENSITY_GAIN = 0.95;
-var INGRESS_PARTITION = -1;
-var DEFAULT_INGRESS_KINDS = ["actor", "actor-group"];
-var EGRESS_PARTITION = 900;
-var SLOT_SCALE = 1e3;
-function elkPartitionOf(element, index, view, ingressExternal) {
-  if (!view.partitionByOrder) return view.partitions[element.kind] ?? 1;
-  if ((view.ingressKinds ?? DEFAULT_INGRESS_KINDS).includes(element.kind)) return INGRESS_PARTITION;
-  if (element.kind === "external")
-    return ingressExternal.has(element.id) ? INGRESS_PARTITION : EGRESS_PARTITION;
-  if (view.partitions[element.kind] !== void 0) return 90 + view.partitions[element.kind];
-  return index;
-}
-function rootAncestorOf(model, id) {
-  let element = model.index.get(id);
-  if (!element) return void 0;
-  while (element.parent) element = element.parent;
-  return element.id;
-}
-function readingSlots(model, view, ingressExternal) {
-  const slotOf = /* @__PURE__ */ new Map();
-  if (!model.elements.some((element) => element.order)) return slotOf;
-  const bandOf = new Map(
-    model.elements.map((element, index) => [
-      element.id,
-      elkPartitionOf(element, index, view, ingressExternal)
-    ])
-  );
-  const lowestOf = /* @__PURE__ */ new Map();
-  for (const band of new Set(bandOf.values())) {
-    const members = model.elements.filter((element) => bandOf.get(element.id) === band);
-    const declared = [...new Set(members.filter((m) => m.order).map((m) => m.order.value))].sort(
-      (a, b) => a - b
-    );
-    const lowest = declared.length ? 1 : 0;
-    lowestOf.set(band, lowest);
-    for (const member of members)
-      slotOf.set(member.id, member.order ? declared.indexOf(member.order.value) + 1 : lowest);
-  }
-  const ordered = new Set(model.elements.filter((element) => element.order).map((e) => e.id));
-  for (let pass = 0; pass < model.elements.length; pass++) {
-    let moved = false;
-    for (const flow of model.flows) {
-      const from = rootAncestorOf(model, flow.from);
-      const to = rootAncestorOf(model, flow.to);
-      if (!from || !to || from === to || ordered.has(to)) continue;
-      if (bandOf.get(from) !== bandOf.get(to)) continue;
-      const candidate = slotOf.get(from);
-      if (candidate <= slotOf.get(to)) continue;
-      slotOf.set(to, candidate);
-      moved = true;
-    }
-    if (!moved) break;
-  }
-  return slotOf;
-}
-function elkEnds(flow) {
-  return laidOutReversed(flow) ? { sources: [flow.to], targets: [flow.from] } : { sources: [flow.from], targets: [flow.to] };
-}
-function elkFlowEdge(flow, ctx, flowLabelWrap) {
-  const { numbered, fonts, businessObjectName } = ctx;
-  if (numbered)
-    return {
-      id: flow.id,
-      ...elkEnds(flow),
-      labels: [
-        {
-          text: String(parseInt(flow.id.slice(1), 10)),
-          width: Math.round(26 * fonts.scale),
-          height: Math.round(17 * fonts.scale)
-        }
-      ]
-    };
-  const wrap = flow.labelWrap ?? flowLabelWrap;
-  const raw = flow.label && wrap ? wrapText(flow.label, wrap) : flow.label;
-  const chips = (flow.objects ?? []).map(
-    (objectRef) => businessObjectName.get(objectRef.id) ?? objectRef.id
-  );
-  const tech = techText(flow.tech);
-  const text = raw || (tech ? tech : "");
-  const labelBox = flowLabelBox({
-    text,
-    chipNames: chips,
-    fontSize: fonts.edge,
-    tech: raw ? tech : void 0,
-    scale: fonts.scale
-  });
-  return {
-    id: flow.id,
-    ...elkEnds(flow),
-    labels: text || chips.length ? [{ text, ...labelBox }] : []
-  };
-}
-var SIDE_TO_ELK = {
-  left: "WEST",
-  right: "EAST",
-  top: "NORTH",
-  bottom: "SOUTH"
-};
-function laidOutReversed(flow) {
-  return flow.fromRole?.value === "consumer" || flow.toRole?.value === "producer";
-}
-function roleCap(role) {
-  if (!role) return null;
-  return role.value === "producer" ? "left" : "right";
-}
-function hubFlowSides(model, view) {
-  const derived = /* @__PURE__ */ new Map();
-  const hubKinds = new Set(view.hubKinds ?? []);
-  if (!hubKinds.size) return derived;
-  const hubs = new Set(
-    indexElementsById(model.elements).filter(([, element]) => hubKinds.has(element.kind)).map(([id]) => id)
-  );
-  if (!hubs.size) return derived;
-  for (const flow of model.flows) {
-    const sides = {};
-    if (hubs.has(flow.to) && !flow.toSide) sides.to = roleCap(flow.fromRole) ?? "left";
-    if (hubs.has(flow.from) && !flow.fromSide) sides.from = roleCap(flow.toRole) ?? "right";
-    if (sides.to || sides.from) derived.set(flow.id, sides);
-  }
-  return derived;
-}
-var sideRequest = (side) => side ? { value: side } : void 0;
-function applyDeclaredPorts(graph, model, derived) {
-  const pinned = model.flows.filter((flow) => flow.fromSide || flow.toSide || derived.has(flow.id));
-  if (!pinned.length) return;
-  const elkById = /* @__PURE__ */ new Map();
-  const register = (node) => {
-    elkById.set(node.id, node);
-    for (const child of node.children ?? []) register(child);
-  };
-  register(graph);
-  for (const flow of pinned) {
-    const elkEdge = (graph.edges ?? []).find((edge) => edge.id === flow.id);
-    if (!elkEdge) continue;
-    const hub = derived.get(flow.id);
-    for (const [role, declared, nodeId] of [
-      ["src", flow.fromSide ?? sideRequest(hub?.from), flow.from],
-      ["dst", flow.toSide ?? sideRequest(hub?.to), flow.to]
-    ]) {
-      if (!declared) continue;
-      const elkNode = elkById.get(nodeId);
-      if (!elkNode) continue;
-      const portId = elkPortId(flow, role);
-      elkNode.ports = [
-        ...elkNode.ports ?? [],
-        {
-          id: portId,
-          width: 1,
-          height: 1,
-          layoutOptions: { "elk.port.side": SIDE_TO_ELK[declared.value] }
-        }
-      ];
-      elkNode.layoutOptions = { ...elkNode.layoutOptions, "elk.portConstraints": "FIXED_SIDE" };
-      if (isElkSource(flow, role)) elkEdge.sources = [portId];
-      else elkEdge.targets = [portId];
-    }
-  }
-}
-function terminalSide(p, node) {
-  if (p.x > node.x - 2 && p.x < node.x + node.width + 2) {
-    if (Math.abs(p.y - node.y) < 2) return "top";
-    if (Math.abs(p.y - (node.y + node.height)) < 2) return "bottom";
-  }
-  if (p.y > node.y - 2 && p.y < node.y + node.height + 2) {
-    if (Math.abs(p.x - node.x) < 2) return "left";
-    if (Math.abs(p.x - (node.x + node.width)) < 2) return "right";
-  }
-  return null;
-}
-function attachSideDiagnostics(scene, model) {
-  const diagnostics = [];
-  const nodeById = new Map(scene.nodes.map((node) => [node.id, node]));
-  for (const flow of model.flows) {
-    if (!flow.fromSide && !flow.toSide) continue;
-    const edge = scene.edges.find((candidate) => candidate.id === flow.id);
+  const flows = [...charged()];
+  if (!flows.length) return defects;
+  let state = stateOf(defects);
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const position = new Map(model.flows.map((flow) => [flow.id, flow.style?.label]));
+  const positionOf = (flow) => position.get(flow) ?? model.style.flowLabel;
+  let budget = TRIES_PER_DRAWING;
+  for (const id of flows) {
+    if (positionOf(id) !== "on-line") continue;
+    const edge = scene.edges.find((candidate) => candidate.id === id);
     if (!edge || edge.pts.length < 2) continue;
-    for (const [declared, nodeId, point, role] of [
-      [flow.fromSide, flow.from, edge.pts[0], "leaves"],
-      [flow.toSide, flow.to, edge.pts[edge.pts.length - 1], "arrives on"]
-    ]) {
-      const node = declared ? nodeById.get(nodeId) : void 0;
-      if (!declared || !node) continue;
-      const actual = terminalSide(point, node);
-      if (actual === declared.value) continue;
-      diagnostics.push({
-        code: "W0570",
-        severity: "warning",
-        message: `attachment side \`${declared.value}\` could not be honored`,
-        span: declared.span,
-        note: actual ? `the flow ${role} the ${actual} side of \`${nodeId}\`` : `the flow does not ${role} a side of \`${nodeId}\` cleanly`,
-        help: "a side the layout cannot reach is dropped rather than forced \u2014 try the opposite endpoint, or `order:` to move the element instead"
-      });
-    }
-  }
-  return diagnostics;
-}
-function buildElkGraph(ctx, direction, options) {
-  const { model, view, ingressExternal, slotOf, compact, numbered, fonts } = ctx;
-  const glyphKinds = new Set(view.glyphKinds ?? []);
-  const graph = {
-    id: "root",
-    layoutOptions: {
-      "elk.algorithm": "layered",
-      "elk.direction": direction,
-      ...options?.tight ? {
-        "elk.layered.spacing.nodeNodeBetweenLayers": "14",
-        "elk.spacing.nodeNode": "10",
-        "elk.spacing.edgeEdge": "8",
-        "elk.spacing.edgeNode": "9"
-      } : {},
-      ...options?.minLayers ? { "elk.layered.layering.strategy": "LONGEST_PATH" } : {},
-      "elk.hierarchyHandling": "INCLUDE_CHILDREN",
-      "elk.edgeRouting": "ORTHOGONAL",
-      "elk.partitioning.activate": "true",
-      "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX",
-      "elk.layered.compaction.postCompaction.strategy": options?.postCompaction ?? "EDGE_LENGTH",
-      "elk.layered.feedbackEdges": "true",
-      "elk.layered.thoroughness": "30",
-      "elk.separateConnectedComponents": "false",
-      "elk.layered.spacing.nodeNodeBetweenLayers": compact ? "10" : "16",
-      "elk.spacing.nodeNode": compact ? "8" : "11",
-      "elk.spacing.edgeEdge": compact ? "7" : "9",
-      "elk.spacing.edgeNode": compact ? "8" : "10",
-      "elk.spacing.edgeLabel": "2",
-      "elk.layered.edgeLabels.sideSelection": "SMART_DOWN",
-      "elk.edgeLabels.placement": "CENTER",
-      "elk.padding": "[top=22,left=10,bottom=10,right=10]",
-      ...numbered && !options?.tight ? {
-        "elk.spacing.nodeNode": "26",
-        "elk.layered.spacing.nodeNodeBetweenLayers": "64",
-        "elk.spacing.edgeEdge": "14",
-        "elk.spacing.edgeNode": "18",
-        "elk.layered.thoroughness": "80",
-        "elk.layered.nodePlacement.favorStraightEdges": "true"
-      } : {},
-      // Spread last, after every spacing default above, because overriding them
-      // is the whole point — a density candidate that lands before them is
-      // silently shadowed and lays out exactly like the layout it was meant to
-      // beat.
-      ...options?.dense ? {
-        "elk.layered.spacing.nodeNodeBetweenLayers": "14",
-        "elk.spacing.nodeNode": "10",
-        "elk.spacing.edgeEdge": "8",
-        "elk.spacing.edgeNode": "9"
-      } : {},
-      ...options?.placement ? { "elk.layered.nodePlacement.strategy": options.placement } : {}
-    },
-    children: model.elements.map((element, index) => {
-      const elkNode = toElkNode2(
-        element,
-        {
-          compact,
-          fonts,
-          glyphKinds,
-          containerPadding: model.style.containerPadding,
-          labelPadding: model.style.labelPadding
-        },
-        true
+    for (const label of edge.labels) {
+      if (!label.width || !label.height || !charged().has(id)) continue;
+      const home = { x: label.x, y: label.y, pinned: label.pinned };
+      let tries = TRIES_PER_LABEL;
+      const others = scene.edges.flatMap(
+        (other) => other.labels.filter((it) => it !== label && it.width && it.height)
       );
-      const band = elkPartitionOf(element, index, view, ingressExternal);
-      const slot = slotOf.get(element.id);
-      elkNode.layoutOptions = {
-        ...elkNode.layoutOptions,
-        // Without an `order:` anywhere the band is emitted as it always was, so
-        // the drawing is byte-identical to one from before the hint existed.
-        "elk.partitioning.partition": String(slot === void 0 ? band : band * SLOT_SCALE + slot)
-      };
-      return elkNode;
-    }),
-    edges: model.flows.map((flow) => elkFlowEdge(flow, ctx, model.style.flowLabelWrap))
-  };
-  applyDeclaredPorts(
-    graph,
-    model,
-    options?.hubPorts === false ? /* @__PURE__ */ new Map() : hubFlowSides(model, view)
-  );
-  return graph;
-}
-function recordRepairs(scene, routesBefore) {
-  for (const edge of scene.edges) {
-    const original = routesBefore.get(edge.id);
-    if (!original) continue;
-    const moved = original.length !== edge.pts.length || original.some(
-      (point, index) => Math.abs(point.x - edge.pts[index].x) > 0.01 || Math.abs(point.y - edge.pts[index].y) > 0.01
-    );
-    if (moved) edge.repairedFrom = original;
-  }
-}
-function segmentsCross2(a1, a2, b1, b2) {
-  const aH = Math.abs(a1.y - a2.y) < 0.5;
-  const bH = Math.abs(b1.y - b2.y) < 0.5;
-  if (aH === bH) return false;
-  const [h1, h2, v1, v2] = aH ? [a1, a2, b1, b2] : [b1, b2, a1, a2];
-  const hy = h1.y;
-  const vx = v1.x;
-  return vx > Math.min(h1.x, h2.x) + 0.5 && vx < Math.max(h1.x, h2.x) - 0.5 && hy > Math.min(v1.y, v2.y) + 0.5 && hy < Math.max(v1.y, v2.y) - 0.5;
-}
-function shortJogs(edges) {
-  let total = 0;
-  for (const edge of edges)
-    for (let i = 1; i + 2 < edge.pts.length; i++) {
-      const run = Math.abs(edge.pts[i + 1].x - edge.pts[i].x) + Math.abs(edge.pts[i + 1].y - edge.pts[i].y);
-      if (run > 0 && run <= 20) total++;
-    }
-  return total;
-}
-function crossingsAround(scene, subject) {
-  let total = 0;
-  const subjectIds = new Set(subject.map((edge) => edge.id));
-  for (const edge of subject)
-    for (const other of scene.edges) {
-      if (other.id === edge.id) continue;
-      if (subjectIds.has(other.id) && other.id < edge.id) continue;
-      for (let i = 1; i < edge.pts.length; i++)
-        for (let j = 1; j < other.pts.length; j++)
-          if (segmentsCross2(edge.pts[i - 1], edge.pts[i], other.pts[j - 1], other.pts[j])) total++;
-    }
-  return total;
-}
-function leafBoxesOf(scene) {
-  return scene.nodes.filter((node) => !node.container);
-}
-function crossesLeaf(edge, leaves, attached) {
-  for (let i = 1; i < edge.pts.length; i++) {
-    const a = edge.pts[i - 1];
-    const b = edge.pts[i];
-    const horizontal = Math.abs(a.y - b.y) < 0.5;
-    const vertical = Math.abs(a.x - b.x) < 0.5;
-    if (!horizontal && !vertical) continue;
-    const at = horizontal ? a.y : a.x;
-    const lo = horizontal ? Math.min(a.x, b.x) : Math.min(a.y, b.y);
-    const hi = horizontal ? Math.max(a.x, b.x) : Math.max(a.y, b.y);
-    for (const node of leaves) {
-      if (attached.has(node.id)) continue;
-      const struck = horizontal ? at > node.y + 1 && at < node.y + node.height - 1 && lo < node.x + node.width - 1 && hi > node.x + 1 : at > node.x + 1 && at < node.x + node.width - 1 && lo < node.y + node.height - 1 && hi > node.y + 1;
-      if (struck) return true;
-    }
-  }
-  return false;
-}
-function snapLanes(scene, laneOf, axis) {
-  if (!laneOf.size) return;
-  const leaves = leafBoxesOf(scene);
-  const tilted = (edges) => edges.reduce(
-    (total, edge) => total + edge.pts.filter(
-      (point, i) => i > 0 && Math.abs(point.x - edge.pts[i - 1].x) >= 0.5 && Math.abs(point.y - edge.pts[i - 1].y) >= 0.5
-    ).length,
-    0
-  );
-  const touching = /* @__PURE__ */ new Map();
-  const attachedTo = /* @__PURE__ */ new Map();
-  for (const edge of scene.edges) {
-    const ends = /* @__PURE__ */ new Set();
-    for (const point of [edge.pts[0], edge.pts[edge.pts.length - 1]]) {
-      if (!point) continue;
-      for (const node of scene.nodes)
-        if (point.x >= node.x - 1 && point.x <= node.x + node.width + 1 && point.y >= node.y - 1 && point.y <= node.y + node.height + 1) {
-          ends.add(node.id);
-          if (!touching.has(node.id)) touching.set(node.id, []);
-          touching.get(node.id).push(edge);
+      for (const seat of seatsOn(edge, label)) {
+        if (budget <= 0) return defects;
+        if (tries <= 0) break;
+        if (Math.abs(seat.x - home.x) < 1 && Math.abs(seat.y - home.y) < 1) continue;
+        const box = { ...seat, width: label.width, height: label.height };
+        if ([...others, ...leaves, ...titleBoxes].some((other) => meets(box, other))) continue;
+        Object.assign(label, seat);
+        const own = labelDefects(scene, positionOf).some((defect) => defect.edge === id);
+        Object.assign(label, { x: home.x, y: home.y });
+        if (own) continue;
+        budget--;
+        tries--;
+        Object.assign(label, seat);
+        label.pinned = {
+          dx: seat.x - edge.pts[0].x,
+          dy: seat.y - edge.pts[0].y,
+          route: routeShape(edge.pts)
+        };
+        const after = await judge(scene);
+        const next = stateOf(after);
+        if (accepted(state, next)) {
+          state = next;
+          defects = after;
+          break;
         }
-    }
-    attachedTo.set(edge.id, ends);
-  }
-  const byLane = /* @__PURE__ */ new Map();
-  for (const node of scene.nodes) {
-    const lane = laneOf.get(node.id);
-    if (lane === void 0) continue;
-    if (!byLane.has(lane)) byLane.set(lane, []);
-    byLane.get(lane).push(node);
-  }
-  for (const members of [...byLane.entries()].sort((a, b) => a[0] - b[0]).map((e) => e[1])) {
-    if (members.length < 2) continue;
-    const target = Math.max(...members.map((node) => node[axis]));
-    for (const node of members) {
-      const delta = target - node[axis];
-      if (!delta) continue;
-      const box = { x: node.x, y: node.y, w: node.width, h: node.height };
-      const edges = touching.get(node.id) ?? [];
-      const before = edges.map((edge) => edge.pts.map((point) => ({ ...point })));
-      const crossingsBefore = crossingsAround(scene, edges);
-      const jogsBefore = shortJogs(edges);
-      const tiltsBefore = tilted(edges);
-      node[axis] = target;
-      for (const edge of edges)
-        for (const point of edge.pts)
-          if (point.x >= box.x - 1 && point.x <= box.x + box.w + 1 && point.y >= box.y - 1 && point.y <= box.y + box.h + 1)
-            point[axis] += delta;
-      const broke = crossingsAround(scene, edges) > crossingsBefore || shortJogs(edges) > jogsBefore || tilted(edges) > tiltsBefore || edges.some((edge) => crossesLeaf(edge, leaves, attachedTo.get(edge.id) ?? /* @__PURE__ */ new Set())) || // Containers included: a lane member is top-level, so it has no
-      // legitimate container ancestor and may not land on one.
-      scene.nodes.some(
-        (other) => other !== node && !node.container && other.x < node.x + node.width && node.x < other.x + other.width && other.y < node.y + node.height && node.y < other.y + other.height
-      );
-      if (broke) {
-        node[axis] = target - delta;
-        edges.forEach((edge, i) => {
-          edge.pts = before[i];
-        });
+        Object.assign(label, home);
       }
     }
   }
-  const maxX = Math.max(...scene.nodes.map((node) => node.x + node.width));
-  const maxY = Math.max(...scene.nodes.map((node) => node.y + node.height));
-  scene.width = Math.max(scene.width, Math.ceil(maxX) + 10);
-  scene.height = Math.max(scene.height, Math.ceil(maxY) + 10);
+  return defects;
 }
-function offsetAssignment(model) {
-  const offsetOf = /* @__PURE__ */ new Map();
-  const walk = (elements, parent, inherited) => {
-    for (const element of elements) {
-      const own = element.offset;
-      const moved = inherited || !!own;
-      if (moved) offsetOf.set(element.id, { dx: own?.dx ?? 0, dy: own?.dy ?? 0, parent });
-      walk(element.children, element.id, moved);
-    }
-  };
-  walk(model.elements, void 0, false);
-  return offsetOf;
-}
-function stampLabelOffsets(edges, model) {
-  const declaredOf = new Map(
-    model.flows.filter((flow) => flow.labelOffset).map((flow) => [flow.id, flow.labelOffset])
-  );
-  for (const edge of edges) {
-    const declared = declaredOf.get(edge.id);
-    if (!declared) continue;
-    for (const label of edge.labels) label.offset = { dx: declared.dx, dy: declared.dy };
+var ALONG, MIN_RUN, GAP, meets, TRIES_PER_LABEL, TRIES_PER_DRAWING;
+var init_label_reseat = __esm({
+  "src/label-reseat.ts"() {
+    "use strict";
+    init_drawing_defects();
+    init_label_room();
+    init_label_anchor();
+    init_label_defects();
+    ALONG = [0, -1 / 3, 1 / 3, -2 / 3, 2 / 3, -1, 1];
+    MIN_RUN = 24;
+    GAP = 2;
+    meets = (a, b) => a.x < b.x + b.width + GAP && b.x < a.x + a.width + GAP && a.y < b.y + b.height + GAP && b.y < a.y + a.height + GAP;
+    TRIES_PER_LABEL = 14;
+    TRIES_PER_DRAWING = 42;
   }
-}
-var ON_BORDER = 1;
-var pointOn = (point, box) => point.x >= box.x - 1 && point.x <= box.x + box.width + 1 && point.y >= box.y - 1 && point.y <= box.y + box.height + 1;
-function containerSizeBounds(scene, model) {
-  const nodeById = new Map(scene.nodes.map((node) => [node.id, node]));
-  const pad = containerPad(model);
-  const bounds = /* @__PURE__ */ new Map();
-  const walk = (elements) => {
-    for (const element of elements) {
-      walk(element.children);
-      const node = nodeById.get(element.id);
-      if (node?.container) bounds.set(element.id, contentFloor({ node, element, nodeById, pad }));
-    }
-  };
-  walk(model.elements);
-  return bounds;
-}
-var containerPad = (model) => model.style.containerPadding ?? (model.style.compact ? 7 : 9);
-var MIN_SIBLING_GAP = 20;
-var kidsOf = (box) => box.element.children.map((child) => box.nodeById.get(child.id)).filter((child) => !!child);
-function freeBands(box, axis) {
-  const { node, pad } = box;
-  const { min, size } = AXIS[axis];
-  const spans = kidsOf(box).map((kid) => ({ start: kid[min], end: kid[min] + kid[size] })).sort((a, b) => a.start - b.start || a.end - b.end);
-  const merged = [];
-  for (const span of spans) {
-    const last = merged[merged.length - 1];
-    if (last && span.start <= last.end) last.end = Math.max(last.end, span.end);
-    else merged.push({ ...span });
-  }
-  if (!merged.length) return [];
-  const bands = [];
-  const add = (start, end, keep) => {
-    if (end - start > keep) bands.push({ end, spare: end - start - keep });
-  };
-  add(node[min], merged[0].start, pad);
-  for (let i = 0; i + 1 < merged.length; i++)
-    add(merged[i].end, merged[i + 1].start, MIN_SIBLING_GAP);
-  add(merged[merged.length - 1].end, node[min] + node[size], pad);
-  return bands;
-}
-var AXIS = {
-  x: { min: "x", size: "width" },
-  y: { min: "y", size: "height" }
-};
-function holdsChildren(box) {
-  const { node, pad } = box;
-  const kids = kidsOf(box);
-  if (!kids.length) return { minWidth: pad * 2, minHeight: pad * 2 };
-  return {
-    minWidth: Math.max(...kids.map((kid) => kid.x + kid.width)) + pad - node.x,
-    minHeight: Math.max(...kids.map((kid) => kid.y + kid.height)) + pad - node.y
-  };
-}
-function contentFloor(box) {
-  const spare = (axis) => freeBands(box, axis).reduce((total, band) => total + band.spare, 0);
-  return { minWidth: box.node.width - spare("x"), minHeight: box.node.height - spare("y") };
-}
-function squeezeInside(box, axis, target) {
-  const { min, size } = AXIS[axis];
-  const need = box.node[size] - target;
-  if (need <= 0) return;
-  const bands = freeBands(box, axis);
-  const spare = bands.reduce((total, band) => total + band.spare, 0);
-  if (spare <= 0) return;
-  const share = Math.min(1, need / spare);
-  const shiftAt = (at) => bands.reduce((total, band) => at >= band.end ? total + band.spare * share : total, 0);
-  for (const child of box.element.children) {
-    const kid = box.nodeById.get(child.id);
-    if (!kid) continue;
-    const shift = shiftAt(kid[min]);
-    if (!shift) continue;
-    for (const id of subtreeIds(child)) {
-      const inside = box.nodeById.get(id);
-      if (inside) inside[min] -= shift;
-    }
-  }
-}
-function applyContainerSizes(scene, model) {
-  const carried = /* @__PURE__ */ new Set();
-  const wanted = /* @__PURE__ */ new Map();
-  const walk = (elements) => {
-    for (const element of elements) {
-      walk(element.children);
-      if (element.size) wanted.set(element.id, element.size);
-    }
-  };
-  walk(model.elements);
-  if (!wanted.size) return carried;
-  const nodeById = new Map(scene.nodes.map((node) => [node.id, node]));
-  const pad = containerPad(model);
-  const clampedSpans = /* @__PURE__ */ new Set();
-  const applied = /* @__PURE__ */ new Map();
-  const before = new Map(
-    scene.nodes.map((node) => [
-      node.id,
-      { x: node.x, y: node.y, width: node.width, height: node.height }
-    ])
-  );
-  for (const [id, spec] of wanted) {
-    const node = nodeById.get(id);
-    const element = model.index.get(id);
-    if (!node || !element) continue;
-    const box = { node, element, nodeById, pad };
-    const floor = contentFloor(box);
-    const width = Math.max(node.width + spec.dw, floor.minWidth);
-    const height = Math.max(node.height + spec.dh, floor.minHeight);
-    if (width !== node.width + spec.dw || height !== node.height + spec.dh)
-      clampedSpans.add(spec.span);
-    squeezeInside(box, "x", width);
-    squeezeInside(box, "y", height);
-    node.width = width;
-    node.height = height;
-  }
-  const containWithin = (elements) => {
-    for (const element of elements) {
-      containWithin(element.children);
-      const node = nodeById.get(element.id);
-      if (!node?.container) continue;
-      const holds = holdsChildren({ node, element, nodeById, pad });
-      node.width = Math.max(node.width, holds.minWidth);
-      node.height = Math.max(node.height, holds.minHeight);
-    }
-  };
-  containWithin(model.elements);
-  for (const id of wanted.keys()) {
-    const node = nodeById.get(id);
-    const was = before.get(id);
-    if (node && was)
-      applied.set(id, { dw: node.width - was.width, dh: node.height - was.height });
-  }
-  if (clampedSpans.size) scene.clampedSizes = clampedSpans;
-  scene.appliedSizes = applied;
-  const seats = [];
-  for (const node of scene.nodes) {
-    const was = before.get(node.id);
-    if (!was) continue;
-    const moved = {
-      dx: node.x - was.x,
-      dy: node.y - was.y,
-      dw: node.width - was.width,
-      dh: node.height - was.height
-    };
-    if (!moved.dx && !moved.dy && !moved.dw && !moved.dh) continue;
-    seats.push({ box: was, ...moved });
-  }
-  seats.sort((a, b) => a.box.width * a.box.height - b.box.width * b.box.height);
-  if (!seats.length) return carried;
-  for (const edge of scene.edges) {
-    if (edge.pts.length < 2) continue;
-    for (const which of ["first", "last"]) {
-      const terminal = edge.pts[which === "first" ? 0 : edge.pts.length - 1];
-      const seat = seats.find((candidate) => pointOn(terminal, candidate.box));
-      if (!seat) continue;
-      const onRight = terminal.x >= seat.box.x + seat.box.width - ON_BORDER;
-      const onBottom = terminal.y >= seat.box.y + seat.box.height - ON_BORDER;
-      const delta = {
-        dx: seat.dx + (onRight ? seat.dw : 0),
-        dy: seat.dy + (onBottom ? seat.dh : 0)
-      };
-      if (!delta.dx && !delta.dy) continue;
-      carried.add(edge.id);
-      carryTerminal(edge, which, delta, {
-        x: seat.box.x + seat.dx,
-        y: seat.box.y + seat.dy,
-        width: seat.box.width + seat.dw,
-        height: seat.box.height + seat.dh
-      });
-    }
-  }
-  for (const edge of scene.edges) if (carried.has(edge.id)) dropRedundantPoints(edge.pts);
-  return carried;
-}
-function applyNodeOffsets(scene, offsetOf) {
-  const carried = /* @__PURE__ */ new Set();
-  if (!offsetOf.size) return carried;
-  const nodeById = new Map(scene.nodes.map((node) => [node.id, node]));
-  const clamped = /* @__PURE__ */ new Set();
-  const resolved = /* @__PURE__ */ new Map();
-  const deltaOf = (id) => {
-    const memo = resolved.get(id);
-    if (memo) return memo;
-    const spec = offsetOf.get(id);
-    if (!spec) return { dx: 0, dy: 0 };
-    resolved.set(id, { dx: 0, dy: 0 });
-    const inherited = spec.parent ? deltaOf(spec.parent) : { dx: 0, dy: 0 };
-    let dx = inherited.dx + spec.dx;
-    let dy = inherited.dy + spec.dy;
-    const node = nodeById.get(id);
-    const parent = spec.parent ? nodeById.get(spec.parent) : void 0;
-    if (node && parent) {
-      const room = {
-        x: parent.x + inherited.dx,
-        y: parent.y + inherited.dy,
-        right: parent.x + inherited.dx + parent.width - node.width,
-        bottom: parent.y + inherited.dy + parent.height - node.height
-      };
-      const held = {
-        dx: Math.min(Math.max(node.x + dx, room.x), Math.max(room.right, room.x)) - node.x,
-        dy: Math.min(Math.max(node.y + dy, room.y), Math.max(room.bottom, room.y)) - node.y
-      };
-      if (held.dx !== dx || held.dy !== dy) clamped.add(id);
-      dx = held.dx;
-      dy = held.dy;
-    }
-    const delta = { dx, dy };
-    resolved.set(id, delta);
-    return delta;
-  };
-  for (const id of offsetOf.keys()) deltaOf(id);
-  if (clamped.size) scene.clampedOffsets = clamped;
-  const seats = scene.nodes.filter((node) => resolved.has(node.id)).map((node) => ({
-    box: { x: node.x, y: node.y, width: node.width, height: node.height },
-    delta: resolved.get(node.id),
-    area: node.width * node.height
-  })).sort((a, b) => a.area - b.area);
-  const bands = scene.pinnedBands ?? [];
-  for (const node of scene.nodes) {
-    const delta = resolved.get(node.id);
-    if (!delta) continue;
-    if (delta.dy)
-      bands.push({
-        top: Math.min(node.y, node.y + delta.dy),
-        bottom: Math.max(node.y + node.height, node.y + delta.dy + node.height)
-      });
-    node.x += delta.dx;
-    node.y += delta.dy;
-  }
-  if (bands.length) scene.pinnedBands = bands;
-  for (const edge of scene.edges) {
-    if (edge.pts.length < 2) continue;
-    for (const which of [0, 1]) {
-      const end = which === 0 ? 0 : edge.pts.length - 1;
-      const terminal = edge.pts[end];
-      const seat = seats.find((candidate) => pointOn(terminal, candidate.box));
-      if (!seat || !seat.delta.dx && !seat.delta.dy) continue;
-      carried.add(edge.id);
-      carryTerminal(edge, end === 0 ? "first" : "last", seat.delta, {
-        x: seat.box.x + seat.delta.dx,
-        y: seat.box.y + seat.delta.dy,
-        width: seat.box.width,
-        height: seat.box.height
-      });
-    }
-  }
-  for (const edge of scene.edges) if (carried.has(edge.id)) dropRedundantPoints(edge.pts);
-  return carried;
-}
-function carryTerminal(edge, which, delta, face) {
-  const end = which === "first" ? 0 : edge.pts.length - 1;
-  const terminal = edge.pts[end];
-  const neighbour = edge.pts[which === "first" ? 1 : edge.pts.length - 2];
-  const wasHorizontal = Math.abs(terminal.y - neighbour.y) < SEGMENT_EPSILON;
-  terminal.x += delta.dx;
-  terminal.y += delta.dy;
-  const slide = wasHorizontal ? { along: "y", low: face.y, high: face.y + face.height } : { along: "x", low: face.x, high: face.x + face.width };
-  const residual = neighbour[slide.along] - terminal[slide.along];
-  const seat = Math.min(
-    Math.max(neighbour[slide.along], slide.low + SEAT_INSET),
-    Math.max(slide.high - SEAT_INSET, slide.low + SEAT_INSET)
-  );
-  if (Math.abs(residual) < ARROW_ROOM2 && Math.abs(seat - neighbour[slide.along]) < SEGMENT_EPSILON)
-    terminal[slide.along] = seat;
-  const elbow = wasHorizontal ? { x: neighbour.x, y: terminal.y } : { x: terminal.x, y: neighbour.y };
-  const degenerate = Math.abs(elbow.x - terminal.x) < SEGMENT_EPSILON && Math.abs(elbow.y - terminal.y) < SEGMENT_EPSILON || Math.abs(elbow.x - neighbour.x) < SEGMENT_EPSILON && Math.abs(elbow.y - neighbour.y) < SEGMENT_EPSILON;
-  if (!degenerate) edge.pts.splice(which === "first" ? 1 : edge.pts.length - 1, 0, elbow);
-}
-function dropRedundantPoints(pts) {
-  const inLine = (a, b, c) => Math.abs(a.x - b.x) < SEGMENT_EPSILON && Math.abs(b.x - c.x) < SEGMENT_EPSILON || Math.abs(a.y - b.y) < SEGMENT_EPSILON && Math.abs(b.y - c.y) < SEGMENT_EPSILON;
-  for (let i = pts.length - 2; i >= 1; i--)
-    if (inLine(pts[i - 1], pts[i], pts[i + 1])) pts.splice(i, 1);
-}
-var SEGMENT_EPSILON = 0.5;
-var SLIDE_UNBOUNDED = 1e4;
-var SEAT_INSET = 4;
-function straightRuns(pts) {
-  const axisOf = (a, b) => {
-    const vertical = Math.abs(a.x - b.x) < SEGMENT_EPSILON;
-    const horizontal = Math.abs(a.y - b.y) < SEGMENT_EPSILON;
-    if (vertical === horizontal) return null;
-    return vertical ? "vertical" : "horizontal";
-  };
+});
+
+// src/run-spread.ts
+function runsOf2(scene) {
   const runs = [];
-  let from = 0;
-  while (from + 1 < pts.length) {
-    let to = from + 1;
-    let axis = axisOf(pts[from], pts[to]);
-    while (to + 1 < pts.length) {
-      const next = axisOf(pts[to], pts[to + 1]);
-      if (next && axis && next !== axis) break;
-      axis ??= next;
-      to++;
-    }
-    runs.push({ from, to, vertical: axis === "vertical" });
-    from = to;
-  }
-  return runs;
-}
-function segmentSlideRange(pts, run, leaves) {
-  let min = -SLIDE_UNBOUNDED;
-  let max = SLIDE_UNBOUNDED;
-  for (const [point, terminal] of [
-    [pts[run.from], run.from === 0],
-    [pts[run.to], run.to === pts.length - 1]
-  ]) {
-    if (!terminal) continue;
-    const node = leaves.find((leaf) => pointOn(point, leaf));
-    if (!node) continue;
-    const lo = (run.vertical ? node.x : node.y) + SEAT_INSET;
-    const hi = (run.vertical ? node.x + node.width : node.y + node.height) - SEAT_INSET;
-    const at = run.vertical ? point.x : point.y;
-    min = Math.max(min, Math.min(lo, hi) - at);
-    max = Math.min(max, Math.max(lo, hi) - at);
-  }
-  return { min, max: Math.max(min, max) };
-}
-function applySegmentOffsets(scene, model) {
-  const wanted = new Map(
-    model.flows.filter((flow) => flow.segmentOffsets?.length).map((flow) => [flow.id, flow.segmentOffsets])
-  );
-  if (!wanted.size) return 0;
-  const leaves = scene.nodes.filter((node) => !node.container);
-  const clamped = [];
-  const stale = [];
-  let moved = 0;
-  for (const edge of scene.edges) {
-    const entries = wanted.get(edge.id);
-    if (!entries) continue;
-    const runs = straightRuns(edge.pts);
-    for (const entry of entries) {
-      const run = runs[entry.segment - 1];
-      if (!run) {
-        stale.push(entry.span);
-        continue;
-      }
-      const range = segmentSlideRange(edge.pts, run, leaves);
-      const delta = Math.min(Math.max(entry.delta, range.min), range.max);
-      if (Math.abs(delta - entry.delta) >= SEGMENT_EPSILON) clamped.push(entry.span);
-      if (!delta) continue;
-      for (let index = run.from; index <= run.to; index++) {
-        if (run.vertical) edge.pts[index].x += delta;
-        else edge.pts[index].y += delta;
-      }
-      moved++;
-    }
-  }
-  if (clamped.length || stale.length) scene.segmentHints = { clamped, stale };
-  return moved;
-}
-var LEFT_MARGIN = 10;
-function shiftIntoCanvas(scene) {
-  const MARGIN = 4;
-  let minX = Infinity;
-  let minY = MARGIN;
-  for (const node of scene.nodes) {
-    minX = Math.min(minX, node.x);
-    minY = Math.min(minY, node.y);
-  }
-  for (const edge of scene.edges) {
-    for (const point of edge.pts) {
-      minX = Math.min(minX, point.x);
-      minY = Math.min(minY, point.y);
-    }
-    for (const label of edge.labels) {
-      minX = Math.min(minX, label.x);
-      minY = Math.min(minY, label.y);
-    }
-  }
-  const shiftX = minX < MARGIN ? MARGIN - minX : minX > LEFT_MARGIN ? LEFT_MARGIN - minX : 0;
-  const shiftY = minY < MARGIN ? MARGIN - minY : 0;
-  if (!shiftX && !shiftY) return;
-  for (const node of scene.nodes) {
-    node.x += shiftX;
-    node.y += shiftY;
-  }
-  for (const band of scene.pinnedBands ?? []) {
-    band.top += shiftY;
-    band.bottom += shiftY;
-  }
-  for (const edge of scene.edges) {
-    for (const point of edge.pts) {
-      point.x += shiftX;
-      point.y += shiftY;
-    }
-    for (const point of edge.repairedFrom ?? []) {
-      point.x += shiftX;
-      point.y += shiftY;
-    }
-    for (const label of edge.labels) {
-      label.x += shiftX;
-      label.y += shiftY;
-    }
-  }
-  scene.width += shiftX;
-  scene.height += shiftY;
-}
-function sizeOverlaps(scene, model, overlap) {
-  const sized = /* @__PURE__ */ new Map();
-  for (const element of model.index.values())
-    if (element.size) sized.set(element.id, element.size.span);
-  if (!sized.size) return [];
-  const family = /* @__PURE__ */ new Map();
-  const walk = (elements, ancestors) => {
-    for (const element of elements) {
-      if (sized.has(element.id))
-        family.set(element.id, /* @__PURE__ */ new Set([...ancestors, ...subtreeIds(element)]));
-      walk(element.children, [...ancestors, element.id]);
-    }
-  };
-  walk(model.elements, []);
-  const diagnostics = [];
-  for (const node of scene.nodes) {
-    const span = sized.get(node.id);
-    if (!span) continue;
-    const kin = family.get(node.id);
-    const struck = scene.nodes.find((other) => !kin.has(other.id) && overlap(node, other));
-    if (!struck) continue;
-    diagnostics.push({
-      code: "W0572",
-      severity: "warning",
-      message: `\`size\` on \`${node.id}\` overlaps \`${struck.id}\``,
-      span,
-      help: "the resize is applied as written \u2014 make it smaller, or give the drawing room with `order:`"
-    });
-  }
-  return diagnostics;
-}
-function offsetDiagnostics(scene, model) {
-  const hints = [];
-  for (const span of scene.segmentHints?.stale ?? [])
-    hints.push({
-      code: "W0574",
-      severity: "warning",
-      message: "`segment-offset` names a run this flow's route does not have",
-      span,
-      help: "runs are counted from 1 along the route, and renumber when it gains or loses a turn \u2014 re-drag the run in the playground, or drop the hint"
-    });
-  for (const span of scene.segmentHints?.clamped ?? [])
-    hints.push({
-      code: "W0573",
-      severity: "warning",
-      message: "`segment-offset` was limited to keep the flow on the element it attaches to",
-      span,
-      help: "the run carries a terminal, so it can only slide as far as the side that terminal sits on \u2014 pin the side with `ID.side`, or move the element instead"
-    });
-  for (const span of scene.clampedSizes ?? [])
-    hints.push({
-      code: "W0575",
-      severity: "warning",
-      message: "`size` was limited to keep this container around its own children",
-      span,
-      help: "a container is drawn around what it holds, which is not negotiable \u2014 resize or move the children first if the box has to be smaller"
-    });
-  const spans = /* @__PURE__ */ new Map();
-  const walk = (elements, inherited) => {
-    for (const element of elements) {
-      const span = element.offset?.span ?? inherited;
-      if (span) spans.set(element.id, span);
-      walk(element.children, span);
-    }
-  };
-  walk(model.elements);
-  for (const flow of model.flows) if (flow.labelOffset) spans.set(flow.id, flow.labelOffset.span);
-  const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-  hints.push(...sizeOverlaps(scene, model, overlap));
-  if (!spans.size) return hints;
-  const leaves = scene.nodes.filter((node) => !node.container);
-  const labels = scene.edges.flatMap((edge) => edge.labels);
-  const diagnostics = [...hints];
-  const reported = /* @__PURE__ */ new Set();
-  for (const id of scene.clampedOffsets ?? []) {
-    const span = spans.get(id);
-    if (!span || reported.has(span)) continue;
-    reported.add(span);
-    diagnostics.push({
-      code: "W0573",
-      severity: "warning",
-      message: `\`offset\` on \`${id}\` was limited to keep it inside its container`,
-      span,
-      help: "an element is drawn inside the thing that contains it \u2014 move the container instead, or use a smaller offset"
-    });
-    spans.delete(id);
-  }
-  const report = (id, what) => {
-    const span = spans.get(id);
-    if (!span || reported.has(span)) return;
-    reported.add(span);
-    diagnostics.push({
-      code: "W0572",
-      severity: "warning",
-      message: `\`offset\` on \`${id}\` overlaps ${what}`,
-      span,
-      help: "the offset is applied as written \u2014 reduce it, or move the element with `order:` instead"
-    });
-    spans.delete(id);
-  };
-  for (const node of leaves) {
-    if (!spans.has(node.id)) continue;
-    const struckNode = leaves.find((other) => other.id !== node.id && overlap(node, other));
-    if (struckNode) report(node.id, `\`${struckNode.id}\``);
-    else if (labels.some((label) => overlap(node, label))) report(node.id, "a flow label");
-  }
-  for (const label of labels) {
-    if (!spans.has(label.flowId)) continue;
-    if (leaves.some((node) => overlap(label, node))) report(label.flowId, "an element");
-    else if (labels.some((other) => other !== label && overlap(label, other)))
-      report(label.flowId, "another flow label");
-  }
-  return diagnostics;
-}
-function sceneSnapshots(scene) {
-  const clone = (item) => ({ ...item });
-  const capture = () => ({
-    nodes: scene.nodes.map(clone),
-    edges: scene.edges.map((edge) => ({
-      ...edge,
-      pts: edge.pts.map(clone),
-      labels: edge.labels.map(clone)
-    })),
-    pinnedBands: scene.pinnedBands?.map(clone),
-    clampedOffsets: scene.clampedOffsets && new Set(scene.clampedOffsets),
-    repairTier: scene.repairTier,
-    width: scene.width,
-    height: scene.height
-  });
-  const revert = (item, snapshot) => {
-    for (const key of Object.keys(item))
-      if (!(key in snapshot)) delete item[key];
-    Object.assign(item, snapshot);
-  };
-  const restore = (snapshot) => {
-    for (const [index, node] of scene.nodes.entries()) revert(node, snapshot.nodes[index]);
-    for (const [index, edge] of scene.edges.entries()) {
-      const was = snapshot.edges[index];
-      revert(edge, was);
-      edge.pts = was.pts.map(clone);
-      edge.labels = was.labels.map(clone);
-    }
-    scene.pinnedBands = snapshot.pinnedBands?.map(clone);
-    scene.clampedOffsets = snapshot.clampedOffsets && new Set(snapshot.clampedOffsets);
-    scene.repairTier = snapshot.repairTier;
-    scene.width = snapshot.width;
-    scene.height = snapshot.height;
-  };
-  return { capture, restore };
-}
-var RECLAIM_GAP = 12;
-var MIN_RECLAIM = 24;
-var MIN_RECLAIM_KEPT = 24;
-var RECLAIM_SHARE = 0.05;
-var RECLAIM_UNBUYABLE_TIER = 2;
-var RECLAIM_TRADE_SHARE = 0.1;
-var RECLAIM_TRADE_MIN = 200;
-var RECLAIM_LIFT_SHARE = 0.15;
-function reclaimTrailingColumns(scene, model) {
-  const tops = model.elements.filter((element) => !element.parent);
-  if (tops.length < 3) return;
-  const nodeById = new Map(scene.nodes.map((node) => [node.id, node]));
-  const titleIndex = new Map(
-    scene.nodes.filter((node) => node.container).map((node, index) => [node.id, index])
-  );
-  const titles = titleBoxesOf(scene, model);
-  const spanOf = (ids) => {
-    let span = null;
-    const fold = (box) => {
-      const right = box.x + box.width;
-      const bottom = box.y + box.height;
-      span = span ? {
-        x: Math.min(span.x, box.x),
-        y: Math.min(span.y, box.y),
-        right: Math.max(span.right, right),
-        bottom: Math.max(span.bottom, bottom)
-      } : { x: box.x, y: box.y, right, bottom };
-    };
-    for (const id of ids) {
-      const node = nodeById.get(id);
-      if (!node) continue;
-      fold(node);
-      const index = titleIndex.get(id);
-      if (index !== void 0 && titles[index]) fold(titles[index]);
-    }
-    return span;
-  };
-  const idsOf = new Map(tops.map((element) => [element.id, subtreeIds(element)]));
-  const spans = /* @__PURE__ */ new Map();
-  for (const element of tops) {
-    const span = spanOf(idsOf.get(element.id));
-    if (span) spans.set(element.id, span);
-  }
-  if (spans.size < 3) return;
-  const sharesRows = (a, b) => a.y < b.bottom + RECLAIM_GAP && b.y < a.bottom + RECLAIM_GAP;
-  const slideRoom = (id) => {
-    const box = spans.get(id);
-    let limit = RECLAIM_GAP;
-    let blocker2 = null;
-    for (const [otherId, other] of spans) {
-      if (otherId === id || !sharesRows(box, other)) continue;
-      if (other.right > box.x) return { dx: 0, blocker: otherId };
-      if (other.right + RECLAIM_GAP > limit) {
-        limit = other.right + RECLAIM_GAP;
-        blocker2 = otherId;
-      }
-    }
-    return { dx: Math.min(0, limit - box.x), blocker: blocker2 };
-  };
-  const moves = /* @__PURE__ */ new Map();
-  const shift = (id, dx, dy) => {
-    const span = spans.get(id);
-    span.x += dx;
-    span.right += dx;
-    span.y += dy;
-    span.bottom += dy;
-    const had = moves.get(id) ?? { dx: 0, dy: 0 };
-    moves.set(id, { dx: had.dx + dx, dy: had.dy + dy });
-  };
-  const order = [...spans.keys()].sort((a, b) => spans.get(b).right - spans.get(a).right);
-  const slideAll = () => {
-    for (const id of order) {
-      const { dx } = slideRoom(id);
-      if (dx <= -MIN_RECLAIM) shift(id, dx, 0);
-    }
-  };
-  const widest = () => order.reduce((a, b) => spans.get(b).right > spans.get(a).right ? b : a);
-  const widthBefore = spans.get(widest()).right;
-  slideAll();
-  const stuck = widest();
-  const { blocker } = slideRoom(stuck);
-  if (blocker) {
-    const box = spans.get(stuck);
-    const wall = spans.get(blocker);
-    const clear = (moved) => [...spans].every(
-      ([id, other]) => id === blocker || id === stuck || !sharesRows(moved, other) || moved.right + RECLAIM_GAP <= other.x || other.right + RECLAIM_GAP <= moved.x
-    );
-    const options = [box.y - RECLAIM_GAP - wall.bottom, box.bottom + RECLAIM_GAP - wall.y].sort(
-      (a, b) => Math.abs(a) - Math.abs(b)
-    );
-    for (const dy of options) {
-      if (!dy) continue;
-      if (Math.abs(dy) > scene.height * RECLAIM_LIFT_SHARE) continue;
-      const moved = { ...wall, y: wall.y + dy, bottom: wall.bottom + dy };
-      if (moved.y < RECLAIM_GAP || !clear(moved)) continue;
-      shift(blocker, 0, dy);
-      slideAll();
-      break;
-    }
-  }
-  if (!moves.size || spans.get(widest()).right > widthBefore - MIN_RECLAIM) return;
-  const everyEdge = new Set(scene.edges.map((edge) => edge.id));
-  const profileOf = (candidate) => inspect(candidate, titleBoxesOf(candidate, model)).local(everyEdge, /* @__PURE__ */ new Map());
-  const { capture, restore } = sceneSnapshots(scene);
-  const undo = capture();
-  const compact = () => compactHorizontal(scene, titleBoxesOf(scene, model));
-  compact();
-  const stayWidth = scene.width;
-  const stayHeight = scene.height;
-  const stayProfile = profileOf(scene);
-  restore(undo);
-  const offsetOf = /* @__PURE__ */ new Map();
-  for (const [rootId, delta] of moves) {
-    offsetOf.set(rootId, delta);
-    for (const id of idsOf.get(rootId))
-      if (id !== rootId) offsetOf.set(id, { dx: 0, dy: 0, parent: model.index.get(id)?.parent?.id });
-  }
-  const carried = applyNodeOffsets(scene, offsetOf);
-  scene.pinnedBands = undo.pinnedBands?.map((band) => ({ ...band }));
-  const settled = titleBoxesOf(scene, model);
-  reaimAfterOffsets(scene, settled, carried);
-  if (carried.size) optimiseRoutes(scene, settled, false, carried);
-  clearSideHugs(scene, settled);
-  anchorFlowLabels(scene, settled, false);
-  compactVertical(scene);
-  compact();
-  const was = tallyProfile(stayProfile);
-  let grewAbove = false;
-  let grewBelow = false;
-  for (const [key, entry] of tallyProfile(profileOf(scene))) {
-    if (entry.count <= (was.get(key)?.count ?? 0)) continue;
-    if (entry.tier <= RECLAIM_UNBUYABLE_TIER) grewAbove = true;
-    else grewBelow = true;
-  }
-  const saved = stayWidth - scene.width;
-  const bought = saved >= stayWidth * RECLAIM_TRADE_SHARE && saved >= RECLAIM_TRADE_MIN;
-  const held = !grewAbove && (!grewBelow || bought);
-  const bar = Math.max(MIN_RECLAIM_KEPT, stayWidth * RECLAIM_SHARE);
-  const won = scene.width <= stayWidth - bar && scene.height <= stayHeight;
-  if (held && won) return;
-  restore(undo);
-}
-var BORDER_AIR = 3;
-var ARROW_ROOM2 = 12;
-var RUN_CLEAR = 4;
-function runRoom(scene, box, side) {
-  const horizontal = side !== "bottom";
-  const acrossLo = horizontal ? box.y : box.x;
-  const acrossHi = horizontal ? box.y + box.height : box.x + box.width;
-  let free = Number.POSITIVE_INFINITY;
   for (const edge of scene.edges)
     for (let i = 0; i + 1 < edge.pts.length; i++) {
       const a = edge.pts[i];
       const b = edge.pts[i + 1];
-      const vertical = Math.abs(a.x - b.x) < 0.5;
-      if (vertical === Math.abs(a.y - b.y) < 0.5) continue;
-      if (vertical !== horizontal) continue;
-      const lo = vertical ? Math.min(a.y, b.y) : Math.min(a.x, b.x);
-      const hi = vertical ? Math.max(a.y, b.y) : Math.max(a.x, b.x);
-      if (hi <= acrossLo || lo >= acrossHi) continue;
-      const at = vertical ? a.x : a.y;
-      const gap = side === "left" ? box.x - at : side === "right" ? at - (box.x + box.width) : at - (box.y + box.height);
-      if (gap >= 0) free = Math.min(free, gap - RUN_CLEAR);
+      const vertical2 = Math.abs(a.x - b.x) < 0.5;
+      if (vertical2 === Math.abs(a.y - b.y) < 0.5) continue;
+      runs.push({
+        edge,
+        i,
+        vertical: vertical2,
+        at: vertical2 ? a.x : a.y,
+        lo: vertical2 ? Math.min(a.y, b.y) : Math.min(a.x, b.x),
+        hi: vertical2 ? Math.max(a.y, b.y) : Math.max(a.x, b.x)
+      });
     }
-  return free;
+  return runs;
 }
-function airOutContainers(scene) {
-  const containers = scene.nodes.filter((node) => node.container);
-  if (!containers.length) return;
-  const holds = (outer, inner) => outer !== inner && inner.x >= outer.x - 1 && inner.y >= outer.y - 1 && inner.x + inner.width <= outer.x + outer.width + 1 && inner.y + inner.height <= outer.y + outer.height + 1;
-  const parentOf = (node) => {
-    let best = null;
-    for (const box of containers)
-      if (holds(box, node) && (!best || box.width * box.height < best.width * best.height))
-        best = box;
-    return best;
-  };
-  const was = new Map(scene.nodes.map((node) => [node.id, { ...node }]));
-  const grown = new Map(containers.map((box) => [box.id, { ...box }]));
-  for (const box of containers) {
-    const parent = parentOf(box);
-    const self2 = was.get(box.id);
-    const foreign = scene.nodes.filter(
-      (node) => node !== box && !holds(box, node) && !holds(node, box)
-    );
-    const room = (side) => {
-      const horizontal = side !== "bottom";
-      let free = BORDER_AIR;
-      free = Math.min(free, runRoom(scene, self2, side));
-      if (parent) {
-        const edge = was.get(parent.id);
-        const limit = side === "left" ? self2.x - edge.x : side === "right" ? edge.x + edge.width - (self2.x + self2.width) : edge.y + edge.height - (self2.y + self2.height);
-        free = Math.min(free, Math.max(0, limit - 1));
-      }
-      for (const other of foreign) {
-        const o = was.get(other.id);
-        if (horizontal) {
-          if (o.y + o.height <= self2.y || o.y >= self2.y + self2.height) continue;
-          const gap = side === "left" ? self2.x - (o.x + o.width) : o.x - (self2.x + self2.width);
-          if (gap >= 0) free = Math.min(free, gap / 2);
-        } else {
-          if (o.x + o.width <= self2.x || o.x >= self2.x + self2.width) continue;
-          const gap = o.y - (self2.y + self2.height);
-          if (gap >= 0) free = Math.min(free, gap / 2);
-        }
-      }
-      return Math.max(0, Math.floor(free));
-    };
-    const wanted = (side) => {
-      let short = 0;
-      for (const edge of scene.edges) {
-        if (edge.pts.length < 2) continue;
-        for (const terminal of [edge.pts[0], edge.pts[edge.pts.length - 1]]) {
-          const seat = scene.nodes.find(
-            (node) => !node.container && pointOn(terminal, was.get(node.id))
-          );
-          if (!seat || !holds(box, seat)) continue;
-          const s = was.get(seat.id);
-          const outside = edge.pts.some(
-            (point) => side === "left" ? point.x < self2.x : side === "right" ? point.x > self2.x + self2.width : point.y > self2.y + self2.height
-          );
-          if (!outside) continue;
-          const gap = side === "left" ? s.x - self2.x : side === "right" ? self2.x + self2.width - (s.x + s.width) : self2.y + self2.height - (s.y + s.height);
-          const onFace = side === "bottom" ? Math.abs(terminal.y - (s.y + s.height)) < 1 : Math.abs(terminal.x - (side === "left" ? s.x : s.x + s.width)) < 1;
-          if (onFace && gap >= 0) short = Math.max(short, ARROW_ROOM2 - gap);
-        }
-      }
-      return short;
-    };
-    const left = Math.min(room("left"), wanted("left"));
-    const right = Math.min(room("right"), wanted("right"));
-    const bottom = Math.min(room("bottom"), wanted("bottom"));
-    if (left <= 0 && right <= 0 && bottom <= 0) continue;
-    const out = grown.get(box.id);
-    out.x = self2.x - Math.max(0, left);
-    out.width = self2.width + Math.max(0, left) + Math.max(0, right);
-    out.height = self2.height + Math.max(0, bottom);
-  }
-  for (const box of containers) {
-    const out = grown.get(box.id);
-    box.x = out.x;
-    box.width = out.width;
-    box.height = out.height;
-  }
-}
-function runGeometryPasses(scene, model, options) {
-  const { numbered, sideways } = options;
-  if (options.laneOf) snapLanes(scene, options.laneOf, sideways ? "y" : "x");
-  const titleBoxes = titleBoxesOf(scene, model);
-  if (sideways) transpose(scene, titleBoxes);
-  rerouteDetours(scene, model, numbered, titleBoxes);
-  if (sideways) transpose(scene, titleBoxes);
-  const routedTitles = titleBoxesOf(scene, model);
-  tidyEdges(scene, routedTitles);
-  anchorFlowLabels(scene, routedTitles, false);
-  compactVertical(scene);
-  const routesBefore = new Map(
-    scene.edges.map((edge) => [edge.id, edge.pts.map((point) => ({ ...point }))])
-  );
-  const settledTitles = titleBoxesOf(scene, model);
-  optimiseRoutes(scene, settledTitles);
-  spreadAttachments(scene);
-  recordRepairs(scene, routesBefore);
-  clearSideHugs(scene, settledTitles);
-  reseatAwayTerminals(scene, settledTitles);
-  clearLeavingRuns(scene, settledTitles);
-  anchorFlowLabels(scene, settledTitles, false);
-  swapCrossingSiblingSeats(scene);
-  if (!sideways) reclaimTrailingColumns(scene, model);
-  if (!sideways) compactHorizontal(scene, titleBoxesOf(scene, model));
-  airOutContainers(scene);
-  anchorFlowLabels(scene, titleBoxesOf(scene, model), false, true);
-  fitCanvas(scene);
-}
-function laneAssignment(model, view) {
-  const laneOf = /* @__PURE__ */ new Map();
-  const laneKinds = new Set(view.laneKinds ?? []);
-  if (!laneKinds.size || model.style.compact) return laneOf;
-  const rootOf = /* @__PURE__ */ new Map();
-  const walk = (element, root) => {
-    rootOf.set(element.id, root);
-    for (const child of element.children ?? []) walk(child, root);
-  };
-  for (const element of model.elements) walk(element, element.id);
-  const adjacency = /* @__PURE__ */ new Map();
-  for (const flow of model.flows) {
-    const from = rootOf.get(flow.from);
-    const to = rootOf.get(flow.to);
-    if (!from || !to || from === to) continue;
-    if (!adjacency.has(from)) adjacency.set(from, /* @__PURE__ */ new Set());
-    adjacency.get(from).add(to);
-  }
-  const reaches = (from, to) => {
-    const seen = /* @__PURE__ */ new Set([from]);
-    const queue = [from];
-    while (queue.length) {
-      for (const next of adjacency.get(queue.pop()) ?? []) {
-        if (next === to) return true;
-        if (!seen.has(next)) {
-          seen.add(next);
-          queue.push(next);
-        }
-      }
+function nearPairs(scene) {
+  const runs = runsOf2(scene);
+  const pairs = [];
+  for (let p = 0; p < runs.length; p++)
+    for (let q = p + 1; q < runs.length; q++) {
+      const [a, b] = [runs[p], runs[q]];
+      if (a.vertical !== b.vertical || a.edge === b.edge) continue;
+      const gap = Math.abs(a.at - b.at);
+      const shared = Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo);
+      if (gap >= COINCIDENT && gap < GAP2 && shared > SHARED) pairs.push([a, b]);
     }
+  return pairs;
+}
+function freeSpread(before, after) {
+  if ([...after.counts].some(([kind, count]) => count > (before.counts.get(kind) ?? 0)))
     return false;
-  };
-  const byKind = /* @__PURE__ */ new Map();
-  for (const element of model.elements) {
-    if (!laneKinds.has(element.kind)) continue;
-    if ((element.children ?? []).length) continue;
-    if (!byKind.has(element.kind)) byKind.set(element.kind, []);
-    byKind.get(element.kind).push(element);
-  }
-  const pinned = /* @__PURE__ */ new Set();
-  for (const flow of model.flows) {
-    if (!flow.fromSide && !flow.toSide) continue;
-    pinned.add(rootOf.get(flow.from) ?? flow.from);
-    pinned.add(rootOf.get(flow.to) ?? flow.to);
-  }
-  let laneId = 0;
-  for (const members of byKind.values()) {
-    if (members.length < 2) continue;
-    if (members.some((member) => pinned.has(member.id))) continue;
-    if (members.some((member) => member.order)) continue;
-    if (members.some((a) => members.some((b) => a !== b && reaches(a.id, b.id)))) continue;
-    laneId++;
-    for (const member of members) laneOf.set(member.id, laneId);
-  }
-  return laneOf;
+  if ([...after.serious].some((defect) => !before.serious.has(defect))) return false;
+  return (after.counts.get("nearParallel") ?? 0) < (before.counts.get("nearParallel") ?? 0);
 }
-var ASPECT_TARGETS = {
-  slide: 16 / 9,
-  page: 0.71
-};
-async function withHubPortFallback(elk, makeGraph, direction, options) {
-  const run = async (spec) => await elk.layout(makeGraph(direction, spec));
-  const rungs = options?.hubPorts === false ? [] : [
-    { ...options, postCompaction: "EDGE_LENGTH_CONSTRAINT_LOCKING" },
-    { ...options, postCompaction: "NONE" },
-    { ...options, hubPorts: false }
-  ];
-  try {
-    return { result: await run(options), options };
-  } catch (error) {
-    for (const [index, rung] of rungs.entries()) {
-      try {
-        return { result: await run(rung), options: rung };
-      } catch (rungError) {
-        if (index === rungs.length - 1) throw rungError;
-      }
-    }
-    throw error;
-  }
-}
-function markDeclaredTerminals(edges, model, view, hubPorts) {
-  const rolePin = (role) => hubPorts && !!role;
-  const pinnedFlows = new Map(
-    model.flows.filter(
-      (flow) => flow.fromSide || flow.toSide || rolePin(flow.fromRole?.value) || rolePin(flow.toRole?.value)
-    ).map(
-      (flow) => [
-        flow.id,
-        {
-          start: !!flow.fromSide || rolePin(flow.toRole?.value),
-          end: !!flow.toSide || rolePin(flow.fromRole?.value)
+function spreadNearParallels(scene, titleBoxes, model) {
+  if (!nearPairs(scene).length) return;
+  if (!drawingDefects(scene, model, 0).some(({ kind }) => kind === "nearParallel")) return;
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const settle = () => anchorFlowLabels(scene, titleBoxes, false, true);
+  let state = gateState(scene, model);
+  for (let round = 0; round < ROUNDS2; round++) {
+    let moved = false;
+    for (const [a, b] of nearPairs(scene)) {
+      const now = (run) => run.vertical ? run.edge.pts[run.i].x : run.edge.pts[run.i].y;
+      if (Math.abs(now(a) - now(b)) >= GAP2) continue;
+      const tries = [];
+      for (const step of STEPS)
+        for (const [mine, theirs] of [
+          [a, b],
+          [b, a]
+        ]) {
+          const away = Math.sign(now(mine) - now(theirs)) || 1;
+          tries.push({ run: mine, target: now(theirs) + away * (GAP2 + step) });
         }
-      ]
-    )
+      const kept = tries.some(({ run, target }) => {
+        const move = { i: run.i, vertical: run.vertical, target };
+        if (!movable(run.edge, move, leaves)) return false;
+        const saved = snapshot(scene);
+        for (const index of [run.i, run.i + 1])
+          run.edge.pts[index][run.vertical ? "x" : "y"] = target;
+        settle();
+        const after = gateState(scene, model);
+        if (freeSpread(state, after)) {
+          state = after;
+          run.edge.repairedFrom = void 0;
+          return true;
+        }
+        restore(scene, saved);
+        return false;
+      });
+      if (kept) moved = true;
+    }
+    if (!moved) break;
+  }
+}
+var GAP2, SHARED, COINCIDENT, STEPS, ROUNDS2;
+var init_run_spread = __esm({
+  "src/run-spread.ts"() {
+    "use strict";
+    init_drawing_defects();
+    init_label_anchor();
+    init_label_room();
+    GAP2 = 10;
+    SHARED = 40;
+    COINCIDENT = 3;
+    STEPS = [1, 4, 8];
+    ROUNDS2 = 2;
+  }
+});
+
+// src/side-bands.ts
+function absoluteBoxes(root, dx = 0, dy = 0, out = /* @__PURE__ */ new Map()) {
+  for (const child of root.children ?? []) {
+    const x = dx + child.x;
+    const y = dy + child.y;
+    out.set(child.id, { x, y, width: child.width, height: child.height });
+    absoluteBoxes(child, x, y, out);
+  }
+  return out;
+}
+function fitTitle(group) {
+  const members = group.children ?? [];
+  const title = group.labels?.[0]?.width ?? 0;
+  const pad = members.length ? Math.min(...members.map((member) => member.x)) : 0;
+  const shortBy = title + 2 * pad - group.width;
+  if (shortBy <= 0) return group;
+  return {
+    ...group,
+    width: group.width + shortBy,
+    children: members.map((member) => ({ ...member, x: member.x + shortBy / 2 }))
+  };
+}
+function transposeLaidOut(node) {
+  const flip = (point) => ({ x: point.y, y: point.x });
+  return {
+    ...node,
+    x: node.y,
+    y: node.x,
+    width: node.height,
+    height: node.width,
+    children: node.children?.map(transposeLaidOut),
+    edges: node.edges?.map((edge) => ({
+      ...edge,
+      sections: edge.sections?.map((section) => ({
+        ...section,
+        startPoint: flip(section.startPoint),
+        endPoint: flip(section.endPoint),
+        bendPoints: section.bendPoints?.map(flip)
+      })),
+      labels: edge.labels?.map((label) => ({
+        ...label,
+        x: label.y,
+        y: label.x,
+        width: label.height,
+        height: label.width
+      }))
+    }))
+  };
+}
+function composeAside(core, groups, flows) {
+  const boxes = absoluteBoxes(core);
+  const blocks = core.children?.length ? core.children : [{ y: 0, height: core.height ?? 0 }];
+  const coreTop = Math.min(...blocks.map((child) => child.y ?? 0));
+  const coreBottom = Math.max(...blocks.map((child) => (child.y ?? 0) + (child.height ?? 0)));
+  const centre = core.width / 2;
+  const seats = /* @__PURE__ */ new Map();
+  const inside = /* @__PURE__ */ new Map();
+  const seatedNode = /* @__PURE__ */ new Map();
+  const rowHeight = { before: 0, after: 0 };
+  const laneCount = { before: 0, after: 0 };
+  for (const side of ["before", "after"]) {
+    const row = groups.filter((group) => group.side === side).map((group) => {
+      const { node, ideal } = facingRow(group.laidOut.children[0], flows, boxes);
+      return { group, node, ideal: ideal ?? centre - node.width / 2 };
+    }).sort((a, b) => a.ideal - b.ideal || a.group.id.localeCompare(b.group.id));
+    let next = Number.NEGATIVE_INFINITY;
+    for (const { group, node, ideal } of row) {
+      const x = Math.max(ideal, next);
+      next = x + node.width + ROW_GAP;
+      seats.set(group.id, { x, y: 0, width: node.width, height: node.height });
+      inside.set(group.id, absoluteBoxes(node));
+      seatedNode.set(group.id, node);
+      rowHeight[side] = Math.max(rowHeight[side], node.height);
+    }
+    laneCount[side] = flows.filter(
+      (flow) => row.some(({ group }) => insideGroup(group, flow.groupEnd))
+    ).length;
+  }
+  const channel = (side) => laneCount[side] ? CHANNEL + laneCount[side] * LANE : 0;
+  for (const group of groups) {
+    const seat = seats.get(group.id);
+    seat.y = group.side === "before" ? coreTop - channel("before") - rowHeight.before + (rowHeight.before - seat.height) : coreBottom + channel("after");
+  }
+  const allBoxes = [
+    ...(core.children ?? []).map((child) => ({
+      x: child.x,
+      y: child.y,
+      w: child.width,
+      h: child.height
+    })),
+    ...[...seats.values()].map((seat) => ({ x: seat.x, y: seat.y, w: seat.width, h: seat.height }))
+  ];
+  const dx = Math.max(0, FRAME - Math.min(...allBoxes.map((box) => box.x)));
+  const dy = Math.max(0, FRAME - Math.min(...allBoxes.map((box) => box.y)));
+  const shiftPoint = (point) => ({ x: point.x + dx, y: point.y + dy });
+  const children = (core.children ?? []).map((child) => ({
+    ...child,
+    x: child.x + dx,
+    y: child.y + dy
+  }));
+  const edges = (core.edges ?? []).map(
+    (edge) => edge.container && edge.container !== "root" ? edge : {
+      ...edge,
+      sections: edge.sections?.map((section) => ({
+        ...section,
+        startPoint: shiftPoint(section.startPoint),
+        endPoint: shiftPoint(section.endPoint),
+        bendPoints: section.bendPoints?.map(shiftPoint)
+      })),
+      labels: edge.labels?.map((label) => ({ ...label, x: label.x + dx, y: label.y + dy }))
+    }
   );
-  const hubSides = hubPorts ? hubFlowSides(model, view) : /* @__PURE__ */ new Map();
-  for (const edge of edges) {
-    const pinned = pinnedFlows.get(edge.id);
-    if (pinned) edge.pinned = { ...pinned };
-    const hub = hubSides.get(edge.id);
-    if (hub) edge.hubSided = { start: !!hub.from, end: !!hub.to };
+  for (const group of groups) {
+    const seat = seats.get(group.id);
+    children.push({ ...seatedNode.get(group.id), x: seat.x + dx, y: seat.y + dy });
   }
-}
-async function layout(model, view) {
-  const scene = await chooseLayout(model, view);
-  applyAuthorPositioning(scene, model);
-  shiftIntoCanvas(scene);
-  fitCanvas(scene);
-  return scene;
-}
-var pathLength2 = (pts) => pts.reduce(
-  (total, point, index) => index === 0 ? 0 : total + Math.abs(point.x - pts[index - 1].x) + Math.abs(point.y - pts[index - 1].y),
-  0
-);
-function refuseScenicRepairs(scene, before) {
-  const TOLERATED_DETOUR = 1.5;
-  for (const edge of scene.edges) {
-    const original = before.get(edge.id);
-    if (!original) continue;
-    if (pathLength2(edge.pts) > pathLength2(original) * TOLERATED_DETOUR) edge.pts = original;
-  }
-}
-function applyAuthorPositioning(scene, model) {
-  const runsBefore = new Map(scene.edges.map((edge) => [edge.id, straightRuns(edge.pts).length]));
-  const resized = applyContainerSizes(scene, model);
-  const offsets = offsetAssignment(model);
-  if (offsets.size || resized.size) {
-    const carried = /* @__PURE__ */ new Set([...resized, ...applyNodeOffsets(scene, offsets)]);
-    for (const edge of scene.edges) if (carried.has(edge.id)) edge.repairedFrom = void 0;
-    const titles = titleBoxesOf(scene, model);
-    reaimAfterOffsets(scene, titles, carried);
-    const handPlaced = new Set(
-      model.flows.filter((flow) => flow.segmentOffsets?.length).map((flow) => flow.id)
-    );
-    const repairable = new Set([...carried].filter((id) => !handPlaced.has(id)));
-    if (repairable.size) {
-      const before = new Map(
-        scene.edges.filter((edge) => repairable.has(edge.id)).map((edge) => [edge.id, edge.pts.map((point) => ({ ...point }))])
-      );
-      optimiseRoutes(scene, titles, false, repairable);
-      refuseScenicRepairs(scene, before);
-      decoincideAfterOffsets(scene, titles, repairable);
+  const absolute = (id) => {
+    const core2 = boxes.get(id);
+    if (core2) return { ...core2, x: core2.x + dx, y: core2.y + dy };
+    for (const [groupId, map] of inside) {
+      const seat = seats.get(groupId);
+      if (groupId === id) return { ...seat, x: seat.x + dx, y: seat.y + dy };
+      const box = map.get(id);
+      if (box) return { ...box, x: box.x + seat.x + dx, y: box.y + seat.y + dy };
     }
-    const bent = new Set(
-      scene.edges.filter(
-        (edge) => carried.has(edge.id) && straightRuns(edge.pts).length > (runsBefore.get(edge.id) ?? 0)
-      ).map((edge) => edge.id)
-    );
-    straightenCarriedRuns(scene, titles, bent);
-  }
-  const nudgedRuns = applySegmentOffsets(scene, model);
-  if (nudgedRuns) {
-    for (const edge of scene.edges)
-      if (model.flows.find((flow) => flow.id === edge.id)?.segmentOffsets?.length)
-        edge.repairedFrom = void 0;
-  }
-  const nudgedLabels = scene.edges.some((edge) => edge.labels.some((label) => label.offset));
-  if (!offsets.size && !resized.size && !nudgedRuns && !nudgedLabels) return;
-  anchorFlowLabels(scene, titleBoxesOf(scene, model));
-  fitCanvas(scene);
-}
-async function chooseLayout(model, view) {
-  const elk = await getElk();
-  const businessObjectName = new Map(model.businessObjects.map((bo) => [bo.id, bo.name]));
-  const numbered = model.style.flowText === "numbered";
-  const compact = model.style.compact;
-  const {
-    edge: edgeFontSize,
-    node: nodeFontSize,
-    cont: containerFontSize,
-    scale: fontScale
-  } = fontSizes(model.style.font.size);
-  const disposition = model.style.disposition;
-  const aspectTarget = ASPECT_TARGETS[disposition];
-  const ingressExternalElements = view.partitionByOrder ? computeIngressExternalElements(model) : /* @__PURE__ */ new Set();
-  const graphContext = {
-    model,
-    view,
-    ingressExternal: ingressExternalElements,
-    slotOf: readingSlots(model, view, ingressExternalElements),
-    compact,
-    numbered,
-    fonts: {
-      edge: edgeFontSize,
-      node: nodeFontSize,
-      cont: containerFontSize,
-      scale: fontScale
-    },
-    businessObjectName
+    return void 0;
   };
-  const makeGraph = (direction, options) => buildElkGraph(graphContext, direction, options);
-  const kindOf = new Map(indexElementsById(model.elements));
-  const sceneFromResult = (result2, layoutMs2, laidOutWith, lanes = true) => {
-    const origins = {
-      root: { x: 0, y: 0 }
-    };
-    const walkedNodes = walkElkNodes(result2, 0, 0, kindOf);
-    const nodes = walkedNodes.map((walked) => walked.node);
-    for (const walked of walkedNodes) origins[walked.id] = { x: walked.x, y: walked.y };
-    const edges = collectSceneEdges(result2, origins, numbered, edgeFontSize);
-    const reversed = new Set(model.flows.filter(laidOutReversed).map((flow) => flow.id));
-    for (const edge of edges) if (reversed.has(edge.id)) edge.pts.reverse();
-    markDeclaredTerminals(edges, model, view, laidOutWith?.hubPorts !== false);
-    stampLabelOffsets(edges, model);
-    const scene = {
-      width: Math.ceil(result2.width),
-      height: Math.ceil(result2.height),
-      nodes,
-      edges,
-      layoutMs: layoutMs2
-    };
-    runGeometryPasses(scene, model, {
-      numbered,
-      sideways: disposition === "page" || disposition === "tall",
-      laneOf: lanes ? laneOf : void 0
+  const obstacles = [...boxes.values()].map((box) => ({ ...box, x: box.x + dx, y: box.y + dy }));
+  for (const [groupId, map] of inside) {
+    const seat = seats.get(groupId);
+    for (const box of map.values())
+      obstacles.push({ ...box, x: box.x + seat.x + dx, y: box.y + seat.y + dy });
+  }
+  for (const side of ["before", "after"]) {
+    const sideFlows = flows.map((flow) => ({
+      flow,
+      from: absolute(flow.groupEnd),
+      to: absolute(flow.coreEnd),
+      group: groups.find((group) => insideGroup(group, flow.groupEnd))
+    })).filter((entry) => entry.group?.side === side && entry.from && entry.to).sort((a, b) => centreX(a.to) - centreX(b.to) || a.flow.id.localeCompare(b.flow.id));
+    const rowEdge = side === "before" ? coreTop + dy - channel("before") : coreBottom + dy + channel("after");
+    const order = laneOrder(sideFlows.map(({ from, to }) => [centreX(from), centreX(to)]));
+    sideFlows.forEach(({ flow, from, to }, index) => {
+      const rank = order[index];
+      const lane = side === "before" ? rowEdge + CHANNEL / 2 + rank * LANE : rowEdge - CHANNEL / 2 - rank * LANE;
+      const startX = centreX(from);
+      const start = { x: startX, y: side === "before" ? from.y + from.height : from.y };
+      const { x: dropX, tail } = clearApproach(to, lane, obstacles);
+      const route = Math.abs(startX - dropX) < 1 && tail.length === 1 ? [start, { x: startX, y: tail[0].y }] : [start, { x: startX, y: lane }, { x: dropX, y: lane }, ...tail];
+      const pts = flow.outward ? route : [...route].reverse();
+      const mid = (startX + dropX) / 2;
+      edges.push({
+        id: flow.id,
+        container: "root",
+        sections: [
+          {
+            id: `${flow.id}_s0`,
+            startPoint: pts[0],
+            endPoint: pts[pts.length - 1],
+            bendPoints: pts.slice(1, -1)
+          }
+        ],
+        labels: flow.labels.map((label) => ({
+          ...label,
+          x: mid - label.width / 2,
+          y: lane - label.height / 2
+        }))
+      });
     });
-    return scene;
+  }
+  const right = Math.max(...children.map((child) => child.x + child.width));
+  const bottom = Math.max(...children.map((child) => child.y + child.height));
+  return {
+    ...core,
+    width: Math.max(core.width + dx, right + FRAME),
+    height: Math.max(core.height + dy, bottom + FRAME),
+    children,
+    edges
   };
-  const laneOf = laneAssignment(model, view);
-  const startTime = Date.now();
-  const layoutGraph = (direction, options) => withHubPortFallback(elk, makeGraph, direction, options);
-  let result;
-  let winnerDirection;
-  let winnerOptions;
-  if (aspectTarget) {
-    const graphSpecs = disposition === "slide" ? [
-      { direction: "RIGHT" },
-      { direction: "RIGHT", options: { tight: true } },
-      { direction: "RIGHT", options: { tight: true, minLayers: true } }
-    ] : [{ direction: "DOWN" }];
-    const laidOutSpecs = await Promise.all(
-      graphSpecs.map((spec) => layoutGraph(spec.direction, spec.options))
+}
+function clearApproach(to, lane, obstacles) {
+  const holds = (outer, inner) => outer.x <= inner.x + 0.5 && outer.y <= inner.y + 0.5 && outer.x + outer.width >= inner.x + inner.width - 0.5 && outer.y + outer.height >= inner.y + inner.height - 0.5;
+  const blocking = obstacles.filter((box) => !holds(box, to));
+  const strikes = (a, b) => {
+    const [mx, my] = Math.abs(a.x - b.x) < 0.5 ? [1, 0] : [0, 1];
+    return blocking.filter(
+      (box) => box.x - mx < Math.max(a.x, b.x) && Math.min(a.x, b.x) < box.x + box.width + mx && box.y - my < Math.max(a.y, b.y) && Math.min(a.y, b.y) < box.y + box.height + my
     );
-    const candidates = laidOutSpecs.map((laidOut) => laidOut.result);
-    const preferWide = disposition === "slide";
-    const orientedLayouts = candidates.map((layoutResult, index) => ({ layoutResult, index })).filter(
-      ({ layoutResult }) => preferWide ? layoutResult.width >= layoutResult.height : layoutResult.height >= layoutResult.width
-    );
-    const viableLayouts = orientedLayouts.length ? orientedLayouts : candidates.map((layoutResult, index) => ({ layoutResult, index }));
-    const frameSize = disposition === "slide" ? { width: 1280, height: 720 } : { width: 700, height: 1e3 };
-    const fitScore = (layoutResult) => -Math.min(frameSize.width / layoutResult.width, frameSize.height / layoutResult.height);
-    const winner = viableLayouts.reduce(
-      (candidateA, candidateB) => fitScore(candidateA.layoutResult) <= fitScore(candidateB.layoutResult) ? candidateA : candidateB
-    );
-    result = winner.layoutResult;
-    winnerDirection = graphSpecs[winner.index].direction;
-    winnerOptions = laidOutSpecs[winner.index].options;
-    if (disposition === "slide") {
-      const folded = await foldedLayout(model, view, elk);
-      if (folded && fitScore(result) >= fitScore(folded) * 1.1) {
-        folded.layoutMs = Date.now() - startTime;
-        tidyEdges(folded, titleBoxesOf(folded, model), true);
-        anchorFlowLabels(folded, titleBoxesOf(folded, model));
-        compactVertical(folded);
-        optimiseRoutes(folded, titleBoxesOf(folded, model), true);
-        return folded;
+  };
+  const face = lane < to.y + to.height / 2 ? to.y : to.y + to.height;
+  const centre = centreX(to);
+  const middle = to.y + to.height / 2;
+  const approaches = [{ x: centre, tail: [{ x: centre, y: face }] }];
+  for (let step = 8; step < to.width / 2 - DROP_CLEAR; step += 8)
+    for (const x of [centre - step, centre + step]) approaches.push({ x, tail: [{ x, y: face }] });
+  for (const [x, edge] of [
+    [to.x - DROP_CLEAR, to.x],
+    [to.x + to.width + DROP_CLEAR, to.x + to.width]
+  ])
+    approaches.push({
+      x,
+      tail: [
+        { x, y: middle },
+        { x: edge, y: middle }
+      ]
+    });
+  const struck = ({ x, tail }) => new Set(
+    tail.flatMap((point, index) => strikes(index ? tail[index - 1] : { x, y: lane }, point))
+  ).size;
+  let best = approaches[0];
+  let fewest = struck(best);
+  for (const approach of approaches.slice(1)) {
+    if (!fewest) break;
+    const count = struck(approach);
+    if (count < fewest) [best, fewest] = [approach, count];
+  }
+  return best;
+}
+function facingRow(node, flows, boxes) {
+  const members = node.children ?? [];
+  const faces = (member) => {
+    const xs = flows.filter((flow) => {
+      const walk = (n) => n.id === flow.groupEnd || (n.children ?? []).some(walk);
+      return walk(member);
+    }).map((flow) => boxes.get(flow.coreEnd)).filter((box) => box !== void 0).map(centreX);
+    return xs.length ? xs.reduce((sum, x) => sum + x, 0) / xs.length : void 0;
+  };
+  const bySlot = [...members].sort((a, b) => a.x - b.x);
+  const isRow = bySlot.every(
+    (member, index) => index === 0 || member.x >= bySlot[index - 1].x + bySlot[index - 1].width
+  );
+  if (!members.length || !isRow) {
+    const face = faces(node);
+    return { node, ideal: face === void 0 ? void 0 : face - node.width / 2 };
+  }
+  const left = bySlot[0].x;
+  const right = node.width - (bySlot[bySlot.length - 1].x + bySlot[bySlot.length - 1].width);
+  const gap = bySlot.length > 1 ? bySlot[1].x - (bySlot[0].x + bySlot[0].width) : 0;
+  const wanted = bySlot.map((member, index) => ({ member, face: faces(member), index })).map((entry, index, all) => ({
+    ...entry,
+    // Unconnected members hold their position between their neighbours.
+    key: entry.face ?? all[index - 1]?.face ?? Number.NEGATIVE_INFINITY
+  })).sort((a, b) => a.key - b.key || a.index - b.index);
+  const seated = /* @__PURE__ */ new Map();
+  const lead = wanted.findIndex((entry) => entry.face !== void 0);
+  let next = lead > 0 ? wanted[lead].face - wanted[lead].member.width / 2 - wanted.slice(0, lead).reduce((sum, entry) => sum + entry.member.width + gap, 0) : Number.NEGATIVE_INFINITY;
+  let first;
+  for (const { member, face } of wanted) {
+    const at = Math.max(face === void 0 ? next : face - member.width / 2, next);
+    const x = Number.isFinite(at) ? at : 0;
+    first ??= x;
+    seated.set(member.id, x);
+    next = x + member.width + gap;
+  }
+  const shift = left - first;
+  const children = members.map((member) => ({ ...member, x: seated.get(member.id) + shift }));
+  const width = Math.max(...children.map((child) => child.x + child.width)) + right;
+  const anyFace = wanted.some((entry) => entry.face !== void 0);
+  return { node: { ...node, width, children }, ideal: anyFace ? first - left : void 0 };
+}
+function laneOrder(spans) {
+  const covers = ([a, b], x) => Math.min(a, b) < x && x < Math.max(a, b);
+  const cost = (rank) => {
+    let crossings = 0;
+    for (let i = 0; i < spans.length; i++)
+      for (let j = 0; j < spans.length; j++) {
+        if (i === j) continue;
+        if (rank[j] < rank[i] && covers(spans[j], spans[i][0])) crossings++;
+        if (rank[j] > rank[i] && covers(spans[j], spans[i][1])) crossings++;
       }
-    }
-  } else {
-    winnerDirection = disposition === "tall" ? "DOWN" : "RIGHT";
-    ({ result, options: winnerOptions } = await layoutGraph(winnerDirection));
-  }
-  const layoutMs = Date.now() - startTime;
-  let base = sceneFromResult(result, layoutMs, winnerOptions);
-  const layoutProfile = (candidate) => {
-    const everyEdge = new Set(candidate.edges.map((edge) => edge.id));
-    const profile = inspect(candidate, titleBoxesOf(candidate, model)).local(everyEdge, /* @__PURE__ */ new Map());
-    for (const [key, tier] of selectionExtras(candidate, model)) profile.set(key, tier);
-    return profile;
+    return crossings;
   };
-  if (!aspectTarget && nodeCoverage(base) < DENSE_ENOUGH) {
-    const denser = await denserLayout(base, {
-      layout: (spec) => elk.layout(makeGraph(winnerDirection, spec)),
-      // Its specs carry the hub ports (none of them sets `hubPorts: false`), and
-      // a candidate elk refuses is dropped rather than retried without them.
-      toScene: (laidOut) => sceneFromResult(laidOut, Date.now() - startTime),
-      profile: layoutProfile
-    });
-    if (denser) {
-      base = denser.scene;
-      winnerOptions = denser.options;
+  const identity = spans.map((_, index) => index);
+  if (spans.length > 7) return identity;
+  let best = identity;
+  let bestCost = cost(identity);
+  const permute = (prefix, rest) => {
+    if (!rest.length) {
+      const total = cost(prefix);
+      if (total < bestCost) {
+        best = prefix;
+        bestCost = total;
+      }
+      return;
     }
-  }
-  const baseProfile = layoutProfile(base);
-  const skipPortPass = !!globalThis.process?.env?.CAIRN_NO_PORT_PASS;
-  if (skipPortPass) return base;
-  let current = base;
-  let best = null;
-  for (let round = 0; round < PORT_PASS_ROUNDS; round++) {
-    const flagged = attachAwayOf(current, model);
-    if (!flagged.size) break;
-    let candidate;
-    try {
-      const constrained = makeGraph(winnerDirection, winnerOptions);
-      constrainPorts(constrained, current, flagged, model);
-      const reresult = await elk.layout(constrained);
-      candidate = sceneFromResult(reresult, Date.now() - startTime, winnerOptions);
-    } catch {
-      break;
-    }
-    const tier = relayoutVerdict(baseProfile, layoutProfile(candidate));
-    if (tier < 0) break;
-    const scored = { scene: candidate, tier, detours: longDetourCount(candidate, model) };
-    if (beatsRelayout(scored, best)) best = scored;
-    current = candidate;
-  }
-  return best?.scene ?? base;
+    for (const [k, next] of rest.entries())
+      permute([...prefix, next], [...rest.slice(0, k), ...rest.slice(k + 1)]);
+  };
+  permute([], identity);
+  return best;
 }
+function insideGroup(group, id) {
+  const walk = (node) => node.id === id || (node.children ?? []).some(walk);
+  return walk(group.laidOut.children[0]);
+}
+var ROW_GAP, CHANNEL, LANE, FRAME, centreX, DROP_CLEAR;
+var init_side_bands = __esm({
+  "src/side-bands.ts"() {
+    "use strict";
+    ROW_GAP = 24;
+    CHANNEL = 24;
+    LANE = 12;
+    FRAME = 12;
+    centreX = (box) => box.x + box.width / 2;
+    DROP_CLEAR = 12;
+  }
+});
 
 // src/localization.ts
-var UI = {
-  en: {
-    flows: "FLOWS",
-    objects: "BUSINESS OBJECTS",
-    legend: "LEGEND",
-    numberedSuffix: "numbered (text: FLOWS band)",
-    carriedByFlow: "carried by the flow",
-    businessObject: "Business object",
-    matrix: {
-      title: "TECHNICAL FLOW MATRIX",
-      n: "No.",
-      source: "Source",
-      dest: "Destination",
-      proto: "Protocol",
-      port: "Port",
-      nature: "Flow",
-      zone: "zone"
-    }
-  },
-  fr: {
-    flows: "FLUX",
-    objects: "OBJETS M\xC9TIER",
-    legend: "L\xC9GENDE",
-    numberedSuffix: "num\xE9rot\xE9 (texte : bande FLUX)",
-    carriedByFlow: "port\xE9 par le flux",
-    businessObject: "Objet m\xE9tier",
-    matrix: {
-      title: "MATRICE DES FLUX TECHNIQUES",
-      n: "N\xB0",
-      source: "Source",
-      dest: "Destination",
-      proto: "Protocole",
-      port: "Port",
-      nature: "Nature du flux",
-      zone: "zone"
-    }
+var UI;
+var init_localization = __esm({
+  "src/localization.ts"() {
+    "use strict";
+    UI = {
+      en: {
+        flows: "FLOWS",
+        objects: "BUSINESS OBJECTS",
+        legend: "LEGEND",
+        numberedSuffix: "numbered (text: FLOWS band)",
+        carriedByFlow: "carried by the flow",
+        businessObject: "Business object",
+        matrix: {
+          title: "TECHNICAL FLOW MATRIX",
+          n: "No.",
+          source: "Source",
+          dest: "Destination",
+          proto: "Protocol",
+          port: "Port",
+          nature: "Flow",
+          zone: "zone"
+        }
+      },
+      fr: {
+        flows: "FLUX",
+        objects: "OBJETS M\xC9TIER",
+        legend: "L\xC9GENDE",
+        numberedSuffix: "num\xE9rot\xE9 (texte : bande FLUX)",
+        carriedByFlow: "port\xE9 par le flux",
+        businessObject: "Objet m\xE9tier",
+        matrix: {
+          title: "MATRICE DES FLUX TECHNIQUES",
+          n: "N\xB0",
+          source: "Source",
+          dest: "Destination",
+          proto: "Protocole",
+          port: "Port",
+          nature: "Nature du flux",
+          zone: "zone"
+        }
+      }
+    };
   }
-};
+});
 
 // src/xml-escape.ts
-var esc = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-var escAttr = (text) => esc(text).replace(/"/g, "&quot;");
-var escComment = (text) => text.replace(/-{2,}/g, (run) => [...run].join(" ")).replace(/-$/, "- ");
+var esc, escAttr, escComment;
+var init_xml_escape = __esm({
+  "src/xml-escape.ts"() {
+    "use strict";
+    esc = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    escAttr = (text) => esc(text).replace(/"/g, "&quot;");
+    escComment = (text) => text.replace(/-{2,}/g, (run) => [...run].join(" ")).replace(/-$/, "- ");
+  }
+});
 
 // src/logo-attribution.ts
-var PREAMBLE = [
-  "This diagram contains third-party artwork under its own licence.",
-  "Keep this notice with the file \u2014 it is the attribution those licences ask for.",
-  "",
-  "Every mark below is modified from the original: simple-icons redrew it as a",
-  "single monochrome path, and cairn paints that path in the diagram's colours."
-];
 function logoAttributionComment(drawn) {
   const licensed = [...drawn].sort().map((slug) => ({ slug, logo: LOGOS[slug] })).filter((entry) => entry.logo?.license);
   if (licensed.length === 0) return "";
@@ -102043,14 +101557,28 @@ ${lines.map((line) => escComment(`  ${line}`).trimEnd()).join("\n")}
 -->
 `;
 }
+var PREAMBLE;
+var init_logo_attribution = __esm({
+  "src/logo-attribution.ts"() {
+    "use strict";
+    init_logos();
+    init_xml_escape();
+    PREAMBLE = [
+      "This diagram contains third-party artwork under its own licence.",
+      "Keep this notice with the file \u2014 it is the attribution those licences ask for.",
+      "",
+      "Every mark below is modified from the original: simple-icons redrew it as a",
+      "single monochrome path, and cairn paints that path in the diagram's colours."
+    ];
+  }
+});
 
 // src/svg-render.ts
-var HOP_RADIUS = 5;
-var LABEL_HALO = 4;
-var RENDER_CHAR_WIDTH = 0.52;
-var BAND_CONTENT_X = 150;
-var MIN_BAND_TEXT = 200;
-var bandRightMargin = (scene) => scene.width - 20;
+var svg_render_exports = {};
+__export(svg_render_exports, {
+  render: () => render,
+  soundestState: () => soundestState
+});
 function bandLines(text, from, right, fontSize) {
   const chars = Math.floor((right - from) / (fontSize * RENDER_CHAR_WIDTH));
   return bandWrap(text, Math.max(8, chars));
@@ -102064,9 +101592,6 @@ function bandWrap(text, maxChars) {
     return parts;
   });
 }
-var dashArray = (lineStyle) => lineStyle === "dashed" ? "5 3" : lineStyle === "dotted" ? "2 2.5" : void 0;
-var lineStyleOf = (flow, style) => flow?.style?.stroke?.style ?? flow?.lineStyle ?? style.flowStroke.style;
-var round1 = (n) => Math.round(n * 10) / 10;
 function assignSourceHues(model, hues) {
   const sourceHue = /* @__PURE__ */ new Map();
   for (const flow of model.flows) {
@@ -102081,10 +101606,25 @@ function collectElementStyles(elements) {
     ...collectElementStyles(element.children)
   ]);
 }
-var ADRIFT_SQ = 20 * 20;
-var ATTACHED_SQ = 6 * 6;
 function auditRouteRepairs(deps) {
   const { scene, labels, titles, offOwnRun, pierced, stolen, labelsSeated: labelsSeated2, resettle } = deps;
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const seatOf2 = (point) => leaves.find((node) => {
+    const inX = point.x >= node.x - 1 && point.x <= node.x + node.width + 1;
+    const inY = point.y >= node.y - 1 && point.y <= node.y + node.height + 1;
+    const onSide = Math.abs(point.x - node.x) <= 1 || Math.abs(point.x - node.x - node.width) <= 1 || Math.abs(point.y - node.y) <= 1 || Math.abs(point.y - node.y - node.height) <= 1;
+    return inX && inY && onSide;
+  });
+  for (const edge of scene.edges) {
+    const before = edge.repairedFrom;
+    if (!before || edge.pts.length < 2) continue;
+    const sameSeat = (was, now) => {
+      const seat = seatOf2(now);
+      return !seat || seat === seatOf2(was);
+    };
+    if (!sameSeat(before[0], edge.pts[0]) || !sameSeat(before[before.length - 1], edge.pts[edge.pts.length - 1]))
+      edge.repairedFrom = void 0;
+  }
   const repaired = scene.edges.filter((edge) => edge.repairedFrom);
   if (!repaired.length) return;
   const labelHarm = () => {
@@ -102111,7 +101651,7 @@ function auditRouteRepairs(deps) {
         if (mine !== void 0 && mine < rank.get(edge)) continue;
         for (let i = 0; i + 1 < edge.pts.length; i++)
           for (let j = 0; j + 1 < other.pts.length; j++)
-            if (segmentsCross(edge.pts[i], edge.pts[i + 1], other.pts[j], other.pts[j + 1]))
+            if (segmentsCross2(edge.pts[i], edge.pts[i + 1], other.pts[j], other.pts[j + 1]))
               count++;
       }
     return count;
@@ -102134,9 +101674,26 @@ function auditRouteRepairs(deps) {
       if (tier === 0 && (key.startsWith("leaf:") || key.startsWith("diag:"))) found.add(key);
     return found;
   };
-  const lessDamaged = (a, b) => {
-    for (let tier = 0; tier < 5; tier++) if (a[tier] !== b[tier]) return a[tier] < b[tier];
-    return false;
+  const coincidences = () => {
+    const found = /* @__PURE__ */ new Set();
+    for (const edge of repaired)
+      for (const other of scene.edges) {
+        if (other === edge) continue;
+        for (let i = 0; i + 1 < edge.pts.length; i++)
+          for (let j = 0; j + 1 < other.pts.length; j++) {
+            const [a, b, c, d] = [edge.pts[i], edge.pts[i + 1], other.pts[j], other.pts[j + 1]];
+            const vertical2 = Math.abs(a.x - b.x) < 0.5;
+            if (vertical2 === Math.abs(a.y - b.y) < 0.5) continue;
+            if (vertical2 !== Math.abs(c.x - d.x) < 0.5 || Math.abs(c.y - d.y) < 0.5 === vertical2)
+              continue;
+            const gap = vertical2 ? Math.abs(a.x - c.x) : Math.abs(a.y - c.y);
+            const [lo, hi] = vertical2 ? [a.y, b.y] : [a.x, b.x];
+            const [from, to] = vertical2 ? [c.y, d.y] : [c.x, d.x];
+            const shared = Math.min(Math.max(lo, hi), Math.max(from, to)) - Math.max(Math.min(lo, hi), Math.min(from, to));
+            if (gap < 3 && shared > 8) found.add([edge.id, other.id].sort().join("~"));
+          }
+      }
+    return found;
   };
   const flowOfBreach = (key) => {
     if (key.startsWith("adrift:"))
@@ -102147,6 +101704,7 @@ function auditRouteRepairs(deps) {
   };
   const withRepair = stateHarm();
   const breachesWith = breaches();
+  const coincidentWith = coincidences();
   const repairedRoutes = repaired.map((edge) => edge.pts);
   const replacedRoutes = repaired.map((edge) => edge.repairedFrom);
   const applyKeep = (keep2) => {
@@ -102158,30 +101716,37 @@ function auditRouteRepairs(deps) {
   applyKeep(repaired.map(() => false));
   const withoutRepair = stateHarm();
   const breachesWithout = breaches();
+  const promisesBroken = () => [...breaches()].filter((key) => !breachesWithout.has(key)).length + [...coincidences()].filter((key) => !coincidentWith.has(key)).length;
   const broken = [...breachesWith].filter((key) => !breachesWithout.has(key));
-  if (!broken.length) {
-    if (!lessDamaged(withoutRepair, withRepair)) applyKeep(repaired.map(() => true));
-    for (const edge of repaired) edge.repairedFrom = void 0;
-    return;
-  }
+  const states = [
+    { keep: repaired.map(() => true), promises: broken.length, harm: withRepair },
+    { keep: repaired.map(() => false), promises: promisesBroken(), harm: withoutRepair }
+  ];
   const blamed = new Set(broken.map(flowOfBreach).filter((id) => id !== null));
   const keep = repaired.map((edge) => !blamed.has(edge.id));
+  let applied = states[1];
   if (keep.some(Boolean) && keep.some((kept) => !kept)) {
     applyKeep(keep);
-    const partly = stateHarm();
-    const stillBroken = [...breaches()].some((key) => !breachesWithout.has(key));
-    if (stillBroken || lessDamaged(withoutRepair, partly)) applyKeep(repaired.map(() => false));
+    applied = { keep, promises: promisesBroken(), harm: stateHarm() };
+    states.splice(1, 0, applied);
   }
+  const chosen = soundestState(states);
+  if (chosen !== applied) applyKeep(chosen.keep);
   for (const edge of repaired) edge.repairedFrom = void 0;
 }
 function settleOnOwnRun(s, label) {
   const onLineSeats = [...s.ownRunMidpoints(label), ...s.alongOwnRun(label)];
-  for (const wantAttributable of [true, false])
+  for (const [wantAttributable, wantClear] of [
+    [true, true],
+    [true, false],
+    [false, false]
+  ])
     for (const seat of onLineSeats) {
       label.x = seat.x;
       label.y = seat.y;
       if (s.collides(label)) continue;
       if (wantAttributable && !s.attributableHere(label)) continue;
+      if (wantClear && s.straddled(label)) continue;
       return true;
     }
   return false;
@@ -102206,33 +101771,13 @@ function settleOffOwnRun(s, label, here) {
 function settleOneLabel(s, label) {
   if (label.offset) return;
   if (!s.collides(label) && s.attributableHere(label)) return;
+  if (!s.collides(label) && s.pinnedHere(label)) return;
   const origin = { x: label.x, y: label.y };
   if (settleOnOwnRun(s, label)) return;
   if (settleOffOwnRun(s, label, origin)) return;
   label.x = origin.x;
   label.y = origin.y;
 }
-var GLYPH_BOX = { width: 18, height: 16, left: 6, top: 7 };
-var padlock = ({ x, y, r, line, stroke }) => `<rect x="${x(3)}" y="${y(7)}" width="${r(12)}" height="${r(9)}" rx="${r(2)}" ${line}/><path d="M ${x(6)} ${y(7)} v ${-r(3)} a ${r(3)} ${r(3)} 0 0 1 ${r(6)} 0 v ${r(3)}" ${line}/><circle cx="${x(9)}" cy="${y(11)}" r="${r(1.5)}" fill="${stroke}"/>`;
-var GLYPHS = {
-  auth: padlock,
-  // The logical view's security capability wears the same padlock: a reader who
-  // has seen one view should not have to learn a second mark for the same idea.
-  security: padlock,
-  // Two posts with traffic passing between them: a gateway routes, it does not block.
-  gateway: ({ x, y, r, line }) => `<path d="M ${x(2)} ${y(1)} V ${y(15)} M ${x(16)} ${y(1)} V ${y(15)}" ${line}/><path d="M ${x(4)} ${y(8)} H ${x(14)}" ${line}/><path d="M ${x(11)} ${y(5)} l ${r(3)} ${r(3)} l ${-r(3)} ${r(3)}" ${line}/>`,
-  // ID badge: an identity provider issues who-you-are, it does not check it.
-  idp: ({ x, y, r, line }) => `<rect x="${x(3)}" y="${y(2)}" width="${r(12)}" height="${r(13)}" rx="${r(2)}" ${line}/><path d="M ${x(7)} ${y(2)} H ${x(11)}" ${line}/><circle cx="${x(9)}" cy="${y(7)}" r="${r(2)}" ${line}/><path d="M ${x(5)} ${y(13)} q ${r(4)} ${-r(4)} ${r(8)} 0" ${line}/>`,
-  // One line in, three out of a split point: a load balancer picks one backend
-  // out of many, which is exactly what the gateway's two posts do not say.
-  "load-balancer": ({ x, y, r, line, stroke }) => `<path d="M ${x(1)} ${y(8)} H ${x(7)}" ${line}/><path d="M ${x(7)} ${y(8)} L ${x(16)} ${y(2)} M ${x(7)} ${y(8)} H ${x(16)} M ${x(7)} ${y(8)} L ${x(16)} ${y(14)}" ${line}/><circle cx="${x(7)}" cy="${y(8)}" r="${r(1.6)}" fill="${stroke}"/>`,
-  // Brick wall: a firewall is a barrier, and no other kind reads as one.
-  firewall: ({ x, y, r, line }) => `<rect x="${x(2)}" y="${y(2)}" width="${r(14)}" height="${r(12)}" rx="${r(1)}" ${line}/><path d="M ${x(2)} ${y(6)} H ${x(16)} M ${x(2)} ${y(10)} H ${x(16)}" ${line}/><path d="M ${x(9)} ${y(2)} V ${y(6)} M ${x(6)} ${y(6)} V ${y(10)} M ${x(12)} ${y(6)} V ${y(10)} M ${x(9)} ${y(10)} V ${y(14)}" ${line}/>`,
-  // Monitor on a stand: a device is the machine a person works at. The screen is
-  // left empty on purpose — that is what separates it from the firewall's wall
-  // at legend size, where both are a rectangle and little else survives.
-  device: ({ x, y, r, line }) => `<rect x="${x(2)}" y="${y(1)}" width="${r(14)}" height="${r(9)}" rx="${r(1)}" ${line}/><path d="M ${x(9)} ${y(10)} V ${y(13)}" ${line}/><path d="M ${x(4)} ${y(13)} H ${x(14)}" ${line}/>`
-};
 function glyphSvg(kind, stroke, box) {
   const glyph = GLYPHS[kind];
   if (!glyph) return "";
@@ -102246,7 +101791,6 @@ function glyphSvg(kind, stroke, box) {
     stroke
   });
 }
-var LOGO_BOX = { size: 18, right: 7, top: 6 };
 function logoSvg(mark) {
   const { logo, resolved, node, stroke, drawn, inset = {} } = mark;
   if (!logo) return "";
@@ -102400,11 +101944,12 @@ function createLabelSettler(deps) {
   const nodeBoxes = scene.nodes.filter((node) => !node.container).map((node) => ({ x: node.x, y: node.y, width: node.width, height: node.height }));
   const labels = scene.edges.flatMap((edge) => edge.labels);
   const countLabelOverlaps = () => {
+    const leaves = scene.nodes.filter((node) => !node.container);
     let count = 0;
     for (let index = 0; index < labels.length; index++) {
       for (let otherIndex = index + 1; otherIndex < labels.length; otherIndex++)
         if (boxesOverlap(labels[index], labels[otherIndex])) count++;
-      for (const node of nodeBoxes) if (boxesOverlap(labels[index], node)) count++;
+      for (const node of leaves) if (boxesOverlap(labels[index], node)) count++;
     }
     return count;
   };
@@ -102456,11 +102001,11 @@ function createLabelSettler(deps) {
     for (let index = 0; index + 1 < edge.pts.length; index++) {
       const a = edge.pts[index];
       const b = edge.pts[index + 1];
-      const vertical = Math.abs(a.x - b.x) < Math.abs(a.y - b.y);
-      const size = vertical ? label.height : label.width;
-      const start = vertical ? Math.min(a.y, b.y) : Math.min(a.x, b.x);
-      const end = vertical ? Math.max(a.y, b.y) : Math.max(a.x, b.x);
-      const seat = vertical ? (a.y + b.y) / 2 - lead : (a.x + b.x) / 2 - label.width / 2;
+      const vertical2 = Math.abs(a.x - b.x) < Math.abs(a.y - b.y);
+      const size = vertical2 ? label.height : label.width;
+      const start = vertical2 ? Math.min(a.y, b.y) : Math.min(a.x, b.x);
+      const end = vertical2 ? Math.max(a.y, b.y) : Math.max(a.x, b.x);
+      const seat = vertical2 ? (a.y + b.y) / 2 - lead : (a.x + b.x) / 2 - label.width / 2;
       const back = Math.max(0, seat - start);
       const ahead = Math.max(0, end - size - seat);
       if (back === 0 && ahead === 0) continue;
@@ -102468,7 +102013,7 @@ function createLabelSettler(deps) {
         for (const room of [-back, ahead]) {
           const shift = room * fraction;
           seats.push(
-            vertical ? { x: (a.x + b.x) / 2 - label.width / 2, y: seat + shift } : { x: seat + shift, y: (a.y + b.y) / 2 - lead }
+            vertical2 ? { x: (a.x + b.x) / 2 - label.width / 2, y: seat + shift } : { x: seat + shift, y: (a.y + b.y) / 2 - lead }
           );
         }
     }
@@ -102495,6 +102040,16 @@ function createLabelSettler(deps) {
       const own = offOwnRun(label);
       return own <= ADRIFT_SQ && !stolen(label, own) && !pierced(label);
     },
+    straddled: (label) => {
+      const edge = ownRun.get(label);
+      return !!edge && straddlerOf(label, edge, scene.edges) !== "";
+    },
+    pinnedHere: (label) => {
+      const edge = ownRun.get(label);
+      if (!label.pinned || !edge || edge.pts.length < 2) return false;
+      if (!keepsShape(label.pinned.route, edge.pts)) return false;
+      return Math.abs(label.x - edge.pts[0].x - label.pinned.dx) < 0.5 && Math.abs(label.y - edge.pts[0].y - label.pinned.dy) < 0.5;
+    },
     ownRunMidpoints,
     alongOwnRun
   };
@@ -102517,9 +102072,6 @@ function createLabelSettler(deps) {
     settleLabelPositions
   };
 }
-var legendKinds = (paint) => [...new Set(paint.scene.nodes.map((node) => node.kind))].filter(
-  (kind) => paint.legendNames[kind] && (kind !== "actor" || paint.view.actorLegend)
-);
 function kindKeysSvg(paint, kinds, y, x) {
   const { scene, palette, legendNames, scaled, resolveStyle } = paint;
   let svg = "";
@@ -102781,8 +102333,8 @@ function createEdgePainter(paint) {
         const direction = Math.sign(nextPoint.x - point.x);
         const rangeStart = Math.min(point.x, nextPoint.x) + HOP_RADIUS + 1, rangeEnd = Math.max(point.x, nextPoint.x) - HOP_RADIUS - 1;
         const crossings = verticalSegments.filter(
-          (vertical) => vertical.x > rangeStart && vertical.x < rangeEnd && point.y > vertical.y1 + 1 && point.y < vertical.y2 - 1
-        ).map((vertical) => vertical.x).sort((pointA, pointB) => direction > 0 ? pointA - pointB : pointB - pointA);
+          (vertical2) => vertical2.x > rangeStart && vertical2.x < rangeEnd && point.y > vertical2.y1 + 1 && point.y < vertical2.y2 - 1
+        ).map((vertical2) => vertical2.x).sort((pointA, pointB) => direction > 0 ? pointA - pointB : pointB - pointA);
         for (const crossingX of crossings)
           path += ` L ${crossingX - direction * HOP_RADIUS} ${point.y} A ${HOP_RADIUS} ${HOP_RADIUS} 0 0 ${direction > 0 ? 1 : 0} ${crossingX + direction * HOP_RADIUS} ${point.y}`;
       }
@@ -102946,10 +102498,13 @@ function render(model, view, scene, options) {
       settleLabelPositions();
     }
   });
-  const overlapsAfter = countLabelOverlaps();
   compactVertical(scene);
   airOutContainers(scene);
+  roomOffFrames(scene, titleBands, model, countLabelOverlaps);
+  roomInFrames(scene, model, countLabelOverlaps);
+  seatEnds(scene, model, flowById, countLabelOverlaps);
   fitCanvas(scene);
+  const overlapsAfter = countLabelOverlaps();
   const drawnLogos = /* @__PURE__ */ new Set();
   const { renderContainerNode, renderLeafNode } = createNodeRenderers({
     palette,
@@ -103019,6 +102574,4271 @@ function render(model, view, scene, options) {
   });
   return { svg, overlapsBefore, overlapsAfter };
 }
+var HOP_RADIUS, LABEL_HALO, RENDER_CHAR_WIDTH, BAND_CONTENT_X, MIN_BAND_TEXT, bandRightMargin, dashArray, lineStyleOf, round1, ADRIFT_SQ, ATTACHED_SQ, lessDamaged, soundestState, GLYPH_BOX, padlock, GLYPHS, LOGO_BOX, legendKinds;
+var init_svg_render = __esm({
+  "src/svg-render.ts"() {
+    "use strict";
+    init_views();
+    init_themes();
+    init_localization();
+    init_xml_escape();
+    init_geometry();
+    init_compact();
+    init_scene_layout();
+    init_edge_tidy();
+    init_label_anchor();
+    init_label_room();
+    init_label_defects();
+    init_route_detour();
+    init_edge_tidy();
+    init_readability();
+    init_text_metrics();
+    init_logo_attribution();
+    init_logos();
+    HOP_RADIUS = 5;
+    LABEL_HALO = 4;
+    RENDER_CHAR_WIDTH = 0.52;
+    BAND_CONTENT_X = 150;
+    MIN_BAND_TEXT = 200;
+    bandRightMargin = (scene) => scene.width - 20;
+    dashArray = (lineStyle) => lineStyle === "dashed" ? "5 3" : lineStyle === "dotted" ? "2 2.5" : void 0;
+    lineStyleOf = (flow, style) => flow?.style?.stroke?.style ?? flow?.lineStyle ?? style.flowStroke.style;
+    round1 = (n) => Math.round(n * 10) / 10;
+    ADRIFT_SQ = 20 * 20;
+    ATTACHED_SQ = 6 * 6;
+    lessDamaged = (a, b) => {
+      for (let tier = 0; tier < 5; tier++) if (a[tier] !== b[tier]) return a[tier] < b[tier];
+      return false;
+    };
+    soundestState = (states) => states.reduce(
+      (best, state) => state.promises < best.promises || state.promises === best.promises && lessDamaged(state.harm, best.harm) ? state : best
+    );
+    GLYPH_BOX = { width: 18, height: 16, left: 6, top: 7 };
+    padlock = ({ x, y, r, line, stroke }) => `<rect x="${x(3)}" y="${y(7)}" width="${r(12)}" height="${r(9)}" rx="${r(2)}" ${line}/><path d="M ${x(6)} ${y(7)} v ${-r(3)} a ${r(3)} ${r(3)} 0 0 1 ${r(6)} 0 v ${r(3)}" ${line}/><circle cx="${x(9)}" cy="${y(11)}" r="${r(1.5)}" fill="${stroke}"/>`;
+    GLYPHS = {
+      auth: padlock,
+      // The logical view's security capability wears the same padlock: a reader who
+      // has seen one view should not have to learn a second mark for the same idea.
+      security: padlock,
+      // Two posts with traffic passing between them: a gateway routes, it does not block.
+      gateway: ({ x, y, r, line }) => `<path d="M ${x(2)} ${y(1)} V ${y(15)} M ${x(16)} ${y(1)} V ${y(15)}" ${line}/><path d="M ${x(4)} ${y(8)} H ${x(14)}" ${line}/><path d="M ${x(11)} ${y(5)} l ${r(3)} ${r(3)} l ${-r(3)} ${r(3)}" ${line}/>`,
+      // ID badge: an identity provider issues who-you-are, it does not check it.
+      idp: ({ x, y, r, line }) => `<rect x="${x(3)}" y="${y(2)}" width="${r(12)}" height="${r(13)}" rx="${r(2)}" ${line}/><path d="M ${x(7)} ${y(2)} H ${x(11)}" ${line}/><circle cx="${x(9)}" cy="${y(7)}" r="${r(2)}" ${line}/><path d="M ${x(5)} ${y(13)} q ${r(4)} ${-r(4)} ${r(8)} 0" ${line}/>`,
+      // One line in, three out of a split point: a load balancer picks one backend
+      // out of many, which is exactly what the gateway's two posts do not say.
+      "load-balancer": ({ x, y, r, line, stroke }) => `<path d="M ${x(1)} ${y(8)} H ${x(7)}" ${line}/><path d="M ${x(7)} ${y(8)} L ${x(16)} ${y(2)} M ${x(7)} ${y(8)} H ${x(16)} M ${x(7)} ${y(8)} L ${x(16)} ${y(14)}" ${line}/><circle cx="${x(7)}" cy="${y(8)}" r="${r(1.6)}" fill="${stroke}"/>`,
+      // Brick wall: a firewall is a barrier, and no other kind reads as one.
+      firewall: ({ x, y, r, line }) => `<rect x="${x(2)}" y="${y(2)}" width="${r(14)}" height="${r(12)}" rx="${r(1)}" ${line}/><path d="M ${x(2)} ${y(6)} H ${x(16)} M ${x(2)} ${y(10)} H ${x(16)}" ${line}/><path d="M ${x(9)} ${y(2)} V ${y(6)} M ${x(6)} ${y(6)} V ${y(10)} M ${x(12)} ${y(6)} V ${y(10)} M ${x(9)} ${y(10)} V ${y(14)}" ${line}/>`,
+      // Monitor on a stand: a device is the machine a person works at. The screen is
+      // left empty on purpose — that is what separates it from the firewall's wall
+      // at legend size, where both are a rectangle and little else survives.
+      device: ({ x, y, r, line }) => `<rect x="${x(2)}" y="${y(1)}" width="${r(14)}" height="${r(9)}" rx="${r(1)}" ${line}/><path d="M ${x(9)} ${y(10)} V ${y(13)}" ${line}/><path d="M ${x(4)} ${y(13)} H ${x(14)}" ${line}/>`
+    };
+    LOGO_BOX = { size: 18, right: 7, top: 6 };
+    legendKinds = (paint) => [...new Set(paint.scene.nodes.map((node) => node.kind))].filter(
+      (kind) => paint.legendNames[kind] && (kind !== "actor" || paint.view.actorLegend)
+    );
+  }
+});
+
+// src/scene-layout.ts
+function computeIngressExternalElements(model) {
+  const ingressExternalElements = /* @__PURE__ */ new Set();
+  for (const element of model.elements) {
+    if (element.kind !== "external") continue;
+    const ids = new Set(subtreeIds(element));
+    const feedsInto = model.flows.some((flow) => ids.has(flow.from) && !ids.has(flow.to));
+    const receivesFrom = model.flows.some((flow) => ids.has(flow.to) && !ids.has(flow.from));
+    if (feedsInto && !receivesFrom) ingressExternalElements.add(element.id);
+  }
+  return ingressExternalElements;
+}
+async function fittingTitles(graph, layout2) {
+  const shortOf = (laid2) => {
+    const short2 = /* @__PURE__ */ new Map();
+    const walk = (node) => {
+      for (const child of node.children ?? []) {
+        const needs = Math.ceil(child.labels?.[0]?.width ?? 0) + 10;
+        if (child.children?.length && child.width < needs) short2.set(child.id, needs - child.width);
+        walk(child);
+      }
+    };
+    walk(laid2);
+    return short2;
+  };
+  const first = await layout2(graph);
+  let laid = first;
+  let short = shortOf(laid);
+  if (!short.size) return laid;
+  const widened = structuredClone(graph);
+  for (let round = 0; round < FIT_ROUNDS && short.size; round++) {
+    const ask = (node) => {
+      for (const child of node.children ?? []) {
+        const missing = short.get(child.id);
+        const padding = String(child.layoutOptions?.["elk.padding"] ?? "");
+        if (missing && /right=(\d+(?:\.\d+)?)/.test(padding))
+          child.layoutOptions = {
+            ...child.layoutOptions,
+            "elk.padding": padding.replace(
+              /right=(\d+(?:\.\d+)?)/,
+              (_, right) => `right=${Math.ceil(Number(right) + missing)}`
+            )
+          };
+        ask(child);
+      }
+    };
+    ask(widened);
+    laid = await layout2(widened);
+    short = shortOf(laid);
+  }
+  const area2 = (node) => node.width * node.height;
+  return short.size || slanted(laid) > slanted(first) || crossed(laid) > crossed(first) || area2(laid) > area2(first) * FIT_AREA ? first : laid;
+}
+function crossed(laid) {
+  const flows = [];
+  const walk = (node, ox, oy) => {
+    for (const edge of node.edges ?? []) {
+      const runs = [];
+      for (const section of edge.sections ?? []) {
+        const pts = [section.startPoint, ...section.bendPoints ?? [], section.endPoint];
+        for (let i = 1; i < pts.length; i++)
+          runs.push({
+            x1: pts[i - 1].x + ox,
+            y1: pts[i - 1].y + oy,
+            x2: pts[i].x + ox,
+            y2: pts[i].y + oy
+          });
+      }
+      flows.push(runs);
+    }
+    for (const child of node.children ?? []) walk(child, ox + child.x, oy + child.y);
+  };
+  walk(laid, 0, 0);
+  const across = (h, v) => Math.min(h.x1, h.x2) < v.x1 && v.x1 < Math.max(h.x1, h.x2) && Math.min(v.y1, v.y2) < h.y1 && h.y1 < Math.max(v.y1, v.y2);
+  const flat = (run) => Math.abs(run.y1 - run.y2) < 0.5 && Math.abs(run.x1 - run.x2) >= 0.5;
+  const upright = (run) => Math.abs(run.x1 - run.x2) < 0.5 && Math.abs(run.y1 - run.y2) >= 0.5;
+  let count = 0;
+  for (let i = 0; i < flows.length; i++)
+    for (let j = i + 1; j < flows.length; j++)
+      if (flows[i].some(
+        (a) => flows[j].some(
+          (b) => flat(a) && upright(b) && across(a, b) || upright(a) && flat(b) && across(b, a)
+        )
+      ))
+        count++;
+  return count;
+}
+function slanted(laid) {
+  const count = (node) => (node.edges ?? []).filter(
+    (edge) => (edge.sections ?? []).some((section) => {
+      const pts = [section.startPoint, ...section.bendPoints ?? [], section.endPoint];
+      return pts.some(
+        (p, index) => index > 0 && Math.abs(p.x - pts[index - 1].x) >= 0.5 && Math.abs(p.y - pts[index - 1].y) >= 0.5
+      );
+    })
+  ).length + (node.children ?? []).reduce((sum, child) => sum + count(child), 0);
+  return count(laid);
+}
+function toElkNode2(element, sizing, root = false) {
+  const { compact, fonts, glyphKinds, containerPadding, labelPadding } = sizing;
+  const { cont: containerFontSize, node: nodeFontSize } = fonts;
+  if (element.children.length) {
+    const lineCount = (element.label ?? element.id).split("\n").length;
+    const side = containerPadding ?? (compact ? 7 : 9);
+    return {
+      id: element.id,
+      layoutOptions: {
+        "elk.padding": `[top=${(compact ? 11 : 13) + lineCount * 14},left=${side},bottom=${side},right=${side}]`,
+        ...root ? {} : orderOption(element),
+        ...semiInteractiveOption(element.children)
+      },
+      labels: [
+        {
+          text: element.label ?? element.id,
+          ...measure(element.label ?? element.id, containerFontSize)
+        }
+      ],
+      children: element.children.map((child) => toElkNode2(child, sizing))
+    };
+  }
+  const measured = measure(element.label ?? element.id, nodeFontSize);
+  const isActor = element.kind === "actor";
+  const gutter = (glyphKinds.has(element.kind) ? GLYPH_GUTTER : 0) + (element.logo ? LOGO_GUTTER : 0);
+  const sidePad = labelPadding ?? (compact ? 5 : 6);
+  const minWidth = labelPadding === void 0 ? compact ? 98 : 108 : ACTOR_MIN_WIDTH;
+  const actorSidePad = labelPadding ?? 4;
+  return {
+    id: element.id,
+    ...element.order && !root ? { layoutOptions: orderOption(element) } : {},
+    width: isActor ? Math.max(
+      ACTOR_MIN_WIDTH,
+      measure(element.label ?? element.id, nodeFontSize - 1.5).width + actorSidePad * 2
+    ) : Math.max(minWidth, measured.width + sidePad * 2 + gutter),
+    height: isActor ? 54 + ((element.label ?? element.id).split("\n").length - 1) * 11 : Math.max(compact ? 36 : 38, measured.height + (compact ? 10 : 12))
+  };
+}
+function walkElkNodes(elkNode, offsetX, offsetY, kindOf) {
+  return (elkNode.children ?? []).flatMap((child) => {
+    const absoluteX = offsetX + child.x;
+    const absoluteY = offsetY + child.y;
+    const element = kindOf.get(child.id);
+    const node = {
+      id: child.id,
+      kind: element.kind,
+      label: element.label ?? child.id,
+      x: absoluteX,
+      y: absoluteY,
+      width: child.width,
+      height: child.height,
+      container: !!child.children?.length
+    };
+    return [
+      { id: child.id, x: absoluteX, y: absoluteY, node },
+      ...walkElkNodes(child, absoluteX, absoluteY, kindOf)
+    ];
+  });
+}
+function collectSceneEdges(elkNode, origins, numbered, edgeFontSize) {
+  const ownEdges = (elkNode.edges ?? []).map((edge) => {
+    const origin = edge.container && origins[edge.container] || { x: 0, y: 0 };
+    const section = edge.sections?.[0];
+    const points = section ? [section.startPoint, ...section.bendPoints ?? [], section.endPoint].map((point) => ({
+      x: point.x + origin.x,
+      y: point.y + origin.y
+    })) : [];
+    const labels = (edge.labels ?? []).map((label) => {
+      let labelX = label.x + origin.x, labelY = label.y + origin.y;
+      if (numbered && points.length >= 2) {
+        const last = points[points.length - 1], secondLast = points[points.length - 2];
+        const segmentLength2 = Math.hypot(last.x - secondLast.x, last.y - secondLast.y) || 1;
+        const unitX = (last.x - secondLast.x) / segmentLength2, unitY = (last.y - secondLast.y) / segmentLength2;
+        const rawStepBack = 20 + label.width / 2;
+        const stepBack = rawStepBack < 0 ? 0 : rawStepBack > segmentLength2 - 2 ? segmentLength2 - 2 : rawStepBack;
+        let perpX = -unitY, perpY = unitX;
+        if (perpY > 0) {
+          perpX = -perpX;
+          perpY = -perpY;
+        }
+        const offset = label.height / 2 + 2;
+        labelX = last.x - unitX * stepBack + perpX * offset - label.width / 2;
+        labelY = last.y - unitY * stepBack + perpY * offset - label.height / 2;
+      }
+      return {
+        flowId: edge.id,
+        text: label.text,
+        x: labelX,
+        y: labelY,
+        width: label.width,
+        height: label.height,
+        // Mirrors `measure()` in text-metrics, which is what sized the box.
+        textH: label.text ? label.text.split("\n").length * (edgeFontSize + 3) + 4 : 0
+      };
+    });
+    return { id: edge.id, pts: points, labels };
+  });
+  const childEdges = (elkNode.children ?? []).flatMap(
+    (child) => collectSceneEdges(child, origins, numbered, edgeFontSize)
+  );
+  return [...ownEdges, ...childEdges];
+}
+function transpose(scene, titleBoxes) {
+  for (const node of scene.nodes) {
+    [node.x, node.y] = [node.y, node.x];
+    [node.width, node.height] = [node.height, node.width];
+  }
+  for (const edge of scene.edges) {
+    for (const point of edge.pts) [point.x, point.y] = [point.y, point.x];
+    for (const label of edge.labels) {
+      [label.x, label.y] = [label.y, label.x];
+      [label.width, label.height] = [label.height, label.width];
+    }
+  }
+  for (const box of titleBoxes) {
+    [box.x, box.y] = [box.y, box.x];
+    [box.width, box.height] = [box.height, box.width];
+  }
+  [scene.width, scene.height] = [scene.height, scene.width];
+}
+function beatsRelayout(round, best) {
+  if (!best) return true;
+  if (round.tier !== best.tier) return round.tier < best.tier;
+  return round.detours < best.detours;
+}
+function attachAwayOf(scene, model) {
+  const ATTACH_AWAY_TOL = 24;
+  const byId = new Map(scene.nodes.map((node) => [node.id, node]));
+  const flagged = /* @__PURE__ */ new Set();
+  for (const e of scene.edges) {
+    if (e.pts.length < 2 || e.detour) continue;
+    const flow = model.flows.find((f) => f.id === e.id);
+    const from = byId.get(flow?.from ?? "");
+    const to = byId.get(flow?.to ?? "");
+    if (!from || !to) continue;
+    const centerOf2 = (n) => ({ x: n.x + n.width / 2, y: n.y + n.height / 2 });
+    const away = (seg, target) => Math.abs(seg.x) >= 0.5 && Math.abs(target.x) > ATTACH_AWAY_TOL && seg.x * target.x < 0 || Math.abs(seg.y) >= 0.5 && Math.abs(target.y) > ATTACH_AWAY_TOL && seg.y * target.y < 0;
+    const p0 = e.pts[0];
+    const p1 = e.pts[1];
+    const pn = e.pts[e.pts.length - 1];
+    const pm = e.pts[e.pts.length - 2];
+    const toCenter = centerOf2(to);
+    const fromCenter = centerOf2(from);
+    if (!e.pinned?.start && away({ x: p1.x - p0.x, y: p1.y - p0.y }, { x: toCenter.x - p0.x, y: toCenter.y - p0.y }))
+      flagged.add(e.id);
+    if (!e.pinned?.end && away({ x: pn.x - pm.x, y: pn.y - pm.y }, { x: pn.x - fromCenter.x, y: pn.y - fromCenter.y }))
+      flagged.add(e.id);
+    if (!e.pinned && isLongDetour(e.pts, from, to)) flagged.add(e.id);
+  }
+  return flagged;
+}
+function longDetourCount(scene, model) {
+  const byId = new Map(scene.nodes.map((node) => [node.id, node]));
+  let count = 0;
+  for (const edge of scene.edges) {
+    if (edge.pts.length < 2) continue;
+    const flow = model.flows.find((f) => f.id === edge.id);
+    const from = byId.get(flow?.from ?? "");
+    const to = byId.get(flow?.to ?? "");
+    if (!from || !to) continue;
+    if (isLongDetour(edge.pts, from, to)) count++;
+  }
+  return count;
+}
+function selectionExtras(scene, model) {
+  const extra = /* @__PURE__ */ new Map();
+  const edgeEnds = new Map(model.flows.map((flow) => [flow.id, /* @__PURE__ */ new Set([flow.from, flow.to])]));
+  const bands = titleBoxesOf(scene, model);
+  for (const e of scene.edges) {
+    for (let i = 0; i + 1 < e.pts.length; i++) {
+      const a = e.pts[i];
+      const b = e.pts[i + 1];
+      const vert = Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) >= 0.5;
+      const horiz = Math.abs(a.y - b.y) < 0.5 && Math.abs(a.x - b.x) >= 0.5;
+      if (!vert && !horiz) continue;
+      for (const n of scene.nodes) {
+        if (edgeEnds.get(e.id)?.has(n.id)) continue;
+        const shared = vert ? Math.min(Math.max(a.y, b.y), n.y + n.height) - Math.max(Math.min(a.y, b.y), n.y) : Math.min(Math.max(a.x, b.x), n.x + n.width) - Math.max(Math.min(a.x, b.x), n.x);
+        if (shared <= 24) continue;
+        const gap = vert ? Math.min(Math.abs(a.x - n.x), Math.abs(a.x - (n.x + n.width))) : Math.min(Math.abs(a.y - n.y), Math.abs(a.y - (n.y + n.height)));
+        if (gap < 3) extra.set(`sidehug:${e.id}:${i}@${n.id}`, 2);
+      }
+    }
+    for (const l of e.labels) {
+      if (!l.width || !l.height) continue;
+      for (const band of bands)
+        if (l.x < band.x + band.width && band.x < l.x + l.width && l.y < band.y + band.height && band.y < l.y + l.height)
+          extra.set(`titlelabel:${e.id}@${band.x},${band.y}`, 0);
+    }
+  }
+  return extra;
+}
+function tallyProfile(profile) {
+  const normalize = (key) => key.replace(/@[-\d.,]+$/, "").replace(/:\d+(?=@|$)/, "");
+  const out = /* @__PURE__ */ new Map();
+  for (const [key, tier] of profile) {
+    const id = normalize(key);
+    const entry = out.get(id) ?? { tier, count: 0 };
+    entry.count++;
+    out.set(id, entry);
+  }
+  return out;
+}
+function relayoutVerdict(before, after) {
+  const was = tallyProfile(before);
+  const now = tallyProfile(after);
+  for (let tier = 0; tier < 5; tier++) {
+    let gained = false;
+    let lost = false;
+    for (const key of /* @__PURE__ */ new Set([...was.keys(), ...now.keys()])) {
+      const w = was.get(key);
+      const n = now.get(key);
+      if ((w ?? n).tier !== tier) continue;
+      if ((n?.count ?? 0) > (w?.count ?? 0)) gained = true;
+      if ((n?.count ?? 0) < (w?.count ?? 0)) lost = true;
+    }
+    if (gained) return -1;
+    if (lost) return tier;
+  }
+  return -1;
+}
+function tierTotals(profile) {
+  const totals = [0, 0, 0, 0, 0];
+  for (const { tier, count } of tallyProfile(profile).values()) totals[tier] += count;
+  return totals;
+}
+function noLadderRegression(before, after) {
+  const was = tierTotals(before);
+  const now = tierTotals(after);
+  return now.every((count, tier) => count <= was[tier]);
+}
+function nodeCoverage(scene) {
+  if (!scene.nodes.length) return 1;
+  const left = Math.min(...scene.nodes.map((n) => n.x));
+  const top = Math.min(...scene.nodes.map((n) => n.y));
+  const right = Math.max(...scene.nodes.map((n) => n.x + n.width));
+  const bottom = Math.max(...scene.nodes.map((n) => n.y + n.height));
+  const width = right - left;
+  const height = bottom - top;
+  if (width <= 0 || height <= 0) return 1;
+  const COLUMNS = 32;
+  const ROWS = 16;
+  let covered = 0;
+  for (let row = 0; row < ROWS; row++) {
+    for (let column = 0; column < COLUMNS; column++) {
+      const cellLeft = left + column * width / COLUMNS;
+      const cellRight = left + (column + 1) * width / COLUMNS;
+      const cellTop = top + row * height / ROWS;
+      const cellBottom = top + (row + 1) * height / ROWS;
+      if (scene.nodes.some(
+        (n) => n.x < cellRight && n.x + n.width > cellLeft && n.y < cellBottom && n.y + n.height > cellTop
+      ))
+        covered++;
+    }
+  }
+  return covered / (COLUMNS * ROWS);
+}
+async function denserLayout(base, elkPass) {
+  const densitySpecs = [
+    { minLayers: true, dense: true },
+    { placement: "LINEAR_SEGMENTS", dense: true }
+  ];
+  const laidOut = await Promise.allSettled(densitySpecs.map((spec) => elkPass.layout(spec)));
+  const areaOf = (scene) => scene.width * scene.height;
+  const baseProfile = elkPass.profile(base);
+  let bestArea = areaOf(base) * DENSITY_GAIN;
+  let winner = null;
+  for (const [index, settled] of laidOut.entries()) {
+    if (settled.status !== "fulfilled") continue;
+    const candidate = elkPass.toScene(settled.value);
+    if (areaOf(candidate) > bestArea) continue;
+    if (!noLadderRegression(baseProfile, elkPass.profile(candidate))) continue;
+    bestArea = areaOf(candidate);
+    winner = { scene: candidate, options: densitySpecs[index] };
+  }
+  return winner;
+}
+function portedLayout(ctx, toScene) {
+  return async (current, ports) => {
+    const { flagged, resided, options } = ports;
+    const constrained = ctx.makeGraph(ctx.direction, options);
+    constrainPorts(constrained, current, ctx.model, {
+      flagged,
+      resided,
+      reversed: elkReversedFlows(ctx.graphContext, options)
+    });
+    return toScene(await ctx.elk.layout(constrained), options);
+  };
+}
+async function residedAlternative(refined, model, relayout) {
+  const resided = tangledEnds(refined, model);
+  if (!resided.size) return null;
+  try {
+    const scene = await relayout(refined, attachAwayOf(refined, model), resided);
+    return { scene, sizeBound: true, resided: true };
+  } catch {
+    return null;
+  }
+}
+function tangledEnds(scene, model) {
+  const moved = /* @__PURE__ */ new Map();
+  const flowById = new Map(model.flows.map((flow) => [flow.id, flow]));
+  for (const node of scene.nodes) {
+    if (node.container) continue;
+    const ends = endsOn(node, scene, flowById);
+    for (let i = 0; i < ends.length; i++)
+      for (let j = i + 1; j < ends.length; j++) {
+        const [x, y] = [ends[i], ends[j]];
+        if (x.side === y.side || x.fixed && y.fixed) continue;
+        const crosses = x.runs.slice(1).some(
+          (b, p) => y.runs.slice(1).some((d, q) => !!segmentsCross(x.runs[p], b, y.runs[q], d))
+        );
+        if (!crosses) continue;
+        const length = (runs) => Math.abs(runs[1].x - runs[0].x) + Math.abs(runs[1].y - runs[0].y);
+        const [mover, partner] = x.fixed || !y.fixed && length(y.runs) < length(x.runs) ? [y, x] : [x, y];
+        moved.set(mover.key, partner.side);
+      }
+  }
+  return moved;
+}
+function endsOn(node, scene, flowById) {
+  const ends = [];
+  for (const edge of scene.edges) {
+    const flow = flowById.get(edge.id);
+    if (!flow || edge.pts.length < 2 || flow.from === flow.to) continue;
+    for (const role of ["src", "dst"]) {
+      if ((role === "src" ? flow.from : flow.to) !== node.id) continue;
+      const atStart = role === "src";
+      const side = sideOn(atStart ? edge.pts[0] : edge.pts[edge.pts.length - 1], node);
+      if (!side) continue;
+      const end = atStart ? "start" : "end";
+      ends.push({
+        key: `${edge.id}|${role}`,
+        side,
+        fixed: !!(edge.pinned?.[end] || edge.hubSided?.[end]),
+        runs: leavingRuns(atStart ? edge.pts : [...edge.pts].reverse())
+      });
+    }
+  }
+  return ends;
+}
+function sideToward(from, to) {
+  const dx = centerOf(to).x - centerOf(from).x;
+  const dy = centerOf(to).y - centerOf(from).y;
+  return Math.abs(dx) >= Math.abs(dy) ? dx < 0 ? "WEST" : "EAST" : dy < 0 ? "NORTH" : "SOUTH";
+}
+function sideOn(p, n) {
+  if (p.x > n.x - 2 && p.x < n.x + n.width + 2) {
+    if (Math.abs(p.y - n.y) < 2) return "NORTH";
+    if (Math.abs(p.y - (n.y + n.height)) < 2) return "SOUTH";
+  }
+  if (p.y > n.y - 2 && p.y < n.y + n.height + 2) {
+    if (Math.abs(p.x - n.x) < 2) return "WEST";
+    if (Math.abs(p.x - (n.x + n.width)) < 2) return "EAST";
+  }
+  return null;
+}
+function firstPassSide(scene, flowId, role, sceneNode) {
+  const edge = scene.edges.find((candidate) => candidate.id === flowId);
+  if (!edge || edge.pts.length < 2) return null;
+  return sideOn(role === "src" ? edge.pts[0] : edge.pts[edge.pts.length - 1], sceneNode);
+}
+function constrainPorts(graph, scene, model, flows) {
+  const { flagged, reversed, resided = /* @__PURE__ */ new Map() } = flows;
+  const nodeById = new Map(scene.nodes.map((node) => [node.id, node]));
+  const elkById = /* @__PURE__ */ new Map();
+  const register = (node) => {
+    elkById.set(node.id, node);
+    for (const child of node.children ?? []) register(child);
+  };
+  register(graph);
+  const flaggedNodes = /* @__PURE__ */ new Set();
+  for (const flow of model.flows) {
+    if (flagged.has(flow.id)) {
+      flaggedNodes.add(flow.from);
+      flaggedNodes.add(flow.to);
+    }
+    if (resided.has(`${flow.id}|src`)) flaggedNodes.add(flow.from);
+    if (resided.has(`${flow.id}|dst`)) flaggedNodes.add(flow.to);
+  }
+  for (const nodeId of flaggedNodes) {
+    const elkNode = elkById.get(nodeId);
+    const sceneNode = nodeById.get(nodeId);
+    if (!elkNode || !sceneNode) continue;
+    const ports = [];
+    for (const flow of model.flows) {
+      if (flow.from !== nodeId && flow.to !== nodeId) continue;
+      const role = flow.from === nodeId ? "src" : "dst";
+      const other = nodeById.get(role === "src" ? flow.to : flow.from);
+      if (!other) continue;
+      const side = resided.get(`${flow.id}|${role}`) ?? (flagged.has(flow.id) ? sideToward(sceneNode, other) : firstPassSide(scene, flow.id, role, sceneNode) ?? sideToward(sceneNode, other));
+      const portId = elkPortId(flow, role, reversed);
+      if ((elkNode.ports ?? []).some((port) => port.id === portId)) continue;
+      ports.push({ id: portId, width: 1, height: 1, layoutOptions: { "elk.port.side": side } });
+      const elkEdge = (graph.edges ?? []).find((edge) => edge.id === flow.id);
+      if (elkEdge) {
+        if (isElkSource(flow, role, reversed)) elkEdge.sources = [portId];
+        else elkEdge.targets = [portId];
+      }
+    }
+    if (!ports.length) continue;
+    elkNode.layoutOptions = { ...elkNode.layoutOptions, "elk.portConstraints": "FIXED_SIDE" };
+    elkNode.ports = [...elkNode.ports ?? [], ...ports];
+  }
+}
+function elkPartitionOf(element, index, view, ingressExternal) {
+  if (!view.partitionByOrder) return view.partitions[element.kind] ?? 1;
+  if ((view.ingressKinds ?? DEFAULT_INGRESS_KINDS).includes(element.kind)) return INGRESS_PARTITION;
+  if (element.kind === "external")
+    return ingressExternal.has(element.id) ? INGRESS_PARTITION : EGRESS_PARTITION;
+  if (view.partitions[element.kind] !== void 0) return 90 + view.partitions[element.kind];
+  return index;
+}
+function touchesAside(model, flow, aside) {
+  if (!aside?.size) return false;
+  return [flow.from, flow.to].some((id) => aside.has(rootAncestorOf(model, id) ?? ""));
+}
+function elkPartition(element, index, ctx) {
+  const band = ctx.sideBand.get(element.id) ?? elkPartitionOf(element, index, ctx.view, ctx.ingressExternal);
+  const slot = ctx.slotOf.get(element.id);
+  return slot === void 0 ? band : band * SLOT_SCALE + slot;
+}
+function rootAncestorOf(model, id) {
+  let element = model.index.get(id);
+  if (!element) return void 0;
+  while (element.parent) element = element.parent;
+  return element.id;
+}
+function readingSlots(model, view, bands) {
+  const slotOf = /* @__PURE__ */ new Map();
+  if (!model.elements.some((element) => element.order)) return slotOf;
+  const bandOf = new Map(
+    model.elements.map((element, index) => [
+      element.id,
+      bands.sideBand.get(element.id) ?? elkPartitionOf(element, index, view, bands.ingressExternal)
+    ])
+  );
+  const lowestOf = /* @__PURE__ */ new Map();
+  for (const band of new Set(bandOf.values())) {
+    const members = model.elements.filter((element) => bandOf.get(element.id) === band);
+    const declared = [...new Set(members.filter((m) => m.order).map((m) => m.order.value))].sort(
+      (a, b) => a - b
+    );
+    const lowest = declared.length ? 1 : 0;
+    lowestOf.set(band, lowest);
+    for (const member of members)
+      slotOf.set(member.id, member.order ? declared.indexOf(member.order.value) + 1 : lowest);
+  }
+  const ordered = new Set(model.elements.filter((element) => element.order).map((e) => e.id));
+  for (let pass = 0; pass < model.elements.length; pass++) {
+    let moved = false;
+    for (const flow of model.flows) {
+      const from = rootAncestorOf(model, flow.from);
+      const to = rootAncestorOf(model, flow.to);
+      if (!from || !to || from === to || ordered.has(to)) continue;
+      if (bandOf.get(from) !== bandOf.get(to)) continue;
+      const candidate = slotOf.get(from);
+      if (candidate <= slotOf.get(to)) continue;
+      slotOf.set(to, candidate);
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  return slotOf;
+}
+function elkEnds(flow, reversed) {
+  return reversed.has(flow.id) ? { sources: [flow.to], targets: [flow.from] } : { sources: [flow.from], targets: [flow.to] };
+}
+function elkFlowEdge(flow, ctx, reversed, flowLabelWrap) {
+  const { numbered, fonts, businessObjectName } = ctx;
+  if (numbered)
+    return {
+      id: flow.id,
+      ...elkEnds(flow, reversed),
+      labels: [
+        {
+          text: String(parseInt(flow.id.slice(1), 10)),
+          width: Math.round(26 * fonts.scale),
+          height: Math.round(17 * fonts.scale)
+        }
+      ]
+    };
+  const wrap = flow.labelWrap ?? flowLabelWrap;
+  const raw = flow.label && wrap ? wrapText(flow.label, wrap) : flow.label;
+  const chips = (flow.objects ?? []).map(
+    (objectRef) => businessObjectName.get(objectRef.id) ?? objectRef.id
+  );
+  const tech = techText(flow.tech);
+  const text = raw || (tech ? tech : "");
+  const labelBox = flowLabelBox({
+    text,
+    chipNames: chips,
+    fontSize: fonts.edge,
+    tech: raw ? tech : void 0,
+    scale: fonts.scale
+  });
+  return {
+    id: flow.id,
+    ...elkEnds(flow, reversed),
+    labels: text || chips.length ? [{ text, ...labelBox }] : []
+  };
+}
+function laidOutReversed(flow) {
+  return flow.fromRole?.value === "consumer" || flow.toRole?.value === "producer";
+}
+function elkReversedFlows(ctx, options) {
+  const reversed = new Set(ctx.model.flows.filter(laidOutReversed).map((flow) => flow.id));
+  if (!options?.bandOriented && !options?.arrangement) return reversed;
+  const oriented = orientAgainstBands(ctx, reversed);
+  return options.arrangement ? orientAlong(ctx, oriented, options.arrangement) : oriented;
+}
+function orientAlong(ctx, reversed, rank) {
+  const { model } = ctx;
+  const toggled = new Set(reversed);
+  for (const flow of model.flows) {
+    const { sources, targets } = elkEnds(flow, reversed);
+    const from = rank.get(rootAncestorOf(model, sources[0]) ?? "");
+    const to = rank.get(rootAncestorOf(model, targets[0]) ?? "");
+    if (from === void 0 || to === void 0 || from <= to) continue;
+    if (toggled.has(flow.id)) toggled.delete(flow.id);
+    else toggled.add(flow.id);
+  }
+  return toggled;
+}
+function orientable(ctx) {
+  if (ctx.view.partitionByOrder) return false;
+  const plain = elkReversedFlows(ctx);
+  const oriented = elkReversedFlows(ctx, { bandOriented: true });
+  return plain.size !== oriented.size || [...plain].some((id) => !oriented.has(id));
+}
+function orientAgainstBands(ctx, reversed) {
+  const { model } = ctx;
+  const partition = new Map(
+    model.elements.map((element, index) => [element.id, elkPartition(element, index, ctx)])
+  );
+  const bandOf = (id) => partition.get(rootAncestorOf(model, id) ?? "");
+  const toggled = new Set(reversed);
+  for (const flow of model.flows) {
+    const { sources, targets } = elkEnds(flow, reversed);
+    const from = bandOf(sources[0]);
+    const to = bandOf(targets[0]);
+    if (from === void 0 || to === void 0 || from <= to) continue;
+    if (toggled.has(flow.id)) toggled.delete(flow.id);
+    else toggled.add(flow.id);
+  }
+  return toggled;
+}
+function roleCap(role) {
+  if (!role) return null;
+  return role.value === "producer" ? "left" : "right";
+}
+function hubFlowSides(model, view) {
+  const derived = /* @__PURE__ */ new Map();
+  const hubKinds = new Set(view.hubKinds ?? []);
+  if (!hubKinds.size) return derived;
+  const hubs = new Set(
+    indexElementsById(model.elements).filter(([, element]) => hubKinds.has(element.kind)).map(([id]) => id)
+  );
+  if (!hubs.size) return derived;
+  for (const flow of model.flows) {
+    const sides = {};
+    if (hubs.has(flow.to) && !flow.toSide) sides.to = roleCap(flow.fromRole) ?? "left";
+    if (hubs.has(flow.from) && !flow.fromSide) sides.from = roleCap(flow.toRole) ?? "right";
+    if (sides.to || sides.from) derived.set(flow.id, sides);
+  }
+  return derived;
+}
+function facingCaps(derived, model, reversed) {
+  if (!reversed) return derived;
+  const mirror = (side) => side === "left" ? "right" : side === "right" ? "left" : side;
+  const faced = new Map(derived);
+  for (const flow of model.flows) {
+    const sides = derived.get(flow.id);
+    if (!sides || !reversed.has(flow.id) || laidOutReversed(flow)) continue;
+    if (flow.fromRole || flow.toRole) continue;
+    faced.set(flow.id, { from: mirror(sides.from), to: mirror(sides.to) });
+  }
+  return faced;
+}
+function applyDeclaredPorts(graph, model, derived, reversed) {
+  const pinned = model.flows.filter((flow) => flow.fromSide || flow.toSide || derived.has(flow.id));
+  if (!pinned.length) return;
+  const elkById = /* @__PURE__ */ new Map();
+  const register = (node) => {
+    elkById.set(node.id, node);
+    for (const child of node.children ?? []) register(child);
+  };
+  register(graph);
+  for (const flow of pinned) {
+    const elkEdge = (graph.edges ?? []).find((edge) => edge.id === flow.id);
+    if (!elkEdge) continue;
+    const hub = derived.get(flow.id);
+    for (const [role, declared, nodeId] of [
+      ["src", flow.fromSide ?? sideRequest(hub?.from), flow.from],
+      ["dst", flow.toSide ?? sideRequest(hub?.to), flow.to]
+    ]) {
+      if (!declared) continue;
+      const elkNode = elkById.get(nodeId);
+      if (!elkNode) continue;
+      const portId = elkPortId(flow, role, reversed);
+      elkNode.ports = [
+        ...elkNode.ports ?? [],
+        {
+          id: portId,
+          width: 1,
+          height: 1,
+          layoutOptions: { "elk.port.side": SIDE_TO_ELK[declared.value] }
+        }
+      ];
+      elkNode.layoutOptions = { ...elkNode.layoutOptions, "elk.portConstraints": "FIXED_SIDE" };
+      if (isElkSource(flow, role, reversed)) elkEdge.sources = [portId];
+      else elkEdge.targets = [portId];
+    }
+  }
+}
+function terminalSide(p, node) {
+  if (p.x > node.x - 2 && p.x < node.x + node.width + 2) {
+    if (Math.abs(p.y - node.y) < 2) return "top";
+    if (Math.abs(p.y - (node.y + node.height)) < 2) return "bottom";
+  }
+  if (p.y > node.y - 2 && p.y < node.y + node.height + 2) {
+    if (Math.abs(p.x - node.x) < 2) return "left";
+    if (Math.abs(p.x - (node.x + node.width)) < 2) return "right";
+  }
+  return null;
+}
+function attachSideDiagnostics(scene, model) {
+  const diagnostics = [];
+  const nodeById = new Map(scene.nodes.map((node) => [node.id, node]));
+  for (const flow of model.flows) {
+    if (!flow.fromSide && !flow.toSide) continue;
+    const edge = scene.edges.find((candidate) => candidate.id === flow.id);
+    if (!edge || edge.pts.length < 2) continue;
+    for (const [declared, nodeId, point, role] of [
+      [flow.fromSide, flow.from, edge.pts[0], "leaves"],
+      [flow.toSide, flow.to, edge.pts[edge.pts.length - 1], "arrives on"]
+    ]) {
+      const node = declared ? nodeById.get(nodeId) : void 0;
+      if (!declared || !node) continue;
+      const actual = terminalSide(point, node);
+      if (actual === declared.value) continue;
+      diagnostics.push({
+        code: "W0570",
+        severity: "warning",
+        message: `attachment side \`${declared.value}\` could not be honored`,
+        span: declared.span,
+        note: actual ? `the flow ${role} the ${actual} side of \`${nodeId}\`` : `the flow does not ${role} a side of \`${nodeId}\` cleanly`,
+        help: "a side the layout cannot reach is dropped rather than forced \u2014 try the opposite endpoint, or `order:` to move the element instead"
+      });
+    }
+  }
+  return diagnostics;
+}
+function buildElkGraph(ctx, direction, options) {
+  const { model, view, compact, numbered, fonts } = ctx;
+  const reversed = elkReversedFlows(ctx, options);
+  const glyphKinds = new Set(view.glyphKinds ?? []);
+  const graph = {
+    id: "root",
+    layoutOptions: {
+      "elk.algorithm": "layered",
+      "elk.direction": direction,
+      ...options?.tight ? {
+        "elk.layered.spacing.nodeNodeBetweenLayers": "14",
+        "elk.spacing.nodeNode": "10",
+        "elk.spacing.edgeEdge": "8",
+        "elk.spacing.edgeNode": "9"
+      } : {},
+      ...options?.minLayers ? { "elk.layered.layering.strategy": "LONGEST_PATH" } : {},
+      "elk.hierarchyHandling": "INCLUDE_CHILDREN",
+      "elk.edgeRouting": "ORTHOGONAL",
+      "elk.partitioning.activate": "true",
+      "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX",
+      "elk.layered.compaction.postCompaction.strategy": options?.postCompaction ?? "EDGE_LENGTH",
+      "elk.layered.feedbackEdges": "true",
+      "elk.layered.thoroughness": "30",
+      "elk.separateConnectedComponents": "false",
+      "elk.layered.spacing.nodeNodeBetweenLayers": compact ? "10" : "16",
+      "elk.spacing.nodeNode": compact ? "8" : "11",
+      "elk.spacing.edgeEdge": compact ? "7" : "9",
+      "elk.spacing.edgeNode": compact ? "8" : "10",
+      "elk.spacing.edgeLabel": "2",
+      "elk.layered.edgeLabels.sideSelection": "SMART_DOWN",
+      "elk.edgeLabels.placement": "CENTER",
+      "elk.padding": "[top=22,left=10,bottom=10,right=10]",
+      ...numbered && !options?.tight ? {
+        "elk.spacing.nodeNode": "26",
+        "elk.layered.spacing.nodeNodeBetweenLayers": "64",
+        "elk.spacing.edgeEdge": "14",
+        "elk.spacing.edgeNode": "18",
+        "elk.layered.thoroughness": "80",
+        "elk.layered.nodePlacement.favorStraightEdges": "true"
+      } : {},
+      // Spread last, after every spacing default above, because overriding them
+      // is the whole point — a density candidate that lands before them is
+      // silently shadowed and lays out exactly like the layout it was meant to
+      // beat.
+      ...options?.dense ? {
+        "elk.layered.spacing.nodeNodeBetweenLayers": "14",
+        "elk.spacing.nodeNode": "10",
+        "elk.spacing.edgeEdge": "8",
+        "elk.spacing.edgeNode": "9"
+      } : {},
+      ...options?.placement ? { "elk.layered.nodePlacement.strategy": options.placement } : {}
+    },
+    children: model.elements.flatMap((element, index) => {
+      if (options?.aside?.has(element.id)) return [];
+      const elkNode = toElkNode2(
+        element,
+        {
+          compact,
+          fonts,
+          glyphKinds,
+          containerPadding: model.style.containerPadding,
+          labelPadding: model.style.labelPadding
+        },
+        true
+      );
+      elkNode.layoutOptions = {
+        ...elkNode.layoutOptions,
+        "elk.partitioning.partition": String(elkPartition(element, index, ctx))
+      };
+      return [elkNode];
+    }),
+    edges: model.flows.filter((flow) => !touchesAside(model, flow, options?.aside)).map((flow) => elkFlowEdge(flow, ctx, reversed, model.style.flowLabelWrap))
+  };
+  if (options?.declaredPorts !== false) {
+    applyDeclaredPorts(
+      graph,
+      model,
+      options?.hubPorts === false ? /* @__PURE__ */ new Map() : facingCaps(hubFlowSides(model, view), model, options?.arrangement ? reversed : void 0),
+      reversed
+    );
+  }
+  return graph;
+}
+function recordRepairs(scene, routesBefore) {
+  for (const edge of scene.edges) {
+    const original = routesBefore.get(edge.id);
+    if (!original) continue;
+    const moved = original.length !== edge.pts.length || original.some(
+      (point, index) => Math.abs(point.x - edge.pts[index].x) > 0.01 || Math.abs(point.y - edge.pts[index].y) > 0.01
+    );
+    if (moved) edge.repairedFrom = original;
+  }
+}
+function segmentsCross3(a1, a2, b1, b2) {
+  const aH = Math.abs(a1.y - a2.y) < 0.5;
+  const bH = Math.abs(b1.y - b2.y) < 0.5;
+  if (aH === bH) return false;
+  const [h1, h2, v1, v2] = aH ? [a1, a2, b1, b2] : [b1, b2, a1, a2];
+  const hy = h1.y;
+  const vx = v1.x;
+  return vx > Math.min(h1.x, h2.x) + 0.5 && vx < Math.max(h1.x, h2.x) - 0.5 && hy > Math.min(v1.y, v2.y) + 0.5 && hy < Math.max(v1.y, v2.y) - 0.5;
+}
+function shortJogs(edges) {
+  let total = 0;
+  for (const edge of edges)
+    for (let i = 1; i + 2 < edge.pts.length; i++) {
+      const run = Math.abs(edge.pts[i + 1].x - edge.pts[i].x) + Math.abs(edge.pts[i + 1].y - edge.pts[i].y);
+      if (run > 0 && run <= 20) total++;
+    }
+  return total;
+}
+function crossingsAround(scene, subject) {
+  let total = 0;
+  const subjectIds = new Set(subject.map((edge) => edge.id));
+  for (const edge of subject)
+    for (const other of scene.edges) {
+      if (other.id === edge.id) continue;
+      if (subjectIds.has(other.id) && other.id < edge.id) continue;
+      for (let i = 1; i < edge.pts.length; i++)
+        for (let j = 1; j < other.pts.length; j++)
+          if (segmentsCross3(edge.pts[i - 1], edge.pts[i], other.pts[j - 1], other.pts[j])) total++;
+    }
+  return total;
+}
+function leafBoxesOf(scene) {
+  return scene.nodes.filter((node) => !node.container);
+}
+function crossesLeaf(edge, leaves, attached) {
+  for (let i = 1; i < edge.pts.length; i++) {
+    const a = edge.pts[i - 1];
+    const b = edge.pts[i];
+    const horizontal = Math.abs(a.y - b.y) < 0.5;
+    const vertical2 = Math.abs(a.x - b.x) < 0.5;
+    if (!horizontal && !vertical2) continue;
+    const at = horizontal ? a.y : a.x;
+    const lo = horizontal ? Math.min(a.x, b.x) : Math.min(a.y, b.y);
+    const hi = horizontal ? Math.max(a.x, b.x) : Math.max(a.y, b.y);
+    for (const node of leaves) {
+      if (attached.has(node.id)) continue;
+      const struck = horizontal ? at > node.y + 1 && at < node.y + node.height - 1 && lo < node.x + node.width - 1 && hi > node.x + 1 : at > node.x + 1 && at < node.x + node.width - 1 && lo < node.y + node.height - 1 && hi > node.y + 1;
+      if (struck) return true;
+    }
+  }
+  return false;
+}
+function snapLanes(scene, laneOf, axis) {
+  if (!laneOf.size) return;
+  const leaves = leafBoxesOf(scene);
+  const tilted = (edges) => edges.reduce(
+    (total, edge) => total + edge.pts.filter(
+      (point, i) => i > 0 && Math.abs(point.x - edge.pts[i - 1].x) >= 0.5 && Math.abs(point.y - edge.pts[i - 1].y) >= 0.5
+    ).length,
+    0
+  );
+  const touching = /* @__PURE__ */ new Map();
+  const attachedTo = /* @__PURE__ */ new Map();
+  for (const edge of scene.edges) {
+    const ends = /* @__PURE__ */ new Set();
+    for (const point of [edge.pts[0], edge.pts[edge.pts.length - 1]]) {
+      if (!point) continue;
+      for (const node of scene.nodes)
+        if (point.x >= node.x - 1 && point.x <= node.x + node.width + 1 && point.y >= node.y - 1 && point.y <= node.y + node.height + 1) {
+          ends.add(node.id);
+          if (!touching.has(node.id)) touching.set(node.id, []);
+          touching.get(node.id).push(edge);
+        }
+    }
+    attachedTo.set(edge.id, ends);
+  }
+  const byLane = /* @__PURE__ */ new Map();
+  for (const node of scene.nodes) {
+    const lane = laneOf.get(node.id);
+    if (lane === void 0) continue;
+    if (!byLane.has(lane)) byLane.set(lane, []);
+    byLane.get(lane).push(node);
+  }
+  for (const members of [...byLane.entries()].sort((a, b) => a[0] - b[0]).map((e) => e[1])) {
+    if (members.length < 2) continue;
+    const target = Math.max(...members.map((node) => node[axis]));
+    for (const node of members) {
+      const delta = target - node[axis];
+      if (!delta) continue;
+      const box = { x: node.x, y: node.y, w: node.width, h: node.height };
+      const edges = touching.get(node.id) ?? [];
+      const before = edges.map((edge) => edge.pts.map((point) => ({ ...point })));
+      const crossingsBefore = crossingsAround(scene, edges);
+      const jogsBefore = shortJogs(edges);
+      const tiltsBefore = tilted(edges);
+      node[axis] = target;
+      for (const edge of edges)
+        for (const point of edge.pts)
+          if (point.x >= box.x - 1 && point.x <= box.x + box.w + 1 && point.y >= box.y - 1 && point.y <= box.y + box.h + 1)
+            point[axis] += delta;
+      const broke = crossingsAround(scene, edges) > crossingsBefore || shortJogs(edges) > jogsBefore || tilted(edges) > tiltsBefore || edges.some((edge) => crossesLeaf(edge, leaves, attachedTo.get(edge.id) ?? /* @__PURE__ */ new Set())) || // Containers included: a lane member is top-level, so it has no
+      // legitimate container ancestor and may not land on one.
+      scene.nodes.some(
+        (other) => other !== node && !node.container && other.x < node.x + node.width && node.x < other.x + other.width && other.y < node.y + node.height && node.y < other.y + other.height
+      );
+      if (broke) {
+        node[axis] = target - delta;
+        edges.forEach((edge, i) => {
+          edge.pts = before[i];
+        });
+      }
+    }
+  }
+  const maxX = Math.max(...scene.nodes.map((node) => node.x + node.width));
+  const maxY = Math.max(...scene.nodes.map((node) => node.y + node.height));
+  scene.width = Math.max(scene.width, Math.ceil(maxX) + 10);
+  scene.height = Math.max(scene.height, Math.ceil(maxY) + 10);
+}
+function offsetAssignment(model) {
+  const offsetOf = /* @__PURE__ */ new Map();
+  const walk = (elements, parent, inherited) => {
+    for (const element of elements) {
+      const own = element.offset;
+      const moved = inherited || !!own;
+      if (moved) offsetOf.set(element.id, { dx: own?.dx ?? 0, dy: own?.dy ?? 0, parent });
+      walk(element.children, element.id, moved);
+    }
+  };
+  walk(model.elements, void 0, false);
+  return offsetOf;
+}
+function stampLabelOffsets(edges, model) {
+  const declaredOf = new Map(
+    model.flows.filter((flow) => flow.labelOffset).map((flow) => [flow.id, flow.labelOffset])
+  );
+  for (const edge of edges) {
+    const declared = declaredOf.get(edge.id);
+    if (!declared) continue;
+    for (const label of edge.labels) label.offset = { dx: declared.dx, dy: declared.dy };
+  }
+}
+function containerSizeBounds(scene, model) {
+  const nodeById = new Map(scene.nodes.map((node) => [node.id, node]));
+  const pad = containerPad(model);
+  const bounds2 = /* @__PURE__ */ new Map();
+  const walk = (elements) => {
+    for (const element of elements) {
+      walk(element.children);
+      const node = nodeById.get(element.id);
+      if (node?.container) bounds2.set(element.id, contentFloor({ node, element, nodeById, pad }));
+    }
+  };
+  walk(model.elements);
+  return bounds2;
+}
+function freeBands(box, axis) {
+  const { node, pad } = box;
+  const { min, size } = AXIS[axis];
+  const spans = kidsOf(box).map((kid) => ({ start: kid[min], end: kid[min] + kid[size] })).sort((a, b) => a.start - b.start || a.end - b.end);
+  const merged = [];
+  for (const span2 of spans) {
+    const last = merged[merged.length - 1];
+    if (last && span2.start <= last.end) last.end = Math.max(last.end, span2.end);
+    else merged.push({ ...span2 });
+  }
+  if (!merged.length) return [];
+  const bands = [];
+  const add = (start, end, keep) => {
+    if (end - start > keep) bands.push({ end, spare: end - start - keep });
+  };
+  add(node[min], merged[0].start, pad);
+  for (let i = 0; i + 1 < merged.length; i++)
+    add(merged[i].end, merged[i + 1].start, MIN_SIBLING_GAP);
+  add(merged[merged.length - 1].end, node[min] + node[size], pad);
+  return bands;
+}
+function holdsChildren(box) {
+  const { node, pad } = box;
+  const kids = kidsOf(box);
+  if (!kids.length) return { minWidth: pad * 2, minHeight: pad * 2 };
+  return {
+    minWidth: Math.max(...kids.map((kid) => kid.x + kid.width)) + pad - node.x,
+    minHeight: Math.max(...kids.map((kid) => kid.y + kid.height)) + pad - node.y
+  };
+}
+function contentFloor(box) {
+  const spare = (axis) => freeBands(box, axis).reduce((total, band) => total + band.spare, 0);
+  return { minWidth: box.node.width - spare("x"), minHeight: box.node.height - spare("y") };
+}
+function squeezeInside(box, axis, target) {
+  const { min, size } = AXIS[axis];
+  const need = box.node[size] - target;
+  if (need <= 0) return;
+  const bands = freeBands(box, axis);
+  const spare = bands.reduce((total, band) => total + band.spare, 0);
+  if (spare <= 0) return;
+  const share = Math.min(1, need / spare);
+  const shiftAt = (at) => bands.reduce((total, band) => at >= band.end ? total + band.spare * share : total, 0);
+  for (const child of box.element.children) {
+    const kid = box.nodeById.get(child.id);
+    if (!kid) continue;
+    const shift = shiftAt(kid[min]);
+    if (!shift) continue;
+    for (const id of subtreeIds(child)) {
+      const inside = box.nodeById.get(id);
+      if (inside) inside[min] -= shift;
+    }
+  }
+}
+function applyContainerSizes(scene, model) {
+  const carried = /* @__PURE__ */ new Set();
+  const wanted = /* @__PURE__ */ new Map();
+  const walk = (elements) => {
+    for (const element of elements) {
+      walk(element.children);
+      if (element.size) wanted.set(element.id, element.size);
+    }
+  };
+  walk(model.elements);
+  if (!wanted.size) return carried;
+  const nodeById = new Map(scene.nodes.map((node) => [node.id, node]));
+  const pad = containerPad(model);
+  const clampedSpans = /* @__PURE__ */ new Set();
+  const applied = /* @__PURE__ */ new Map();
+  const before = new Map(
+    scene.nodes.map((node) => [
+      node.id,
+      { x: node.x, y: node.y, width: node.width, height: node.height }
+    ])
+  );
+  for (const [id, spec] of wanted) {
+    const node = nodeById.get(id);
+    const element = model.index.get(id);
+    if (!node || !element) continue;
+    const box = { node, element, nodeById, pad };
+    const floor = contentFloor(box);
+    const width = Math.max(node.width + spec.dw, floor.minWidth);
+    const height = Math.max(node.height + spec.dh, floor.minHeight);
+    if (width !== node.width + spec.dw || height !== node.height + spec.dh)
+      clampedSpans.add(spec.span);
+    squeezeInside(box, "x", width);
+    squeezeInside(box, "y", height);
+    node.width = width;
+    node.height = height;
+  }
+  const containWithin = (elements) => {
+    for (const element of elements) {
+      containWithin(element.children);
+      const node = nodeById.get(element.id);
+      if (!node?.container) continue;
+      const holds = holdsChildren({ node, element, nodeById, pad });
+      node.width = Math.max(node.width, holds.minWidth);
+      node.height = Math.max(node.height, holds.minHeight);
+    }
+  };
+  containWithin(model.elements);
+  for (const id of wanted.keys()) {
+    const node = nodeById.get(id);
+    const was = before.get(id);
+    if (node && was) applied.set(id, { dw: node.width - was.width, dh: node.height - was.height });
+  }
+  if (clampedSpans.size) scene.clampedSizes = clampedSpans;
+  scene.appliedSizes = applied;
+  const seats = [];
+  for (const node of scene.nodes) {
+    const was = before.get(node.id);
+    if (!was) continue;
+    const moved = {
+      dx: node.x - was.x,
+      dy: node.y - was.y,
+      dw: node.width - was.width,
+      dh: node.height - was.height
+    };
+    if (!moved.dx && !moved.dy && !moved.dw && !moved.dh) continue;
+    seats.push({ box: was, ...moved });
+  }
+  seats.sort((a, b) => a.box.width * a.box.height - b.box.width * b.box.height);
+  if (!seats.length) return carried;
+  for (const edge of scene.edges) {
+    if (edge.pts.length < 2) continue;
+    for (const which of ["first", "last"]) {
+      const terminal = edge.pts[which === "first" ? 0 : edge.pts.length - 1];
+      const seat = seats.find((candidate) => pointOn(terminal, candidate.box));
+      if (!seat) continue;
+      const onRight = terminal.x >= seat.box.x + seat.box.width - ON_BORDER;
+      const onBottom = terminal.y >= seat.box.y + seat.box.height - ON_BORDER;
+      const delta = {
+        dx: seat.dx + (onRight ? seat.dw : 0),
+        dy: seat.dy + (onBottom ? seat.dh : 0)
+      };
+      if (!delta.dx && !delta.dy) continue;
+      carried.add(edge.id);
+      carryTerminal(edge, which, delta, {
+        x: seat.box.x + seat.dx,
+        y: seat.box.y + seat.dy,
+        width: seat.box.width + seat.dw,
+        height: seat.box.height + seat.dh
+      });
+    }
+  }
+  for (const edge of scene.edges) if (carried.has(edge.id)) dropRedundantPoints(edge.pts);
+  return carried;
+}
+function applyNodeOffsets(scene, offsetOf) {
+  const carried = /* @__PURE__ */ new Set();
+  if (!offsetOf.size) return carried;
+  const nodeById = new Map(scene.nodes.map((node) => [node.id, node]));
+  const clamped = /* @__PURE__ */ new Set();
+  const resolved = /* @__PURE__ */ new Map();
+  const deltaOf = (id) => {
+    const memo = resolved.get(id);
+    if (memo) return memo;
+    const spec = offsetOf.get(id);
+    if (!spec) return { dx: 0, dy: 0 };
+    resolved.set(id, { dx: 0, dy: 0 });
+    const inherited = spec.parent ? deltaOf(spec.parent) : { dx: 0, dy: 0 };
+    let dx = inherited.dx + spec.dx;
+    let dy = inherited.dy + spec.dy;
+    const node = nodeById.get(id);
+    const parent = spec.parent ? nodeById.get(spec.parent) : void 0;
+    if (node && parent) {
+      const room = {
+        x: parent.x + inherited.dx,
+        y: parent.y + inherited.dy,
+        right: parent.x + inherited.dx + parent.width - node.width,
+        bottom: parent.y + inherited.dy + parent.height - node.height
+      };
+      const held = {
+        dx: Math.min(Math.max(node.x + dx, room.x), Math.max(room.right, room.x)) - node.x,
+        dy: Math.min(Math.max(node.y + dy, room.y), Math.max(room.bottom, room.y)) - node.y
+      };
+      if (held.dx !== dx || held.dy !== dy) clamped.add(id);
+      dx = held.dx;
+      dy = held.dy;
+    }
+    const delta = { dx, dy };
+    resolved.set(id, delta);
+    return delta;
+  };
+  for (const id of offsetOf.keys()) deltaOf(id);
+  if (clamped.size) scene.clampedOffsets = clamped;
+  const seats = scene.nodes.filter((node) => resolved.has(node.id)).map((node) => ({
+    box: { x: node.x, y: node.y, width: node.width, height: node.height },
+    delta: resolved.get(node.id),
+    area: node.width * node.height
+  })).sort((a, b) => a.area - b.area);
+  const bands = scene.pinnedBands ?? [];
+  for (const node of scene.nodes) {
+    const delta = resolved.get(node.id);
+    if (!delta) continue;
+    if (delta.dy)
+      bands.push({
+        top: Math.min(node.y, node.y + delta.dy),
+        bottom: Math.max(node.y + node.height, node.y + delta.dy + node.height)
+      });
+    node.x += delta.dx;
+    node.y += delta.dy;
+  }
+  if (bands.length) scene.pinnedBands = bands;
+  for (const edge of scene.edges) {
+    if (edge.pts.length < 2) continue;
+    for (const which of [0, 1]) {
+      const end = which === 0 ? 0 : edge.pts.length - 1;
+      const terminal = edge.pts[end];
+      const seat = seats.find((candidate) => pointOn(terminal, candidate.box));
+      if (!seat || !seat.delta.dx && !seat.delta.dy) continue;
+      carried.add(edge.id);
+      carryTerminal(edge, end === 0 ? "first" : "last", seat.delta, {
+        x: seat.box.x + seat.delta.dx,
+        y: seat.box.y + seat.delta.dy,
+        width: seat.box.width,
+        height: seat.box.height
+      });
+    }
+  }
+  for (const edge of scene.edges) if (carried.has(edge.id)) dropRedundantPoints(edge.pts);
+  return carried;
+}
+function carryTerminal(edge, which, delta, face) {
+  const end = which === "first" ? 0 : edge.pts.length - 1;
+  const terminal = edge.pts[end];
+  const neighbour = edge.pts[which === "first" ? 1 : edge.pts.length - 2];
+  const wasHorizontal = Math.abs(terminal.y - neighbour.y) < SEGMENT_EPSILON;
+  terminal.x += delta.dx;
+  terminal.y += delta.dy;
+  const slide = wasHorizontal ? { along: "y", low: face.y, high: face.y + face.height } : { along: "x", low: face.x, high: face.x + face.width };
+  const residual = neighbour[slide.along] - terminal[slide.along];
+  const seat = Math.min(
+    Math.max(neighbour[slide.along], slide.low + SEAT_INSET),
+    Math.max(slide.high - SEAT_INSET, slide.low + SEAT_INSET)
+  );
+  if (Math.abs(residual) < ARROW_ROOM2 && Math.abs(seat - neighbour[slide.along]) < SEGMENT_EPSILON)
+    terminal[slide.along] = seat;
+  const elbow = wasHorizontal ? { x: neighbour.x, y: terminal.y } : { x: terminal.x, y: neighbour.y };
+  const degenerate = Math.abs(elbow.x - terminal.x) < SEGMENT_EPSILON && Math.abs(elbow.y - terminal.y) < SEGMENT_EPSILON || Math.abs(elbow.x - neighbour.x) < SEGMENT_EPSILON && Math.abs(elbow.y - neighbour.y) < SEGMENT_EPSILON;
+  if (!degenerate) edge.pts.splice(which === "first" ? 1 : edge.pts.length - 1, 0, elbow);
+}
+function dropRedundantPoints(pts) {
+  const inLine = (a, b, c) => Math.abs(a.x - b.x) < SEGMENT_EPSILON && Math.abs(b.x - c.x) < SEGMENT_EPSILON || Math.abs(a.y - b.y) < SEGMENT_EPSILON && Math.abs(b.y - c.y) < SEGMENT_EPSILON;
+  for (let i = pts.length - 2; i >= 1; i--)
+    if (inLine(pts[i - 1], pts[i], pts[i + 1])) pts.splice(i, 1);
+}
+function straightRuns(pts) {
+  const axisOf = (a, b) => {
+    const vertical2 = Math.abs(a.x - b.x) < SEGMENT_EPSILON;
+    const horizontal = Math.abs(a.y - b.y) < SEGMENT_EPSILON;
+    if (vertical2 === horizontal) return null;
+    return vertical2 ? "vertical" : "horizontal";
+  };
+  const runs = [];
+  let from = 0;
+  while (from + 1 < pts.length) {
+    let to = from + 1;
+    let axis = axisOf(pts[from], pts[to]);
+    while (to + 1 < pts.length) {
+      const next = axisOf(pts[to], pts[to + 1]);
+      if (next && axis && next !== axis) break;
+      axis ??= next;
+      to++;
+    }
+    runs.push({ from, to, vertical: axis === "vertical" });
+    from = to;
+  }
+  return runs;
+}
+function segmentSlideRange(pts, run, leaves) {
+  let min = -SLIDE_UNBOUNDED;
+  let max = SLIDE_UNBOUNDED;
+  for (const [point, terminal] of [
+    [pts[run.from], run.from === 0],
+    [pts[run.to], run.to === pts.length - 1]
+  ]) {
+    if (!terminal) continue;
+    const node = leaves.find((leaf) => pointOn(point, leaf));
+    if (!node) continue;
+    const lo = (run.vertical ? node.x : node.y) + SEAT_INSET;
+    const hi = (run.vertical ? node.x + node.width : node.y + node.height) - SEAT_INSET;
+    const at = run.vertical ? point.x : point.y;
+    min = Math.max(min, Math.min(lo, hi) - at);
+    max = Math.min(max, Math.max(lo, hi) - at);
+  }
+  return { min, max: Math.max(min, max) };
+}
+function applySegmentOffsets(scene, model) {
+  const wanted = new Map(
+    model.flows.filter((flow) => flow.segmentOffsets?.length).map((flow) => [flow.id, flow.segmentOffsets])
+  );
+  if (!wanted.size) return 0;
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const clamped = [];
+  const stale = [];
+  let moved = 0;
+  for (const edge of scene.edges) {
+    const entries = wanted.get(edge.id);
+    if (!entries) continue;
+    const runs = straightRuns(edge.pts);
+    for (const entry of entries) {
+      const run = runs[entry.segment - 1];
+      if (!run) {
+        stale.push(entry.span);
+        continue;
+      }
+      const range = segmentSlideRange(edge.pts, run, leaves);
+      const delta = Math.min(Math.max(entry.delta, range.min), range.max);
+      if (Math.abs(delta - entry.delta) >= SEGMENT_EPSILON) clamped.push(entry.span);
+      if (!delta) continue;
+      for (let index = run.from; index <= run.to; index++) {
+        if (run.vertical) edge.pts[index].x += delta;
+        else edge.pts[index].y += delta;
+      }
+      moved++;
+    }
+  }
+  if (clamped.length || stale.length) scene.segmentHints = { clamped, stale };
+  return moved;
+}
+function shiftIntoCanvas(scene) {
+  const MARGIN = 4;
+  let minX = Infinity;
+  let minY = MARGIN;
+  for (const node of scene.nodes) {
+    minX = Math.min(minX, node.x);
+    minY = Math.min(minY, node.y);
+  }
+  for (const edge of scene.edges) {
+    for (const point of edge.pts) {
+      minX = Math.min(minX, point.x);
+      minY = Math.min(minY, point.y);
+    }
+    for (const label of edge.labels) {
+      minX = Math.min(minX, label.x);
+      minY = Math.min(minY, label.y);
+    }
+  }
+  const shiftX = minX < MARGIN ? MARGIN - minX : minX > LEFT_MARGIN ? LEFT_MARGIN - minX : 0;
+  const shiftY = minY < MARGIN ? MARGIN - minY : 0;
+  if (shiftX || shiftY) translateScene(scene, shiftX, shiftY);
+}
+function sizeOverlaps(scene, model, overlap) {
+  const sized = /* @__PURE__ */ new Map();
+  for (const element of model.index.values())
+    if (element.size) sized.set(element.id, element.size.span);
+  if (!sized.size) return [];
+  const family = /* @__PURE__ */ new Map();
+  const walk = (elements, ancestors) => {
+    for (const element of elements) {
+      if (sized.has(element.id))
+        family.set(element.id, /* @__PURE__ */ new Set([...ancestors, ...subtreeIds(element)]));
+      walk(element.children, [...ancestors, element.id]);
+    }
+  };
+  walk(model.elements, []);
+  const diagnostics = [];
+  for (const node of scene.nodes) {
+    const span2 = sized.get(node.id);
+    if (!span2) continue;
+    const kin = family.get(node.id);
+    const struck = scene.nodes.find((other) => !kin.has(other.id) && overlap(node, other));
+    if (!struck) continue;
+    diagnostics.push({
+      code: "W0572",
+      severity: "warning",
+      message: `\`size\` on \`${node.id}\` overlaps \`${struck.id}\``,
+      span: span2,
+      help: "the resize is applied as written \u2014 make it smaller, or give the drawing room with `order:`"
+    });
+  }
+  return diagnostics;
+}
+function offsetDiagnostics(scene, model) {
+  const hints = [];
+  for (const span2 of scene.segmentHints?.stale ?? [])
+    hints.push({
+      code: "W0574",
+      severity: "warning",
+      message: "`segment-offset` names a run this flow's route does not have",
+      span: span2,
+      help: "runs are counted from 1 along the route, and renumber when it gains or loses a turn \u2014 re-drag the run in the playground, or drop the hint"
+    });
+  for (const span2 of scene.segmentHints?.clamped ?? [])
+    hints.push({
+      code: "W0573",
+      severity: "warning",
+      message: "`segment-offset` was limited to keep the flow on the element it attaches to",
+      span: span2,
+      help: "the run carries a terminal, so it can only slide as far as the side that terminal sits on \u2014 pin the side with `ID.side`, or move the element instead"
+    });
+  for (const span2 of scene.clampedSizes ?? [])
+    hints.push({
+      code: "W0575",
+      severity: "warning",
+      message: "`size` was limited to keep this container around its own children",
+      span: span2,
+      help: "a container is drawn around what it holds, which is not negotiable \u2014 resize or move the children first if the box has to be smaller"
+    });
+  const spans = /* @__PURE__ */ new Map();
+  const walk = (elements, inherited) => {
+    for (const element of elements) {
+      const span2 = element.offset?.span ?? inherited;
+      if (span2) spans.set(element.id, span2);
+      walk(element.children, span2);
+    }
+  };
+  walk(model.elements);
+  for (const flow of model.flows) if (flow.labelOffset) spans.set(flow.id, flow.labelOffset.span);
+  const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  hints.push(...sizeOverlaps(scene, model, overlap));
+  if (!spans.size) return hints;
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const labels = scene.edges.flatMap((edge) => edge.labels);
+  const diagnostics = [...hints];
+  const reported = /* @__PURE__ */ new Set();
+  for (const id of scene.clampedOffsets ?? []) {
+    const span2 = spans.get(id);
+    if (!span2 || reported.has(span2)) continue;
+    reported.add(span2);
+    diagnostics.push({
+      code: "W0573",
+      severity: "warning",
+      message: `\`offset\` on \`${id}\` was limited to keep it inside its container`,
+      span: span2,
+      help: "an element is drawn inside the thing that contains it \u2014 move the container instead, or use a smaller offset"
+    });
+    spans.delete(id);
+  }
+  const report = (id, what) => {
+    const span2 = spans.get(id);
+    if (!span2 || reported.has(span2)) return;
+    reported.add(span2);
+    diagnostics.push({
+      code: "W0572",
+      severity: "warning",
+      message: `\`offset\` on \`${id}\` overlaps ${what}`,
+      span: span2,
+      help: "the offset is applied as written \u2014 reduce it, or move the element with `order:` instead"
+    });
+    spans.delete(id);
+  };
+  for (const node of leaves) {
+    if (!spans.has(node.id)) continue;
+    const struckNode = leaves.find((other) => other.id !== node.id && overlap(node, other));
+    if (struckNode) report(node.id, `\`${struckNode.id}\``);
+    else if (labels.some((label) => overlap(node, label))) report(node.id, "a flow label");
+  }
+  for (const label of labels) {
+    if (!spans.has(label.flowId)) continue;
+    if (leaves.some((node) => overlap(label, node))) report(label.flowId, "an element");
+    else if (labels.some((other) => other !== label && overlap(label, other)))
+      report(label.flowId, "another flow label");
+  }
+  return diagnostics;
+}
+function sceneSnapshots(scene) {
+  const clone = (item) => ({ ...item });
+  const capture = () => ({
+    nodes: scene.nodes.map(clone),
+    edges: scene.edges.map((edge) => ({
+      ...edge,
+      pts: edge.pts.map(clone),
+      labels: edge.labels.map(clone)
+    })),
+    pinnedBands: scene.pinnedBands?.map(clone),
+    clampedOffsets: scene.clampedOffsets && new Set(scene.clampedOffsets),
+    repairTier: scene.repairTier,
+    width: scene.width,
+    height: scene.height
+  });
+  const revert = (item, snapshot2) => {
+    for (const key of Object.keys(item))
+      if (!(key in snapshot2)) delete item[key];
+    Object.assign(item, snapshot2);
+  };
+  const restore2 = (snapshot2) => {
+    for (const [index, node] of scene.nodes.entries()) revert(node, snapshot2.nodes[index]);
+    for (const [index, edge] of scene.edges.entries()) {
+      const was = snapshot2.edges[index];
+      revert(edge, was);
+      edge.pts = was.pts.map(clone);
+      edge.labels = was.labels.map(clone);
+    }
+    scene.pinnedBands = snapshot2.pinnedBands?.map(clone);
+    scene.clampedOffsets = snapshot2.clampedOffsets && new Set(snapshot2.clampedOffsets);
+    scene.repairTier = snapshot2.repairTier;
+    scene.width = snapshot2.width;
+    scene.height = snapshot2.height;
+  };
+  return { capture, restore: restore2 };
+}
+function reclaimTrailingColumns(scene, model) {
+  const tops = model.elements.filter((element) => !element.parent);
+  if (tops.length < 3) return;
+  const nodeById = new Map(scene.nodes.map((node) => [node.id, node]));
+  const titleIndex = new Map(
+    scene.nodes.filter((node) => node.container).map((node, index) => [node.id, index])
+  );
+  const titles = titleBoxesOf(scene, model);
+  const spanOf = (ids) => {
+    let span2 = null;
+    const fold = (box) => {
+      const right = box.x + box.width;
+      const bottom = box.y + box.height;
+      span2 = span2 ? {
+        x: Math.min(span2.x, box.x),
+        y: Math.min(span2.y, box.y),
+        right: Math.max(span2.right, right),
+        bottom: Math.max(span2.bottom, bottom)
+      } : { x: box.x, y: box.y, right, bottom };
+    };
+    for (const id of ids) {
+      const node = nodeById.get(id);
+      if (!node) continue;
+      fold(node);
+      const index = titleIndex.get(id);
+      if (index !== void 0 && titles[index]) fold(titles[index]);
+    }
+    return span2;
+  };
+  const idsOf = new Map(tops.map((element) => [element.id, subtreeIds(element)]));
+  const spans = /* @__PURE__ */ new Map();
+  for (const element of tops) {
+    const span2 = spanOf(idsOf.get(element.id));
+    if (span2) spans.set(element.id, span2);
+  }
+  if (spans.size < 3) return;
+  const sharesRows = (a, b) => a.y < b.bottom + RECLAIM_GAP && b.y < a.bottom + RECLAIM_GAP;
+  const slideRoom = (id) => {
+    const box = spans.get(id);
+    let limit = RECLAIM_GAP;
+    let blocker2 = null;
+    for (const [otherId, other] of spans) {
+      if (otherId === id || !sharesRows(box, other)) continue;
+      if (other.right > box.x) return { dx: 0, blocker: otherId };
+      if (other.right + RECLAIM_GAP > limit) {
+        limit = other.right + RECLAIM_GAP;
+        blocker2 = otherId;
+      }
+    }
+    return { dx: Math.min(0, limit - box.x), blocker: blocker2 };
+  };
+  const moves = /* @__PURE__ */ new Map();
+  const shift = (id, dx, dy) => {
+    const span2 = spans.get(id);
+    span2.x += dx;
+    span2.right += dx;
+    span2.y += dy;
+    span2.bottom += dy;
+    const had = moves.get(id) ?? { dx: 0, dy: 0 };
+    moves.set(id, { dx: had.dx + dx, dy: had.dy + dy });
+  };
+  const order = [...spans.keys()].sort((a, b) => spans.get(b).right - spans.get(a).right);
+  const slideAll = () => {
+    for (const id of order) {
+      const { dx } = slideRoom(id);
+      if (dx <= -MIN_RECLAIM) shift(id, dx, 0);
+    }
+  };
+  const widest = () => order.reduce((a, b) => spans.get(b).right > spans.get(a).right ? b : a);
+  const widthBefore = spans.get(widest()).right;
+  slideAll();
+  const stuck = widest();
+  const { blocker } = slideRoom(stuck);
+  if (blocker) {
+    const box = spans.get(stuck);
+    const wall = spans.get(blocker);
+    const clear = (moved) => [...spans].every(
+      ([id, other]) => id === blocker || id === stuck || !sharesRows(moved, other) || moved.right + RECLAIM_GAP <= other.x || other.right + RECLAIM_GAP <= moved.x
+    );
+    const options = [box.y - RECLAIM_GAP - wall.bottom, box.bottom + RECLAIM_GAP - wall.y].sort(
+      (a, b) => Math.abs(a) - Math.abs(b)
+    );
+    for (const dy of options) {
+      if (!dy) continue;
+      if (Math.abs(dy) > scene.height * RECLAIM_LIFT_SHARE) continue;
+      const moved = { ...wall, y: wall.y + dy, bottom: wall.bottom + dy };
+      if (moved.y < RECLAIM_GAP || !clear(moved)) continue;
+      shift(blocker, 0, dy);
+      slideAll();
+      break;
+    }
+  }
+  if (!moves.size || spans.get(widest()).right > widthBefore - MIN_RECLAIM) return;
+  const everyEdge = new Set(scene.edges.map((edge) => edge.id));
+  const profileOf = (candidate) => inspect(candidate, titleBoxesOf(candidate, model)).local(everyEdge, /* @__PURE__ */ new Map());
+  const { capture, restore: restore2 } = sceneSnapshots(scene);
+  const undo = capture();
+  const compact = () => compactHorizontal(scene, titleBoxesOf(scene, model));
+  compact();
+  const stayWidth = scene.width;
+  const stayHeight = scene.height;
+  const stayProfile = profileOf(scene);
+  restore2(undo);
+  const offsetOf = /* @__PURE__ */ new Map();
+  for (const [rootId, delta] of moves) {
+    offsetOf.set(rootId, delta);
+    for (const id of idsOf.get(rootId))
+      if (id !== rootId)
+        offsetOf.set(id, { dx: 0, dy: 0, parent: model.index.get(id)?.parent?.id });
+  }
+  const carried = applyNodeOffsets(scene, offsetOf);
+  scene.pinnedBands = undo.pinnedBands?.map((band) => ({ ...band }));
+  const settled = titleBoxesOf(scene, model);
+  reaimAfterOffsets(scene, settled, carried);
+  if (carried.size) optimiseRoutes(scene, settled, false, carried);
+  clearSideHugs(scene, settled);
+  anchorFlowLabels(scene, settled, false);
+  compactVertical(scene);
+  compact();
+  const was = tallyProfile(stayProfile);
+  let grewAbove = false;
+  let grewBelow = false;
+  for (const [key, entry] of tallyProfile(profileOf(scene))) {
+    if (entry.count <= (was.get(key)?.count ?? 0)) continue;
+    if (entry.tier <= RECLAIM_UNBUYABLE_TIER) grewAbove = true;
+    else grewBelow = true;
+  }
+  const saved = stayWidth - scene.width;
+  const bought = saved >= stayWidth * RECLAIM_TRADE_SHARE && saved >= RECLAIM_TRADE_MIN;
+  const held = !grewAbove && (!grewBelow || bought);
+  const bar = Math.max(MIN_RECLAIM_KEPT, stayWidth * RECLAIM_SHARE);
+  const won = scene.width <= stayWidth - bar && scene.height <= stayHeight;
+  if (held && won) return;
+  restore2(undo);
+}
+function runRoom(scene, box, side) {
+  const horizontal = side !== "bottom";
+  const acrossLo = horizontal ? box.y : box.x;
+  const acrossHi = horizontal ? box.y + box.height : box.x + box.width;
+  let free = Number.POSITIVE_INFINITY;
+  for (const edge of scene.edges)
+    for (let i = 0; i + 1 < edge.pts.length; i++) {
+      const a = edge.pts[i];
+      const b = edge.pts[i + 1];
+      const vertical2 = Math.abs(a.x - b.x) < 0.5;
+      if (vertical2 === Math.abs(a.y - b.y) < 0.5) continue;
+      if (vertical2 !== horizontal) continue;
+      const lo = vertical2 ? Math.min(a.y, b.y) : Math.min(a.x, b.x);
+      const hi = vertical2 ? Math.max(a.y, b.y) : Math.max(a.x, b.x);
+      if (hi <= acrossLo || lo >= acrossHi) continue;
+      const at = vertical2 ? a.x : a.y;
+      const gap = side === "left" ? box.x - at : side === "right" ? at - (box.x + box.width) : at - (box.y + box.height);
+      if (gap >= 0) free = Math.min(free, gap - RUN_CLEAR);
+    }
+  return free;
+}
+function airOutContainers(scene) {
+  const containers = scene.nodes.filter((node) => node.container);
+  if (!containers.length) return;
+  const holds = (outer, inner) => outer !== inner && inner.x >= outer.x - 1 && inner.y >= outer.y - 1 && inner.x + inner.width <= outer.x + outer.width + 1 && inner.y + inner.height <= outer.y + outer.height + 1;
+  const parentOf = (node) => {
+    let best = null;
+    for (const box of containers)
+      if (holds(box, node) && (!best || box.width * box.height < best.width * best.height))
+        best = box;
+    return best;
+  };
+  const was = new Map(scene.nodes.map((node) => [node.id, { ...node }]));
+  const grown = new Map(containers.map((box) => [box.id, { ...box }]));
+  for (const box of containers) {
+    const parent = parentOf(box);
+    const self2 = was.get(box.id);
+    const foreign = scene.nodes.filter(
+      (node) => node !== box && !holds(box, node) && !holds(node, box)
+    );
+    const room = (side) => {
+      const horizontal = side !== "bottom";
+      let free = BORDER_AIR;
+      free = Math.min(free, runRoom(scene, self2, side));
+      if (parent) {
+        const edge = was.get(parent.id);
+        const limit = side === "left" ? self2.x - edge.x : side === "right" ? edge.x + edge.width - (self2.x + self2.width) : edge.y + edge.height - (self2.y + self2.height);
+        free = Math.min(free, Math.max(0, limit - 1));
+      }
+      for (const other of foreign) {
+        const o = was.get(other.id);
+        if (horizontal) {
+          if (o.y + o.height <= self2.y || o.y >= self2.y + self2.height) continue;
+          const gap = side === "left" ? self2.x - (o.x + o.width) : o.x - (self2.x + self2.width);
+          if (gap >= 0) free = Math.min(free, gap / 2);
+        } else {
+          if (o.x + o.width <= self2.x || o.x >= self2.x + self2.width) continue;
+          const gap = o.y - (self2.y + self2.height);
+          if (gap >= 0) free = Math.min(free, gap / 2);
+        }
+      }
+      return Math.max(0, Math.floor(free));
+    };
+    const wanted = (side) => {
+      let short = 0;
+      for (const edge of scene.edges) {
+        if (edge.pts.length < 2) continue;
+        for (const terminal of [edge.pts[0], edge.pts[edge.pts.length - 1]]) {
+          const seat = scene.nodes.find(
+            (node) => !node.container && pointOn(terminal, was.get(node.id))
+          );
+          if (!seat || !holds(box, seat)) continue;
+          const s = was.get(seat.id);
+          const outside = edge.pts.some(
+            (point) => side === "left" ? point.x < self2.x : side === "right" ? point.x > self2.x + self2.width : point.y > self2.y + self2.height
+          );
+          if (!outside) continue;
+          const gap = side === "left" ? s.x - self2.x : side === "right" ? self2.x + self2.width - (s.x + s.width) : self2.y + self2.height - (s.y + s.height);
+          const onFace = side === "bottom" ? Math.abs(terminal.y - (s.y + s.height)) < 1 : Math.abs(terminal.x - (side === "left" ? s.x : s.x + s.width)) < 1;
+          if (onFace && gap >= 0) short = Math.max(short, ARROW_ROOM2 - gap);
+        }
+      }
+      return short;
+    };
+    const left = Math.min(room("left"), wanted("left"));
+    const right = Math.min(room("right"), wanted("right"));
+    const bottom = Math.min(room("bottom"), wanted("bottom"));
+    if (left <= 0 && right <= 0 && bottom <= 0) continue;
+    const out = grown.get(box.id);
+    out.x = self2.x - Math.max(0, left);
+    out.width = self2.width + Math.max(0, left) + Math.max(0, right);
+    out.height = self2.height + Math.max(0, bottom);
+  }
+  for (const box of containers) {
+    const out = grown.get(box.id);
+    box.x = out.x;
+    box.width = out.width;
+    box.height = out.height;
+  }
+}
+function runGeometryPasses(scene, model, options) {
+  const { numbered, sideways } = options;
+  if (options.laneOf) snapLanes(scene, options.laneOf, sideways ? "y" : "x");
+  const titleBoxes = titleBoxesOf(scene, model);
+  if (sideways) transpose(scene, titleBoxes);
+  rerouteDetours(scene, model, numbered, {
+    titleBoxes,
+    crossingFree: options.crossingFreeDetours ?? false
+  });
+  if (sideways) transpose(scene, titleBoxes);
+  const routedTitles = titleBoxesOf(scene, model);
+  tidyEdges(scene, routedTitles);
+  anchorFlowLabels(scene, routedTitles, false);
+  compactVertical(scene);
+  const routesBefore = new Map(
+    scene.edges.map((edge) => [edge.id, edge.pts.map((point) => ({ ...point }))])
+  );
+  const settledTitles = titleBoxesOf(scene, model);
+  optimiseRoutes(scene, settledTitles);
+  spreadAttachments(scene);
+  recordRepairs(scene, routesBefore);
+  clearSideHugs(scene, settledTitles);
+  reseatAwayTerminals(scene, settledTitles);
+  clearLeavingRuns(scene, settledTitles);
+  anchorFlowLabels(scene, settledTitles, false);
+  swapCrossingSiblingSeats(scene);
+  if (!sideways) reclaimTrailingColumns(scene, model);
+  if (!sideways) compactHorizontal(scene, titleBoxesOf(scene, model));
+  airOutContainers(scene);
+  anchorFlowLabels(scene, titleBoxesOf(scene, model), false, true);
+  fitCanvas(scene);
+}
+function laneAssignment(model, view) {
+  const laneOf = /* @__PURE__ */ new Map();
+  const laneKinds = new Set(view.laneKinds ?? []);
+  if (!laneKinds.size || model.style.compact) return laneOf;
+  const rootOf = /* @__PURE__ */ new Map();
+  const walk = (element, root) => {
+    rootOf.set(element.id, root);
+    for (const child of element.children ?? []) walk(child, root);
+  };
+  for (const element of model.elements) walk(element, element.id);
+  const adjacency = /* @__PURE__ */ new Map();
+  for (const flow of model.flows) {
+    const from = rootOf.get(flow.from);
+    const to = rootOf.get(flow.to);
+    if (!from || !to || from === to) continue;
+    if (!adjacency.has(from)) adjacency.set(from, /* @__PURE__ */ new Set());
+    adjacency.get(from).add(to);
+  }
+  const reaches = (from, to) => {
+    const seen = /* @__PURE__ */ new Set([from]);
+    const queue = [from];
+    while (queue.length) {
+      for (const next of adjacency.get(queue.pop()) ?? []) {
+        if (next === to) return true;
+        if (!seen.has(next)) {
+          seen.add(next);
+          queue.push(next);
+        }
+      }
+    }
+    return false;
+  };
+  const byKind = /* @__PURE__ */ new Map();
+  for (const element of model.elements) {
+    if (!laneKinds.has(element.kind)) continue;
+    if ((element.children ?? []).length) continue;
+    if (!byKind.has(element.kind)) byKind.set(element.kind, []);
+    byKind.get(element.kind).push(element);
+  }
+  const pinned = /* @__PURE__ */ new Set();
+  for (const flow of model.flows) {
+    if (!flow.fromSide && !flow.toSide) continue;
+    pinned.add(rootOf.get(flow.from) ?? flow.from);
+    pinned.add(rootOf.get(flow.to) ?? flow.to);
+  }
+  let laneId = 0;
+  for (const members of byKind.values()) {
+    if (members.length < 2) continue;
+    if (members.some((member) => pinned.has(member.id))) continue;
+    if (members.some((member) => member.order)) continue;
+    if (members.some((a) => members.some((b) => a !== b && reaches(a.id, b.id)))) continue;
+    laneId++;
+    for (const member of members) laneOf.set(member.id, laneId);
+  }
+  return laneOf;
+}
+async function withHubPortFallback(elk, makeGraph, direction, options) {
+  const run = async (spec) => await elk.layout(makeGraph(direction, spec));
+  const rungs = [
+    ...options?.hubPorts === false ? [] : [
+      { ...options, postCompaction: "EDGE_LENGTH_CONSTRAINT_LOCKING" },
+      { ...options, postCompaction: "NONE" },
+      { ...options, hubPorts: false }
+    ],
+    ...options?.declaredPorts === false ? [] : [{ ...options, hubPorts: false, declaredPorts: false }]
+  ];
+  try {
+    return { result: await run(options), options };
+  } catch (error) {
+    for (const [index, rung] of rungs.entries()) {
+      try {
+        return { result: await run(rung), options: rung };
+      } catch (rungError) {
+        if (index === rungs.length - 1) throw rungError;
+      }
+    }
+    throw error;
+  }
+}
+function markDeclaredTerminals(edges, model, view, layout2) {
+  const { laidOutWith, disposition } = layout2;
+  const aside = laidOutWith?.aside ?? crossSides(model, view, readingDirection(disposition));
+  const direction = readingDirection(disposition);
+  const kept = (id, otherId, side) => {
+    if (!side) return true;
+    const across = aside.get(rootAncestorOf(model, id) ?? "");
+    if (across) return side.value === asideFace(across, direction);
+    const facing = aside.get(rootAncestorOf(model, otherId) ?? "");
+    return !facing || side.value === asideFace(facing === "before" ? "after" : "before", direction);
+  };
+  const hubPorts = laidOutWith?.hubPorts !== false;
+  const declaredPorts = laidOutWith?.declaredPorts !== false;
+  const rolePin = (role) => hubPorts && !!role;
+  const sidePin = (side) => declaredPorts && !!side;
+  const pinnedFlows = new Map(
+    model.flows.filter(
+      (flow) => sidePin(flow.fromSide) || sidePin(flow.toSide) || rolePin(flow.fromRole?.value) || rolePin(flow.toRole?.value)
+    ).map(
+      (flow) => [
+        flow.id,
+        {
+          start: (sidePin(flow.fromSide) || rolePin(flow.toRole?.value)) && kept(flow.from, flow.to, flow.fromSide),
+          end: (sidePin(flow.toSide) || rolePin(flow.fromRole?.value)) && kept(flow.to, flow.from, flow.toSide)
+        }
+      ]
+    )
+  );
+  const hubSides = hubPorts ? hubFlowSides(model, view) : /* @__PURE__ */ new Map();
+  for (const edge of edges) {
+    const pinned = pinnedFlows.get(edge.id);
+    if (pinned) edge.pinned = { ...pinned };
+    const hub = hubSides.get(edge.id);
+    if (hub) edge.hubSided = { start: !!hub.from, end: !!hub.to };
+  }
+}
+async function layout(model, view) {
+  return finishLayout(model, view, await chooseLayout(model, view));
+}
+function levelCandidate(candidate, model) {
+  const titles = titleBoxesOf(candidate, model);
+  if (levelJoggedSeats(candidate, titles)) anchorFlowLabels(candidate, titles, false, true);
+  makeRoomForLabels(candidate, titles, model);
+  spreadNearParallels(candidate, titles, model);
+  return candidate;
+}
+async function finishLayout(model, view, choice) {
+  const finished = [];
+  for (const [index, scene2] of [choice.scene, ...choice.alternatives.map((a) => a.scene)].entries())
+    finished.push({
+      ...await polishCandidate(scene2, model, view),
+      sizeBound: index > 0 && choice.alternatives[index - 1].sizeBound,
+      resided: index > 0 && choice.alternatives[index - 1].resided
+    });
+  const { render: render2 } = await Promise.resolve().then(() => (init_svg_render(), svg_render_exports));
+  const framed = (scene2) => everyDefect(scene2, model, view, render2).counts;
+  const framedOf = /* @__PURE__ */ new Map();
+  if (finished.some((entry) => entry.resided))
+    for (const entry of finished)
+      for (const judged of [entry.levelled, entry.reseated])
+        framedOf.set(judged.scene, framed(judged.scene));
+  const untangles = (before, after) => (framedOf.get(after)?.get("sideTangle") ?? 0) < (framedOf.get(before)?.get("sideTangle") ?? 0);
+  const addsFrameDefects = (before, after) => {
+    const was = framedOf.get(before);
+    const now = framedOf.get(after);
+    if (!was || !now) return false;
+    return [...now].some(
+      ([kind, count]) => (kind === "labelOnFrame" || kind === "titleOverflow") && count > (was.get(kind) ?? 0)
+    );
+  };
+  const pick = (use) => {
+    let best = use(finished[0]);
+    let reference;
+    let areaReference;
+    for (const entry of finished.slice(1)) {
+      const next = use(entry);
+      if (entry.sizeBound) reference ??= best.scene;
+      if (entry.resided) areaReference ??= best.scene;
+      if (reference && entry.sizeBound && !keepsSize(reference, next.scene)) continue;
+      if (entry.resided && !keepsArea(areaReference ?? best.scene, next.scene)) continue;
+      if (entry.resided && addsFrameDefects(best.scene, next.scene)) continue;
+      if (entry.resided && !untangles(best.scene, next.scene)) continue;
+      if (entry.resided && [...next.counts].some(
+        ([kind, count]) => (TIER[kind] ?? 0) < CROSSING_TIER && count > (best.counts.get(kind) ?? 0)
+      ))
+        continue;
+      const resided = entry.resided && noRegression(best.counts, next.counts);
+      if (resided || prefersCounts(best.counts, next.counts)) best = next;
+    }
+    return best;
+  };
+  const levelled = pick((entry) => entry.levelled);
+  const reseated = pick((entry) => entry.reseated);
+  const crossings = (judged) => judged.counts.get("crossings") ?? 0;
+  const scene = noRegression(levelled.counts, reseated.counts) && crossings(reseated) <= crossings(levelled) ? reseated.scene : levelled.scene;
+  clearChosenHugs(scene, model, view, render2);
+  applyAuthorPositioning(scene, model);
+  shiftIntoCanvas(scene);
+  fitCanvas(scene);
+  return scene;
+}
+function everyDefect(scene, model, view, render2) {
+  const copy = structuredClone(scene);
+  for (const edge of copy.edges) for (const label of edge.labels) label.offset = void 0;
+  shiftIntoCanvas(copy);
+  fitCanvas(copy);
+  const { overlapsAfter } = render2(model, view, copy);
+  const counts = /* @__PURE__ */ new Map();
+  for (const { kind } of drawingDefects(copy, model, overlapsAfter, true))
+    if (kind !== "overlaps") counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  if (overlapsAfter > 0) counts.set("overlaps", overlapsAfter);
+  return { counts, width: copy.width, height: copy.height };
+}
+function hintedFlows(model) {
+  const moved = /* @__PURE__ */ new Set();
+  const walk = (element) => {
+    if (element.offset) for (const id of subtreeIds(element)) moved.add(id);
+    for (const child of element.children) walk(child);
+  };
+  for (const element of model.elements) walk(element);
+  return new Set(
+    model.flows.filter((flow) => flow.segmentOffsets?.length || moved.has(flow.from) || moved.has(flow.to)).map((flow) => flow.id)
+  );
+}
+function clearChosenHugs(scene, model, view, render2) {
+  const titles = titleBoxesOf(scene, model);
+  const page = everyDefect(scene, model, view, render2);
+  if (!page.counts.get("boxHug")) return;
+  let before = page.counts;
+  clearBoxHugs(scene, titles, hintedFlows(model), () => {
+    const labels = scene.edges.map((edge) => edge.labels.map((label) => ({ ...label })));
+    anchorFlowLabels(scene, titles, false, true);
+    const { counts: after, width, height } = everyDefect(scene, model, view, render2);
+    const grown = width > page.width || height > page.height;
+    const cleared = (after.get("boxHug") ?? 0) < (before.get("boxHug") ?? 0);
+    if (cleared && !grown && [...after].every(([kind, count]) => count <= (before.get(kind) ?? 0))) {
+      before = after;
+      return true;
+    }
+    for (const [i, edge] of scene.edges.entries())
+      for (const [j, label] of edge.labels.entries()) Object.assign(label, labels[i][j]);
+    return false;
+  });
+}
+function refuseScenicRepairs(scene, before) {
+  const TOLERATED_DETOUR = 1.5;
+  for (const edge of scene.edges) {
+    const original = before.get(edge.id);
+    if (!original) continue;
+    if (pathLength2(edge.pts) > pathLength2(original) * TOLERATED_DETOUR) edge.pts = original;
+  }
+}
+function applyAuthorPositioning(scene, model) {
+  const runsBefore = new Map(scene.edges.map((edge) => [edge.id, straightRuns(edge.pts).length]));
+  const resized = applyContainerSizes(scene, model);
+  const offsets = offsetAssignment(model);
+  if (offsets.size || resized.size) {
+    const carried = /* @__PURE__ */ new Set([...resized, ...applyNodeOffsets(scene, offsets)]);
+    for (const edge of scene.edges) if (carried.has(edge.id)) edge.repairedFrom = void 0;
+    const titles = titleBoxesOf(scene, model);
+    reaimAfterOffsets(scene, titles, carried);
+    const handPlaced = new Set(
+      model.flows.filter((flow) => flow.segmentOffsets?.length).map((flow) => flow.id)
+    );
+    const repairable = new Set([...carried].filter((id) => !handPlaced.has(id)));
+    if (repairable.size) {
+      const before = new Map(
+        scene.edges.filter((edge) => repairable.has(edge.id)).map((edge) => [edge.id, edge.pts.map((point) => ({ ...point }))])
+      );
+      optimiseRoutes(scene, titles, false, repairable);
+      refuseScenicRepairs(scene, before);
+      decoincideAfterOffsets(scene, titles, repairable);
+    }
+    const bent = new Set(
+      scene.edges.filter(
+        (edge) => carried.has(edge.id) && straightRuns(edge.pts).length > (runsBefore.get(edge.id) ?? 0)
+      ).map((edge) => edge.id)
+    );
+    straightenCarriedRuns(scene, titles, bent);
+  }
+  const nudgedRuns = applySegmentOffsets(scene, model);
+  if (nudgedRuns) {
+    for (const edge of scene.edges)
+      if (model.flows.find((flow) => flow.id === edge.id)?.segmentOffsets?.length)
+        edge.repairedFrom = void 0;
+  }
+  const nudgedLabels = scene.edges.some((edge) => edge.labels.some((label) => label.offset));
+  if (!offsets.size && !resized.size && !nudgedRuns && !nudgedLabels) return;
+  anchorFlowLabels(scene, titleBoxesOf(scene, model));
+  fitCanvas(scene);
+}
+async function gateCounts(scene, model, view) {
+  const counts = /* @__PURE__ */ new Map();
+  for (const { kind } of await gateDefects(scene, model, view))
+    counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  return counts;
+}
+async function gateDefects(scene, model, view, frames = false) {
+  const { render: render2 } = await Promise.resolve().then(() => (init_svg_render(), svg_render_exports));
+  const copy = structuredClone(scene);
+  for (const edge of copy.edges) for (const label of edge.labels) label.offset = void 0;
+  shiftIntoCanvas(copy);
+  fitCanvas(copy);
+  const { overlapsAfter } = render2(model, view, copy);
+  const found = drawingDefects(copy, model, overlapsAfter, frames).filter(
+    ({ kind }) => kind !== "sideTangle" && kind !== "boxHug"
+  );
+  for (let more = 1; more < overlapsAfter; more++)
+    found.push({ kind: "overlaps", detail: `${overlapsAfter}` });
+  return found;
+}
+async function polishCandidate(candidate, model, view) {
+  levelCandidate(candidate, model);
+  const counted = (defects) => {
+    const counts = /* @__PURE__ */ new Map();
+    for (const { kind } of defects) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    return counts;
+  };
+  let levelledDefects = await gateDefects(candidate, model, view);
+  const titles = titleBoxesOf(candidate, model);
+  const unswapped = { scene: structuredClone(candidate), defects: levelledDefects };
+  let framed = counted(await gateDefects(candidate, model, view, true));
+  let swapped = false;
+  await swapCrossingSideSeats(candidate, titles, async () => {
+    const labels = candidate.edges.map((edge) => edge.labels.map((label) => ({ ...label })));
+    anchorFlowLabels(candidate, titles, false, true);
+    const after = counted(await gateDefects(candidate, model, view, true));
+    if ([...after].every(([kind, count]) => count <= (framed.get(kind) ?? 0))) {
+      framed = after;
+      levelledDefects = await gateDefects(candidate, model, view);
+      swapped = true;
+      return true;
+    }
+    for (const [i, edge] of candidate.edges.entries())
+      for (const [j, label] of edge.labels.entries()) Object.assign(label, labels[i][j]);
+    return false;
+  });
+  const reseat = async (scene, initial) => {
+    const reseated2 = structuredClone(scene);
+    const defects = await reseatLabels(reseated2, {
+      titleBoxes: titleBoxesOf(reseated2, model),
+      model,
+      judge: (judged) => gateDefects(judged, model, view),
+      initial
+    });
+    return { reseated: reseated2, defects };
+  };
+  let { reseated, defects: reseatedDefects } = await reseat(candidate, levelledDefects);
+  if (swapped) {
+    const without = await reseat(unswapped.scene, unswapped.defects);
+    const was = counted(without.defects);
+    const now = counted(reseatedDefects);
+    if ([...now].some(([kind, count]) => count > (was.get(kind) ?? 0))) {
+      Object.assign(candidate, unswapped.scene);
+      levelledDefects = unswapped.defects;
+      ({ reseated, defects: reseatedDefects } = without);
+    }
+  }
+  return {
+    levelled: { scene: candidate, counts: counted(levelledDefects) },
+    reseated: { scene: reseated, counts: counted(reseatedDefects) }
+  };
+}
+async function prefersCandidate(authored, oriented, judged) {
+  const { model, view, ignore = [] } = judged;
+  const before = await gateCounts(authored, model, view);
+  const after = await gateCounts(oriented, model, view);
+  for (const kind of ignore) {
+    before.delete(kind);
+    after.delete(kind);
+  }
+  return prefersCounts(before, after);
+}
+function prefersCounts(before, after) {
+  const { unpaid, gainedAt } = judgeChanges(changesBetween(before, after), 0);
+  return !unpaid.length && gainedAt <= CROSSING_TIER;
+}
+function noRegression(before, after) {
+  return !judgeChanges(changesBetween(before, after), 0).unpaid.length;
+}
+function keepsSize(reference, candidate) {
+  const canvas = (scene) => {
+    const copy = structuredClone(scene);
+    shiftIntoCanvas(copy);
+    fitCanvas(copy);
+    return copy;
+  };
+  const was = canvas(reference);
+  const now = canvas(candidate);
+  return now.width <= was.width * SIZE_SLACK && now.height <= was.height * SIZE_SLACK;
+}
+function keepsArea(reference, candidate) {
+  const area2 = (scene) => {
+    const copy = structuredClone(scene);
+    shiftIntoCanvas(copy);
+    fitCanvas(copy);
+    return copy.width * copy.height;
+  };
+  return area2(candidate) <= area2(reference) * AREA_SLACK;
+}
+function wholeLayoutProfile(candidate, model) {
+  const everyEdge = new Set(candidate.edges.map((edge) => edge.id));
+  const profile = inspect(candidate, titleBoxesOf(candidate, model)).local(everyEdge, /* @__PURE__ */ new Map());
+  for (const [key, tier] of selectionExtras(candidate, model)) profile.set(key, tier);
+  return profile;
+}
+async function portRelayout(base, model, pass) {
+  const baseProfile = pass.profile(base);
+  let current = base;
+  let best = null;
+  for (let round = 0; round < PORT_PASS_ROUNDS; round++) {
+    const flagged = attachAwayOf(current, model);
+    if (!flagged.size) break;
+    let candidate;
+    try {
+      candidate = await pass.relayout(current, flagged);
+    } catch {
+      break;
+    }
+    const tier = relayoutVerdict(baseProfile, pass.profile(candidate));
+    if (tier < 0) break;
+    const scored = { scene: candidate, tier, detours: longDetourCount(candidate, model) };
+    if (beatsRelayout(scored, best)) best = scored;
+    current = candidate;
+  }
+  const refined = best?.scene ?? base;
+  const alternative = await residedAlternative(refined, model, pass.relayout);
+  if (alternative) pass.alternatives.push(alternative);
+  return refined;
+}
+function declaredSides(model, view) {
+  const sideKinds = new Set(view.sideKinds ?? []);
+  return new Map(
+    model.elements.filter((element) => element.side && sideKinds.has(element.kind)).map((element) => [element.id, element.side.value])
+  );
+}
+function alongSideBands(model, view, disposition) {
+  const [first, last] = readingDirection(disposition) === "RIGHT" ? ["left", "right"] : ["top", "bottom"];
+  const bands = /* @__PURE__ */ new Map();
+  for (const [id, side] of declaredSides(model, view)) {
+    if (side === first) bands.set(id, 0);
+    else if (side === last) bands.set(id, 2);
+  }
+  return bands;
+}
+function asideFace(side, direction) {
+  if (direction === "RIGHT") return side === "before" ? "bottom" : "top";
+  return side === "before" ? "right" : "left";
+}
+function crossSides(model, view, direction) {
+  const [before, after] = direction === "RIGHT" ? ["top", "bottom"] : ["left", "right"];
+  const cross = /* @__PURE__ */ new Map();
+  for (const [id, side] of declaredSides(model, view)) {
+    if (side === before) cross.set(id, "before");
+    else if (side === after) cross.set(id, "after");
+  }
+  return cross;
+}
+function sideComposer(elk, ctx) {
+  const { model } = ctx;
+  const specOf = /* @__PURE__ */ new WeakMap();
+  const groupLayouts = /* @__PURE__ */ new Map();
+  const groupLayout = (id, direction) => {
+    const key = `${id}|${direction}`;
+    if (!groupLayouts.has(key)) {
+      const element = model.elements.find((candidate) => candidate.id === id);
+      const alone = { ...ctx, model: { ...model, elements: [element], flows: [] } };
+      const across = direction === "RIGHT" ? "DOWN" : "RIGHT";
+      groupLayouts.set(
+        key,
+        elk.layout(buildElkGraph(alone, across)).then(
+          (root) => ({ ...root, children: root.children?.map(fitTitle) })
+        )
+      );
+    }
+    return groupLayouts.get(key);
+  };
+  const compose = async (laid, spec) => {
+    const aside = spec.options.aside;
+    const turned = spec.direction === "DOWN";
+    const turn = (node) => turned ? transposeLaidOut(node) : node;
+    const groups = await Promise.all(
+      [...aside].map(async ([id, side]) => ({
+        id,
+        side,
+        laidOut: turn(await groupLayout(id, spec.direction))
+      }))
+    );
+    const reversed = elkReversedFlows(ctx, spec.options);
+    const flows = model.flows.filter((flow) => touchesAside(model, flow, aside)).map((flow) => {
+      const fromAside = aside.has(rootAncestorOf(model, flow.from) ?? "");
+      const labels = elkFlowEdge(flow, ctx, reversed, model.style.flowLabelWrap).labels;
+      return {
+        id: flow.id,
+        groupEnd: fromAside ? flow.from : flow.to,
+        coreEnd: fromAside ? flow.to : flow.from,
+        outward: fromAside !== reversed.has(flow.id),
+        labels: labels.map(
+          (label) => turned ? { ...label, width: label.height, height: label.width } : label
+        )
+      };
+    });
+    return turn(composeAside(turn(laid), groups, flows));
+  };
+  return {
+    graph(direction, options) {
+      const aside = options?.aside ?? crossSides(model, ctx.view, direction);
+      const merged = aside.size ? { ...options, aside } : options;
+      const graph = buildElkGraph(ctx, direction, merged);
+      if (aside.size) specOf.set(graph, { direction, options: merged });
+      return graph;
+    },
+    /** `keyedAs`: the graph `graph` was copied from, whose asides it still has to compose. */
+    async layout(graph, keyedAs = graph) {
+      const laid = await elk.layout(graph);
+      const spec = specOf.get(keyedAs);
+      return spec ? compose(laid, spec) : laid;
+    }
+  };
+}
+function frameFitWinner(candidates, disposition) {
+  const preferWide = disposition === "slide";
+  const orientedLayouts = candidates.map((layoutResult, index) => ({ layoutResult, index })).filter(
+    ({ layoutResult }) => preferWide ? layoutResult.width >= layoutResult.height : layoutResult.height >= layoutResult.width
+  );
+  const viableLayouts = orientedLayouts.length ? orientedLayouts : candidates.map((layoutResult, index) => ({ layoutResult, index }));
+  const frameSize = disposition === "slide" ? { width: 1280, height: 720 } : { width: 700, height: 1e3 };
+  const fitScore = (layoutResult) => -Math.min(frameSize.width / layoutResult.width, frameSize.height / layoutResult.height);
+  const winner = viableLayouts.reduce(
+    (candidateA, candidateB) => fitScore(candidateA.layoutResult) <= fitScore(candidateB.layoutResult) ? candidateA : candidateB
+  );
+  return { winner, fitScore };
+}
+function foldsBetter(folded, plain, fitScore) {
+  const room = (laid) => laid.width * laid.height;
+  return -fitScore(folded) >= -fitScore(plain) * 1.1 && room(folded) <= room(plain) * 1.05;
+}
+function keptThroughDensity(options) {
+  return {
+    bandOriented: options?.bandOriented,
+    ...options?.arrangement ? { arrangement: options.arrangement } : {},
+    ...options?.crossingFreeDetours ? { crossingFreeDetours: true } : {}
+  };
+}
+async function chooseLayout(model, view, orient = true) {
+  const rawElk = await getElk();
+  const businessObjectName = new Map(model.businessObjects.map((bo) => [bo.id, bo.name]));
+  const numbered = model.style.flowText === "numbered";
+  const compact = model.style.compact;
+  const {
+    edge: edgeFontSize,
+    node: nodeFontSize,
+    cont: containerFontSize,
+    scale: fontScale
+  } = fontSizes(model.style.font.size);
+  const disposition = model.style.disposition;
+  const aspectTarget = ASPECT_TARGETS[disposition];
+  const ingressExternalElements = view.partitionByOrder ? computeIngressExternalElements(model) : /* @__PURE__ */ new Set();
+  const sideBand = alongSideBands(model, view, disposition);
+  const graphContext = {
+    model,
+    view,
+    ingressExternal: ingressExternalElements,
+    slotOf: readingSlots(model, view, { ingressExternal: ingressExternalElements, sideBand }),
+    compact,
+    numbered,
+    fonts: {
+      edge: edgeFontSize,
+      node: nodeFontSize,
+      cont: containerFontSize,
+      scale: fontScale
+    },
+    businessObjectName,
+    sideBand
+  };
+  const sides = sideComposer(rawElk, graphContext);
+  const makeGraph = (direction, options) => sides.graph(direction, options);
+  const elk = Object.assign(Object.create(rawElk), {
+    layout: (graph) => fittingTitles(graph, (input) => sides.layout(input, graph))
+  });
+  const kindOf = new Map(indexElementsById(model.elements));
+  const sceneFromResult = (result2, layoutMs, laidOutWith, lanes = true) => {
+    const origins = {
+      root: { x: 0, y: 0 }
+    };
+    const walkedNodes = walkElkNodes(result2, 0, 0, kindOf);
+    const nodes = walkedNodes.map((walked) => walked.node);
+    for (const walked of walkedNodes) origins[walked.id] = { x: walked.x, y: walked.y };
+    const edges = collectSceneEdges(result2, origins, numbered, edgeFontSize);
+    const reversed = elkReversedFlows(graphContext, laidOutWith);
+    for (const edge of edges) if (reversed.has(edge.id)) edge.pts.reverse();
+    markDeclaredTerminals(edges, model, view, { laidOutWith, disposition });
+    stampLabelOffsets(edges, model);
+    const scene = {
+      width: Math.ceil(result2.width),
+      height: Math.ceil(result2.height),
+      nodes,
+      edges,
+      layoutMs
+    };
+    runGeometryPasses(scene, model, {
+      numbered,
+      sideways: disposition === "page" || disposition === "tall",
+      laneOf: lanes ? laneOf : void 0,
+      crossingFreeDetours: laidOutWith?.crossingFreeDetours ?? false
+    });
+    return scene;
+  };
+  const laneOf = laneAssignment(model, view);
+  const startTime = Date.now();
+  const layoutGraph = (direction, options) => withHubPortFallback(elk, makeGraph, direction, options);
+  let result;
+  let winnerDirection;
+  let winnerOptions;
+  if (aspectTarget) {
+    const graphSpecs = disposition === "slide" ? [
+      { direction: "RIGHT" },
+      { direction: "RIGHT", options: { tight: true } },
+      { direction: "RIGHT", options: { tight: true, minLayers: true } }
+    ] : [{ direction: "DOWN" }];
+    const laidOutSpecs = await Promise.all(
+      graphSpecs.map((spec) => layoutGraph(spec.direction, spec.options))
+    );
+    const { winner, fitScore } = frameFitWinner(
+      laidOutSpecs.map((laidOut) => laidOut.result),
+      disposition
+    );
+    result = winner.layoutResult;
+    winnerDirection = graphSpecs[winner.index].direction;
+    winnerOptions = laidOutSpecs[winner.index].options;
+    if (disposition === "slide" && !declaredSides(model, view).size) {
+      const folded = await foldedLayout(model, view, elk);
+      if (folded && foldsBetter(folded, result, fitScore)) {
+        folded.layoutMs = Date.now() - startTime;
+        tidyEdges(folded, titleBoxesOf(folded, model), true);
+        anchorFlowLabels(folded, titleBoxesOf(folded, model));
+        compactVertical(folded);
+        optimiseRoutes(folded, titleBoxesOf(folded, model), true);
+        return { scene: folded, alternatives: [] };
+      }
+    }
+  } else {
+    winnerDirection = disposition === "tall" ? "DOWN" : "RIGHT";
+    ({ result, options: winnerOptions } = await layoutGraph(winnerDirection));
+  }
+  const base = sceneFromResult(result, Date.now() - startTime, winnerOptions);
+  const layoutProfile = (candidate) => wholeLayoutProfile(candidate, model);
+  const residedAlternatives = [];
+  const ported = portedLayout(
+    { model, graphContext, elk, direction: winnerDirection, makeGraph },
+    (r, o) => sceneFromResult(r, Date.now() - startTime, o)
+  );
+  const refine = async (start, startOptions) => {
+    let base2 = start;
+    let options = startOptions;
+    if (!aspectTarget && nodeCoverage(base2) < DENSE_ENOUGH) {
+      const orientation = keptThroughDensity(options);
+      const denser = await denserLayout(base2, {
+        layout: (spec) => elk.layout(makeGraph(winnerDirection, { ...spec, ...orientation })),
+        // Its specs carry the hub ports (none of them sets `hubPorts: false`), and
+        // a candidate elk refuses is dropped rather than retried without them.
+        toScene: (laidOut) => sceneFromResult(laidOut, Date.now() - startTime, orientation),
+        profile: layoutProfile
+      });
+      if (denser) {
+        base2 = denser.scene;
+        options = { ...denser.options, ...orientation };
+      }
+    }
+    const skipPortPass = !!globalThis.process?.env?.CAIRN_NO_PORT_PASS;
+    if (skipPortPass) return base2;
+    return portRelayout(base2, model, {
+      profile: layoutProfile,
+      alternatives: residedAlternatives,
+      relayout: (current, flagged, resided) => ported(current, { flagged, resided, options })
+    });
+  };
+  if (!orient || aspectTarget)
+    return { scene: await refine(base, winnerOptions), alternatives: residedAlternatives };
+  const many = model.flows.length >= MANY_FLOWS;
+  const authored = many ? base : await refine(base, winnerOptions);
+  const specs = alternativeSpecs(authored, model, view, {
+    direction: winnerDirection,
+    bandOriented: orientable(graphContext),
+    context: graphContext.view.partitionByOrder ? void 0 : graphContext
+  });
+  return finishCandidates({
+    model,
+    view,
+    specs,
+    authored: { scene: authored, options: winnerOptions, finished: !many },
+    lay: async (spec) => {
+      const laidOut = await layoutGraph(winnerDirection, spec).catch(() => null);
+      if (!laidOut) return null;
+      const scene = sceneFromResult(laidOut.result, Date.now() - startTime, laidOut.options);
+      return { scene, options: laidOut.options };
+    },
+    refine,
+    extra: residedAlternatives
+  });
+}
+async function finishCandidates(job) {
+  const choice = await chooseCandidate(job);
+  return { ...choice, alternatives: [...choice.alternatives, ...job.extra] };
+}
+async function chooseCandidate(job) {
+  const { model, view, specs, authored, lay, refine } = job;
+  if (authored.finished) {
+    const alternatives2 = [];
+    for (const spec of specs) {
+      const start = await lay(spec);
+      if (!start) continue;
+      const scene2 = await refine(start.scene, start.options);
+      alternatives2.push({ scene: scene2, sizeBound: !!spec.arrangement });
+    }
+    return { scene: authored.scene, alternatives: alternatives2 };
+  }
+  const judged = (scene2) => levelCandidate(structuredClone(scene2), model);
+  let best = { ...authored, judged: judged(authored.scene) };
+  let arranged;
+  for (const spec of specs) {
+    const start = await lay(spec);
+    if (!start) continue;
+    const current = spec.arrangement ? arranged : best;
+    if (spec.arrangement && !keepsSize(best.scene, start.scene)) continue;
+    const startJudged = judged(start.scene);
+    if (current && !await prefersCandidate(current.judged, startJudged, { model, view }))
+      continue;
+    if (spec.arrangement) arranged = { ...start, finished: false, judged: startJudged };
+    else best = { ...start, finished: false, judged: startJudged };
+  }
+  const scene = await refine(authored.scene, authored.options);
+  const alternatives = [];
+  if (best.scene !== authored.scene)
+    alternatives.push({ scene: await refine(best.scene, best.options), sizeBound: false });
+  if (arranged && await prefersCandidate(best.judged, arranged.judged, { model, view }))
+    alternatives.push({ scene: await refine(arranged.scene, arranged.options), sizeBound: true });
+  return { scene, alternatives };
+}
+function arrangement(authored, ctx, direction) {
+  const { model, view } = ctx;
+  const nodeOf = new Map(authored.nodes.map((node) => [node.id, node]));
+  const along = (id) => {
+    const node = nodeOf.get(id);
+    if (!node) return 0;
+    return direction === "RIGHT" ? node.x + node.width / 2 : node.y + node.height / 2;
+  };
+  const extent = (id) => {
+    const node = nodeOf.get(id);
+    if (!node) return 0;
+    return direction === "RIGHT" ? node.width : node.height;
+  };
+  const bandOf = new Map(
+    model.elements.map((element, index) => [
+      element.id,
+      ctx.sideBand.get(element.id) ?? elkPartitionOf(element, index, view, ctx.ingressExternal)
+    ])
+  );
+  const links = [];
+  for (const flow of model.flows) {
+    const from = rootAncestorOf(model, flow.from);
+    const to = rootAncestorOf(model, flow.to);
+    if (from && to && from !== to) links.push([from, to]);
+  }
+  const order = model.elements.map((element, index) => ({ id: element.id, index })).sort(
+    (a, b) => bandOf.get(a.id) - bandOf.get(b.id) || along(a.id) - along(b.id) || a.index - b.index
+  ).map(({ id }) => id);
+  const arranged = arrangeOrder(order, links, bandOf, extent);
+  const rank = new Map(arranged.map((id, index) => [id, index]));
+  const banded = elkReversedFlows(ctx, { bandOriented: true });
+  const oriented = elkReversedFlows(ctx, { arrangement: rank });
+  const same = banded.size === oriented.size && [...banded].every((id) => oriented.has(id));
+  return same ? void 0 : rank;
+}
+function arrangeOrder(order, links, bandOf, extent) {
+  const span2 = (candidate) => {
+    const at = new Map(candidate.map((id, index) => [id, index]));
+    let total = 0;
+    for (const [a, b] of links) {
+      const pa = at.get(a);
+      const pb = at.get(b);
+      if (pa === void 0 || pb === void 0) continue;
+      total += Math.abs(pa - pb);
+    }
+    return total;
+  };
+  const budget = chainLength(order, links, extent);
+  let current = [...order];
+  let best = span2(current);
+  for (let round = 0; round < 4 * order.length; round++) {
+    let improved = false;
+    for (let from = 0; from < current.length; from++)
+      for (let to = 0; to < current.length; to++) {
+        if (to === from) continue;
+        const trial = [...current];
+        const [moved] = trial.splice(from, 1);
+        trial.splice(to, 0, moved);
+        const lo = Math.min(from, to);
+        const hi = Math.max(from, to);
+        if (current.slice(lo, hi + 1).some((id) => bandOf.get(id) !== bandOf.get(moved))) continue;
+        const cost = span2(trial);
+        if (cost >= best || chainLength(trial, links, extent) > budget) continue;
+        best = cost;
+        current = trial;
+        improved = true;
+      }
+    if (!improved) break;
+  }
+  return current;
+}
+function chainLength(order, links, extent) {
+  const at = new Map(order.map((id, index) => [id, index]));
+  const after = /* @__PURE__ */ new Map();
+  for (const [a, b] of links) {
+    const pa = at.get(a);
+    const pb = at.get(b);
+    if (pa === void 0 || pb === void 0) continue;
+    const [first, second] = pa < pb ? [a, b] : [b, a];
+    after.set(first, [...after.get(first) ?? [], second]);
+  }
+  const reach = /* @__PURE__ */ new Map();
+  for (const id of [...order].reverse())
+    reach.set(
+      id,
+      extent(id) + Math.max(0, ...(after.get(id) ?? []).map((next) => reach.get(next)))
+    );
+  return Math.max(0, ...reach.values());
+}
+function alternativeSpecs(authored, model, view, layout2) {
+  const { direction, bandOriented } = layout2;
+  const arranged = layout2.context && arrangement(authored, layout2.context, direction);
+  const aside = facingSides(authored, model, view, { direction });
+  const bolder = facingSides(authored, model, view, { direction, bold: true });
+  const sameSides = (a, b) => a?.size === b?.size && [...a ?? []].every(([id, side]) => b?.get(id) === side);
+  const specs = [
+    bandOriented && { bandOriented },
+    bandOriented && { bandOriented, crossingFreeDetours: true },
+    aside && { bandOriented, aside },
+    bolder && !sameSides(aside, bolder) && { bandOriented, aside: bolder },
+    // Last, so that the layout they are held to the size of (`keepsSize`) is the
+    // one cairn would have chosen without them.
+    arranged && { arrangement: arranged },
+    arranged && (aside ?? bolder) && { arrangement: arranged, aside: aside ?? bolder }
+  ];
+  return specs.filter((option) => !!option);
+}
+function facingSides(scene, model, view, { direction, bold = false }) {
+  const sideKinds = new Set(view.sideKinds ?? []);
+  const declared = declaredSides(model, view);
+  const along = (box) => direction === "RIGHT" ? box.x : box.y;
+  const extent = (box) => direction === "RIGHT" ? box.width : box.height;
+  const nodeOf = new Map(scene.nodes.map((node) => [node.id, node]));
+  const sides = crossSides(model, view, direction);
+  let moved = false;
+  for (const element of model.elements) {
+    if (!sideKinds.has(element.kind) || declared.has(element.id)) continue;
+    const box = nodeOf.get(element.id);
+    if (!box) continue;
+    const members = new Set(subtreeIds(element));
+    const across = (view.partitions[element.kind] ?? 0) === 0 ? "before" : "after";
+    const face = asideFace(across, direction);
+    const coreFace = asideFace(across === "before" ? "after" : "before", direction);
+    const named = model.flows.some((flow) => {
+      const [fromIn, toIn] = [members.has(flow.from), members.has(flow.to)];
+      const off = (inside, side) => !!side && side.value !== (inside ? face : coreFace);
+      return (fromIn || toIn) && (off(fromIn, flow.fromSide) || off(toIn, flow.toSide));
+    });
+    if (named) continue;
+    const reach = model.flows.filter((flow) => members.has(flow.from) !== members.has(flow.to)).map((flow) => nodeOf.get(members.has(flow.from) ? flow.to : flow.from)).filter((node) => node !== void 0).map((node) => along(node) + extent(node) / 2);
+    if (!reach.length) continue;
+    const faces = reach.reduce((sum, at) => sum + at, 0) / reach.length;
+    const first = (view.partitions[element.kind] ?? 0) === 0;
+    const distance = first ? faces - (along(box) + extent(box)) : along(box) - faces;
+    const span2 = direction === "RIGHT" ? scene.width : scene.height;
+    const far = distance > span2 / 2;
+    const spread = reach.length >= 3 && Math.max(...reach) - Math.min(...reach) > span2 / 3;
+    if (!far && !(bold && spread)) continue;
+    sides.set(element.id, first ? "before" : "after");
+    moved = true;
+  }
+  return moved ? sides : void 0;
+}
+var orderOption, semiInteractiveOption, ACTOR_MIN_WIDTH, FIT_ROUNDS, FIT_AREA, PORT_PASS_ROUNDS, CROSSING_TIER, centerOf, isElkSource, elkPortId, DENSE_ENOUGH, DENSITY_GAIN, INGRESS_PARTITION, DEFAULT_INGRESS_KINDS, EGRESS_PARTITION, SLOT_SCALE, SIDE_TO_ELK, sideRequest, ON_BORDER, pointOn, containerPad, MIN_SIBLING_GAP, kidsOf, AXIS, SEGMENT_EPSILON, SLIDE_UNBOUNDED, SEAT_INSET, LEFT_MARGIN, RECLAIM_GAP, MIN_RECLAIM, MIN_RECLAIM_KEPT, RECLAIM_SHARE, RECLAIM_UNBUYABLE_TIER, RECLAIM_TRADE_SHARE, RECLAIM_TRADE_MIN, RECLAIM_LIFT_SHARE, BORDER_AIR, ARROW_ROOM2, RUN_CLEAR, ASPECT_TARGETS, pathLength2, changesBetween, AREA_SLACK, SIZE_SLACK, readingDirection, MANY_FLOWS;
+var init_scene_layout = __esm({
+  "src/scene-layout.ts"() {
+    "use strict";
+    init_text_metrics();
+    init_slide_fold();
+    init_elk_engine();
+    init_route_detour();
+    init_geometry();
+    init_compact();
+    init_edge_tidy();
+    init_readability();
+    init_label_anchor();
+    init_label_room();
+    init_label_reseat();
+    init_run_spread();
+    init_drawing_defects();
+    init_side_bands();
+    init_element_tree();
+    orderOption = (element) => element.order ? { "elk.position": `(0,${element.order.value})` } : {};
+    semiInteractiveOption = (children) => children.some((child) => child.order) ? { "elk.layered.crossingMinimization.semiInteractive": "true" } : {};
+    ACTOR_MIN_WIDTH = 64;
+    FIT_ROUNDS = 3;
+    FIT_AREA = 1.05;
+    PORT_PASS_ROUNDS = 2;
+    CROSSING_TIER = 2;
+    centerOf = (n) => ({ x: n.x + n.width / 2, y: n.y + n.height / 2 });
+    isElkSource = (flow, end, reversed) => end === "src" !== reversed.has(flow.id);
+    elkPortId = (flow, end, reversed) => `${flow.id}#${isElkSource(flow, end, reversed) ? "out" : "in"}`;
+    DENSE_ENOUGH = 0.6;
+    DENSITY_GAIN = 0.95;
+    INGRESS_PARTITION = -1;
+    DEFAULT_INGRESS_KINDS = ["actor", "actor-group"];
+    EGRESS_PARTITION = 900;
+    SLOT_SCALE = 1e3;
+    SIDE_TO_ELK = {
+      left: "WEST",
+      right: "EAST",
+      top: "NORTH",
+      bottom: "SOUTH"
+    };
+    sideRequest = (side) => side ? { value: side } : void 0;
+    ON_BORDER = 1;
+    pointOn = (point, box) => point.x >= box.x - 1 && point.x <= box.x + box.width + 1 && point.y >= box.y - 1 && point.y <= box.y + box.height + 1;
+    containerPad = (model) => model.style.containerPadding ?? (model.style.compact ? 7 : 9);
+    MIN_SIBLING_GAP = 20;
+    kidsOf = (box) => box.element.children.map((child) => box.nodeById.get(child.id)).filter((child) => !!child);
+    AXIS = {
+      x: { min: "x", size: "width" },
+      y: { min: "y", size: "height" }
+    };
+    SEGMENT_EPSILON = 0.5;
+    SLIDE_UNBOUNDED = 1e4;
+    SEAT_INSET = 4;
+    LEFT_MARGIN = 10;
+    RECLAIM_GAP = 12;
+    MIN_RECLAIM = 24;
+    MIN_RECLAIM_KEPT = 24;
+    RECLAIM_SHARE = 0.05;
+    RECLAIM_UNBUYABLE_TIER = 2;
+    RECLAIM_TRADE_SHARE = 0.1;
+    RECLAIM_TRADE_MIN = 200;
+    RECLAIM_LIFT_SHARE = 0.15;
+    BORDER_AIR = 3;
+    ARROW_ROOM2 = 12;
+    RUN_CLEAR = 4;
+    ASPECT_TARGETS = {
+      slide: 16 / 9,
+      page: 0.71
+    };
+    pathLength2 = (pts) => pts.reduce(
+      (total, point, index) => index === 0 ? 0 : total + Math.abs(point.x - pts[index - 1].x) + Math.abs(point.y - pts[index - 1].y),
+      0
+    );
+    changesBetween = (before, after) => [.../* @__PURE__ */ new Set([...before.keys(), ...after.keys()])].map((kind) => ({
+      kind,
+      delta: (after.get(kind) ?? 0) - (before.get(kind) ?? 0)
+    }));
+    AREA_SLACK = 1.07;
+    SIZE_SLACK = 1.1;
+    readingDirection = (disposition) => disposition === "tall" || disposition === "page" ? "DOWN" : "RIGHT";
+    MANY_FLOWS = 40;
+  }
+});
+
+// src/playground.ts
+var import_elk_bundled = __toESM(require_elk_bundled(), 1);
+init_elk_engine();
+
+// src/lexer.ts
+var HEX_PATTERN = /^[0-9a-fA-F]{3,8}$/;
+var isIdChar = (char) => /[A-Za-z0-9_\-/.]/.test(char);
+var SINGLE_CHAR_TOKENS = {
+  ":": "colon",
+  "{": "lbrace",
+  "}": "rbrace",
+  "[": "lbrack",
+  "]": "rbrack",
+  "(": "lparen",
+  ")": "rparen",
+  ",": "comma"
+};
+function lex(src, diagnostics) {
+  const tokens = [];
+  let position = 0, line = 1, col = 1;
+  const push = (kind, text, lineNumber, colNumber) => tokens.push({
+    kind,
+    text,
+    span: {
+      line: lineNumber,
+      col: colNumber,
+      len: Math.max(text.length, 1)
+    }
+  });
+  while (position < src.length) {
+    const char = src[position];
+    if (char === "\n") {
+      push("nl", "\n", line, col);
+      position++;
+      line++;
+      col = 1;
+      continue;
+    }
+    if (char === " " || char === "	" || char === "\r") {
+      position++;
+      col++;
+      continue;
+    }
+    if (char === "#") {
+      let scanIndex = position + 1;
+      while (scanIndex < src.length && isIdChar(src[scanIndex])) scanIndex++;
+      const word = src.slice(position + 1, scanIndex);
+      if (HEX_PATTERN.test(word)) {
+        push("color", "#" + word, line, col);
+        col += word.length + 1;
+        position = scanIndex;
+        continue;
+      }
+      while (position < src.length && src[position] !== "\n") {
+        position++;
+        col++;
+      }
+      continue;
+    }
+    if (char === '"') {
+      const startLine = line, startCol = col;
+      let unescaped = "", scanIndex = position + 1;
+      col++;
+      while (scanIndex < src.length && src[scanIndex] !== '"') {
+        if (src[scanIndex] === "\\" && src[scanIndex + 1] === "n") {
+          unescaped += "\n";
+          scanIndex += 2;
+          col += 2;
+        } else if (src[scanIndex] === "\\" && src[scanIndex + 1] === '"') {
+          unescaped += '"';
+          scanIndex += 2;
+          col += 2;
+        } else if (src[scanIndex] === "\n") {
+          break;
+        } else {
+          unescaped += src[scanIndex];
+          scanIndex++;
+          col++;
+        }
+      }
+      if (src[scanIndex] !== '"') {
+        diagnostics.push({
+          code: "E0101",
+          severity: "error",
+          message: "unterminated string",
+          span: {
+            line: startLine,
+            col: startCol,
+            len: scanIndex - position
+          },
+          help: 'add the closing `"` quote'
+        });
+      }
+      push("str", unescaped, startLine, startCol);
+      tokens[tokens.length - 1].span.len = scanIndex - position + 1;
+      position = scanIndex + 1;
+      col++;
+      continue;
+    }
+    const arrowGlyph = ["-->", "..>", "->"].find(
+      (glyph) => src.startsWith(glyph, position) && glyph[0] === char
+    );
+    if (arrowGlyph) {
+      push("arrow", arrowGlyph, line, col);
+      position += arrowGlyph.length;
+      col += arrowGlyph.length;
+      continue;
+    }
+    const singleCharKind = SINGLE_CHAR_TOKENS[char];
+    if (singleCharKind) {
+      push(singleCharKind, char, line, col);
+      position++;
+      col++;
+      continue;
+    }
+    if (/[0-9]/.test(char) || char === "." && /[0-9]/.test(src[position + 1] ?? "")) {
+      let scanIndex = position;
+      while (scanIndex < src.length && /[0-9.]/.test(src[scanIndex])) scanIndex++;
+      push("num", src.slice(position, scanIndex), line, col);
+      col += scanIndex - position;
+      position = scanIndex;
+      continue;
+    }
+    if (isIdChar(char)) {
+      let scanIndex = position;
+      while (scanIndex < src.length && isIdChar(src[scanIndex])) scanIndex++;
+      push("id", src.slice(position, scanIndex), line, col);
+      col += scanIndex - position;
+      position = scanIndex;
+      continue;
+    }
+    diagnostics.push({
+      code: "E0101",
+      severity: "error",
+      message: `unexpected character \`${char}\``,
+      span: { line, col, len: 1 }
+    });
+    position++;
+    col++;
+  }
+  push("eof", "", line, col);
+  return tokens;
+}
+
+// src/models/ast.ts
+var ATTACH_SIDES = ["left", "right", "top", "bottom"];
+var ATTACH_ROLES = ["producer", "consumer"];
+var defaultDiagramStyle = () => ({
+  crossingHops: true,
+  compact: false,
+  disposition: "wide",
+  legend: "auto",
+  flowText: "full",
+  arrows: "normal",
+  flowColor: "none",
+  flowLabel: "on-line",
+  flowStroke: { color: "#444444", style: "solid", width: 1.3 },
+  flowStrokeColorSet: false,
+  theme: "light",
+  lang: "en",
+  kind: {},
+  font: { family: "Helvetica", size: 12.5 }
+});
+
+// src/parser.ts
+init_themes();
+init_element_tree();
+init_text_metrics();
+function parseFlow(p, sourceToken) {
+  const { matchToken, advance, reportError, lookAhead, syncToNextLine, model } = p;
+  const arrowToken = advance();
+  if (!matchToken("id")) {
+    reportError(`target identifier expected after \`${arrowToken.text}\``, lookAhead().span);
+    syncToNextLine();
+    return;
+  }
+  const targetToken = advance();
+  const flow = {
+    id: "F" + String(++p.flowSequence.next).padStart(2, "0"),
+    from: sourceToken.text,
+    fromSpan: sourceToken.span,
+    to: targetToken.text,
+    toSpan: targetToken.span,
+    span: {
+      line: sourceToken.span.line,
+      col: sourceToken.span.col,
+      len: targetToken.span.col + targetToken.span.len - sourceToken.span.col
+    }
+  };
+  if (arrowToken.text === "-->") flow.lineStyle = "dashed";
+  else if (arrowToken.text === "..>") flow.lineStyle = "dotted";
+  const hadColon = matchToken("colon");
+  if (hadColon) advance();
+  if (matchToken("str")) flow.label = advance().text;
+  else if (hadColon && !matchToken("lparen") && !matchToken("lbrack") && !matchToken("lbrace") && !matchToken("nl") && !matchToken("rbrace") && !matchToken("eof")) {
+    reportError(
+      "flow label expected after `:`",
+      lookAhead().span,
+      'give a `"label"`, or drop the `:`: `A -> B (HTTPS/443)`'
+    );
+  }
+  if (matchToken("lparen")) {
+    const openParen = advance();
+    const values = [];
+    while ((matchToken("id") || matchToken("num") || matchToken("str")) && values.length < 2) {
+      values.push(advance().text);
+      if (matchToken("comma")) advance();
+    }
+    if (matchToken("rparen")) advance();
+    else
+      reportError(
+        "`)` expected to close the technical attributes",
+        lookAhead().span,
+        'e.g. `A -> B "Envoi" (SFTP, XML)`'
+      );
+    flow.tech = {
+      protocol: values[0],
+      format: values[1],
+      span: openParen.span
+    };
+  }
+  if (matchToken("lbrack")) {
+    advance();
+    flow.objects = [];
+    while (matchToken("id")) {
+      const token = advance();
+      flow.objects.push({ id: token.text, span: token.span });
+      if (matchToken("comma")) advance();
+    }
+    if (matchToken("rbrack")) advance();
+    else
+      reportError(
+        "`]` expected to close the business-object list",
+        lookAhead().span,
+        'e.g. `A -> B "Validation" [BO_CMD]`'
+      );
+  }
+  if (matchToken("lbrace")) {
+    advance();
+    flow.style = {};
+    p.parseStyleEntries(null, flow.style, flow);
+  }
+  for (const split of [
+    splitEndpoint(sourceToken, flow, "from"),
+    splitEndpoint(targetToken, flow, "to")
+  ])
+    if (split) p.endpointSplits.push(split);
+  model.flows.push(flow);
+}
+function parseElement(p, sourceToken, parent) {
+  const { matchToken, advance, reportError, syncToNextLine, model } = p;
+  if (!matchToken("id")) {
+    reportError(
+      `invalid declaration: \`${sourceToken.text}\` alone on this line`,
+      sourceToken.span,
+      'an element reads `<kind> <ID> "Label"`, a flow `<ID> -> <ID> "label"`'
+    );
+    syncToNextLine();
+    return;
+  }
+  const identifierToken = advance();
+  const element = {
+    kind: sourceToken.text,
+    kindSpan: sourceToken.span,
+    id: identifierToken.text,
+    idSpan: identifierToken.span,
+    children: [],
+    parent: parent ?? void 0
+  };
+  if (matchToken("str")) element.label = advance().text;
+  if (matchToken("lbrace")) {
+    advance();
+    p.parseElementBody(element);
+  }
+  (parent ? parent.children : model.elements).push(element);
+}
+function splitEndpoint(token, flow, end) {
+  const texts = token.text.split(".");
+  if (texts.length < 2 || texts.some((text) => !text)) return null;
+  let col = token.span.col;
+  const parts = texts.map((text) => {
+    const span2 = { line: token.span.line, col, len: text.length };
+    col += text.length + 1;
+    return { text, span: span2 };
+  });
+  return { flow, end, raw: token.text, rawSpan: token.span, parts };
+}
+function resolveEndpointSuffixes(splits, model, diagnostics) {
+  const sideOf2 = (text) => ATTACH_SIDES.includes(text);
+  const roleOf = (text) => ATTACH_ROLES.includes(text);
+  for (const split of splits) {
+    if (model.index.has(split.raw)) {
+      let head = split.parts.length;
+      while (head > 1 && (sideOf2(split.parts[head - 1].text) || roleOf(split.parts[head - 1].text)))
+        head--;
+      const shadowed = split.parts.slice(head).map((part) => part.text);
+      if (shadowed.length) {
+        const base = split.parts.slice(0, head).map((part) => part.text).join(".");
+        const reading = [
+          shadowed.some((text) => roleOf(text)) ? "a role" : "",
+          shadowed.some((text) => sideOf2(text)) ? "an attachment side" : ""
+        ].filter(Boolean);
+        diagnostics.push({
+          code: "W0571",
+          severity: "warning",
+          message: `\`${split.raw}\` is a declared element, so \`.${shadowed.join(".")}\` is not read as ${reading.join(" and ")}`,
+          span: split.rawSpan,
+          note: "a declared id always wins over the `ID.side` reading",
+          help: `rename the element if you meant \`.${shadowed.join(".")}\` on \`${base}\``
+        });
+      }
+      continue;
+    }
+    let cut = 0;
+    for (let take = split.parts.length - 1; take >= 1; take--) {
+      const base = split.parts.slice(0, take).map((part) => part.text).join(".");
+      if (model.index.has(base)) {
+        cut = take;
+        break;
+      }
+    }
+    if (!cut) continue;
+    let side;
+    let role;
+    for (const part of split.parts.slice(cut)) {
+      const partIsSide = sideOf2(part.text);
+      const partIsRole = roleOf(part.text);
+      if (!partIsSide && !partIsRole) {
+        diagnostics.push({
+          code: "E0223",
+          severity: "error",
+          message: `unknown endpoint suffix \`${part.text}\``,
+          span: part.span,
+          note: "an endpoint names either the side it attaches to, as the diagram is read, or its role towards a queue",
+          help: "use `left`, `right`, `top` or `bottom` \u2014 `APP.right -> DB.left` \u2014 or `producer` / `consumer`, e.g. `CAPTURE.producer -> EVENTS`, or one of each: `CAPTURE.producer.top -> EVENTS`"
+        });
+        continue;
+      }
+      const held = partIsSide ? side : role;
+      if (held) {
+        diagnostics.push({
+          code: "E0227",
+          severity: "error",
+          message: `this endpoint already names ${partIsSide ? `the \`${held.value}\` side` : `the \`${held.value}\` role`}`,
+          span: part.span,
+          note: `\`${split.raw}\` names two ${partIsSide ? "attachment sides" : "roles"}, and only one can hold`,
+          help: partIsSide ? "keep one side \u2014 a side and a *role* do accumulate, e.g. `CAPTURE.producer.top`" : "keep one role \u2014 a role and a *side* do accumulate, e.g. `CAPTURE.producer.top`"
+        });
+        continue;
+      }
+      if (partIsSide) side = { value: part.text, span: part.span };
+      else role = { value: part.text, span: part.span };
+    }
+    const baseParts = split.parts.slice(0, cut);
+    const baseText = baseParts.map((part) => part.text).join(".");
+    const baseSpan = { line: split.rawSpan.line, col: split.rawSpan.col, len: baseText.length };
+    if (split.end === "from") {
+      split.flow.from = baseText;
+      split.flow.fromSpan = baseSpan;
+      split.flow.fromSide = side;
+      split.flow.fromRole = role;
+    } else {
+      split.flow.to = baseText;
+      split.flow.toSpan = baseSpan;
+      split.flow.toSide = side;
+      split.flow.toRole = role;
+    }
+  }
+}
+function tryOrderEntry(p, parent) {
+  const { matchToken, advance, reportCoded, save, restore: restore2, syncToNextLine } = p;
+  if (!parent || !matchToken("id", "order")) return false;
+  const mark = save();
+  const keyToken = advance();
+  if (!matchToken("colon")) {
+    restore2(mark);
+    return false;
+  }
+  advance();
+  const valueToken = matchToken("num") ? advance() : null;
+  const value = valueToken ? Number(valueToken.text) : Number.NaN;
+  if (!Number.isInteger(value) || value < 0) {
+    reportCoded(
+      "E0106",
+      "`order` expects a whole number \u2265 0",
+      (valueToken ?? keyToken).span,
+      "e.g. `order: 1` \u2014 lower comes first in reading order"
+    );
+    syncToNextLine();
+    return true;
+  }
+  parent.order = { value, span: valueToken.span };
+  return true;
+}
+function trySideEntry(p, parent) {
+  const { matchToken, advance, reportCoded, save, restore: restore2, syncToNextLine } = p;
+  if (!parent || !matchToken("id", "side")) return false;
+  const mark = save();
+  const keyToken = advance();
+  if (!matchToken("colon")) {
+    restore2(mark);
+    return false;
+  }
+  advance();
+  const valueToken = matchToken("id") ? advance() : null;
+  if (!valueToken || !ATTACH_SIDES.includes(valueToken.text)) {
+    reportCoded(
+      "E0111",
+      "`side` expects `left`, `top`, `right` or `bottom`",
+      (valueToken ?? keyToken).span,
+      "e.g. `side: top` \u2014 the side of the drawing this element sits on"
+    );
+    syncToNextLine();
+    return true;
+  }
+  parent.side = { value: valueToken.text, span: valueToken.span };
+  return true;
+}
+function readOffsetPair(p) {
+  const { matchToken, advance } = p;
+  const readWhole = () => {
+    if (!matchToken("num") && !matchToken("id")) return null;
+    const token = advance();
+    const value = /^-?\d+$/.test(token.text) ? Number(token.text) : Number.NaN;
+    return Number.isInteger(value) ? { value, span: token.span } : null;
+  };
+  const dx = readWhole();
+  if (!dx || !matchToken("comma")) return null;
+  advance();
+  const dy = readWhole();
+  if (!dy) return null;
+  return {
+    dx: dx.value,
+    dy: dy.value,
+    span: { line: dx.span.line, col: dx.span.col, len: dy.span.col + dy.span.len - dx.span.col }
+  };
+}
+function tryPairEntry(p, parent, entry, put) {
+  const { matchToken, advance, reportCoded, save, restore: restore2, syncToNextLine } = p;
+  if (!parent || !matchToken("id", entry.key)) return false;
+  const mark = save();
+  const keyToken = advance();
+  if (!matchToken("colon")) {
+    restore2(mark);
+    return false;
+  }
+  advance();
+  const pair2 = readOffsetPair(p);
+  if (!pair2) {
+    reportCoded(entry.code, entry.message, keyToken.span, entry.help);
+    syncToNextLine();
+    return true;
+  }
+  put(parent, pair2);
+  return true;
+}
+var tryOffsetEntry = (p, parent) => tryPairEntry(
+  p,
+  parent,
+  {
+    key: "offset",
+    code: "E0109",
+    message: "`offset` expects two whole numbers \u2014 `offset: <dx>, <dy>`",
+    help: "e.g. `offset: 40, -20` \u2014 40px right and 20px up from where the layout put it"
+  },
+  (element, pair2) => {
+    element.offset = pair2;
+  }
+);
+var trySizeEntry = (p, parent) => tryPairEntry(
+  p,
+  parent,
+  {
+    key: "size",
+    code: "E0110",
+    message: "`size` expects two whole numbers \u2014 `size: <dw>, <dh>`",
+    help: "e.g. `size: 120, 40` \u2014 120px wider and 40px taller than the layout made it"
+  },
+  (element, pair2) => {
+    element.size = { dw: pair2.dx, dh: pair2.dy, span: pair2.span };
+  }
+);
+function tryLogoEntry(p, parent) {
+  const { matchToken, advance, reportCoded, save, restore: restore2, syncToNextLine } = p;
+  if (!parent || !matchToken("id", "logo")) return false;
+  const mark = save();
+  const keyToken = advance();
+  if (!matchToken("colon")) {
+    restore2(mark);
+    return false;
+  }
+  advance();
+  const valueToken = matchToken("id") || matchToken("str") ? advance() : null;
+  if (!valueToken || valueToken.text.length === 0) {
+    reportCoded(
+      "E0105",
+      "`logo` expects a built-in name or a quoted file path",
+      (valueToken ?? keyToken).span,
+      'e.g. `logo: react`, or `logo: "./logos/acme.svg"` for your own'
+    );
+    syncToNextLine();
+    return true;
+  }
+  parent.logo = {
+    value: valueToken.text,
+    source: valueToken.kind === "str" ? "file" : "builtin",
+    span: valueToken.span
+  };
+  return true;
+}
+function tryLegendBlock(p) {
+  const { matchToken, advance, reportError, lookAhead, skipNewlines, syncToNextLine, model } = p;
+  if (!matchToken("id", "legend")) return false;
+  const mark = p.save();
+  advance();
+  if (!matchToken("lbrace")) {
+    p.restore(mark);
+    return false;
+  }
+  advance();
+  skipNewlines();
+  while (!matchToken("rbrace") && !matchToken("eof")) {
+    if (matchToken("id", "note")) {
+      advance();
+      if (matchToken("str")) model.legendNotes.push(advance().text);
+      else
+        reportError(
+          "text expected after `note`",
+          lookAhead().span,
+          'e.g. `note "Named-data flows are subject to GDPR"`'
+        );
+    } else {
+      reportError('legend entries are `note "\u2026"` lines', lookAhead().span);
+      syncToNextLine();
+    }
+    skipNewlines();
+  }
+  if (matchToken("rbrace")) advance();
+  else reportError("`}` expected to close the legend block", lookAhead().span);
+  return true;
+}
+function tryBusinessObject(p) {
+  const { matchToken, advance, reportError, lookAhead, syncToNextLine, model } = p;
+  if (!matchToken("id", "business-object")) return false;
+  advance();
+  if (!matchToken("id")) {
+    reportError(
+      "identifier expected after `business-object`",
+      lookAhead().span,
+      'e.g. `business-object BO_CMD "Commande" "description"`'
+    );
+    syncToNextLine();
+    return true;
+  }
+  const idToken = advance();
+  let name = idToken.text;
+  let description;
+  if (matchToken("str")) name = advance().text;
+  if (matchToken("str")) description = advance().text;
+  model.businessObjects.push({
+    id: idToken.text,
+    idSpan: idToken.span,
+    name,
+    description
+  });
+  return true;
+}
+function parseFlowOrElement(p, parent) {
+  if (!p.matchToken("id")) {
+    p.reportError("declaration expected (element, flow or `style`)", p.lookAhead().span);
+    p.syncToNextLine();
+    return;
+  }
+  const sourceToken = p.advance();
+  if (p.matchToken("arrow")) parseFlow(p, sourceToken);
+  else parseElement(p, sourceToken, parent);
+}
+function parse(src) {
+  const diagnostics = [];
+  const tokens = lex(src, diagnostics);
+  let position = 0;
+  const lookAhead = (offset = 0) => tokens[Math.min(position + offset, tokens.length - 1)];
+  const matchToken = (kind, text) => lookAhead().kind === kind && (text === void 0 || lookAhead().text === text);
+  const advance = () => tokens[position < tokens.length - 1 ? position++ : position];
+  const skipNewlines = () => {
+    while (matchToken("nl")) advance();
+  };
+  const reportCoded = (code, message, span2, help) => diagnostics.push({
+    code,
+    severity: "error",
+    message,
+    span: span2,
+    help
+  });
+  const reportError = (message, span2, help) => reportCoded("E0101", message, span2, help);
+  const syncToNextLine = () => {
+    while (!matchToken("nl") && !matchToken("eof")) advance();
+  };
+  const model = {
+    elements: [],
+    flows: [],
+    businessObjects: [],
+    legendNotes: [],
+    style: defaultDiagramStyle(),
+    index: /* @__PURE__ */ new Map()
+  };
+  const flowSequence = { next: 0 };
+  const endpointSplits = [];
+  skipNewlines();
+  if (matchToken("id", "diagram")) {
+    advance();
+    if (matchToken("id")) {
+      const token = advance();
+      model.type = token.text;
+      model.typeSpan = token.span;
+    } else
+      reportError(
+        "diagram type expected after `diagram`",
+        lookAhead().span,
+        'e.g. `diagram logical "Title"`'
+      );
+    if (matchToken("str")) model.title = advance().text;
+  } else {
+    reportError(
+      "missing `diagram <type>` header on the first line",
+      lookAhead().span,
+      'add `diagram logical "Title"` or scaffold a file with `cairn new --logical-architecture`'
+    );
+  }
+  function parseStyleEntries(target, inline, flow) {
+    skipNewlines();
+    while (!matchToken("rbrace") && !matchToken("eof")) {
+      if (!matchToken("id")) {
+        reportError("style property expected", lookAhead().span);
+        syncToNextLine();
+        skipNewlines();
+        continue;
+      }
+      const keyToken = advance();
+      let styleTargetKind;
+      if (matchToken("id")) {
+        const token = advance();
+        if (token.text === "__proto__" || token.text === "constructor" || token.text === "prototype") {
+          reportError(`\`${token.text}\` is a reserved name and can't be styled`, token.span);
+          syncToNextLine();
+          skipNewlines();
+          continue;
+        }
+        styleTargetKind = token.text;
+      }
+      if (!matchToken("colon")) {
+        reportError("`:` expected after the style property", lookAhead().span);
+        syncToNextLine();
+        skipNewlines();
+        continue;
+      }
+      advance();
+      const values = [];
+      while (!matchToken("nl") && !matchToken("rbrace") && !matchToken("eof")) {
+        if (values.length && matchToken("id") && lookAhead(1).kind === "colon") break;
+        values.push(advance());
+      }
+      applyStyleEntry({
+        key: keyToken,
+        styleTargetKind,
+        values,
+        target,
+        inline,
+        flow,
+        diagnostics
+      });
+      skipNewlines();
+    }
+    if (matchToken("rbrace")) advance();
+    else reportError("`}` expected to close the style block", lookAhead().span);
+  }
+  function parseElementBody(parent) {
+    skipNewlines();
+    while (!matchToken("rbrace") && !matchToken("eof")) {
+      parseStatement(parent);
+      skipNewlines();
+    }
+    if (matchToken("rbrace")) advance();
+    else reportError("`}` expected to close `" + parent.id + "`", lookAhead().span);
+  }
+  function tryStyleBlock(parent) {
+    if (!matchToken("id", "style")) return false;
+    const savedPosition = position;
+    advance();
+    if (!matchToken("lbrace")) {
+      position = savedPosition;
+      return false;
+    }
+    advance();
+    if (parent) {
+      parent.style = parent.style ?? {};
+      parseStyleEntries(null, parent.style);
+    } else parseStyleEntries(model.style, null);
+    return true;
+  }
+  const parser = {
+    model,
+    lookAhead,
+    matchToken,
+    advance,
+    skipNewlines,
+    reportError,
+    reportCoded,
+    syncToNextLine,
+    save: () => position,
+    restore: (mark) => {
+      position = mark;
+    },
+    flowSequence,
+    endpointSplits,
+    parseStyleEntries,
+    parseElementBody
+  };
+  function parseStatement(parent) {
+    if (matchToken("nl")) {
+      advance();
+      return;
+    }
+    if (tryStyleBlock(parent)) return;
+    if (tryOrderEntry(parser, parent) || trySideEntry(parser, parent)) return;
+    if (tryOffsetEntry(parser, parent) || trySizeEntry(parser, parent)) return;
+    if (tryLogoEntry(parser, parent)) return;
+    if (!parent && tryLegendBlock(parser)) return;
+    if (!parent && tryBusinessObject(parser)) return;
+    parseFlowOrElement(parser, parent);
+  }
+  skipNewlines();
+  while (!matchToken("eof")) {
+    parseStatement(null);
+    skipNewlines();
+  }
+  for (const [id, element] of indexElementsById(model.elements)) {
+    if (!model.index.has(id)) model.index.set(id, element);
+  }
+  resolveEndpointSuffixes(endpointSplits, model, diagnostics);
+  if (model.style.labelWrap) {
+    for (const [, element] of indexElementsById(model.elements)) {
+      if (element.label) element.label = wrapText(element.label, model.style.labelWrap);
+    }
+  }
+  return { model, diags: diagnostics };
+}
+var LINE_STYLES = /* @__PURE__ */ new Set(["solid", "dashed", "dotted"]);
+var LABEL_POSITIONS = /* @__PURE__ */ new Set(["on-line", "above", "below"]);
+var DISPOSITIONS = /* @__PURE__ */ new Set(["wide", "tall", "slide", "page"]);
+var NUMERIC_STYLE_ENTRIES = {
+  "label-wrap": {
+    min: 1,
+    example: 14,
+    assign: (target, amount) => {
+      target.labelWrap = amount;
+    }
+  },
+  "flow-label-wrap": {
+    min: 1,
+    example: 10,
+    assign: (target, amount) => {
+      target.flowLabelWrap = amount;
+    }
+  },
+  "container-padding": {
+    min: 0,
+    example: 4,
+    assign: (target, amount) => {
+      target.containerPadding = amount;
+    }
+  },
+  "label-padding": {
+    min: 0,
+    example: 4,
+    assign: (target, amount) => {
+      target.labelPadding = amount;
+    }
+  }
+};
+var UNIFORM_STYLE_ENTRIES = {
+  "crossing-hops": {
+    kind: "id",
+    allowed: /* @__PURE__ */ new Set(["on", "off"]),
+    assign: (target, value) => {
+      target.crossingHops = value.text === "on";
+    },
+    expected: "`on` or `off`"
+  },
+  compact: {
+    kind: "id",
+    allowed: /* @__PURE__ */ new Set(["on", "off"]),
+    assign: (target, value) => {
+      target.compact = value.text === "on";
+    },
+    expected: "`on` or `off`"
+  },
+  arrows: {
+    kind: "id",
+    allowed: /* @__PURE__ */ new Set(["normal", "large"]),
+    assign: (target, value) => {
+      target.arrows = value.text;
+    },
+    expected: "`normal` or `large`"
+  },
+  "flow-color": {
+    kind: "id",
+    allowed: /* @__PURE__ */ new Set(["none", "by-source"]),
+    assign: (target, value) => {
+      target.flowColor = value.text;
+    },
+    expected: "`none` or `by-source`"
+  },
+  disposition: {
+    kind: "id",
+    allowed: DISPOSITIONS,
+    assign: (target, value) => {
+      target.disposition = value.text;
+    },
+    expected: "`wide` (elongated horizontal), `tall` (elongated vertical), `slide` (balanced 16:9), `page` (balanced A4 portrait)"
+  },
+  legend: {
+    kind: "id",
+    allowed: /* @__PURE__ */ new Set(["auto", "off"]),
+    assign: (target, value) => {
+      target.legend = value.text;
+    },
+    expected: "`auto` or `off`"
+  },
+  "flow-text": {
+    kind: "id",
+    allowed: /* @__PURE__ */ new Set(["full", "numbered"]),
+    assign: (target, value) => {
+      target.flowText = value.text;
+    },
+    expected: "`full` (labels on arrows) or `numbered` (number badges + FLUX table below the diagram)"
+  },
+  "flow-label": {
+    kind: "id",
+    allowed: LABEL_POSITIONS,
+    assign: (target, value) => {
+      target.flowLabel = value.text;
+    },
+    expected: "`on-line`, `above` or `below`"
+  },
+  theme: {
+    kind: "id",
+    allowed: new Set(themeNames),
+    assign: (target, value) => {
+      target.theme = value.text;
+    },
+    expected: "`" + themeNames.join("` | `") + "`"
+  },
+  accent: {
+    kind: "color",
+    assign: (target, value) => {
+      target.accent = value.text;
+    },
+    expected: "`#hex` color (retints flows on top of the theme)"
+  },
+  lang: {
+    kind: "id",
+    allowed: /* @__PURE__ */ new Set(["en", "fr"]),
+    assign: (target, value) => {
+      target.lang = value.text;
+    },
+    expected: "`en` or `fr` (localizes rendered labels; keywords stay English)"
+  },
+  background: {
+    kind: "color",
+    assign: (target, value) => {
+      target.background = value.text;
+    },
+    expected: "`#hex` color (canvas background)"
+  }
+};
+function applyNumericStyleEntry(entry) {
+  const { keyText, target, value, key, reportBadValue } = entry;
+  const numeric = Object.hasOwn(NUMERIC_STYLE_ENTRIES, keyText) ? NUMERIC_STYLE_ENTRIES[keyText] : void 0;
+  if (!numeric) return false;
+  const amount = value?.kind === "num" ? parseFloat(value.text) : Number.NaN;
+  if (Number.isInteger(amount) && amount >= numeric.min) numeric.assign(target, amount);
+  else
+    reportBadValue(
+      value ?? key,
+      `a whole number \u2265 ${numeric.min}, e.g. \`${keyText}: ${numeric.example}\``
+    );
+  return true;
+}
+function applyFlowNudge(key, values, flow, diagnostics) {
+  const keyText = key.text;
+  const segment = keyText === "segment-offset";
+  const numbers = values.length === 3 && values[1].kind === "comma" && values[0].kind !== "str" && values[2].kind !== "str" ? [values[0], values[2]] : [];
+  const parsed = numbers.map((token) => /^-?\d+$/.test(token.text) ? Number(token.text) : NaN);
+  const wellFormed = numbers.length === 2 && parsed.every((value) => Number.isInteger(value)) && (!segment || parsed[0] >= 1);
+  if (!flow || !wellFormed) {
+    diagnostics.push({
+      code: "E0109",
+      severity: "error",
+      message: segment ? "`segment-offset` expects a run number of 1 or more and a whole delta \u2014 `segment-offset: <segment>, <delta>`" : "`label-offset` expects two whole numbers \u2014 `label-offset: <dx>, <dy>`",
+      span: key.span,
+      help: flow ? `e.g. \`A -> B "Sends" { ${keyText}: ${segment ? "2, -18" : "12, -6"} }\`` : `\`${keyText}\` belongs to a flow's inline block`
+    });
+    return;
+  }
+  const [first, last] = [numbers[0].span, numbers[1].span];
+  const span2 = { line: first.line, col: first.col, len: last.col + last.len - first.col };
+  if (segment) (flow.segmentOffsets ??= []).push({ segment: parsed[0], delta: parsed[1], span: span2 });
+  else flow.labelOffset = { dx: parsed[0], dy: parsed[1], span: span2 };
+}
+function applyFlowWrapEntry(flow, value, key, reportBadValue) {
+  const amount = value?.kind === "num" ? parseFloat(value.text) : Number.NaN;
+  if (Number.isInteger(amount) && amount >= 1) flow.labelWrap = amount;
+  else reportBadValue(value ?? key, "a whole number \u2265 1, e.g. `flow-label-wrap: 12`");
+}
+function applyStyleEntry(entry) {
+  const { key, styleTargetKind, values, target, inline, flow, diagnostics } = entry;
+  const extractStroke = (tokens, _span) => {
+    const strokeProps = {};
+    for (const token of tokens) {
+      if (token.kind === "color") {
+        if (strokeProps.color) reportDuplicate(token);
+        strokeProps.color = token.text;
+      } else if (token.kind === "num") {
+        if (strokeProps.width) reportDuplicate(token);
+        strokeProps.width = parseFloat(token.text);
+      } else if (token.kind === "id" && LINE_STYLES.has(token.text)) {
+        if (strokeProps.style) reportDuplicate(token);
+        strokeProps.style = token.text;
+      } else
+        reportBadValue(token, "`#hex` color, `solid|dashed|dotted` line style, or numeric width");
+    }
+    return strokeProps;
+  };
+  const reportDuplicate = (value) => diagnostics.push({
+    code: "E0102",
+    severity: "error",
+    message: `conflicting values in \`${key.text}\` : \`${value.text}\``,
+    span: value.span,
+    help: "only one value of each type per property"
+  });
+  const reportBadValue = (value, expected) => diagnostics.push({
+    code: "E0103",
+    severity: "error",
+    message: `invalid value \`${value.text}\` for \`${key.text}\``,
+    span: value.span,
+    help: `expected: ${expected}`
+  });
+  const firstValue = () => values[0];
+  const keyText = key.text;
+  if (keyText === "label-offset" || keyText === "segment-offset") {
+    applyFlowNudge(key, values, flow ?? null, diagnostics);
+    return;
+  }
+  if (keyText === "flow-label-wrap" && flow) {
+    applyFlowWrapEntry(flow, firstValue(), key, reportBadValue);
+    return;
+  }
+  if (inline) {
+    if (keyText === "fill" && firstValue()?.kind === "color") inline.fill = firstValue().text;
+    else if (keyText === "stroke") inline.stroke = extractStroke(values, key.span);
+    else if (keyText === "text" && firstValue()?.kind === "color") inline.text = firstValue().text;
+    else if (keyText === "label" && firstValue()?.kind === "id" && LABEL_POSITIONS.has(firstValue().text))
+      inline.label = firstValue().text;
+    else
+      diagnostics.push({
+        code: "E0104",
+        severity: "error",
+        message: `unknown style property here: \`${keyText}\``,
+        span: key.span,
+        help: "inline properties: fill, stroke, text, label, label-offset, segment-offset, flow-label-wrap"
+      });
+    return;
+  }
+  if (!target) return;
+  const uniform = Object.hasOwn(UNIFORM_STYLE_ENTRIES, keyText) ? UNIFORM_STYLE_ENTRIES[keyText] : void 0;
+  if (uniform) {
+    const value = firstValue();
+    if (value?.kind === uniform.kind && (!uniform.allowed || uniform.allowed.has(value.text)))
+      uniform.assign(target, value);
+    else reportBadValue(value ?? key, uniform.expected);
+    return;
+  }
+  if (applyNumericStyleEntry({
+    keyText,
+    target,
+    value: firstValue(),
+    key,
+    reportBadValue
+  }))
+    return;
+  switch (keyText) {
+    case "flow-stroke": {
+      const stroke = extractStroke(values, key.span);
+      target.flowStroke = { ...target.flowStroke, ...stroke };
+      if (stroke.color) target.flowStrokeColorSet = true;
+      break;
+    }
+    case "fill": {
+      if (styleTargetKind && firstValue()?.kind === "color") {
+        target.kind[styleTargetKind] = {
+          ...target.kind[styleTargetKind],
+          fill: firstValue().text
+        };
+      } else reportBadValue(firstValue() ?? key, "`fill <kind>: #hex`");
+      break;
+    }
+    case "stroke": {
+      if (styleTargetKind)
+        target.kind[styleTargetKind] = {
+          ...target.kind[styleTargetKind],
+          stroke: extractStroke(values, key.span)
+        };
+      else reportBadValue(firstValue() ?? key, "`stroke <kind>: #hex solid|dashed|dotted <width>`");
+      break;
+    }
+    case "text": {
+      if (styleTargetKind && firstValue()?.kind === "color") {
+        target.kind[styleTargetKind] = {
+          ...target.kind[styleTargetKind],
+          text: firstValue().text
+        };
+      } else reportBadValue(firstValue() ?? key, "`text <kind>: #hex`");
+      break;
+    }
+    case "font": {
+      for (const token of values) {
+        if (token.kind === "str") target.font.family = token.text;
+        else if (token.kind === "num") target.font.size = parseFloat(token.text);
+        else reportBadValue(token, '`font: "Family" <size>`');
+      }
+      break;
+    }
+    case "font-size": {
+      const value = firstValue();
+      if (value?.kind === "num") target.font.size = parseFloat(value.text);
+      else reportBadValue(value ?? key, "a number, e.g. `font-size: 14`");
+      break;
+    }
+    default:
+      diagnostics.push({
+        code: "E0104",
+        severity: "error",
+        message: `unknown style property: \`${keyText}\``,
+        span: key.span,
+        help: "properties: theme, accent, lang, background, disposition, legend, flow-text, crossing-hops, compact, arrows, flow-color, flow-label, flow-stroke, fill <kind>, stroke <kind>, text <kind>, font, font-size, label-wrap, flow-label-wrap, container-padding, label-padding"
+      });
+  }
+}
+
+// src/validator.ts
+init_views();
+init_element_tree();
+init_logos();
+function validate(model) {
+  const view = model.type ? views[model.type] : void 0;
+  if (model.type && !view) {
+    return [
+      {
+        code: "E0200",
+        severity: "error",
+        message: `unknown diagram type \`${model.type}\``,
+        span: model.typeSpan,
+        help: `available types: ${Object.keys(views).join(", ")} (application and infrastructure land in phase 3)`
+      }
+    ];
+  }
+  if (!view) return [];
+  const elements = model.elements.flatMap((element) => subtreeElements(element));
+  return [
+    ...checkDuplicateIds(elements),
+    ...checkUnknownKinds(elements, view),
+    ...checkMissingLabels(elements),
+    ...checkNesting(elements, view),
+    ...checkFlows(model, view),
+    ...checkEndpointRoles(model, view),
+    ...checkSizes(elements, view),
+    ...checkSides(elements, view),
+    ...checkLogos(elements, view),
+    ...checkBusinessObjects(model, view),
+    ...checkMinimumCounts(elements, model, view),
+    ...checkIsolatedElements(model, view, elements)
+  ];
+}
+function checkDuplicateIds(elements) {
+  const diagnostics = [];
+  const firstSeen = /* @__PURE__ */ new Map();
+  for (const element of elements) {
+    const previous = firstSeen.get(element.id);
+    if (!previous) {
+      firstSeen.set(element.id, element);
+      continue;
+    }
+    diagnostics.push({
+      code: "E0202",
+      severity: "error",
+      message: `duplicate identifier \`${element.id}\``,
+      span: element.idSpan,
+      note: `already declared at line ${previous.idSpan.line}`,
+      help: `rename one of the two, e.g. \`${element.id}_2\` (decision D1: flat unique IDs)`
+    });
+  }
+  return diagnostics;
+}
+function checkUnknownKinds(elements, view) {
+  const diagnostics = [];
+  for (const element of elements) {
+    if (view.kinds.includes(element.kind)) continue;
+    const suggestion = nearest(element.kind, view.kinds);
+    diagnostics.push({
+      code: "E0201",
+      severity: "error",
+      message: `unknown element kind \`${element.kind}\``,
+      span: element.kindSpan,
+      note: `the \`${view.name}\` view defines: ${view.kinds.join(", ")}`,
+      help: suggestion ? `did you mean \`${suggestion}\`?` : void 0
+    });
+  }
+  return diagnostics;
+}
+function checkSizes(elements, view) {
+  const diagnostics = [];
+  for (const element of elements) {
+    if (!element.size) continue;
+    if (!view.containerKinds.includes(element.kind))
+      diagnostics.push({
+        code: "E0226",
+        severity: "error",
+        message: `\`${element.kind}\` is not a container, so it has no \`size\` to give`,
+        span: element.size.span,
+        note: `the \`${view.name}\` view accepts \`size\` on: ${view.containerKinds.join(", ")}`,
+        help: "a leaf box is sized by its own label \u2014 set `label-padding:` in `style` to change how tightly, or nudge this one with `offset:`"
+      });
+    else if (!element.children.length)
+      diagnostics.push({
+        code: "E0226",
+        severity: "error",
+        message: `\`${element.id}\` holds nothing, so it is drawn as a plain box rather than a container`,
+        span: element.size.span,
+        note: "a container's size is the room around what it holds \u2014 with no children there is no room to give",
+        help: "put the elements it contains inside it, or drop the `size:` and nudge this one with `offset:`"
+      });
+  }
+  return diagnostics;
+}
+function checkSides(elements, view) {
+  const diagnostics = [];
+  const sideKinds = view.sideKinds ?? [];
+  for (const element of elements) {
+    if (!element.side) continue;
+    if (sideKinds.includes(element.kind) && !element.parent) continue;
+    diagnostics.push({
+      code: "E0228",
+      severity: "error",
+      message: element.parent ? `\`${element.id}\` sits inside \`${element.parent.id}\`, so it has no side of the drawing of its own` : `\`${element.kind}\` does not take a \`side\``,
+      span: element.side.span,
+      note: sideKinds.length ? `the \`${view.name}\` view accepts \`side\` on top-level: ${sideKinds.join(", ")}` : `the \`${view.name}\` view seats its tiers in declaration order and takes no \`side\``,
+      help: "move it with `order:` or `offset:` instead"
+    });
+  }
+  return diagnostics;
+}
+function checkLogos(elements, view) {
+  const diagnostics = [];
+  const logoKinds = view.logoKinds ?? [];
+  for (const element of elements) {
+    const logo = element.logo;
+    if (!logo) continue;
+    if (!logoKinds.includes(element.kind)) {
+      diagnostics.push({
+        code: "E0108",
+        severity: "error",
+        message: `\`${element.kind}\` does not carry a logo`,
+        span: logo.span,
+        note: logoKinds.length ? `the \`${view.name}\` view accepts \`logo\` on: ${logoKinds.join(", ")}` : `the \`${view.name}\` view has no kinds that carry a logo`
+      });
+      continue;
+    }
+    if (logo.source === "builtin") {
+      if (Object.hasOwn(LOGOS, logo.value)) continue;
+      const suggestion = nearest(logo.value, LOGO_NAMES);
+      diagnostics.push({
+        code: "E0107",
+        severity: "error",
+        message: `unknown built-in logo \`${logo.value}\``,
+        span: logo.span,
+        note: `${LOGO_NAMES.length} built-ins available \u2014 run \`cairn logos\` to list them`,
+        help: suggestion !== void 0 ? `did you mean \`${suggestion}\`?` : `use a file instead: \`logo: "./logos/${logo.value}.svg"\``
+      });
+      continue;
+    }
+    if (/^[a-z][a-z0-9+.-]*:/i.test(logo.value) || logo.value.startsWith("//")) {
+      diagnostics.push({
+        code: "E0105",
+        severity: "error",
+        message: `\`logo\` will not fetch \`${logo.value}\``,
+        span: logo.span,
+        note: "a linked logo leaves the diagram depending on a server that can change or vanish",
+        help: 'download it next to the diagram and point at the file: `logo: "./logos/name.svg"`'
+      });
+    }
+  }
+  return diagnostics;
+}
+function checkMissingLabels(elements) {
+  const diagnostics = [];
+  for (const element of elements) {
+    if (element.label) continue;
+    diagnostics.push({
+      code: "W0502",
+      severity: "warning",
+      message: `element without a label (\`${element.id}\` will be displayed as-is)`,
+      span: element.idSpan,
+      help: `add a display label: \`${element.kind} ${element.id} "Readable name"\``
+    });
+  }
+  return diagnostics;
+}
+function checkNesting(elements, view) {
+  const diagnostics = [];
+  for (const rule of view.nesting) {
+    for (const element of elements) {
+      if (element.kind !== rule.child) continue;
+      const parentKind = element.parent?.kind;
+      if (!parentKind || !rule.parents.includes(parentKind)) {
+        diagnostics.push({
+          code: rule.code,
+          severity: "error",
+          message: rule.message + ` (\`${element.id}\`)`,
+          span: element.idSpan,
+          note: parentKind ? `current parent: \`${parentKind}\`` : "declared at the diagram root",
+          help: rule.help
+        });
+      }
+    }
+  }
+  return diagnostics;
+}
+function checkEndpointRoles(model, view) {
+  const diagnostics = [];
+  const hubKinds = new Set(view.hubKinds ?? []);
+  const isHub = (id) => hubKinds.has(model.index.get(id)?.kind ?? "");
+  for (const flow of model.flows) {
+    for (const [role, hubId, hubSide] of [
+      [flow.fromRole, flow.to, flow.toSide],
+      [flow.toRole, flow.from, flow.fromSide]
+    ]) {
+      if (!role) continue;
+      if (!model.index.has(hubId)) continue;
+      if (!isHub(hubId)) {
+        const kinds = [...hubKinds];
+        diagnostics.push({
+          code: "E0224",
+          severity: "error",
+          message: `\`${role.value}\` needs a ${kinds.join(" or ") || "queue"} at the other end of the flow`,
+          span: role.span,
+          note: `\`${hubId}\` is ${model.index.get(hubId)?.kind ? `a \`${model.index.get(hubId).kind}\`` : "not one"}`,
+          help: "a role says what this element does with a queue \u2014 between two ordinary elements the arrow already says it"
+        });
+        continue;
+      }
+      if (hubSide)
+        diagnostics.push({
+          code: "E0225",
+          severity: "error",
+          message: `\`${hubId}.${hubSide.value}\` and \`${role.value}\` both decide where this flow meets the queue`,
+          span: hubSide.span,
+          note: "`producer` means the queue's left cap and `consumer` its right",
+          help: "keep the role and drop the side, or keep the side and drop the role"
+        });
+    }
+  }
+  return diagnostics;
+}
+function checkFlows(model, view) {
+  const diagnostics = [];
+  const isActor = (id) => {
+    const kind = model.index.get(id)?.kind;
+    return kind === "actor" || kind === "actor-group";
+  };
+  for (const flow of model.flows) {
+    for (const [reference, span2] of [
+      [flow.from, flow.fromSpan],
+      [flow.to, flow.toSpan]
+    ]) {
+      if (!model.index.has(reference)) {
+        const suggestion = nearest(reference, [...model.index.keys()]);
+        diagnostics.push({
+          code: "E0220",
+          severity: "error",
+          message: `unknown reference \`${reference}\``,
+          span: span2,
+          help: suggestion ? `did you mean \`${suggestion}\`?` : "declare this element before referencing it"
+        });
+      }
+    }
+    if (view.flowTechRecommended && !flow.tech?.protocol && !isActor(flow.from) && !isActor(flow.to)) {
+      diagnostics.push({
+        code: view.flowTechRecommended.code,
+        severity: "warning",
+        message: view.flowTechRecommended.message,
+        span: flow.span,
+        note: `completeness check of the \`${view.name}\` view (actor flows are exempt)`,
+        help: view.flowTechRecommended.help
+      });
+    }
+    if (view.flowTechRequired && !flow.tech?.protocol) {
+      diagnostics.push({
+        code: view.flowTechRequired.code,
+        severity: "error",
+        message: view.flowTechRequired.message,
+        span: flow.span,
+        note: `the \`${view.name}\` view requires the protocol on every flow`,
+        help: view.flowTechRequired.help,
+        fix: { insert: " (HTTPS/443)", atEndOfLine: true }
+      });
+    }
+    if (view.flowLabelRequired && !flow.label) {
+      diagnostics.push({
+        code: view.flowLabelRequired.code,
+        severity: "error",
+        message: view.flowLabelRequired.message,
+        span: flow.span,
+        note: `the \`${view.name}\` view forbids unlabelled arrows`,
+        help: view.flowLabelRequired.help,
+        fix: { insert: ' "\u2026"', atEndOfLine: true }
+      });
+    }
+  }
+  return diagnostics;
+}
+function checkForbiddenBusinessObjects(model, view) {
+  const diagnostics = [];
+  for (const businessObject of model.businessObjects) {
+    diagnostics.push({
+      code: "E0222",
+      severity: "error",
+      message: `business objects are not part of the \`${view.name}\` view (\`${businessObject.id}\`)`,
+      span: businessObject.idSpan,
+      help: "business objects belong to the `logical` view \u2014 remove it, or model the exchange with the flow label"
+    });
+  }
+  for (const flow of model.flows) {
+    for (const objectRef of flow.objects ?? []) {
+      diagnostics.push({
+        code: "E0222",
+        severity: "error",
+        message: `business-object reference \`[${objectRef.id}]\` is not part of the \`${view.name}\` view`,
+        span: objectRef.span,
+        help: "drop the `[\u2026]` reference \u2014 business objects are a logical-view feature"
+      });
+    }
+  }
+  return diagnostics;
+}
+function checkBusinessObjects(model, view) {
+  if (!view.businessObjects) return checkForbiddenBusinessObjects(model, view);
+  const diagnostics = [];
+  const declaredIds = /* @__PURE__ */ new Map();
+  for (const businessObject of model.businessObjects) {
+    const previous = declaredIds.get(businessObject.id);
+    if (previous) {
+      diagnostics.push({
+        code: "E0202",
+        severity: "error",
+        message: `duplicate identifier \`${businessObject.id}\``,
+        span: businessObject.idSpan,
+        note: `already declared at line ${previous.idSpan.line}`,
+        help: `rename one of the two, e.g. \`${businessObject.id}_2\` (decision D1: flat unique IDs)`
+      });
+    } else if (model.index.has(businessObject.id)) {
+      diagnostics.push({
+        code: "E0202",
+        severity: "error",
+        message: `duplicate identifier \`${businessObject.id}\` (already used by an element)`,
+        span: businessObject.idSpan,
+        help: "business objects share the flat ID namespace (decision D1)"
+      });
+    }
+    if (!previous) declaredIds.set(businessObject.id, businessObject);
+  }
+  const carried = /* @__PURE__ */ new Set();
+  for (const flow of model.flows) {
+    for (const objectRef of flow.objects ?? []) {
+      if (declaredIds.has(objectRef.id)) {
+        carried.add(objectRef.id);
+        continue;
+      }
+      const suggestion = nearest(objectRef.id, [...declaredIds.keys()]);
+      diagnostics.push({
+        code: "E0221",
+        severity: "error",
+        message: `unknown business-object reference \`${objectRef.id}\``,
+        span: objectRef.span,
+        help: suggestion ? `did you mean \`${suggestion}\`?` : "declare it: `business-object " + objectRef.id + ' "Name" "description"`'
+      });
+    }
+  }
+  for (const businessObject of model.businessObjects) {
+    if (!carried.has(businessObject.id)) {
+      diagnostics.push({
+        code: "W0530",
+        severity: "warning",
+        message: `business object \`${businessObject.id}\` is never carried by any flow`,
+        span: businessObject.idSpan,
+        note: `completeness check of the \`${view.name}\` view`
+      });
+    }
+  }
+  return diagnostics;
+}
+function checkMinimumCounts(elements, model, view) {
+  const diagnostics = [];
+  for (const rule of view.minCounts) {
+    const declared = elements.filter((element) => element.kind === rule.kind).length;
+    if (declared < rule.min) {
+      diagnostics.push({
+        code: rule.code,
+        severity: "warning",
+        message: rule.message,
+        span: model.typeSpan ?? { line: 1, col: 1, len: 7 },
+        note: `completeness check of the \`${view.name}\` view`
+      });
+    }
+  }
+  return diagnostics;
+}
+function checkIsolatedElements(model, view, elements) {
+  if (!view.isolatedWarn) return [];
+  const diagnostics = [];
+  const connected = /* @__PURE__ */ new Set();
+  const markConnected = (id) => {
+    const element = model.index.get(id);
+    if (!element) return;
+    for (const subtreeId of subtreeIds(element)) connected.add(subtreeId);
+    for (let ancestor = element.parent; ancestor; ancestor = ancestor.parent)
+      connected.add(ancestor.id);
+  };
+  for (const flow of model.flows) {
+    markConnected(flow.from);
+    markConnected(flow.to);
+  }
+  for (const element of elements) {
+    if (view.isolatedWarn.kinds.includes(element.kind) && !connected.has(element.id)) {
+      diagnostics.push({
+        code: view.isolatedWarn.code,
+        severity: "warning",
+        message: view.isolatedWarn.message + ` (\`${element.id}\`)`,
+        span: element.idSpan,
+        note: `completeness check of the \`${view.name}\` view`
+      });
+    }
+  }
+  return diagnostics;
+}
+function nearest(word, candidates) {
+  let best, bestDistance = 3;
+  for (const candidate of candidates) {
+    const distance = editDistance(word.toLowerCase(), candidate.toLowerCase(), bestDistance);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = candidate;
+    }
+  }
+  return best;
+}
+function editDistance(wordA, wordB, cap) {
+  if (Math.abs(wordA.length - wordB.length) > cap) return cap + 1;
+  const distances = Array.from({ length: wordA.length + 1 }, (_, index) => index);
+  for (let col = 1; col <= wordB.length; col++) {
+    let prev = distances[0];
+    distances[0] = col;
+    for (let row = 1; row <= wordA.length; row++) {
+      const above = distances[row];
+      distances[row] = Math.min(
+        distances[row] + 1,
+        distances[row - 1] + 1,
+        prev + (wordA[row - 1] === wordB[col - 1] ? 0 : 1)
+      );
+      prev = above;
+    }
+  }
+  return distances[wordA.length];
+}
+
+// src/compile.ts
+init_scene_layout();
+init_svg_render();
+init_views();
+
+// src/flow-matrix.ts
+init_localization();
+init_themes();
 
 // src/css-colours.ts
 var HEX = "#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})";
@@ -103186,6 +107006,7 @@ var COLOUR_KEYWORDS = /* @__PURE__ */ new Set([
 var isColour = (value) => NUMERIC_COLOUR.test(value) || COLOUR_KEYWORDS.has(value.toLowerCase());
 
 // src/theme-spec.ts
+init_themes();
 var DEFAULT_BASE = "light";
 var ThemeSpecError = class extends Error {
 };
@@ -103252,6 +107073,8 @@ function resolveThemeSpec(input) {
 }
 
 // src/flow-matrix.ts
+init_xml_escape();
+init_text_metrics();
 var COLUMN_PRESENTATION = {
   num: { align: "middle", maxWidth: 220 },
   source: { align: "start", maxWidth: 420 },
@@ -103423,7 +107246,18 @@ async function compile(source, options) {
   }
   const view = views[model.type];
   const matrix = options?.matrix ? buildFlowMatrix(model, view) : null;
-  const scene = await layout(model, view);
+  let scene;
+  try {
+    scene = await layout(model, view);
+  } catch (error) {
+    diags.push({
+      code: "E0000",
+      severity: "error",
+      message: `layout failed: ${error instanceof Error ? error.message : String(error)}`,
+      span: { line: 0, col: 0, len: 0 }
+    });
+    return { svg: null, diagnostics: diags, metrics: null, matrix, boxes: null };
+  }
   diags.push(...attachSideDiagnostics(scene, model));
   const { svg, overlapsAfter } = render(model, view, scene, { logos: options?.logos, theme });
   diags.push(...offsetDiagnostics(scene, model));
@@ -103536,7 +107370,8 @@ function layoutBoxes(model, scene) {
 }
 
 // src/api.ts
-var version = true ? "1.0.0-RC18" : pkg.version;
+init_themes();
+var version = true ? "1.0.0" : pkg.version;
 
 // src/playground.ts
 var ElkClass = import_elk_bundled.default;
