@@ -98745,8 +98745,6 @@ async function sortSideSeats(scene, frozen, keep) {
     }
 }
 function* untanglings(scene, ends, { side, frozen }, leaves) {
-  const sorted = sortedSide(side, ends, leaves);
-  if (sorted) yield sorted;
   const corners = scene.edges.flatMap((edge) => edge.pts);
   const upright = vertical(side);
   const cuts = [
@@ -98756,6 +98754,12 @@ function* untanglings(scene, ends, { side, frozen }, leaves) {
   const host = sideOf(ends[0].route[0], leaves)?.node;
   const along = (p) => upright ? p.y : p.x;
   const [lo, hi] = !host ? [0, -1] : upright ? [host.y + SIDE_INSET, host.y + host.height - SIDE_INSET] : [host.x + SIDE_INSET, host.x + host.width - SIDE_INSET];
+  const sorted = sortedSide(side, ends, leaves);
+  if (sorted) {
+    yield sorted;
+    if (!routesHold(scene, sorted, leaves, true))
+      yield* mendedSort(sorted, ends, { side, span: [lo, hi], cuts }, leaves);
+  }
   const moves = [];
   const offer = (end, other, route, moved) => {
     if (route && !tangled(route, other.route))
@@ -98796,6 +98800,48 @@ function* untanglings(scene, ends, { side, frozen }, leaves) {
           yield /* @__PURE__ */ new Map([[end.edge, pts]]);
       }
     }
+}
+function* mendedSort(sorted, ends, { side, span: [lo, hi], cuts }, leaves) {
+  const along = (p) => vertical(side) ? p.y : p.x;
+  const turned = [];
+  for (const [edge, pts] of sorted) {
+    const end = ends.find((e) => e.edge === edge);
+    if (!end) continue;
+    const route = end.atStart ? pts : [...pts].reverse();
+    for (const other of turnedAt({ ...end, route }, side, cuts, leaves))
+      turned.push({
+        next: new Map(sorted).set(edge, end.atStart ? other : [...other].reverse()),
+        moved: Math.abs(depth(other, side) - depth(route, side))
+      });
+  }
+  turned.sort((p, q) => p.moved - q.moved);
+  const seats = ends.map((end) => along(end.route[0])).sort((a, b) => a - b);
+  const moved = new Set(
+    [...sorted].map(([edge, pts]) => {
+      const end = ends.find((e) => e.edge === edge);
+      return along(end?.atStart ?? true ? pts[0] : pts[pts.length - 1]);
+    })
+  );
+  const edges = leaves.flatMap(
+    (n) => vertical(side) ? [n.y, n.y + n.height] : [n.x, n.x + n.width]
+  );
+  const shifts = /* @__PURE__ */ new Set();
+  for (const edge of edges)
+    for (const seat of seats)
+      if (moved.has(seat))
+        for (const clear of [-HUG_CLEAR2, HUG_CLEAR2]) shifts.add(edge + clear - seat);
+  const fits = (at) => at.every((p, i) => p >= lo && p <= hi && (i === 0 || p - at[i - 1] >= MIN_ATTACH_GAP));
+  let tried = 0;
+  for (const shift of [...shifts].sort((a, b) => Math.abs(a) - Math.abs(b))) {
+    if (tried >= MAX_SHIFTED_SORTS) break;
+    const at = seats.map((p) => moved.has(p) ? p + shift : p);
+    if (!fits(at)) continue;
+    const next = sortedSide(side, ends, leaves, at);
+    if (!next) continue;
+    tried++;
+    yield next;
+  }
+  for (const { next } of turned) yield next;
 }
 function squeezedIn({ end, other }, ends, { side, span: [lo, hi] }, leaves) {
   const along = (p) => vertical(side) ? p.y : p.x;
@@ -98867,7 +98913,7 @@ function turnedAt(end, side, cuts, leaves) {
   }
   return routes;
 }
-function sortedSide(side, ends, leaves) {
+function sortedSide(side, ends, leaves, at) {
   const along = (p) => vertical(side) ? p.y : p.x;
   const shape = ({ route }) => {
     const turn = route.findIndex(
@@ -98885,7 +98931,7 @@ function sortedSide(side, ends, leaves) {
     if (p.rank === 2) return q.reach - p.reach;
     return along(a.route[0]) - along(b.route[0]);
   });
-  const seats = ends.map((end) => along(end.route[0])).sort((a, b) => a - b);
+  const seats = at ?? ends.map((end) => along(end.route[0])).sort((a, b) => a - b);
   const next = /* @__PURE__ */ new Map();
   for (const [i, end] of order.entries()) {
     if (Math.abs(along(end.route[0]) - seats[i]) < ORTHOGONAL_EPSILON) continue;
@@ -100639,7 +100685,7 @@ function optimiseRoutes(scene, titleBoxes = [], folded = false, only) {
   }
   for (const edge of scene.edges) if (edge.pts.length >= 2) enforceOrthogonal(edge);
 }
-var sideFixed, ORTHOGONAL_EPSILON, MIN_HUG_SPAN, MIN_BOX_HUG_SPAN, CHANNEL_INSET, SNAP, JOG_SNAP, ARRIVAL_JOG, SIDE_INSET, MIN_SIDE_INSET, FAN_REACH2, SEAT_OFFSETS, segmentsCross2, segmentLength, wouldMerge, SHARED_SEAT, OPPOSITE, faceOf, FRAME_REACH, LEAVING_REACH, LEAVING_CLEAR, MAX_FRESH_TRIES, MAX_FRESH_OFFERS, BUNDLE_GAP, seatAt2, seatWithAlong, crossingsOf, MAX_UNTANGLE_TRIES, depth, tangledOn, tangled, normalOf, vertical, ESCAPE_CLEARS, SEAT_GRID, SEAT_CLEAR2, CHANNEL_MARGIN, CHANNEL_STEP, CHANNEL_CLEAR;
+var sideFixed, ORTHOGONAL_EPSILON, MIN_HUG_SPAN, MIN_BOX_HUG_SPAN, CHANNEL_INSET, SNAP, JOG_SNAP, ARRIVAL_JOG, SIDE_INSET, MIN_SIDE_INSET, FAN_REACH2, SEAT_OFFSETS, segmentsCross2, segmentLength, wouldMerge, SHARED_SEAT, OPPOSITE, faceOf, FRAME_REACH, LEAVING_REACH, LEAVING_CLEAR, MAX_FRESH_TRIES, MAX_FRESH_OFFERS, BUNDLE_GAP, seatAt2, seatWithAlong, crossingsOf, MAX_UNTANGLE_TRIES, HUG_CLEAR2, MAX_SHIFTED_SORTS, depth, tangledOn, tangled, normalOf, vertical, ESCAPE_CLEARS, SEAT_GRID, SEAT_CLEAR2, CHANNEL_MARGIN, CHANNEL_STEP, CHANNEL_CLEAR;
 var init_edge_tidy = __esm({
   "src/edge-tidy.ts"() {
     "use strict";
@@ -100702,6 +100748,8 @@ var init_edge_tidy = __esm({
       return count;
     };
     MAX_UNTANGLE_TRIES = 6;
+    HUG_CLEAR2 = 4;
+    MAX_SHIFTED_SORTS = 8;
     depth = (route, side) => Math.abs(vertical(side) ? route[1].x - route[0].x : route[1].y - route[0].y);
     tangledOn = (ends) => ends.reduce(
       (count, a, i) => count + ends.slice(i + 1).filter((b) => tangled(a.route, b.route)).length,

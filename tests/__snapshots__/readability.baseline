@@ -4,8 +4,7 @@ anonymized/architecture-applicative/slide	jog<=20	2
 anonymized/architecture-applicative/slide	longDetour	3
 anonymized/architecture-applicative/slide	turnHeavy	3
 anonymized/architecture-logique/wide	attachAway	3
-anonymized/architecture-logique/wide	crossings	17
-anonymized/architecture-logique/wide	fanTangle	1
+anonymized/architecture-logique/wide	crossings	16
 anonymized/architecture-logique/wide	labelOffLine	1
 anonymized/architecture-logique/wide	labelOnFrame	1
 anonymized/architecture-logique/wide	labelStraddled	1
@@ -893,8 +892,7 @@ logical-security/slide	crossings	13
 logical-security/slide	jog<=20	1
 logical-security/slide	labelOnFrame	1
 logical-security/slide	turnHeavy	5
-logical-security/tall	crossings	25
-logical-security/tall	fanTangle	1
+logical-security/tall	crossings	24
 logical-security/tall	labelOnFrame	4
 logical-security/tall	labelStraddled	2
 logical-security/tall	sideTangle	3

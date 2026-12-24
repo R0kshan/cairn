@@ -357,6 +357,9 @@ further from the end of the side it turns toward. On the chosen layout
 (`untangleChosen`), cairn puts the side in that order, makes room for one flow
 between two others by pushing them apart, or moves one turn or draws one flow
 afresh, keeping only what the drawing as the sweep counts it gains nothing for;
+an order whose seats would put a moved flow along or through a box, or on
+another flow's run, is kept with those seats shifted together clear of the box,
+or with that flow turning at another depth;
 the moved flows' labels are seated again first. When two flows sharing two
 sides cross, each shared side is tried. Pairs whose ends at that side are both
 pinned or held on a queue's cap, or whose runs are both the author's own

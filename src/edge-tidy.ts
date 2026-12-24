@@ -3208,16 +3208,12 @@ function* untanglings(
   { side, frozen }: { side: Side; frozen: ReadonlySet<string> },
   leaves: SceneNode[],
 ): Generator<Map<SceneEdge, Point[]>> {
-  const sorted = sortedSide(side, ends, leaves);
-  if (sorted) yield sorted;
   const corners = scene.edges.flatMap((edge) => edge.pts);
   const upright = vertical(side);
   const cuts = [
     ...corners.map((p) => (upright ? p.x : p.y)),
     ...leaves.flatMap((n) => (upright ? [n.x, n.x + n.width] : [n.y, n.y + n.height])),
   ];
-  // One flow of a tangled pair moved alone: to a free seat between the
-  // others', or turning at another depth; the smallest move first.
   const host = sideOf(ends[0].route[0], leaves)?.node;
   const along = (p: Point) => (upright ? p.y : p.x);
   const [lo, hi] = !host
@@ -3225,6 +3221,15 @@ function* untanglings(
     : upright
       ? [host.y + SIDE_INSET, host.y + host.height - SIDE_INSET]
       : [host.x + SIDE_INSET, host.x + host.width - SIDE_INSET];
+  const sorted = sortedSide(side, ends, leaves);
+  if (sorted) {
+    yield sorted;
+    // The order right but a moved flow wrong where it lands: that flow mended.
+    if (!routesHold(scene, sorted, leaves, true))
+      yield* mendedSort(sorted, ends, { side, span: [lo, hi], cuts }, leaves);
+  }
+  // One flow of a tangled pair moved alone: to a free seat between the
+  // others', or turning at another depth; the smallest move first.
   const moves: { next: Map<SceneEdge, Point[]>; moved: number }[] = [];
   const offer = (end: NodeEnd, other: NodeEnd, route: Point[] | null, moved: number) => {
     if (route && !tangled(route, other.route))
@@ -3266,6 +3271,68 @@ function* untanglings(
           yield new Map([[end.edge, pts]]);
       }
     }
+}
+
+/** Clear of a box side by more than `wouldHug`'s reach. */
+const HUG_CLEAR = 4;
+/** Re-seatings of a sorted side tried when its own seats will not do. */
+const MAX_SHIFTED_SORTS = 8;
+
+/**
+ * A side put in order (`sortedSide`) where a moved flow then rides or enters a
+ * box, merges with another or crowds a seat: first the moved flows' seats
+ * shifted together, each just clear of a nearby box's edge, the least shift
+ * first, kept 12px apart and inside the side; then one moved flow alone turning
+ * at another depth (`turnedAt`), nearest its own first.
+ */
+function* mendedSort(
+  sorted: Map<SceneEdge, Point[]>,
+  ends: NodeEnd[],
+  { side, span: [lo, hi], cuts }: { side: Side; span: [number, number]; cuts: number[] },
+  leaves: SceneNode[],
+): Generator<Map<SceneEdge, Point[]>> {
+  const along = (p: Point) => (vertical(side) ? p.y : p.x);
+  const turned: { next: Map<SceneEdge, Point[]>; moved: number }[] = [];
+  for (const [edge, pts] of sorted) {
+    const end = ends.find((e) => e.edge === edge);
+    if (!end) continue;
+    const route = end.atStart ? pts : [...pts].reverse();
+    for (const other of turnedAt({ ...end, route }, side, cuts, leaves))
+      turned.push({
+        next: new Map(sorted).set(edge, end.atStart ? other : [...other].reverse()),
+        moved: Math.abs(depth(other, side) - depth(route, side)),
+      });
+  }
+  turned.sort((p, q) => p.moved - q.moved);
+  const seats = ends.map((end) => along(end.route[0])).sort((a, b) => a - b);
+  // Which of those seats the sort hands to another flow.
+  const moved = new Set(
+    [...sorted].map(([edge, pts]) => {
+      const end = ends.find((e) => e.edge === edge);
+      return along((end?.atStart ?? true) ? pts[0] : pts[pts.length - 1]);
+    }),
+  );
+  const edges = leaves.flatMap((n) =>
+    vertical(side) ? [n.y, n.y + n.height] : [n.x, n.x + n.width],
+  );
+  const shifts = new Set<number>();
+  for (const edge of edges)
+    for (const seat of seats)
+      if (moved.has(seat))
+        for (const clear of [-HUG_CLEAR, HUG_CLEAR]) shifts.add(edge + clear - seat);
+  const fits = (at: number[]) =>
+    at.every((p, i) => p >= lo && p <= hi && (i === 0 || p - at[i - 1] >= MIN_ATTACH_GAP));
+  let tried = 0;
+  for (const shift of [...shifts].sort((a, b) => Math.abs(a) - Math.abs(b))) {
+    if (tried >= MAX_SHIFTED_SORTS) break;
+    const at = seats.map((p) => (moved.has(p) ? p + shift : p));
+    if (!fits(at)) continue;
+    const next = sortedSide(side, ends, leaves, at);
+    if (!next) continue;
+    tried++;
+    yield next;
+  }
+  for (const { next } of turned) yield next;
 }
 
 /**
@@ -3380,13 +3447,14 @@ const tangledOn = (ends: NodeEnd[]): number =>
 /**
  * The routes `ends`, all on one `side` of a box, take re-seated in the order that
  * lets each leave without crossing another (`sortSideSeats`), on the seats they
- * hold now. Null when that order is the one they are in, or a moved flow cannot
- * rejoin its route.
+ * hold now or on `at`, one per end low to high. Null when that order is the one
+ * they are in, or a moved flow cannot rejoin its route.
  */
 function sortedSide(
   side: Side,
   ends: NodeEnd[],
   leaves: SceneNode[],
+  at?: number[],
 ): Map<SceneEdge, Point[]> | null {
   const along = (p: Point) => (vertical(side) ? p.y : p.x);
   // Which way each turns first, toward the side's low end (0) or high end (2),
@@ -3408,7 +3476,7 @@ function sortedSide(
     if (p.rank === 2) return q.reach - p.reach;
     return along(a.route[0]) - along(b.route[0]);
   });
-  const seats = ends.map((end) => along(end.route[0])).sort((a, b) => a - b);
+  const seats = at ?? ends.map((end) => along(end.route[0])).sort((a, b) => a - b);
   const next = new Map<SceneEdge, Point[]>();
   for (const [i, end] of order.entries()) {
     if (Math.abs(along(end.route[0]) - seats[i]) < ORTHOGONAL_EPSILON) continue;
