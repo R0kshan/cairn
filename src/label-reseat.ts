@@ -109,18 +109,20 @@ export async function reseatLabels(
     judge: (scene: Scene) => Promise<DrawingDefect[]>;
     /** What `judge` charges the scene as it is handed over. */
     initial: DrawingDefect[];
+    /** The kinds whose flows have their labels tried elsewhere, `LABEL_KINDS` unless told. */
+    kinds?: string[];
+    /** Only these flows' labels tried elsewhere, when given. */
+    flows?: Set<string>;
   },
 ): Promise<DrawingDefect[]> {
-  const { titleBoxes, model, judge, initial } = job;
+  const { titleBoxes, model, judge, initial, kinds = LABEL_KINDS } = job;
   let defects = initial;
   // A label defect's detail opens with the flow it is charged to.
   const charged = () =>
     new Set(
-      defects
-        .filter(({ kind }) => LABEL_KINDS.includes(kind))
-        .map(({ detail }) => detail.split(" ")[0]),
+      defects.filter(({ kind }) => kinds.includes(kind)).map(({ detail }) => detail.split(" ")[0]),
     );
-  const flows = [...charged()];
+  const flows = [...charged()].filter((id) => !job.flows || job.flows.has(id));
   if (!flows.length) return defects;
   let state = stateOf(defects);
   const leaves = scene.nodes.filter((node) => !node.container);

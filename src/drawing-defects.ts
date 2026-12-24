@@ -73,21 +73,6 @@ interface Point {
   x: number;
   y: number;
 }
-interface Box {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-/**
- * How far from a node a crossing still counts as part of its fan. Inside this
- * band the reader is working out which line leaves which attachment point, so a
- * crossing there defeats the whole purpose of spreading the seats. Beyond it a
- * crossing is just two routes meeting in open space — normal in an orthogonal
- * drawing, and not something attachment order can fix.
- */
-const FAN_REACH = 48;
 
 /**
  * Where two segments properly cross, or null. Strict comparisons throughout, so
@@ -105,13 +90,6 @@ export const segmentsCross = (a1: Point, a2: Point, b1: Point, b2: Point): Point
   if (side(a1, a2, b1) * side(a1, a2, b2) >= 0) return null;
   const aVertical = Math.abs(a1.x - a2.x) < 0.5;
   return aVertical ? { x: a1.x, y: b1.y } : { x: b1.x, y: a1.y };
-};
-
-/** Gap between a point and a node's box, 0 when the point is inside it. */
-const pointToBoxSq = (p: Point, box: Box): number => {
-  const dx = Math.max(0, box.x - p.x, p.x - (box.x + box.width));
-  const dy = Math.max(0, box.y - p.y, p.y - (box.y + box.height));
-  return dx * dx + dy * dy;
 };
 
 interface Measure {
@@ -362,42 +340,40 @@ function scanSeatGaps(m: Measure): void {
 }
 
 /**
- * Two flows leaving the same side of a node and tangling inside its fan —
- * the reader cannot tell which line owns which attachment point. Only the
- * fan counts: further out, two routes crossing is ordinary and not
- * something attachment order can fix. `inverted` marks the pairs seated in
- * the inverse order of their destinations, which are the ones reseating can
- * resolve outright.
+ * Two flows on the same side of a node crossing on their first two runs out of
+ * it (`fanTangle`): the reader cannot tell which line owns which seat. Seated
+ * in the right order, flows sharing a side never need to cross there, however
+ * far out the first turn is; further out, a crossing is the routes', not the
+ * seats'. Pairs whose ends at that node are both pinned, by the author or to a
+ * queue's cap, or both drawn by the author's own runs (`segment-offset:`), are
+ * the author's call. Other sides are `sideTangle`'s.
  */
 function scanFanTangles(m: Measure): void {
-  const { scene, leaves, note, seats } = m;
+  const { scene, model, note, seats } = m;
   const edgeById = new Map(scene.edges.map((e) => [e.id, e]));
-  const nodeById = new Map(leaves.map((n) => [n.id, n]));
-  for (const [key, members] of seats) {
-    if (members.length < 2) continue;
-    const host = nodeById.get(key.slice(0, key.indexOf("|")));
-    if (!host) continue;
+  const shaped = new Set(model.flows.filter((f) => f.segmentOffsets?.length).map((f) => f.id));
+  // Each route as it leaves its seat, and whether that end is pinned.
+  const leaving = ({ id, start }: { id: string; start: boolean }) => {
+    const e = edgeById.get(id)!;
+    return {
+      runs: leavingRuns(start ? e.pts : [...e.pts].reverse()),
+      pinned: start ? e.pinned?.start || e.hubSided?.start : e.pinned?.end || e.hubSided?.end,
+    };
+  };
+  for (const [key, members] of seats)
     for (let i = 0; i < members.length; i++)
       for (let j = i + 1; j < members.length; j++) {
-        const a = members[i];
-        const b = members[j];
-        if (a.id === b.id) continue;
-        const ea = edgeById.get(a.id)!;
-        const eb = edgeById.get(b.id)!;
+        if (members[i].id === members[j].id) continue;
+        const a = leaving(members[i]);
+        const b = leaving(members[j]);
+        if (a.pinned && b.pinned) continue;
+        if (shaped.has(members[i].id) && shaped.has(members[j].id)) continue;
         let at: Point | null = null;
-        for (let m = 0; m + 1 < ea.pts.length && !at; m++)
-          for (let n = 0; n + 1 < eb.pts.length && !at; n++) {
-            const hit = segmentsCross(ea.pts[m], ea.pts[m + 1], eb.pts[n], eb.pts[n + 1]);
-            if (hit && pointToBoxSq(hit, host) <= FAN_REACH * FAN_REACH) at = hit;
-          }
-        if (!at) continue;
-        const inverted = (a.at - b.at) * (a.far - b.far) < 0;
-        note(
-          "fanTangle",
-          `${key} ${a.id}~${b.id} at ${Math.sqrt(pointToBoxSq(at, host)).toFixed(0)}px${inverted ? " inverted" : ""}`,
-        );
+        for (let p = 0; p + 1 < a.runs.length && !at; p++)
+          for (let q = 0; q + 1 < b.runs.length && !at; q++)
+            at = segmentsCross(a.runs[p], a.runs[p + 1], b.runs[q], b.runs[q + 1]);
+        if (at) note("fanTangle", `${key} ${members[i].id}~${members[j].id}`);
       }
-  }
 }
 
 /**

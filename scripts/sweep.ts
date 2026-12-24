@@ -105,11 +105,14 @@ const CEILING_RATE: Record<string, number> = {
   // overlaps and nearer its own run than its neighbours'. Lowering this means
   // giving the settler somewhere better to go, not relaxing the check.
   labelOrphan: 0,
-  // Needs elk to order the ports, not a pass after the fact: reseating a flow
-  // without rerouting its body only moves the tangle further along the route.
-  // Measured — a seat-permutation pass cut the inverted cases from 207 to 26
-  // and pushed total crossings from 287 to 501.
-  fanTangle: 0.0091,
+  // Two flows on one side of a node crossing on their first two runs out of it.
+  // Introduced at 119 over 4940 flow-instances; putting each side in the order
+  // its flows turn, or making room for one between two others, on the chosen
+  // layout cleared 107 without a drawing getting worse. The 12 left have no
+  // move that is not a trade: a moved run whose label then has no clear seat,
+  // or that would ride a box, crowd a seat or run beside another flow. Lower it
+  // toward zero; never raise it to go green.
+  fanTangle: 0.0025,
   // Two flows of one node crossing on their first two runs out of it from two
   // different sides. Introduced at 164 over 4940 flow-instances; re-seating and
   // re-laying out with both on one side cleared 118 without a drawing getting

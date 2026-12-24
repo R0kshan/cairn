@@ -42,6 +42,7 @@ import {
   reseatAwayTerminals,
   spreadAttachments,
   levelJoggedSeats,
+  sortSideSeats,
   swapCrossingSideSeats,
   swapCrossingSiblingSeats,
   tidyEdges,
@@ -49,7 +50,7 @@ import {
 } from "./edge-tidy.ts";
 import { inspect, type Profile } from "./readability.ts";
 import { anchorFlowLabels } from "./label-anchor.ts";
-import { makeRoomForLabels } from "./label-room.ts";
+import { LABEL_KINDS, makeRoomForLabels } from "./label-room.ts";
 import { reseatLabels } from "./label-reseat.ts";
 import { spreadNearParallels } from "./run-spread.ts";
 import {
@@ -4174,6 +4175,7 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
       ? reseated.scene
       : levelled.scene;
   clearChosenHugs(scene, model, view, render);
+  await untangleChosen(scene, model, view, render);
   applyAuthorPositioning(scene, model);
   // The last pass that moves anything, and after the hints: a translation cannot
   // change what any pass above decided, and seating the drawing at the margin
@@ -4261,6 +4263,79 @@ function clearChosenHugs(
     }
     for (const [i, edge] of scene.edges.entries())
       for (const [j, label] of edge.labels.entries()) Object.assign(label, labels[i][j]);
+    return false;
+  });
+}
+
+/**
+ * Flows on one side of a box crossing as they leave it (`fanTangle`), re-seated
+ * or re-routed on the chosen layout alone (`sortSideSeats`): offered to every
+ * candidate, a side put in order could tip which layout wins for reasons the
+ * gate cannot see. Each move kept only where the drawing as the sweep counts
+ * it gains nothing, with its labels seated by their own pass, and its page
+ * grows neither wider nor taller.
+ */
+async function untangleChosen(
+  scene: Scene,
+  model: Model,
+  view: View,
+  render: typeof import("./svg-render.ts")["render"],
+): Promise<void> {
+  const page = everyDefect(scene, model, view, render);
+  if (!page.counts.get("fanTangle")) return;
+  const titles = titleBoxesOf(scene, model);
+  let before = page.counts;
+  // The routes as last kept: a flow whose route differs is one the offer moved.
+  let kept = new Map(scene.edges.map((edge) => [edge, edge.pts]));
+  const noWorse = (after: Map<string, number>) =>
+    [...after].every(([kind, count]) => count <= (before.get(kind) ?? 0));
+  const judged = () => {
+    const { counts, width, height } = everyDefect(scene, model, view, render);
+    return { counts, grown: width > page.width || height > page.height };
+  };
+  const labelsOnly = (after: Map<string, number>) =>
+    [...after].every(
+      ([kind, count]) => count <= (before.get(kind) ?? 0) || kind.startsWith("label"),
+    );
+  // Worse only in labels: seated again by their own pass, and judged again.
+  const settled = async () => {
+    const first = judged();
+    if (first.grown || noWorse(first.counts) || !labelsOnly(first.counts)) return first;
+    await reseatLabels(scene, {
+      titleBoxes: titles,
+      model,
+      judge: (drawing) => gateDefects(drawing, model, view, true),
+      initial: await gateDefects(scene, model, view, true),
+      // A label across a frame too: its flow's run may have moved under it.
+      kinds: [...LABEL_KINDS, "labelOnFrame"],
+      // Only the moved flows': the others' were as good as their pass made them.
+      flows: new Set(scene.edges.filter((edge) => kept.get(edge) !== edge.pts).map(({ id }) => id)),
+    });
+    return judged();
+  };
+  await sortSideSeats(scene, hintedFlows(model), async () => {
+    // `pinned` named even where unset: a seat `reseatLabels` pins must not outlive a refusal.
+    const labels = scene.edges.map((edge) =>
+      edge.labels.map((label) => ({ ...label, pinned: label.pinned })),
+    );
+    const restore = () => {
+      for (const [i, edge] of scene.edges.entries())
+        for (const [j, label] of edge.labels.entries()) Object.assign(label, labels[i][j]);
+    };
+    // Every label anchored afresh, or, where that undoes a seat their own pass
+    // found earlier, the labels as they stood.
+    anchorFlowLabels(scene, titles, false, true);
+    let { counts, grown } = await settled();
+    if (grown || !noWorse(counts)) {
+      restore();
+      ({ counts, grown } = await settled());
+    }
+    if (!grown && noWorse(counts)) {
+      before = counts;
+      kept = new Map(scene.edges.map((edge) => [edge, edge.pts]));
+      return true;
+    }
+    restore();
     return false;
   });
 }
@@ -4435,10 +4510,11 @@ async function gateDefects(
   shiftIntoCanvas(copy);
   fitCanvas(copy);
   const { overlapsAfter } = render(model, view, copy);
-  // `sideTangle` is answered after this judge by `polishCandidate`, and `boxHug`
-  // on the winner (`clearChosenHugs`): neither is traded for a different layout.
+  // `sideTangle` is answered after this judge by `polishCandidate`, and
+  // `boxHug` and `fanTangle` on the winner (`clearChosenHugs`,
+  // `untangleChosen`): none is traded for a different layout.
   const found = drawingDefects(copy, model, overlapsAfter, frames).filter(
-    ({ kind }) => kind !== "sideTangle" && kind !== "boxHug",
+    ({ kind }) => kind !== "sideTangle" && kind !== "boxHug" && kind !== "fanTangle",
   );
   // The gate notes overlaps once; a candidate is charged each one, so going
   // from one to three is not free.
