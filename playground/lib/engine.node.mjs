@@ -95253,34 +95253,30 @@ function scanSeatGaps(m) {
   }
 }
 function scanFanTangles(m) {
-  const { scene, leaves, note, seats } = m;
+  const { scene, model, note, seats } = m;
   const edgeById = new Map(scene.edges.map((e) => [e.id, e]));
-  const nodeById = new Map(leaves.map((n) => [n.id, n]));
-  for (const [key, members] of seats) {
-    if (members.length < 2) continue;
-    const host = nodeById.get(key.slice(0, key.indexOf("|")));
-    if (!host) continue;
+  const shaped = new Set(model.flows.filter((f) => f.segmentOffsets?.length).map((f) => f.id));
+  const leaving = ({ id, start }) => {
+    const e = edgeById.get(id);
+    return {
+      runs: leavingRuns(start ? e.pts : [...e.pts].reverse()),
+      pinned: start ? e.pinned?.start || e.hubSided?.start : e.pinned?.end || e.hubSided?.end
+    };
+  };
+  for (const [key, members] of seats)
     for (let i = 0; i < members.length; i++)
       for (let j = i + 1; j < members.length; j++) {
-        const a = members[i];
-        const b = members[j];
-        if (a.id === b.id) continue;
-        const ea = edgeById.get(a.id);
-        const eb = edgeById.get(b.id);
+        if (members[i].id === members[j].id) continue;
+        const a = leaving(members[i]);
+        const b = leaving(members[j]);
+        if (a.pinned && b.pinned) continue;
+        if (shaped.has(members[i].id) && shaped.has(members[j].id)) continue;
         let at = null;
-        for (let m2 = 0; m2 + 1 < ea.pts.length && !at; m2++)
-          for (let n = 0; n + 1 < eb.pts.length && !at; n++) {
-            const hit = segmentsCross(ea.pts[m2], ea.pts[m2 + 1], eb.pts[n], eb.pts[n + 1]);
-            if (hit && pointToBoxSq(hit, host) <= FAN_REACH * FAN_REACH) at = hit;
-          }
-        if (!at) continue;
-        const inverted = (a.at - b.at) * (a.far - b.far) < 0;
-        note(
-          "fanTangle",
-          `${key} ${a.id}~${b.id} at ${Math.sqrt(pointToBoxSq(at, host)).toFixed(0)}px${inverted ? " inverted" : ""}`
-        );
+        for (let p = 0; p + 1 < a.runs.length && !at; p++)
+          for (let q = 0; q + 1 < b.runs.length && !at; q++)
+            at = segmentsCross(a.runs[p], a.runs[p + 1], b.runs[q], b.runs[q + 1]);
+        if (at) note("fanTangle", `${key} ${members[i].id}~${members[j].id}`);
       }
-  }
 }
 function scanSideTangles(m) {
   const { scene, leaves, note, seats } = m;
@@ -95488,7 +95484,7 @@ function scanTitlesAndFrames(m) {
         for (const node of framesThrough(label, containers))
           note("labelOnFrame", `${edge.id} label across ${node.id}'s frame`);
 }
-var TIER, FAN_REACH, segmentsCross, pointToBoxSq;
+var TIER, segmentsCross;
 var init_drawing_defects = __esm({
   "src/drawing-defects.ts"() {
     "use strict";
@@ -95538,18 +95534,12 @@ var init_drawing_defects = __esm({
       longDetour: 3,
       attachTight: 4
     };
-    FAN_REACH = 48;
     segmentsCross = (a1, a2, b1, b2) => {
       const side = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
       if (side(b1, b2, a1) * side(b1, b2, a2) >= 0) return null;
       if (side(a1, a2, b1) * side(a1, a2, b2) >= 0) return null;
       const aVertical = Math.abs(a1.x - a2.x) < 0.5;
       return aVertical ? { x: a1.x, y: b1.y } : { x: b1.x, y: a1.y };
-    };
-    pointToBoxSq = (p, box) => {
-      const dx = Math.max(0, box.x - p.x, p.x - (box.x + box.width));
-      const dy = Math.max(0, box.y - p.y, p.y - (box.y + box.height));
-      return dx * dx + dy * dy;
     };
   }
 });
@@ -96858,7 +96848,7 @@ function scanCrossings(a, b, key, profile) {
         if (!end) continue;
         const dx = Math.max(0, end.node.x - hit.x, hit.x - (end.node.x + end.node.width));
         const dy = Math.max(0, end.node.y - hit.y, hit.y - (end.node.y + end.node.height));
-        if (dx * dx + dy * dy <= FAN_REACH2 * FAN_REACH2) profile.set(`fan:${key}@${end.node.id}`, 2);
+        if (dx * dx + dy * dy <= FAN_REACH * FAN_REACH) profile.set(`fan:${key}@${end.node.id}`, 2);
       }
     }
 }
@@ -97007,11 +96997,11 @@ function ladderVerdict(before, after) {
   }
   return -1;
 }
-var FAN_REACH2, JOG_LIMIT, MAX_TURNS, AWAY_TOL, ARROW_ROOM, HUG_CLEAR, HUG_RUN, orthOf, farApart, pair, SEAT_CLEAR;
+var FAN_REACH, JOG_LIMIT, MAX_TURNS, AWAY_TOL, ARROW_ROOM, HUG_CLEAR, HUG_RUN, orthOf, farApart, pair, SEAT_CLEAR;
 var init_readability = __esm({
   "src/readability.ts"() {
     "use strict";
-    FAN_REACH2 = 48;
+    FAN_REACH = 48;
     JOG_LIMIT = 20;
     MAX_TURNS = 2;
     AWAY_TOL = 24;
@@ -98177,13 +98167,13 @@ function clearBoxHugs(scene, titleBoxes, frozen, keep) {
     };
     clearEdgeHugs(createHugContext(scene, titleBoxes, MIN_BOX_HUG_SPAN, true), edge);
     if (tried()) continue;
-    for (const route of freshUnhugged(scene, edge, leaves)) {
+    for (const route of redrawn(scene, edge, leaves)) {
       edge.pts = route;
       if (tried()) break;
     }
   }
 }
-function freshUnhugged(scene, edge, leaves) {
+function redrawn(scene, edge, leaves, wanted = () => true) {
   const start = sideOf(edge.pts[0], leaves);
   const far = sideOf(edge.pts[edge.pts.length - 1], leaves);
   if (!start || !far) return [];
@@ -98231,7 +98221,8 @@ function freshUnhugged(scene, edge, leaves) {
   const routes = [];
   for (const { route } of found) {
     if (routes.length >= MAX_FRESH_TRIES) break;
-    if (routesHold(scene, /* @__PURE__ */ new Map([[edge, route]]), leaves, true)) routes.push(route);
+    if (wanted(route) && routesHold(scene, /* @__PURE__ */ new Map([[edge, route]]), leaves, true))
+      routes.push(route);
   }
   return routes;
 }
@@ -98347,12 +98338,13 @@ function wouldHug(pts, leaves) {
   }
   return false;
 }
-function matchSharedSide(aEnds, bEnds) {
+function sharedSides(aEnds, bEnds) {
+  const matches = [];
   for (const [aIdx, aSeat] of aEnds.entries())
     for (const [bIdx, bSeat] of bEnds.entries())
       if (aSeat && bSeat && aSeat.node === bSeat.node && aSeat.side === bSeat.side)
-        return { aIdx, bIdx, aAlong: aSeat.along, bAlong: bSeat.along };
-  return null;
+        matches.push({ aIdx, bIdx, aAlong: aSeat.along, bAlong: bSeat.along });
+  return matches;
 }
 function swapAddsCrossings(scene, pair2, next) {
   for (const other of scene.edges) {
@@ -98495,8 +98487,8 @@ function swapSeatsCollide(scene, pair2, newSeats, leaves) {
 }
 function trySwapSeats(scene, pair2, match, leaves) {
   const { a: A, b: B } = pair2;
-  if (Math.abs(match.aAlong - match.bAlong) < ORTHOGONAL_EPSILON) return;
-  if (crossingsOf(A.pts, B.pts) === 0) return;
+  if (Math.abs(match.aAlong - match.bAlong) < ORTHOGONAL_EPSILON) return false;
+  if (crossingsOf(A.pts, B.pts) === 0) return false;
   const aLane = laneOfSwap(A, match.aIdx, leaves);
   const bLane = laneOfSwap(B, match.bIdx, leaves);
   const shapes = [
@@ -98521,8 +98513,9 @@ function trySwapSeats(scene, pair2, match, leaves) {
       { match, next: { a: shape.a, b: shape.b }, moved: shape.moved },
       leaves
     ))
-      return;
+      return true;
   }
+  return false;
 }
 function entersLeaf(pts, leaves) {
   for (let i = 0; i + 1 < pts.length; i++) {
@@ -98640,8 +98633,8 @@ function swapCrossingSiblingSeats(scene) {
       if (b.pts.length < 2) continue;
       const bEnds = endsOf(b);
       if (!bEnds[0] && !bEnds[1]) continue;
-      const match = matchSharedSide(aEnds, bEnds);
-      if (match) trySwapSeats(scene, { a, b }, match, leaves);
+      for (const match of sharedSides(aEnds, bEnds))
+        if (trySwapSeats(scene, { a, b }, match, leaves)) break;
     }
   }
 }
@@ -98728,6 +98721,189 @@ function allCrossings(scene) {
     for (let j = i + 1; j < scene.edges.length; j++)
       count += crossingsOf(scene.edges[i].pts, scene.edges[j].pts);
   return count;
+}
+async function sortSideSeats(scene, frozen, keep) {
+  const leaves = scene.nodes.filter((node) => !node.container);
+  for (const node of leaves)
+    for (const side of ["north", "south", "east", "west"]) {
+      const on = () => endsAtNode(scene, node).filter((end) => end.side === side);
+      const before = tangledOn(on());
+      if (!before) continue;
+      let judged = 0;
+      for (const next of untanglings(scene, on(), { side, frozen }, leaves)) {
+        if (judged >= MAX_UNTANGLE_TRIES) break;
+        if ([...next.keys()].some((edge) => frozen.has(edge.id))) continue;
+        if (!routesHold(scene, next, leaves, true)) continue;
+        const was = new Map([...next.keys()].map((edge) => [edge, edge.pts]));
+        for (const [edge, pts] of next) edge.pts = pts;
+        if (tangledOn(on()) < before) {
+          judged++;
+          if (await keep()) break;
+        }
+        for (const [edge, pts] of was) edge.pts = pts;
+      }
+    }
+}
+function* untanglings(scene, ends, { side, frozen }, leaves) {
+  const sorted = sortedSide(side, ends, leaves);
+  if (sorted) yield sorted;
+  const corners = scene.edges.flatMap((edge) => edge.pts);
+  const upright = vertical(side);
+  const cuts = [
+    ...corners.map((p) => upright ? p.x : p.y),
+    ...leaves.flatMap((n) => upright ? [n.x, n.x + n.width] : [n.y, n.y + n.height])
+  ];
+  const host = sideOf(ends[0].route[0], leaves)?.node;
+  const along = (p) => upright ? p.y : p.x;
+  const [lo, hi] = !host ? [0, -1] : upright ? [host.y + SIDE_INSET, host.y + host.height - SIDE_INSET] : [host.x + SIDE_INSET, host.x + host.width - SIDE_INSET];
+  const moves = [];
+  const offer = (end, other, route, moved) => {
+    if (route && !tangled(route, other.route))
+      moves.push({
+        next: /* @__PURE__ */ new Map([[end.edge, end.atStart ? route : [...route].reverse()]]),
+        moved
+      });
+  };
+  for (const [i, a] of ends.entries())
+    for (const b of ends.slice(i + 1)) {
+      if (!tangled(a.route, b.route)) continue;
+      for (const [end, other] of [
+        [a, b],
+        [b, a]
+      ]) {
+        const taken = ends.filter((e) => e !== end).map((e) => along(e.route[0]));
+        for (const at of freeSeats(lo, hi, taken))
+          offer(end, other, slidTo(end, side, at, leaves), Math.abs(at - along(end.route[0])));
+        for (const route of turnedAt(end, side, cuts, leaves))
+          offer(end, other, route, Math.abs(depth(route, side) - depth(end.route, side)));
+        moves.push(...squeezedIn({ end, other }, ends, { side, span: [lo, hi] }, leaves));
+      }
+    }
+  moves.sort((p, q) => p.moved - q.moved);
+  for (const { next } of moves) yield next;
+  for (const [i, a] of ends.entries())
+    for (const b of ends.slice(i + 1)) {
+      if (!tangled(a.route, b.route)) continue;
+      for (const [end, other] of [
+        [a, b],
+        [b, a]
+      ]) {
+        if (frozen.has(end.edge.id)) continue;
+        for (const pts of redrawn(scene, end.edge, leaves, (route) => {
+          const from = end.atStart ? route : [...route].reverse();
+          return !tangled(from, other.route);
+        }))
+          yield /* @__PURE__ */ new Map([[end.edge, pts]]);
+      }
+    }
+}
+function squeezedIn({ end, other }, ends, { side, span: [lo, hi] }, leaves) {
+  const along = (p) => vertical(side) ? p.y : p.x;
+  const others = ends.filter((e) => e !== end).sort((a, b) => along(a.route[0]) - along(b.route[0]));
+  const offers = [];
+  for (let i = 1; i < others.length; i++) {
+    const [a, b] = [along(others[i - 1].route[0]), along(others[i].route[0])];
+    if (b - a >= 2 * MIN_ATTACH_GAP || b - a < ORTHOGONAL_EPSILON) continue;
+    for (const at of [(a + b) / 2, a + MIN_ATTACH_GAP, b - MIN_ATTACH_GAP]) {
+      const seats = others.map((e) => along(e.route[0]));
+      for (let j = i - 1, wall = at; j >= 0; j--)
+        wall = seats[j] = Math.min(seats[j], wall - MIN_ATTACH_GAP);
+      for (let j = i, wall = at; j < seats.length; j++)
+        wall = seats[j] = Math.max(seats[j], wall + MIN_ATTACH_GAP);
+      if (seats[0] < lo || seats[seats.length - 1] > hi) continue;
+      const read = /* @__PURE__ */ new Map();
+      const next = /* @__PURE__ */ new Map();
+      let moved = 0;
+      const slide = (e, to) => {
+        if (Math.abs(to - along(e.route[0])) < ORTHOGONAL_EPSILON) return true;
+        const route = slidTo(e, side, to, leaves);
+        if (!route) return false;
+        read.set(e, route);
+        next.set(e.edge, e.atStart ? route : [...route].reverse());
+        moved += Math.abs(to - along(e.route[0]));
+        return true;
+      };
+      if (!slide(end, at) || !others.every((e, j) => slide(e, seats[j]))) continue;
+      const mine = read.get(end);
+      if (mine && !tangled(mine, read.get(other) ?? other.route)) offers.push({ next, moved });
+    }
+  }
+  return offers;
+}
+function freeSeats(lo, hi, taken) {
+  const bounds2 = [lo - MIN_ATTACH_GAP, ...[...taken].sort((a, b) => a - b), hi + MIN_ATTACH_GAP];
+  const seats = [];
+  for (let i = 1; i < bounds2.length; i++) {
+    const [from, to] = [
+      Math.max(lo, bounds2[i - 1] + MIN_ATTACH_GAP),
+      Math.min(hi, bounds2[i] - MIN_ATTACH_GAP)
+    ];
+    if (from <= to) seats.push((from + to) / 2);
+  }
+  return seats;
+}
+function turnedAt(end, side, cuts, leaves) {
+  const { route } = end;
+  if (route.length < 3) return [];
+  const upright = vertical(side);
+  const out = side === "east" || side === "south" ? 1 : -1;
+  const from = upright ? route[0].x : route[0].y;
+  const reach = route.reduce((far, p) => Math.max(far, Math.abs((upright ? p.x : p.y) - from)), 0);
+  const routes = [];
+  for (const { at } of stepsWithin(
+    Math.min(from + out * MIN_ATTACH_GAP, from + out * reach),
+    Math.max(from + out * MIN_ATTACH_GAP, from + out * reach),
+    cuts
+  )) {
+    const moved = (p) => upright ? { x: at, y: p.y } : { x: p.x, y: at };
+    const [seat, corner, next, ...rest] = route;
+    const pts = straightened([seat, moved(corner), moved(next), ...rest]);
+    if (!pts) continue;
+    const far = pts[pts.length - 1];
+    const was = sideOf(route[route.length - 1], leaves);
+    const now = sideOf(far, leaves);
+    if (!was || now?.node !== was.node || now.side !== was.side) continue;
+    routes.push(pts);
+  }
+  return routes;
+}
+function sortedSide(side, ends, leaves) {
+  const along = (p) => vertical(side) ? p.y : p.x;
+  const shape = ({ route }) => {
+    const turn = route.findIndex(
+      (p, i) => i > 0 && Math.abs(along(p) - along(route[0])) >= ORTHOGONAL_EPSILON
+    );
+    if (turn < 0) return { rank: 1, reach: 0 };
+    const corner = route[turn - 1];
+    const reach = Math.abs(corner.x - route[0].x) + Math.abs(corner.y - route[0].y);
+    return { rank: Math.sign(along(route[turn]) - along(corner)) + 1, reach };
+  };
+  const order = [...ends].sort((a, b) => {
+    const [p, q] = [shape(a), shape(b)];
+    if (p.rank !== q.rank) return p.rank - q.rank;
+    if (p.rank === 0) return p.reach - q.reach;
+    if (p.rank === 2) return q.reach - p.reach;
+    return along(a.route[0]) - along(b.route[0]);
+  });
+  const seats = ends.map((end) => along(end.route[0])).sort((a, b) => a - b);
+  const next = /* @__PURE__ */ new Map();
+  for (const [i, end] of order.entries()) {
+    if (Math.abs(along(end.route[0]) - seats[i]) < ORTHOGONAL_EPSILON) continue;
+    const route = slidTo(end, side, seats[i], leaves);
+    if (!route) return null;
+    next.set(end.edge, end.atStart ? route : [...route].reverse());
+  }
+  return next.size ? next : null;
+}
+function slidTo(end, side, along, leaves) {
+  const { route } = end;
+  const across = (p) => vertical(side) ? p.y : p.x;
+  const turn = route.findIndex(
+    (p, i) => i > 0 && Math.abs(across(p) - across(route[0])) >= ORTHOGONAL_EPSILON
+  );
+  const moved = (p) => vertical(side) ? { x: p.x, y: along } : { x: along, y: p.y };
+  if (turn < 0) return rejoinRoute(moved(route[0]), side, route, leaves);
+  return straightened([...route.slice(0, turn).map(moved), ...route.slice(turn)]);
 }
 function endsAtNode(scene, node) {
   const ends = [];
@@ -99076,7 +99252,7 @@ function crossingsNearNode(node, pts, other) {
       if (!hit) continue;
       const gapX = Math.max(0, node.x - hit.x, hit.x - (node.x + node.width));
       const gapY = Math.max(0, node.y - hit.y, hit.y - (node.y + node.height));
-      if (gapX * gapX + gapY * gapY <= FAN_REACH3 * FAN_REACH3) count++;
+      if (gapX * gapX + gapY * gapY <= FAN_REACH2 * FAN_REACH2) count++;
     }
   return count;
 }
@@ -99341,7 +99517,7 @@ function tanglesAtNewSeats(rctx, edge, pts) {
           if (!hit) continue;
           const dx = Math.max(0, seat.node.x - hit.x, hit.x - (seat.node.x + seat.node.width));
           const dy = Math.max(0, seat.node.y - hit.y, hit.y - (seat.node.y + seat.node.height));
-          if (dx * dx + dy * dy <= FAN_REACH3 * FAN_REACH3) return true;
+          if (dx * dx + dy * dy <= FAN_REACH2 * FAN_REACH2) return true;
         }
     }
   }
@@ -99877,7 +100053,7 @@ function fanTanglesOf(uctx, edge, pts) {
           if (!hit) continue;
           const dx = Math.max(0, seat.node.x - hit.x, hit.x - (seat.node.x + seat.node.width));
           const dy = Math.max(0, seat.node.y - hit.y, hit.y - (seat.node.y + seat.node.height));
-          if (dx * dx + dy * dy <= FAN_REACH3 * FAN_REACH3) total++;
+          if (dx * dx + dy * dy <= FAN_REACH2 * FAN_REACH2) total++;
         }
     }
   }
@@ -100463,7 +100639,7 @@ function optimiseRoutes(scene, titleBoxes = [], folded = false, only) {
   }
   for (const edge of scene.edges) if (edge.pts.length >= 2) enforceOrthogonal(edge);
 }
-var sideFixed, ORTHOGONAL_EPSILON, MIN_HUG_SPAN, MIN_BOX_HUG_SPAN, CHANNEL_INSET, SNAP, JOG_SNAP, ARRIVAL_JOG, SIDE_INSET, MIN_SIDE_INSET, FAN_REACH3, SEAT_OFFSETS, segmentsCross2, segmentLength, wouldMerge, SHARED_SEAT, OPPOSITE, faceOf, FRAME_REACH, LEAVING_REACH, LEAVING_CLEAR, MAX_FRESH_TRIES, MAX_FRESH_OFFERS, BUNDLE_GAP, seatAt2, seatWithAlong, crossingsOf, tangled, normalOf, vertical, ESCAPE_CLEARS, SEAT_GRID, SEAT_CLEAR2, CHANNEL_MARGIN, CHANNEL_STEP, CHANNEL_CLEAR;
+var sideFixed, ORTHOGONAL_EPSILON, MIN_HUG_SPAN, MIN_BOX_HUG_SPAN, CHANNEL_INSET, SNAP, JOG_SNAP, ARRIVAL_JOG, SIDE_INSET, MIN_SIDE_INSET, FAN_REACH2, SEAT_OFFSETS, segmentsCross2, segmentLength, wouldMerge, SHARED_SEAT, OPPOSITE, faceOf, FRAME_REACH, LEAVING_REACH, LEAVING_CLEAR, MAX_FRESH_TRIES, MAX_FRESH_OFFERS, BUNDLE_GAP, seatAt2, seatWithAlong, crossingsOf, MAX_UNTANGLE_TRIES, depth, tangledOn, tangled, normalOf, vertical, ESCAPE_CLEARS, SEAT_GRID, SEAT_CLEAR2, CHANNEL_MARGIN, CHANNEL_STEP, CHANNEL_CLEAR;
 var init_edge_tidy = __esm({
   "src/edge-tidy.ts"() {
     "use strict";
@@ -100480,7 +100656,7 @@ var init_edge_tidy = __esm({
     ARRIVAL_JOG = 20;
     SIDE_INSET = 6;
     MIN_SIDE_INSET = 3;
-    FAN_REACH3 = 48;
+    FAN_REACH2 = 48;
     SEAT_OFFSETS = [0, -18, 18, -36, 36];
     segmentsCross2 = (a1, a2, b1, b2) => {
       const side = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
@@ -100525,6 +100701,12 @@ var init_edge_tidy = __esm({
           if (segmentsCross2(a[i], a[i + 1], b[j], b[j + 1])) count++;
       return count;
     };
+    MAX_UNTANGLE_TRIES = 6;
+    depth = (route, side) => Math.abs(vertical(side) ? route[1].x - route[0].x : route[1].y - route[0].y);
+    tangledOn = (ends) => ends.reduce(
+      (count, a, i) => count + ends.slice(i + 1).filter((b) => tangled(a.route, b.route)).length,
+      0
+    );
     tangled = (one, two) => {
       const [a, b] = [leavingRuns(one), leavingRuns(two)];
       return a.some(
@@ -101010,12 +101192,12 @@ function accepted(before, after) {
   return !unpaid.length && gainedAt <= 1;
 }
 async function reseatLabels(scene, job) {
-  const { titleBoxes, model, judge, initial } = job;
+  const { titleBoxes, model, judge, initial, kinds = LABEL_KINDS } = job;
   let defects = initial;
   const charged = () => new Set(
-    defects.filter(({ kind }) => LABEL_KINDS.includes(kind)).map(({ detail }) => detail.split(" ")[0])
+    defects.filter(({ kind }) => kinds.includes(kind)).map(({ detail }) => detail.split(" ")[0])
   );
-  const flows = [...charged()];
+  const flows = [...charged()].filter((id) => !job.flows || job.flows.has(id));
   if (!flows.length) return defects;
   let state = stateOf(defects);
   const leaves = scene.nodes.filter((node) => !node.container);
@@ -104575,6 +104757,7 @@ async function finishLayout(model, view, choice) {
   const crossings = (judged) => judged.counts.get("crossings") ?? 0;
   const scene = noRegression(levelled.counts, reseated.counts) && crossings(reseated) <= crossings(levelled) ? reseated.scene : levelled.scene;
   clearChosenHugs(scene, model, view, render2);
+  await untangleChosen(scene, model, view, render2);
   applyAuthorPositioning(scene, model);
   shiftIntoCanvas(scene);
   fitCanvas(scene);
@@ -104620,6 +104803,58 @@ function clearChosenHugs(scene, model, view, render2) {
     }
     for (const [i, edge] of scene.edges.entries())
       for (const [j, label] of edge.labels.entries()) Object.assign(label, labels[i][j]);
+    return false;
+  });
+}
+async function untangleChosen(scene, model, view, render2) {
+  const page = everyDefect(scene, model, view, render2);
+  if (!page.counts.get("fanTangle")) return;
+  const titles = titleBoxesOf(scene, model);
+  let before = page.counts;
+  let kept = new Map(scene.edges.map((edge) => [edge, edge.pts]));
+  const noWorse = (after) => [...after].every(([kind, count]) => count <= (before.get(kind) ?? 0));
+  const judged = () => {
+    const { counts, width, height } = everyDefect(scene, model, view, render2);
+    return { counts, grown: width > page.width || height > page.height };
+  };
+  const labelsOnly = (after) => [...after].every(
+    ([kind, count]) => count <= (before.get(kind) ?? 0) || kind.startsWith("label")
+  );
+  const settled = async () => {
+    const first = judged();
+    if (first.grown || noWorse(first.counts) || !labelsOnly(first.counts)) return first;
+    await reseatLabels(scene, {
+      titleBoxes: titles,
+      model,
+      judge: (drawing) => gateDefects(drawing, model, view, true),
+      initial: await gateDefects(scene, model, view, true),
+      // A label across a frame too: its flow's run may have moved under it.
+      kinds: [...LABEL_KINDS, "labelOnFrame"],
+      // Only the moved flows': the others' were as good as their pass made them.
+      flows: new Set(scene.edges.filter((edge) => kept.get(edge) !== edge.pts).map(({ id }) => id))
+    });
+    return judged();
+  };
+  await sortSideSeats(scene, hintedFlows(model), async () => {
+    const labels = scene.edges.map(
+      (edge) => edge.labels.map((label) => ({ ...label, pinned: label.pinned }))
+    );
+    const restore2 = () => {
+      for (const [i, edge] of scene.edges.entries())
+        for (const [j, label] of edge.labels.entries()) Object.assign(label, labels[i][j]);
+    };
+    anchorFlowLabels(scene, titles, false, true);
+    let { counts, grown } = await settled();
+    if (grown || !noWorse(counts)) {
+      restore2();
+      ({ counts, grown } = await settled());
+    }
+    if (!grown && noWorse(counts)) {
+      before = counts;
+      kept = new Map(scene.edges.map((edge) => [edge, edge.pts]));
+      return true;
+    }
+    restore2();
     return false;
   });
 }
@@ -104684,7 +104919,7 @@ async function gateDefects(scene, model, view, frames = false) {
   fitCanvas(copy);
   const { overlapsAfter } = render2(model, view, copy);
   const found = drawingDefects(copy, model, overlapsAfter, frames).filter(
-    ({ kind }) => kind !== "sideTangle" && kind !== "boxHug"
+    ({ kind }) => kind !== "sideTangle" && kind !== "boxHug" && kind !== "fanTangle"
   );
   for (let more = 1; more < overlapsAfter; more++)
     found.push({ kind: "overlaps", detail: `${overlapsAfter}` });
