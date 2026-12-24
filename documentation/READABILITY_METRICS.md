@@ -350,8 +350,20 @@ refuses swaps that have been clearing crossings all along.
 ### `fanTangle` · ratchet
 **What you see:** two flows leaving the same side of a node and immediately
 crossing back over each other.
-Within 48px (`FAN_REACH`) of that node. Spreading attachment points is pointless
-if the runs cross straight back.
+Counted when the crossing lies on the first two runs of both flows out of that
+side, however far out the first turn is. Seated in the right order, flows
+sharing a side never need to cross there: a flow that turns further out sits
+further from the end of the side it turns toward. On the chosen layout
+(`untangleChosen`), cairn puts the side in that order, makes room for one flow
+between two others by pushing them apart, or moves one turn or draws one flow
+afresh, keeping only what the drawing as the sweep counts it gains nothing for;
+the moved flows' labels are seated again first. When two flows sharing two
+sides cross, each shared side is tried. Pairs whose ends at that side are both
+pinned or held on a queue's cap, or whose runs are both the author's own
+(`segment-offset:`), are the author's call and not counted. The ratchet holds
+the cases left where every move is a trade: a label with no clear seat on the
+moved run, or a run that would ride a box, crowd a seat or run beside another
+flow. Other sides are `sideTangle`'s.
 
 ### `sideTangle` · ratchet
 **What you see:** two flows of one box crossing each other right after they

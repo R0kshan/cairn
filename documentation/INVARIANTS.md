@@ -201,15 +201,17 @@ the bundle has to be spread instead.
 
 ### 4b. Flows leaving one node side must not tangle in its fan
 
-Two flows attached to the same node side must not cross each other within 48px
-of that node (`fanTangle`, ratchet). Spreading attachment points is pointless if
-the runs immediately cross back over each other.
+Two flows attached to the same node side must not cross each other on their
+first two runs out of it (`fanTangle`, ratchet). Spreading attachment points is
+pointless if the runs immediately cross back over each other.
 
-This is **not** fixable after routing. Reseating a flow without rerouting its
-body just moves the tangle further along: a seat-permutation pass measured
-across the corpus cut the inverted cases from 207 to 26 while pushing total
-crossings from 287 to 501, and broke `coincident` and `nearParallel`. The real
-fix is port ordering inside the elk graph.
+A blind seat permutation does not fix it: measured across the corpus, one cut
+the inverted cases from 207 to 26 while pushing total crossings from 287 to 501,
+and broke `coincident` and `nearParallel`. What does is a side put in the order
+its flows turn, each move judged on the chosen layout and kept only where the
+drawing gains nothing else (`untangleChosen`, after `clearChosenHugs`). Judged
+inside each candidate instead, a side put in order tips which layout wins for
+reasons the gate cannot see.
 
 ### 4c. A flow's terminals face its counterpart
 

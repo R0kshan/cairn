@@ -2135,7 +2135,7 @@ export function clearSideHugs(scene: Scene, titleBoxes: TitleBox[] = []): void {
  * Moves runs off the box sides they run along for any length (`boxHug`), one
  * flow at a time, each move kept only if `keep` says so. A run squeezed
  * between two boxes, with no room to slide clear of both, is drawn afresh
- * (`freshUnhugged`). Flows in `frozen` keep their routes, as bystanders too.
+ * (`redrawn`). Flows in `frozen` keep their routes, as bystanders too.
  */
 export function clearBoxHugs(
   scene: Scene,
@@ -2160,7 +2160,7 @@ export function clearBoxHugs(
     };
     clearEdgeHugs(createHugContext(scene, titleBoxes, MIN_BOX_HUG_SPAN, true), edge);
     if (tried()) continue;
-    for (const route of freshUnhugged(scene, edge, leaves)) {
+    for (const route of redrawn(scene, edge, leaves)) {
       edge.pts = route;
       if (tried()) break;
     }
@@ -2190,10 +2190,15 @@ const MAX_FRESH_OFFERS = 20_000;
  * its middle — up to `MAX_FRESH_OFFERS` candidates, so a denser drawing keeps
  * the search's promise only within its first side pairs. Fewest crossings
  * first, then fewest turns, then the least length run close beside another
- * flow (`bundledLength`), then the shortest. What each costs beyond crossings
- * is the caller's to judge.
+ * flow (`bundledLength`), then the shortest; only those `wanted`. What each
+ * costs beyond crossings is the caller's to judge.
  */
-function freshUnhugged(scene: Scene, edge: SceneEdge, leaves: SceneNode[]): Point[][] {
+function redrawn(
+  scene: Scene,
+  edge: SceneEdge,
+  leaves: SceneNode[],
+  wanted: (route: Point[]) => boolean = () => true,
+): Point[][] {
   const start = sideOf(edge.pts[0], leaves);
   const far = sideOf(edge.pts[edge.pts.length - 1], leaves);
   if (!start || !far) return [];
@@ -2252,7 +2257,8 @@ function freshUnhugged(scene: Scene, edge: SceneEdge, leaves: SceneNode[]): Poin
   for (const { route } of found) {
     if (routes.length >= MAX_FRESH_TRIES) break;
     // Relaxed: labels are seated again, and every count judged, by `keep`.
-    if (routesHold(scene, new Map([[edge, route]]), leaves, true)) routes.push(route);
+    if (wanted(route) && routesHold(scene, new Map([[edge, route]]), leaves, true))
+      routes.push(route);
   }
   return routes;
 }
@@ -2485,12 +2491,18 @@ interface SwapMatch {
   bAlong: number;
 }
 
-function matchSharedSide(aEnds: (SwapSeat | null)[], bEnds: (SwapSeat | null)[]): SwapMatch | null {
+/**
+ * Every node side two flows both attach to. Two flows running both ways
+ * between two boxes share two, and swapping on the first may leave their
+ * crossing where swapping on the other clears it.
+ */
+function sharedSides(aEnds: (SwapSeat | null)[], bEnds: (SwapSeat | null)[]): SwapMatch[] {
+  const matches: SwapMatch[] = [];
   for (const [aIdx, aSeat] of aEnds.entries())
     for (const [bIdx, bSeat] of bEnds.entries())
       if (aSeat && bSeat && aSeat.node === bSeat.node && aSeat.side === bSeat.side)
-        return { aIdx, bIdx, aAlong: aSeat.along, bAlong: bSeat.along };
-  return null;
+        matches.push({ aIdx, bIdx, aAlong: aSeat.along, bAlong: bSeat.along });
+  return matches;
 }
 
 /** Would the swap hand any third edge a crossing it did not have? */
@@ -2703,16 +2715,17 @@ function swapSeatsCollide(
   return false;
 }
 
+/** Swaps the pair's seats on one shared side if that clears their crossing; whether it did. */
 function trySwapSeats(
   scene: Scene,
   pair: { a: SceneEdge; b: SceneEdge },
   match: SwapMatch,
   leaves: SceneNode[],
-): void {
+): boolean {
   const { a: A, b: B } = pair;
-  if (Math.abs(match.aAlong - match.bAlong) < ORTHOGONAL_EPSILON) return;
+  if (Math.abs(match.aAlong - match.bAlong) < ORTHOGONAL_EPSILON) return false;
   // Only proceed if A and B actually cross right now.
-  if (crossingsOf(A.pts, B.pts) === 0) return;
+  if (crossingsOf(A.pts, B.pts) === 0) return false;
   // Two shapes to try, in order. The seat alone is the cheap one and answers
   // the crossing made close to the node. Where the two flows run out to
   // *parallel lanes*, though, the seat is only half the order: `small/tall` has
@@ -2749,8 +2762,9 @@ function trySwapSeats(
         leaves,
       )
     )
-      return;
+      return true;
   }
+  return false;
 }
 
 /** Does any run of `pts` pass through the inside of a leaf box? */
@@ -2986,8 +3000,8 @@ export function swapCrossingSiblingSeats(scene: Scene): void {
       if (b.pts.length < 2) continue;
       const bEnds = endsOf(b);
       if (!bEnds[0] && !bEnds[1]) continue;
-      const match = matchSharedSide(aEnds, bEnds);
-      if (match) trySwapSeats(scene, { a, b }, match, leaves);
+      for (const match of sharedSides(aEnds, bEnds))
+        if (trySwapSeats(scene, { a, b }, match, leaves)) break;
     }
   }
 }
@@ -3137,6 +3151,288 @@ interface NodeEnd {
   side: Side;
   fixed: boolean;
   route: Point[];
+}
+
+/**
+ * The flows on each side of a box, re-seated in the one order in which none
+ * crosses another on its first two runs out (`fanTangle`): first those turning
+ * toward the side's low end, the nearest turn lowest; then those running
+ * straight out; then those turning toward its high end, the nearest turn
+ * highest. The side keeps the seats it has, only who sits where changes, and a
+ * moved flow's first run slides with its seat onto the same second run. Each side's order is kept only if it leaves fewer of its
+ * flows tangled and `keep` accepts the drawing. Flows in `frozen` keep their
+ * seats, and so does every side one of them is on.
+ */
+export async function sortSideSeats(
+  scene: Scene,
+  frozen: ReadonlySet<string>,
+  keep: () => Promise<boolean>,
+): Promise<void> {
+  const leaves = scene.nodes.filter((node) => !node.container);
+  for (const node of leaves)
+    for (const side of ["north", "south", "east", "west"] as Side[]) {
+      const on = () => endsAtNode(scene, node).filter((end) => end.side === side);
+      const before = tangledOn(on());
+      if (!before) continue;
+      // The sort first, then single turns moved; only an offer that holds and
+      // untangles the side reaches the gate, and the gate costs a render.
+      let judged = 0;
+      const offers = untanglings(scene, on(), side, leaves);
+      for (const next of offers) {
+        if (judged >= MAX_UNTANGLE_TRIES) break;
+        if ([...next.keys()].some((edge) => frozen.has(edge.id))) continue;
+        if (!routesHold(scene, next, leaves, true)) continue;
+        const was = new Map([...next.keys()].map((edge) => [edge, edge.pts]));
+        for (const [edge, pts] of next) edge.pts = pts;
+        if (tangledOn(on()) < before) {
+          judged++;
+          if (await keep()) break;
+        }
+        for (const [edge, pts] of was) edge.pts = pts;
+      }
+    }
+}
+
+/** Offers per tangled side the gate judges, best first: each costs a render. */
+const MAX_UNTANGLE_TRIES = 6;
+
+/**
+ * What a side with tangled flows (`ends`) is offered: the whole side sorted
+ * (`sortedSide`), then, pair by pair, one flow of the pair turning at another
+ * depth, nearest its own first, so the two stop crossing where they sit.
+ */
+function untanglings(
+  scene: Scene,
+  ends: NodeEnd[],
+  side: Side,
+  leaves: SceneNode[],
+): Map<SceneEdge, Point[]>[] {
+  const offers: Map<SceneEdge, Point[]>[] = [];
+  const sorted = sortedSide(side, ends, leaves);
+  if (sorted) offers.push(sorted);
+  const corners = scene.edges.flatMap((edge) => edge.pts);
+  const upright = vertical(side);
+  const cuts = [
+    ...corners.map((p) => (upright ? p.x : p.y)),
+    ...leaves.flatMap((n) => (upright ? [n.x, n.x + n.width] : [n.y, n.y + n.height])),
+  ];
+  // One flow of a tangled pair moved alone: to a free seat between the
+  // others', or turning at another depth; the smallest move first.
+  const host = sideOf(ends[0].route[0], leaves)?.node;
+  const along = (p: Point) => (upright ? p.y : p.x);
+  const [lo, hi] = !host
+    ? [0, -1]
+    : upright
+      ? [host.y + SIDE_INSET, host.y + host.height - SIDE_INSET]
+      : [host.x + SIDE_INSET, host.x + host.width - SIDE_INSET];
+  const moves: { next: Map<SceneEdge, Point[]>; moved: number }[] = [];
+  const offer = (end: NodeEnd, other: NodeEnd, route: Point[] | null, moved: number) => {
+    if (route && !tangled(route, other.route))
+      moves.push({
+        next: new Map([[end.edge, end.atStart ? route : [...route].reverse()]]),
+        moved,
+      });
+  };
+  for (const [i, a] of ends.entries())
+    for (const b of ends.slice(i + 1)) {
+      if (!tangled(a.route, b.route)) continue;
+      for (const [end, other] of [
+        [a, b],
+        [b, a],
+      ] as const) {
+        const taken = ends.filter((e) => e !== end).map((e) => along(e.route[0]));
+        for (const at of freeSeats(lo, hi, taken))
+          offer(end, other, slidTo(end, side, at, leaves), Math.abs(at - along(end.route[0])));
+        for (const route of turnedAt(end, side, cuts, leaves))
+          offer(end, other, route, Math.abs(depth(route, side) - depth(end.route, side)));
+        moves.push(...squeezedIn({ end, other }, ends, { side, span: [lo, hi] }, leaves));
+      }
+    }
+  moves.sort((p, q) => p.moved - q.moved);
+  // Failing those, one of a tangled pair drawn afresh, clear of the other.
+  const fresh: Map<SceneEdge, Point[]>[] = [];
+  for (const [i, a] of ends.entries())
+    for (const b of ends.slice(i + 1)) {
+      if (!tangled(a.route, b.route)) continue;
+      for (const [end, other] of [
+        [a, b],
+        [b, a],
+      ] as const)
+        for (const pts of redrawn(scene, end.edge, leaves, (route) => {
+          const from = end.atStart ? route : [...route].reverse();
+          return !tangled(from, other.route);
+        }))
+          fresh.push(new Map([[end.edge, pts]]));
+    }
+  return [...offers, ...moves.map(({ next }) => next), ...fresh];
+}
+
+/**
+ * `end` seated in each gap between two others too narrow for it (`freeSeats`),
+ * those on either side pushed out just far enough, within the side: each move
+ * that leaves `end` clear of `other`, and how far the seats moved in all.
+ */
+function squeezedIn(
+  { end, other }: { end: NodeEnd; other: NodeEnd },
+  ends: NodeEnd[],
+  { side, span: [lo, hi] }: { side: Side; span: [number, number] },
+  leaves: SceneNode[],
+): { next: Map<SceneEdge, Point[]>; moved: number }[] {
+  const along = (p: Point) => (vertical(side) ? p.y : p.x);
+  const others = ends
+    .filter((e) => e !== end)
+    .sort((a, b) => along(a.route[0]) - along(b.route[0]));
+  const offers: { next: Map<SceneEdge, Point[]>; moved: number }[] = [];
+  for (let i = 1; i < others.length; i++) {
+    const [a, b] = [along(others[i - 1].route[0]), along(others[i].route[0])];
+    if (b - a >= 2 * MIN_ATTACH_GAP || b - a < ORTHOGONAL_EPSILON) continue;
+    // Both neighbours pushed apart, or only the one after, or only the one before.
+    for (const at of [(a + b) / 2, a + MIN_ATTACH_GAP, b - MIN_ATTACH_GAP]) {
+      const seats = others.map((e) => along(e.route[0]));
+      for (let j = i - 1, wall = at; j >= 0; j--)
+        wall = seats[j] = Math.min(seats[j], wall - MIN_ATTACH_GAP);
+      for (let j = i, wall = at; j < seats.length; j++)
+        wall = seats[j] = Math.max(seats[j], wall + MIN_ATTACH_GAP);
+      if (seats[0] < lo || seats[seats.length - 1] > hi) continue;
+      // Routes read from their seats, and the same routes as the scene holds them.
+      const read = new Map<NodeEnd, Point[]>();
+      const next = new Map<SceneEdge, Point[]>();
+      let moved = 0;
+      const slide = (e: NodeEnd, to: number) => {
+        if (Math.abs(to - along(e.route[0])) < ORTHOGONAL_EPSILON) return true;
+        const route = slidTo(e, side, to, leaves);
+        if (!route) return false;
+        read.set(e, route);
+        next.set(e.edge, e.atStart ? route : [...route].reverse());
+        moved += Math.abs(to - along(e.route[0]));
+        return true;
+      };
+      if (!slide(end, at) || !others.every((e, j) => slide(e, seats[j]))) continue;
+      const mine = read.get(end);
+      if (mine && !tangled(mine, read.get(other) ?? other.route)) offers.push({ next, moved });
+    }
+  }
+  return offers;
+}
+
+/**
+ * Seats in [lo, hi] at least `MIN_ATTACH_GAP` from every one `taken`: the
+ * middle of each gap wide enough, and the ends of the side if free.
+ */
+function freeSeats(lo: number, hi: number, taken: number[]): number[] {
+  const bounds = [lo - MIN_ATTACH_GAP, ...[...taken].sort((a, b) => a - b), hi + MIN_ATTACH_GAP];
+  const seats: number[] = [];
+  for (let i = 1; i < bounds.length; i++) {
+    const [from, to] = [
+      Math.max(lo, bounds[i - 1] + MIN_ATTACH_GAP),
+      Math.min(hi, bounds[i] - MIN_ATTACH_GAP),
+    ];
+    if (from <= to) seats.push((from + to) / 2);
+  }
+  return seats;
+}
+
+/** How far out from its seat a route, read from it, takes its first turn. */
+const depth = (route: Point[], side: Side) =>
+  Math.abs(vertical(side) ? route[1].x - route[0].x : route[1].y - route[0].y);
+
+/**
+ * `end`'s route turning at another depth: its run along the side moved out or
+ * in, once per interval of the depths `cuts` make (`stepsWithin`), the run
+ * after it shortened or lengthened to meet it. A far end on that run slides
+ * along its own side. None for a route straight across.
+ */
+function turnedAt(end: NodeEnd, side: Side, cuts: number[], leaves: SceneNode[]): Point[][] {
+  const { route } = end;
+  if (route.length < 3) return [];
+  const upright = vertical(side);
+  const out = side === "east" || side === "south" ? 1 : -1;
+  const from = upright ? route[0].x : route[0].y;
+  const reach = route.reduce((far, p) => Math.max(far, Math.abs((upright ? p.x : p.y) - from)), 0);
+  const routes: Point[][] = [];
+  for (const { at } of stepsWithin(
+    Math.min(from + out * MIN_ATTACH_GAP, from + out * reach),
+    Math.max(from + out * MIN_ATTACH_GAP, from + out * reach),
+    cuts,
+  )) {
+    const moved = (p: Point) => (upright ? { x: at, y: p.y } : { x: p.x, y: at });
+    // The run after the moved one starts where that now ends and keeps its far point.
+    const [seat, corner, next, ...rest] = route;
+    const pts = straightened([seat, moved(corner), moved(next), ...rest]);
+    if (!pts) continue;
+    const far = pts[pts.length - 1];
+    const was = sideOf(route[route.length - 1], leaves);
+    const now = sideOf(far, leaves);
+    if (!was || now?.node !== was.node || now.side !== was.side) continue;
+    routes.push(pts);
+  }
+  return routes;
+}
+
+/** How many pairs of these ends, all on one side, cross on their first two runs out. */
+const tangledOn = (ends: NodeEnd[]): number =>
+  ends.reduce(
+    (count, a, i) => count + ends.slice(i + 1).filter((b) => tangled(a.route, b.route)).length,
+    0,
+  );
+
+/**
+ * The routes `ends`, all on one `side` of a box, take re-seated in the order that
+ * lets each leave without crossing another (`sortSideSeats`), on the seats they
+ * hold now. Null when that order is the one they are in, or a moved flow cannot
+ * rejoin its route.
+ */
+function sortedSide(
+  side: Side,
+  ends: NodeEnd[],
+  leaves: SceneNode[],
+): Map<SceneEdge, Point[]> | null {
+  const along = (p: Point) => (vertical(side) ? p.y : p.x);
+  // Which way each turns first, toward the side's low end (0) or high end (2),
+  // or not at all (1), and how far out.
+  const shape = ({ route }: NodeEnd) => {
+    // The first real turn: a point on the run out (a label's anchor) is no corner.
+    const turn = route.findIndex(
+      (p, i) => i > 0 && Math.abs(along(p) - along(route[0])) >= ORTHOGONAL_EPSILON,
+    );
+    if (turn < 0) return { rank: 1, reach: 0 };
+    const corner = route[turn - 1];
+    const reach = Math.abs(corner.x - route[0].x) + Math.abs(corner.y - route[0].y);
+    return { rank: Math.sign(along(route[turn]) - along(corner)) + 1, reach };
+  };
+  const order = [...ends].sort((a, b) => {
+    const [p, q] = [shape(a), shape(b)];
+    if (p.rank !== q.rank) return p.rank - q.rank;
+    if (p.rank === 0) return p.reach - q.reach;
+    if (p.rank === 2) return q.reach - p.reach;
+    return along(a.route[0]) - along(b.route[0]);
+  });
+  const seats = ends.map((end) => along(end.route[0])).sort((a, b) => a - b);
+  const next = new Map<SceneEdge, Point[]>();
+  for (const [i, end] of order.entries()) {
+    if (Math.abs(along(end.route[0]) - seats[i]) < ORTHOGONAL_EPSILON) continue;
+    const route = slidTo(end, side, seats[i], leaves);
+    if (!route) return null;
+    next.set(end.edge, end.atStart ? route : [...route].reverse());
+  }
+  return next.size ? next : null;
+}
+
+/**
+ * `end`'s route, read from its seat, with the seat slid to `along` on its
+ * side: only the first run moves, out square to the run after it, and on as
+ * before. A flow straight across moves its far end too (`rejoinRoute`).
+ */
+function slidTo(end: NodeEnd, side: Side, along: number, leaves: SceneNode[]): Point[] | null {
+  const { route } = end;
+  const across = (p: Point) => (vertical(side) ? p.y : p.x);
+  const turn = route.findIndex(
+    (p, i) => i > 0 && Math.abs(across(p) - across(route[0])) >= ORTHOGONAL_EPSILON,
+  );
+  const moved = (p: Point) => (vertical(side) ? { x: p.x, y: along } : { x: along, y: p.y });
+  if (turn < 0) return rejoinRoute(moved(route[0]), side, route, leaves);
+  // The run out moves whole, a point on it (a label's anchor) with it.
+  return straightened([...route.slice(0, turn).map(moved), ...route.slice(turn)]);
 }
 
 /** A re-seating proposed for one tangled pair: `key` names it, so a refusal is remembered. */
