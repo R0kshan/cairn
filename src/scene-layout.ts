@@ -4314,7 +4314,10 @@ async function untangleChosen(
     return judged();
   };
   await sortSideSeats(scene, hintedFlows(model), async () => {
-    const labels = scene.edges.map((edge) => edge.labels.map((label) => ({ ...label })));
+    // `pinned` named even where unset: a seat `reseatLabels` pins must not outlive a refusal.
+    const labels = scene.edges.map((edge) =>
+      edge.labels.map((label) => ({ ...label, pinned: label.pinned })),
+    );
     const restore = () => {
       for (const [i, edge] of scene.edges.entries())
         for (const [j, label] of edge.labels.entries()) Object.assign(label, labels[i][j]);

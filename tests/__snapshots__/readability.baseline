@@ -464,8 +464,7 @@ dispositions/large-page/page	longDetour	5
 dispositions/large-page/page	titleStruck	3
 dispositions/large-page/page	turnHeavy	13
 dispositions/large-page/slide	attachAway	13
-dispositions/large-page/slide	crossings	107
-dispositions/large-page/slide	fanTangle	1
+dispositions/large-page/slide	crossings	106
 dispositions/large-page/slide	jog<=20	1
 dispositions/large-page/slide	labelOnFrame	1
 dispositions/large-page/slide	labelStraddled	2
@@ -495,8 +494,7 @@ dispositions/large-slide/page	longDetour	5
 dispositions/large-slide/page	titleStruck	3
 dispositions/large-slide/page	turnHeavy	13
 dispositions/large-slide/slide	attachAway	13
-dispositions/large-slide/slide	crossings	107
-dispositions/large-slide/slide	fanTangle	1
+dispositions/large-slide/slide	crossings	106
 dispositions/large-slide/slide	jog<=20	1
 dispositions/large-slide/slide	labelOnFrame	1
 dispositions/large-slide/slide	labelStraddled	2
@@ -526,8 +524,7 @@ dispositions/large-tall/page	longDetour	5
 dispositions/large-tall/page	titleStruck	3
 dispositions/large-tall/page	turnHeavy	13
 dispositions/large-tall/slide	attachAway	13
-dispositions/large-tall/slide	crossings	107
-dispositions/large-tall/slide	fanTangle	1
+dispositions/large-tall/slide	crossings	106
 dispositions/large-tall/slide	jog<=20	1
 dispositions/large-tall/slide	labelOnFrame	1
 dispositions/large-tall/slide	labelStraddled	2
@@ -817,8 +814,7 @@ large/page	longDetour	5
 large/page	titleStruck	3
 large/page	turnHeavy	13
 large/slide	attachAway	13
-large/slide	crossings	107
-large/slide	fanTangle	1
+large/slide	crossings	106
 large/slide	jog<=20	1
 large/slide	labelOnFrame	1
 large/slide	labelStraddled	2

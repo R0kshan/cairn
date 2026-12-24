@@ -3177,8 +3177,7 @@ export async function sortSideSeats(
       // The sort first, then single turns moved; only an offer that holds and
       // untangles the side reaches the gate, and the gate costs a render.
       let judged = 0;
-      const offers = untanglings(scene, on(), side, leaves);
-      for (const next of offers) {
+      for (const next of untanglings(scene, on(), { side, frozen }, leaves)) {
         if (judged >= MAX_UNTANGLE_TRIES) break;
         if ([...next.keys()].some((edge) => frozen.has(edge.id))) continue;
         if (!routesHold(scene, next, leaves, true)) continue;
@@ -3200,16 +3199,17 @@ const MAX_UNTANGLE_TRIES = 6;
  * What a side with tangled flows (`ends`) is offered: the whole side sorted
  * (`sortedSide`), then, pair by pair, one flow of the pair turning at another
  * depth, nearest its own first, so the two stop crossing where they sit.
+ * Yielded as asked for, so the costlier ones are only built once the cheaper
+ * have failed; a flow the author's hints go on (`frozen`) is never redrawn.
  */
-function untanglings(
+function* untanglings(
   scene: Scene,
   ends: NodeEnd[],
-  side: Side,
+  { side, frozen }: { side: Side; frozen: ReadonlySet<string> },
   leaves: SceneNode[],
-): Map<SceneEdge, Point[]>[] {
-  const offers: Map<SceneEdge, Point[]>[] = [];
+): Generator<Map<SceneEdge, Point[]>> {
   const sorted = sortedSide(side, ends, leaves);
-  if (sorted) offers.push(sorted);
+  if (sorted) yield sorted;
   const corners = scene.edges.flatMap((edge) => edge.pts);
   const upright = vertical(side);
   const cuts = [
@@ -3249,22 +3249,23 @@ function untanglings(
       }
     }
   moves.sort((p, q) => p.moved - q.moved);
+  for (const { next } of moves) yield next;
   // Failing those, one of a tangled pair drawn afresh, clear of the other.
-  const fresh: Map<SceneEdge, Point[]>[] = [];
   for (const [i, a] of ends.entries())
     for (const b of ends.slice(i + 1)) {
       if (!tangled(a.route, b.route)) continue;
       for (const [end, other] of [
         [a, b],
         [b, a],
-      ] as const)
+      ] as const) {
+        if (frozen.has(end.edge.id)) continue;
         for (const pts of redrawn(scene, end.edge, leaves, (route) => {
           const from = end.atStart ? route : [...route].reverse();
           return !tangled(from, other.route);
         }))
-          fresh.push(new Map([[end.edge, pts]]));
+          yield new Map([[end.edge, pts]]);
+      }
     }
-  return [...offers, ...moves.map(({ next }) => next), ...fresh];
 }
 
 /**

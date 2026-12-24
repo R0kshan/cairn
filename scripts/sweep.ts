@@ -108,11 +108,11 @@ const CEILING_RATE: Record<string, number> = {
   // Two flows on one side of a node crossing on their first two runs out of it.
   // Introduced at 119 over 4940 flow-instances; putting each side in the order
   // its flows turn, or making room for one between two others, on the chosen
-  // layout cleared 103 without a drawing getting worse. The 16 left have no
+  // layout cleared 107 without a drawing getting worse. The 12 left have no
   // move that is not a trade: a moved run whose label then has no clear seat,
   // or that would ride a box, crowd a seat or run beside another flow. Lower it
   // toward zero; never raise it to go green.
-  fanTangle: 0.0033,
+  fanTangle: 0.0025,
   // Two flows of one node crossing on their first two runs out of it from two
   // different sides. Introduced at 164 over 4940 flow-instances; re-seating and
   // re-laying out with both on one side cleared 118 without a drawing getting
