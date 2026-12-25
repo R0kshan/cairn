@@ -98933,8 +98933,9 @@ function sortedSide(side, ends, leaves, at) {
   });
   const seats = at ?? ends.map((end) => along(end.route[0])).sort((a, b) => a - b);
   const next = /* @__PURE__ */ new Map();
+  const same = at ? 1e-6 : ORTHOGONAL_EPSILON;
   for (const [i, end] of order.entries()) {
-    if (Math.abs(along(end.route[0]) - seats[i]) < ORTHOGONAL_EPSILON) continue;
+    if (Math.abs(along(end.route[0]) - seats[i]) < same) continue;
     const route = slidTo(end, side, seats[i], leaves);
     if (!route) return null;
     next.set(end.edge, end.atStart ? route : [...route].reverse());

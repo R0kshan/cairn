@@ -3478,8 +3478,11 @@ function sortedSide(
   });
   const seats = at ?? ends.map((end) => along(end.route[0])).sort((a, b) => a - b);
   const next = new Map<SceneEdge, Point[]>();
+  // Seats asked for by name are taken exactly: a flow left half a pixel short
+  // of one would sit nearer its neighbour than the gap they were spaced by.
+  const same = at ? 1e-6 : ORTHOGONAL_EPSILON;
   for (const [i, end] of order.entries()) {
-    if (Math.abs(along(end.route[0]) - seats[i]) < ORTHOGONAL_EPSILON) continue;
+    if (Math.abs(along(end.route[0]) - seats[i]) < same) continue;
     const route = slidTo(end, side, seats[i], leaves);
     if (!route) return null;
     next.set(end.edge, end.atStart ? route : [...route].reverse());
