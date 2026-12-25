@@ -95131,6 +95131,7 @@ function drawingDefects(scene, model, overlaps, frames = false) {
   if (overlaps > 0) m.note("overlaps", `${overlaps}`);
   scanRuns(m);
   scanSideHugs(m);
+  scanBoxGrazes(m);
   scanThroughBoxes(m);
   scanSeats(m);
   scanSeatGaps(m);
@@ -95173,7 +95174,7 @@ function scanRuns(m) {
         const gap = Math.abs(a.at - b.at);
         const shared = Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo);
         if (gap < 3 && shared > 8) note("coincident", `${a.id}~${b.id} gap=${gap.toFixed(1)}`);
-        else if (gap < 10 && shared > 40)
+        else if (gap < NEAR_PARALLEL_GAP && shared > 40)
           note("nearParallel", `${a.id}~${b.id} gap=${gap.toFixed(1)} run=${shared.toFixed(0)}`);
       }
 }
@@ -95196,6 +95197,26 @@ function scanSideHugs(m) {
             `${s.id} ${gap.toFixed(1)}px off ${n.id} ${vertical2 ? "v" : "h"}-side shared=${shared.toFixed(0)}`
           );
       }
+}
+function scanBoxGrazes(m) {
+  const { scene, model, leaves, note } = m;
+  const edgeEnds = new Map(model.flows.map((f) => [f.id, /* @__PURE__ */ new Set([f.from, f.to])]));
+  for (const edge of scene.edges)
+    for (const n of leaves) {
+      if (edgeEnds.get(edge.id)?.has(n.id)) continue;
+      let nearest2 = Number.POSITIVE_INFINITY;
+      let along = false;
+      for (let i = 0; i + 1 < edge.pts.length; i++) {
+        const [a, b] = [edge.pts[i], edge.pts[i + 1]];
+        const dx = Math.max(n.x - Math.max(a.x, b.x), Math.min(a.x, b.x) - (n.x + n.width), 0);
+        const dy = Math.max(n.y - Math.max(a.y, b.y), Math.min(a.y, b.y) - (n.y + n.height), 0);
+        nearest2 = Math.min(nearest2, Math.hypot(dx, dy));
+        const shared = Math.abs(a.x - b.x) < 0.5 ? Math.min(Math.max(a.y, b.y), n.y + n.height) - Math.max(Math.min(a.y, b.y), n.y) : Math.min(Math.max(a.x, b.x), n.x + n.width) - Math.max(Math.min(a.x, b.x), n.x);
+        if (shared > 1 && dx + dy < 3) along = true;
+      }
+      if (nearest2 > 0 && nearest2 < GRAZE_GAP && !along)
+        note("boxGraze", `${edge.id} ${nearest2.toFixed(1)}px off ${n.id}`);
+    }
 }
 function scanThroughBoxes(m) {
   const { leaves, note, V, H } = m;
@@ -95484,7 +95505,7 @@ function scanTitlesAndFrames(m) {
         for (const node of framesThrough(label, containers))
           note("labelOnFrame", `${edge.id} label across ${node.id}'s frame`);
 }
-var TIER, segmentsCross;
+var TIER, segmentsCross, NEAR_PARALLEL_GAP, GRAZE_GAP;
 var init_drawing_defects = __esm({
   "src/drawing-defects.ts"() {
     "use strict";
@@ -95523,6 +95544,8 @@ var init_drawing_defects = __esm({
       sideHug: 1,
       // A flow running along a box's side, however briefly: which box is it going to?
       boxHug: 0,
+      // A flow passing a box it does not go to close enough to seem to touch it.
+      boxGraze: 1,
       // A container's name running out of its frame loses the end of the name.
       titleOverflow: 0,
       // A label across a container's border: which side of the frame is it on?
@@ -95541,6 +95564,8 @@ var init_drawing_defects = __esm({
       const aVertical = Math.abs(a1.x - a2.x) < 0.5;
       return aVertical ? { x: a1.x, y: b1.y } : { x: b1.x, y: a1.y };
     };
+    NEAR_PARALLEL_GAP = 10;
+    GRAZE_GAP = 6;
   }
 });
 
@@ -100778,7 +100803,7 @@ function gateState(scene, model, frames = false, overlaps = 0) {
   const counts = /* @__PURE__ */ new Map();
   const serious = /* @__PURE__ */ new Set();
   for (const { kind, detail } of drawingDefects(scene, model, overlaps, frames)) {
-    if (kind === "alongSide") continue;
+    if (kind === "alongSide" || kind === "boxGraze") continue;
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
     if ((TIER[kind] ?? 0) === 0 && !LABEL_KINDS.includes(kind)) serious.add(`${kind} ${detail}`);
   }
@@ -104845,8 +104870,9 @@ function clearChosenHugs(scene, model, view, render2) {
     anchorFlowLabels(scene, titles, false, true);
     const { counts: after, width, height } = everyDefect(scene, model, view, render2);
     const grown = width > page.width || height > page.height;
-    const cleared = (after.get("boxHug") ?? 0) < (before.get("boxHug") ?? 0);
-    if (cleared && !grown && [...after].every(([kind, count]) => count <= (before.get(kind) ?? 0))) {
+    const hugs = (before.get("boxHug") ?? 0) - (after.get("boxHug") ?? 0);
+    const allowed = (kind) => (before.get(kind) ?? 0) + (kind === "boxGraze" ? hugs : 0);
+    if (hugs > 0 && !grown && [...after].every(([kind, count]) => count <= allowed(kind))) {
       before = after;
       return true;
     }
@@ -104968,7 +104994,7 @@ async function gateDefects(scene, model, view, frames = false) {
   fitCanvas(copy);
   const { overlapsAfter } = render2(model, view, copy);
   const found = drawingDefects(copy, model, overlapsAfter, frames).filter(
-    ({ kind }) => kind !== "sideTangle" && kind !== "boxHug" && kind !== "fanTangle"
+    ({ kind }) => kind !== "sideTangle" && kind !== "boxHug" && kind !== "fanTangle" && kind !== "boxGraze"
   );
   for (let more = 1; more < overlapsAfter; more++)
     found.push({ kind: "overlaps", detail: `${overlapsAfter}` });

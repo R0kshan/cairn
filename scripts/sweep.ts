@@ -113,6 +113,10 @@ const CEILING_RATE: Record<string, number> = {
   // or that would ride a box, crowd a seat or run beside another flow. Lower it
   // toward zero; never raise it to go green.
   fanTangle: 0.0021,
+  // A flow passing within 6px of a box it does not go to, short of running
+  // along it: introduced at 39 over 4940 flow-instances, so that no repair can
+  // add one. Lower it toward zero; never raise it to go green.
+  boxGraze: 0.0079,
   // Two flows of one node crossing on their first two runs out of it from two
   // different sides. Introduced at 164 over 4940 flow-instances; re-seating and
   // re-laying out with both on one side cleared 118 without a drawing getting

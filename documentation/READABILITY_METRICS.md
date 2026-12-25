@@ -188,6 +188,16 @@ alongside another flow, then length. Candidate layouts are compared without it (
 few pixels of border must not change which layout wins. Container frames are
 `sideHug`'s.
 
+### `boxGraze` · ratchet
+**What you see:** a flow brushing past a box it does not go to: a corner on
+the box's corner, or a run stopping just short of its side.
+Any part of the route within 6px (`GRAZE_GAP`) of a box that is not one of the
+flow's own two ends, short of running through it (`throughBox`) or along a
+side (`boxHug`). Once per flow and box. Candidate layouts are compared without
+it (`gateDefects`); the repairs on the chosen layout keep no move that adds
+one, save a hug taken off a side that still passes near it, and the sweep
+holds each drawing to its count.
+
 ### `deadBand` · must be 0
 **What you see:** a wide empty stripe across the drawing.
 A horizontal band ≥ 30px tall crossed by no node, no label and no horizontal run

@@ -50,6 +50,8 @@ export const TIER: Record<string, number> = {
   sideHug: 1,
   // A flow running along a box's side, however briefly: which box is it going to?
   boxHug: 0,
+  // A flow passing a box it does not go to close enough to seem to touch it.
+  boxGraze: 1,
   // A container's name running out of its frame loses the end of the name.
   titleOverflow: 0,
   // A label across a container's border: which side of the frame is it on?
@@ -185,6 +187,7 @@ export function drawingDefects(
   if (overlaps > 0) m.note("overlaps", `${overlaps}`);
   scanRuns(m);
   scanSideHugs(m);
+  scanBoxGrazes(m);
   scanThroughBoxes(m);
   scanSeats(m);
   scanSeatGaps(m);
@@ -198,6 +201,9 @@ export function drawingDefects(
   if (frames) scanTitlesAndFrames(m);
   return found;
 }
+
+/** Closer than this, two parallel runs read as one (`nearParallel`). */
+export const NEAR_PARALLEL_GAP = 10;
 
 /** Every run, split by axis, and the defects a run has alone or beside a parallel one: `diagonal`, `jog`, `coincident`, `nearParallel`. */
 function scanRuns(m: Measure): void {
@@ -230,7 +236,7 @@ function scanRuns(m: Measure): void {
         const gap = Math.abs(a.at - b.at);
         const shared = Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo);
         if (gap < 3 && shared > 8) note("coincident", `${a.id}~${b.id} gap=${gap.toFixed(1)}`);
-        else if (gap < 10 && shared > 40)
+        else if (gap < NEAR_PARALLEL_GAP && shared > 40)
           note("nearParallel", `${a.id}~${b.id} gap=${gap.toFixed(1)} run=${shared.toFixed(0)}`);
       }
 }
@@ -270,6 +276,40 @@ function scanSideHugs(m: Measure): void {
             `${s.id} ${gap.toFixed(1)}px off ${n.id} ${vertical ? "v" : "h"}-side shared=${shared.toFixed(0)}`,
           );
       }
+}
+
+/** Nearer than this to a box it does not go to, a flow seems to touch it. */
+const GRAZE_GAP = 6;
+
+/**
+ * A flow within `GRAZE_GAP` of a leaf box it does not attach to, anywhere on
+ * its route, short of running through it (`throughBox`) or along a side
+ * (`boxHug`): a corner on the box's corner, or a run stopping just short of
+ * its side, reads as one more line of the box. Once per flow and box.
+ */
+function scanBoxGrazes(m: Measure): void {
+  const { scene, model, leaves, note } = m;
+  const edgeEnds = new Map(model.flows.map((f) => [f.id, new Set([f.from, f.to])]));
+  for (const edge of scene.edges)
+    for (const n of leaves) {
+      if (edgeEnds.get(edge.id)?.has(n.id)) continue;
+      let nearest = Number.POSITIVE_INFINITY;
+      let along = false;
+      for (let i = 0; i + 1 < edge.pts.length; i++) {
+        const [a, b] = [edge.pts[i], edge.pts[i + 1]];
+        const dx = Math.max(n.x - Math.max(a.x, b.x), Math.min(a.x, b.x) - (n.x + n.width), 0);
+        const dy = Math.max(n.y - Math.max(a.y, b.y), Math.min(a.y, b.y) - (n.y + n.height), 0);
+        nearest = Math.min(nearest, Math.hypot(dx, dy));
+        // Beside a side for more than a pixel of it: `boxHug`'s, not this.
+        const shared =
+          Math.abs(a.x - b.x) < 0.5
+            ? Math.min(Math.max(a.y, b.y), n.y + n.height) - Math.max(Math.min(a.y, b.y), n.y)
+            : Math.min(Math.max(a.x, b.x), n.x + n.width) - Math.max(Math.min(a.x, b.x), n.x);
+        if (shared > 1 && dx + dy < 3) along = true;
+      }
+      if (nearest > 0 && nearest < GRAZE_GAP && !along)
+        note("boxGraze", `${edge.id} ${nearest.toFixed(1)}px off ${n.id}`);
+    }
 }
 
 /**

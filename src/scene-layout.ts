@@ -4252,12 +4252,10 @@ function clearChosenHugs(
     anchorFlowLabels(scene, titles, false, true);
     const { counts: after, width, height } = everyDefect(scene, model, view, render);
     const grown = width > page.width || height > page.height;
-    const cleared = (after.get("boxHug") ?? 0) < (before.get("boxHug") ?? 0);
-    if (
-      cleared &&
-      !grown &&
-      [...after].every(([kind, count]) => count <= (before.get(kind) ?? 0))
-    ) {
+    const hugs = (before.get("boxHug") ?? 0) - (after.get("boxHug") ?? 0);
+    // A run taken off a side may still pass near it: a hug made a graze is a gain.
+    const allowed = (kind: string) => (before.get(kind) ?? 0) + (kind === "boxGraze" ? hugs : 0);
+    if (hugs > 0 && !grown && [...after].every(([kind, count]) => count <= allowed(kind))) {
       before = after;
       return true;
     }
@@ -4512,9 +4510,12 @@ async function gateDefects(
   const { overlapsAfter } = render(model, view, copy);
   // `sideTangle` is answered after this judge by `polishCandidate`, and
   // `boxHug` and `fanTangle` on the winner (`clearChosenHugs`,
-  // `untangleChosen`): none is traded for a different layout.
+  // `untangleChosen`): none is traded for a different layout. `boxGraze` is
+  // the sweep's to hold, and the repairs' on the winner never to add, but for
+  // a hug they turn into one.
   const found = drawingDefects(copy, model, overlapsAfter, frames).filter(
-    ({ kind }) => kind !== "sideTangle" && kind !== "boxHug" && kind !== "fanTangle",
+    ({ kind }) =>
+      kind !== "sideTangle" && kind !== "boxHug" && kind !== "fanTangle" && kind !== "boxGraze",
   );
   // The gate notes overlaps once; a candidate is charged each one, so going
   // from one to three is not free.
