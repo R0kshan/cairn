@@ -275,7 +275,7 @@ as its own line still runs through the words, at least 8px inside them as drawn
 ### `labelStraddled` · ratchet
 
 **What you see:** a label with two parallel lines running under it, one of them
-someone else's.
+another flow's.
 A foreign run **parallel to the run the label sits on**, passing strictly inside
 its box. `labelPierced` cannot see this — it exempts labels that are on their
 line, and being on the line is what makes this ambiguous rather than merely
