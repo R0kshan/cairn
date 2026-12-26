@@ -295,6 +295,7 @@ function scanBoxGrazes(m: Measure): void {
       if (edgeEnds.get(edge.id)?.has(n.id)) continue;
       let nearest = Number.POSITIVE_INFINITY;
       let along = false;
+      let through = false;
       for (let i = 0; i + 1 < edge.pts.length; i++) {
         const [a, b] = [edge.pts[i], edge.pts[i + 1]];
         const dx = Math.max(n.x - Math.max(a.x, b.x), Math.min(a.x, b.x) - (n.x + n.width), 0);
@@ -306,8 +307,12 @@ function scanBoxGrazes(m: Measure): void {
             ? Math.min(Math.max(a.y, b.y), n.y + n.height) - Math.max(Math.min(a.y, b.y), n.y)
             : Math.min(Math.max(a.x, b.x), n.x + n.width) - Math.max(Math.min(a.x, b.x), n.x);
         if (shared > 1 && dx + dy < 3) along = true;
+        // Into the box, as `throughBox` reads it: a corner touching its corner is not.
+        const inX = Math.min(a.x, b.x) < n.x + n.width - 1 && Math.max(a.x, b.x) > n.x + 1;
+        const inY = Math.min(a.y, b.y) < n.y + n.height - 1 && Math.max(a.y, b.y) > n.y + 1;
+        if (inX && inY) through = true;
       }
-      if (nearest > 0 && nearest < GRAZE_GAP && !along)
+      if (!through && nearest < GRAZE_GAP && !along)
         note("boxGraze", `${edge.id} ${nearest.toFixed(1)}px off ${n.id}`);
     }
 }

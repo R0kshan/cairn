@@ -49,6 +49,25 @@ test("a corner just short of a box it does not go to grazes it", () => {
   assert.equal(kinds(near, "boxGraze"), 1);
 });
 
+test("a corner on the box's corner grazes it; a run through it does not", () => {
+  const corner = scene([
+    { x: 60, y: 200 },
+    { x: 200, y: 200 },
+    { x: 200, y: 40 },
+    { x: 300, y: 40 },
+  ]);
+  corner.nodes[2] = node("BOX", 200, 200, 60, 40);
+  assert.equal(kinds(corner, "boxGraze"), 1);
+  const through = scene([
+    { x: 60, y: 200 },
+    { x: 230, y: 200 },
+    { x: 230, y: 40 },
+    { x: 300, y: 40 },
+  ]);
+  assert.ok(kinds(through, "throughBox") > 0);
+  assert.equal(kinds(through, "boxGraze"), 0);
+});
+
 test("a corner a seat gap clear of the box does not", () => {
   const clear = scene([
     { x: 60, y: 200 },

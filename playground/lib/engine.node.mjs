@@ -92876,19 +92876,19 @@ var init_text_metrics = __esm({
     };
     flowLabelBox = (opts) => {
       const { text, chipNames, fontSize, tech, scale = 1 } = opts;
-      const measured = text ? measure(text, fontSize) : { width: 0, height: 0 };
+      const measured2 = text ? measure(text, fontSize) : { width: 0, height: 0 };
       return {
-        width: Math.max(measured.width, underTextWidth(chipNames, tech, scale)),
-        height: measured.height + (tech ? 12 * scale : 0) + (chipNames.length ? CHIP_HEIGHT * scale : 0)
+        width: Math.max(measured2.width, underTextWidth(chipNames, tech, scale)),
+        height: measured2.height + (tech ? 12 * scale : 0) + (chipNames.length ? CHIP_HEIGHT * scale : 0)
       };
     };
     nodeSize = (kind, label, fontSize = DEFAULT_FONT_SIZE_NODE, room = {}) => {
       const { gutter = 0, sidePad } = room;
       const isActor = kind === "actor";
-      const measured = measure(label, isActor ? fontSize - 1.5 : fontSize);
+      const measured2 = measure(label, isActor ? fontSize - 1.5 : fontSize);
       return {
-        width: isActor ? Math.max(64, measured.width + (sidePad ?? 4) * 2) : Math.max(sidePad === void 0 ? 140 : 64, measured.width + (sidePad ?? 8) * 2 + gutter),
-        height: isActor ? 56 + (label.split("\n").length - 1) * 11 : Math.max(46, measured.height + 18)
+        width: isActor ? Math.max(64, measured2.width + (sidePad ?? 4) * 2) : Math.max(sidePad === void 0 ? 140 : 64, measured2.width + (sidePad ?? 8) * 2 + gutter),
+        height: isActor ? 56 + (label.split("\n").length - 1) * 11 : Math.max(46, measured2.height + 18)
       };
     };
   }
@@ -94189,7 +94189,7 @@ function connectorLabel(flow, routed, style) {
   const chips = style.chipsOf(flow);
   const text = style.numbered ? style.numLabel(flow).text : flow.label ? foldWrap(flow.label, flowWrapOf(flow, style)) : techText(flow.tech) || (chips.length ? "" : void 0);
   if (text === void 0) return void 0;
-  const measured = style.numbered ? { width: Math.round(26 * style.scale), height: Math.round(17 * style.scale) } : flowLabelBox({
+  const measured2 = style.numbered ? { width: Math.round(26 * style.scale), height: Math.round(17 * style.scale) } : flowLabelBox({
     text,
     chipNames: chips,
     fontSize: style.edge,
@@ -94201,14 +94201,14 @@ function connectorLabel(flow, routed, style) {
   if (points.length >= 6) {
     const segmentLeft = Math.min(points[2].x, points[3].x);
     const segmentRight = Math.max(points[2].x, points[3].x);
-    const availableSpan = Math.max(40, segmentRight - segmentLeft - measured.width - 20);
+    const availableSpan = Math.max(40, segmentRight - segmentLeft - measured2.width - 20);
     return {
       flowId: flow.id,
       text,
       x: segmentLeft + 10 + routed.laneIndex * 173 % availableSpan,
       y: routed.labelY,
-      width: measured.width,
-      height: measured.height,
+      width: measured2.width,
+      height: measured2.height,
       textH
     };
   }
@@ -94217,10 +94217,10 @@ function connectorLabel(flow, routed, style) {
   return {
     flowId: flow.id,
     text,
-    x: (secondLast.x + last.x) / 2 - measured.width / 2,
-    y: last.y - measured.height - 4,
-    width: measured.width,
-    height: measured.height,
+    x: (secondLast.x + last.x) / 2 - measured2.width / 2,
+    y: last.y - measured2.height - 4,
+    width: measured2.width,
+    height: measured2.height,
     textH
   };
 }
@@ -95249,6 +95249,7 @@ function scanBoxGrazes(m) {
       if (edgeEnds.get(edge.id)?.has(n.id)) continue;
       let nearest2 = Number.POSITIVE_INFINITY;
       let along = false;
+      let through = false;
       for (let i = 0; i + 1 < edge.pts.length; i++) {
         const [a, b] = [edge.pts[i], edge.pts[i + 1]];
         const dx = Math.max(n.x - Math.max(a.x, b.x), Math.min(a.x, b.x) - (n.x + n.width), 0);
@@ -95256,8 +95257,11 @@ function scanBoxGrazes(m) {
         nearest2 = Math.min(nearest2, Math.hypot(dx, dy));
         const shared = Math.abs(a.x - b.x) < 0.5 ? Math.min(Math.max(a.y, b.y), n.y + n.height) - Math.max(Math.min(a.y, b.y), n.y) : Math.min(Math.max(a.x, b.x), n.x + n.width) - Math.max(Math.min(a.x, b.x), n.x);
         if (shared > 1 && dx + dy < 3) along = true;
+        const inX = Math.min(a.x, b.x) < n.x + n.width - 1 && Math.max(a.x, b.x) > n.x + 1;
+        const inY = Math.min(a.y, b.y) < n.y + n.height - 1 && Math.max(a.y, b.y) > n.y + 1;
+        if (inX && inY) through = true;
       }
-      if (nearest2 > 0 && nearest2 < GRAZE_GAP && !along)
+      if (!through && nearest2 < GRAZE_GAP && !along)
         note("boxGraze", `${edge.id} ${nearest2.toFixed(1)}px off ${n.id}`);
     }
 }
@@ -103163,7 +103167,7 @@ function toElkNode2(element, sizing, root = false) {
       children: element.children.map((child) => toElkNode2(child, sizing))
     };
   }
-  const measured = measure(element.label ?? element.id, nodeFontSize);
+  const measured2 = measure(element.label ?? element.id, nodeFontSize);
   const isActor = element.kind === "actor";
   const gutter = (glyphKinds.has(element.kind) ? GLYPH_GUTTER : 0) + (element.logo ? LOGO_GUTTER : 0);
   const sidePad = labelPadding ?? (compact ? 5 : 6);
@@ -103175,8 +103179,8 @@ function toElkNode2(element, sizing, root = false) {
     width: isActor ? Math.max(
       ACTOR_MIN_WIDTH,
       measure(element.label ?? element.id, nodeFontSize - 1.5).width + actorSidePad * 2
-    ) : Math.max(minWidth, measured.width + sidePad * 2 + gutter),
-    height: isActor ? 54 + ((element.label ?? element.id).split("\n").length - 1) * 11 : Math.max(compact ? 36 : 38, measured.height + (compact ? 10 : 12))
+    ) : Math.max(minWidth, measured2.width + sidePad * 2 + gutter),
+    height: isActor ? 54 + ((element.label ?? element.id).split("\n").length - 1) * 11 : Math.max(compact ? 36 : 38, measured2.height + (compact ? 10 : 12))
   };
 }
 function walkElkNodes(elkNode, offsetX, offsetY, kindOf) {
@@ -104923,8 +104927,8 @@ async function layout(model, view) {
   if (!model.style.compact) return scene;
   const roomy = await finishLayout(model, view, await chooseLayout(model, view, true, true));
   const { render: render2 } = await Promise.resolve().then(() => (init_svg_render(), svg_render_exports));
-  const was = everyDefect(scene, model, view, render2);
-  const now = everyDefect(roomy, model, view, render2);
+  const was = hintedDefects(scene, model, view, render2);
+  const now = hintedDefects(roomy, model, view, render2);
   const noWorse = [...now.counts].every(([kind, count]) => count <= (was.counts.get(kind) ?? 0));
   return noWorse && now.width * now.height < was.width * was.height ? roomy : scene;
 }
@@ -104995,6 +104999,12 @@ async function finishLayout(model, view, choice) {
 function everyDefect(scene, model, view, render2) {
   const copy = structuredClone(scene);
   for (const edge of copy.edges) for (const label of edge.labels) label.offset = void 0;
+  return measured(copy, model, view, render2);
+}
+function hintedDefects(scene, model, view, render2) {
+  return measured(structuredClone(scene), model, view, render2);
+}
+function measured(copy, model, view, render2) {
   shiftIntoCanvas(copy);
   fitCanvas(copy);
   const { overlapsAfter } = render2(model, view, copy);
@@ -105053,7 +105063,7 @@ function slideTouchedLabels(scene, model, view, render2) {
     for (const label of edge.labels) {
       if (!label.width || !label.height || label.offset) continue;
       if (!labelTouched(label, routes, shapes.get(edge.id))) continue;
-      page ??= everyDefect(scene, model, view, render2);
+      page ??= hintedDefects(scene, model, view, render2);
       const home = { x: label.x, y: label.y, pinned: label.pinned };
       const others = scene.edges.flatMap((other) => other.labels.filter((it) => it !== label));
       let tried = 0;
@@ -105074,7 +105084,7 @@ function slideTouchedLabels(scene, model, view, render2) {
             route: routeShape(edge.pts)
           }
         });
-        const { counts, width, height } = everyDefect(scene, model, view, render2);
+        const { counts, width, height } = hintedDefects(scene, model, view, render2);
         const kept = width <= page.width && height <= page.height && [...counts].every(([kind, count]) => count <= (page?.counts.get(kind) ?? 0));
         if (kept) {
           page = { counts, width, height };

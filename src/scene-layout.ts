@@ -4074,8 +4074,8 @@ export async function layout(model: Model, view: View): Promise<Scene> {
   // kind, so compact is never looser than it has to be.
   const roomy = await finishLayout(model, view, await chooseLayout(model, view, true, true));
   const { render } = await import("./svg-render.ts");
-  const was = everyDefect(scene, model, view, render);
-  const now = everyDefect(roomy, model, view, render);
+  const was = hintedDefects(scene, model, view, render);
+  const now = hintedDefects(roomy, model, view, render);
   const noWorse = [...now.counts].every(([kind, count]) => count <= (was.counts.get(kind) ?? 0));
   return noWorse && now.width * now.height < was.width * was.height ? roomy : scene;
 }
@@ -4206,7 +4206,9 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
 
 /**
  * Every defect the sweep counts on `scene` as laid out — frames, tangles and
- * all, nothing filtered for a judge — by kind, and the page as rendered.
+ * all, nothing filtered for a judge — by kind, and the page as rendered. For
+ * the hint-free layout: a label is measured where it was seated, never at an
+ * author's offset (`hintedDefects` keeps those).
  */
 function everyDefect(
   scene: Scene,
@@ -4216,6 +4218,25 @@ function everyDefect(
 ): { counts: Map<string, number>; width: number; height: number } {
   const copy = structuredClone(scene);
   for (const edge of copy.edges) for (const label of edge.labels) label.offset = undefined;
+  return measured(copy, model, view, render);
+}
+
+/** `everyDefect` after the author's hints: a label they moved stays where the render keeps it. */
+function hintedDefects(
+  scene: Scene,
+  model: Model,
+  view: View,
+  render: typeof import("./svg-render.ts")["render"],
+): ReturnType<typeof everyDefect> {
+  return measured(structuredClone(scene), model, view, render);
+}
+
+function measured(
+  copy: Scene,
+  model: Model,
+  view: View,
+  render: typeof import("./svg-render.ts")["render"],
+): ReturnType<typeof everyDefect> {
   shiftIntoCanvas(copy);
   fitCanvas(copy);
   const { overlapsAfter } = render(model, view, copy);
@@ -4318,7 +4339,7 @@ function slideTouchedLabels(
     for (const label of edge.labels) {
       if (!label.width || !label.height || label.offset) continue;
       if (!labelTouched(label, routes, shapes.get(edge.id))) continue;
-      page ??= everyDefect(scene, model, view, render);
+      page ??= hintedDefects(scene, model, view, render);
       const home = { x: label.x, y: label.y, pinned: label.pinned };
       const others = scene.edges.flatMap((other) => other.labels.filter((it) => it !== label));
       let tried = 0;
@@ -4339,7 +4360,7 @@ function slideTouchedLabels(
             route: routeShape(edge.pts),
           },
         });
-        const { counts, width, height } = everyDefect(scene, model, view, render);
+        const { counts, width, height } = hintedDefects(scene, model, view, render);
         const kept =
           width <= page.width &&
           height <= page.height &&

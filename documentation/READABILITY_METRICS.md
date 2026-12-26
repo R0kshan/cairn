@@ -198,8 +198,10 @@ Any part of the route within 6px (`GRAZE_GAP`) of a box that is not one of the
 flow's own two ends, short of running through it (`throughBox`) or along a
 side (`boxHug`). Once per flow and box. Candidate layouts are compared without
 it (`gateDefects`); the repairs on the chosen layout keep no move that adds
-one, save a hug taken off a side that still passes near it, and the sweep
-holds each drawing to its count. After the hug repair, a middle run that
+one, save a hug taken off a side that still passes near it. The sweep holds
+each drawing to its count unless the ladder pays for a rise (`judgeChanges`):
+a gain at a higher tier, or fewer defects in total at its own, such as two
+`labelOnFrame` cleared for one graze. The corpus ceiling holds either way. After the hug repair, a middle run that
 grazes a box from beside it is moved straight away from it, 8px off and then
 6px (`clearBoxGrazes`); the first and last runs stay where the flow attaches,
 and a move that would flip or swallow a run beside it is not tried. Each move
