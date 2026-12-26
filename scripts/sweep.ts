@@ -67,9 +67,9 @@ const MUST_BE_ZERO = [
 export { TIER };
 
 const CEILING_RATE: Record<string, number> = {
-  attachTight: 0.0003,
-  "jog<=6": 0.0191,
-  "jog<=20": 0.0459,
+  attachTight: 0,
+  "jog<=6": 0.00688,
+  "jog<=20": 0.02368,
   // Two runs within 10px of each other for more than 40px. Raised
   // 0.0135569 -> 0.0147 (53 -> 57 over 3884 flow-instances) with attachAway,
   // when the side-hug clearance work in edge-tidy (INVARIANTS §4c/§4g) re-sided
@@ -86,7 +86,7 @@ const CEILING_RATE: Record<string, number> = {
   // its side in every disposition, so attaching anywhere but its left and right
   // caps reads as missing the box; the pair of parallel runs is the price of the
   // sides matching the shape. Never raise again to go green.
-  nearParallel: 0.0159,
+  nearParallel: 0.00202,
   // Raised 0.0436580 -> 0.0461855 (190 -> 201) when labels moved onto their
   // runs (§4d). A label pins the horizontal band it sits in, so seating them on
   // the lines instead of above them changes which bands `compact` can reclaim:
@@ -100,7 +100,7 @@ const CEILING_RATE: Record<string, number> = {
   // fixture copies) a longer route and two wrap-around attachments. A run
   // through a container's name is worse than a longer route, so the trade is
   // taken deliberately — see §4e. 0.0177 (90) after the fold fix.
-  longDetour: 0.0177,
+  longDetour: 0.01639,
   // Flows bundled tightly enough that no position exists which is both free of
   // overlaps and nearer its own run than its neighbours'. Lowering this means
   // giving the settler somewhere better to go, not relaxing the check.
@@ -112,7 +112,7 @@ const CEILING_RATE: Record<string, number> = {
   // move that is not a trade: a moved run whose label then has no clear seat,
   // or that would ride a box, crowd a seat or run beside another flow. Lower it
   // toward zero; never raise it to go green.
-  fanTangle: 0.0021,
+  fanTangle: 0.00202,
   // A flow passing within 6px of a box it does not go to, short of running
   // along it: introduced at 39 over 4940 flow-instances, so that no repair on
   // the chosen layout can add one; a drawing's own count may still rise where
@@ -123,9 +123,9 @@ const CEILING_RATE: Record<string, number> = {
   // Two flows of one node crossing on their first two runs out of it from two
   // different sides. Introduced at 164 over 4940 flow-instances; re-seating and
   // re-laying out with both on one side cleared 118 without a drawing getting
-  // worse. The 46 left are boxed in, mostly by a container's name where a flow
+  // worse. The 44 left are boxed in, mostly by a container's name where a flow
   // would have to land (`infrastructure-large`). Lower it; never raise it to go green.
-  sideTangle: 0.0094,
+  sideTangle: 0.0089,
   // Corridors so tight the label cannot clear every run in them: with flows
   // 12px apart, a two-line box with a business-object chip is taller than the
   // gap it would have to fit in. Lowering this means spreading the bundle, not
@@ -140,7 +140,7 @@ const CEILING_RATE: Record<string, number> = {
   // consumer runs it added arrive at a queue already ringed by its publishers,
   // and the settler has nowhere along those runs left to seat their labels. A
   // corpus recalibration, not a relaxation — the predicate is unchanged.
-  labelOffLine: 0.0173,
+  labelOffLine: 0.00748,
   // A second run travelling parallel to the label's own, inside its box
   // (INVARIANTS §4j). Calibrated *after* the lane fix that introduced the
   // metric, not before it: at the time the predicate was written the corpus
@@ -150,20 +150,20 @@ const CEILING_RATE: Record<string, number> = {
   // What remains is not one shape. Channel lanes are only one way two runs end
   // up parallel under a label; elk's own routing and `route-detour`'s channels
   // are others, and neither has been taught the rule yet.
-  labelStraddled: 0.0606,
+  labelStraddled: 0.0168,
   // Runs and labels drawn across a container's name. Edges are emitted last and
   // a title carries no halo, so anything crossing one strikes through the words.
   // `route-detour` has always avoided them when planning a channel; elk has not,
   // and the repair pass in edge-tidy can only move a run that has somewhere
   // clean to go.
-  titleStruck: 0.0224,
+  titleStruck: 0.01255,
   // Flows crossing anywhere in the drawing (INVARIANTS §4f). Most are inherent
   // to the topology; the ones that are not come from risers placed in the wrong
   // left-to-right order, which the nesting pass in edge-tidy repairs. Lowering
   // this means better lane ordering, never fewer flows. 0.5968 (3038) once a
   // folded slide brings a flow back into the middle by one gutter, not two;
   // 0.5709 (2906) once its gutter lanes are ordered (`assignLanes`).
-  crossings: 0.5709,
+  crossings: 0.54068,
   // Flows that weave (INVARIANTS §4g): more than two turns, when a straight
   // run, an L or a Z always suffices geometrically. What remains is flows whose
   // straighter route would cross something the weave currently dodges — the
@@ -178,10 +178,10 @@ const CEILING_RATE: Record<string, number> = {
   // reversed consumer runs 52. Never raise to clear a *layout* change; this one
   // re-prices deliberately redrawn fixtures, and the per-drawing floors below
   // still gate every individual drawing. 0.1462 (744) after the same fold fix.
-  turnHeavy: 0.1462,
+  turnHeavy: 0.1421,
   // Runs crossing a container that holds neither endpoint (INVARIANTS §4h).
   // Small enough to drive to zero eventually; the passes may never create one.
-  throughContainer: 0.0133272,
+  throughContainer: 0,
   // Wrap-around attachments (INVARIANTS §4c): a terminal departing away from
   // its counterpart, or arriving from beyond it. The reroute pass in edge-tidy
   // replaces the ones it can prove clean (~25% of the population elk + the
@@ -194,7 +194,7 @@ const CEILING_RATE: Record<string, number> = {
   // wrap-around, never the reverse. sideHug fell 49 -> 17 in the same run, and
   // the per-drawing gate accepted every trade (§3). Never raise again to go
   // green.
-  attachAway: 0.0775,
+  attachAway: 0.04959,
   // A run riding a node or container side it does not attach to, close enough
   // that flow and frame read as one line. Calibrated *after* the clearance
   // pass that halved it: 49 over 3884 flow-instances. What remains is debt the
@@ -205,13 +205,13 @@ const CEILING_RATE: Record<string, number> = {
   // reroute that owns the corridor, never a tolerated merge.
   // Halved again 0.0127 -> 0.0044 (49 -> 17) by the same clearance work that
   // raised the two ceilings above — the tier-1 win those trades paid for.
-  sideHug: 0.0044,
+  sideHug: 0.0006,
   // Measured from 2026-12: a container's name running past its frame, which
   // elk never sized it for. 113 over 5091 flow-instances, 7 once the layout
   // asks elk for the room (`fittingTitles`), 4 once the renderer also widens a
   // frame into empty room (`roomForNames`), 5 once neither may grow the drawing
   // by more than 5% of its area. Debt to clear, then an invariant.
-  titleOverflow: 0.0008,
+  titleOverflow: 0.0002,
   // Measured from 2026-12: a flow label laid across a container's border. 642
   // over 5091, 507 once the last anchor and the gate read the same test
   // (`framesThrough`), 283 once it looks along the whole route for a clear
@@ -219,7 +219,7 @@ const CEILING_RATE: Record<string, number> = {
   // once it also steps a label's own run sideways, 118 once a frame is pushed
   // out past a label it runs through (`roomAroundLabels`), 108 once a label
   // also steps in off the drawing's edge. Debt to clear, then an invariant.
-  labelOnFrame: 0.0213,
+  labelOnFrame: 0.01882,
 };
 
 const totals: Record<string, number> = {};
