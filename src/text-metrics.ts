@@ -56,6 +56,21 @@ export const measure = (text: string, fontSize: number) => {
   };
 };
 
+/**
+ * About how wide one line is as drawn. `measure` counts every letter alike and
+ * rounds up, so a box always fits its words; a line meant to pass *through* the
+ * words needs where they really end. Widths by kind of letter, in a sans-serif.
+ */
+export const drawnWidth = (line: string, fontSize: number) => {
+  let ems = 0;
+  for (const letter of line)
+    if (/[iljtfrI.,:;'!|()[\]/ -]/.test(letter)) ems += 0.29;
+    else if (/[mwMW]/.test(letter)) ems += 0.8;
+    else if (/\p{Lu}/u.test(letter)) ems += 0.7;
+    else ems += 0.55;
+  return ems * fontSize;
+};
+
 /** Wraps text to fit within the specified maximum character width per line. */
 export function wrapText(text: string, maxChars: number): string {
   const words = text.replace(/\n/g, " ").split(/\s+/).filter(Boolean);

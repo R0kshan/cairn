@@ -8,7 +8,7 @@
  */
 import { leavingRuns } from "./geometry.ts";
 import { framesThrough } from "./label-anchor.ts";
-import { labelDefects } from "./label-defects.ts";
+import { crossedLabels, labelDefects, labelShapes } from "./label-defects.ts";
 import type { Model } from "./models/ast.ts";
 import { titleBoxesOf } from "./route-detour.ts";
 import type { Scene, SceneNode } from "./scene-layout.ts";
@@ -36,6 +36,8 @@ export const TIER: Record<string, number> = {
   labelOrphan: 1,
   labelOffLine: 1,
   labelStraddled: 1,
+  // A flow across a label on its own line: masked by the halo, but a second line.
+  labelCrossed: 2,
   crossings: 2,
   fanTangle: 2,
   // Two flows of one node crossing as they leave it: each left where the other should.
@@ -198,7 +200,10 @@ export function drawingDefects(
   scanCrossingsAndTitles(m);
   scanDeadBands(m);
   scanTerminals(m);
-  if (frames) scanTitlesAndFrames(m);
+  if (frames) {
+    scanTitlesAndFrames(m);
+    scanCrossedLabels(m);
+  }
   return found;
 }
 
@@ -472,8 +477,19 @@ function scanSideTangles(m: Measure): void {
  */
 function scanLabels(m: Measure): void {
   const { scene, model, flowLabelPos, note } = m;
-  for (const defect of labelDefects(scene, (id) => flowLabelPos.get(id) ?? model.style.flowLabel))
-    note(defect.kind, defect.detail);
+  // Only a label seated aside is measured by its words: spared the rest.
+  const aside = scene.edges.some((edge) => edge.labels.some((label) => label.pinned?.aside));
+  const shapes = aside ? labelShapes(model) : undefined;
+  const position = (id: string) => flowLabelPos.get(id) ?? model.style.flowLabel;
+  for (const defect of labelDefects(scene, position, shapes)) note(defect.kind, defect.detail);
+}
+
+/** Labels another flow crosses (`labelCrossed`): the sweep's, and the repairs' on the chosen layout. */
+function scanCrossedLabels(m: Measure): void {
+  const { scene, model, flowLabelPos, note } = m;
+  const position = (id: string) => flowLabelPos.get(id) ?? model.style.flowLabel;
+  for (const { detail } of crossedLabels(scene, position, labelShapes(model)))
+    note("labelCrossed", detail);
 }
 
 /**

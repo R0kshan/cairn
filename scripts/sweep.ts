@@ -150,7 +150,12 @@ const CEILING_RATE: Record<string, number> = {
   // What remains is not one shape. Channel lanes are only one way two runs end
   // up parallel under a label; elk's own routing and `route-detour`'s channels
   // are others, and neither has been taught the rule yet.
-  labelStraddled: 0.0168,
+  labelStraddled: 0.01032,
+  // A flow across a label on its own line, not alongside it. Introduced at 42
+  // over 4940 flow-instances; sliding the label along its line, or aside of
+  // centre where no centred seat would do, on the chosen layout cleared 20
+  // without a drawing getting worse. Lower it; never raise it to go green.
+  labelCrossed: 0.00445,
   // Runs and labels drawn across a container's name. Edges are emitted last and
   // a title carries no halo, so anything crossing one strikes through the words.
   // `route-detour` has always avoided them when planning a channel; elk has not,
@@ -219,7 +224,7 @@ const CEILING_RATE: Record<string, number> = {
   // once it also steps a label's own run sideways, 118 once a frame is pushed
   // out past a label it runs through (`roomAroundLabels`), 108 once a label
   // also steps in off the drawing's edge. Debt to clear, then an invariant.
-  labelOnFrame: 0.01882,
+  labelOnFrame: 0.01842,
 };
 
 const totals: Record<string, number> = {};

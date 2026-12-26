@@ -92834,7 +92834,7 @@ function wrapText(text, maxChars) {
   if (currentLine) lines.push(currentLine);
   return lines.join("\n");
 }
-var DEFAULT_FONT_SIZE_NODE, FONT_SIZE_BASE, CHAR_WIDTH, GLYPH_GUTTER, LOGO_GUTTER, fontSizes, measure, CHIP_HEIGHT, chipW, techText, underTextWidth, flowLabelBox, nodeSize;
+var DEFAULT_FONT_SIZE_NODE, FONT_SIZE_BASE, CHAR_WIDTH, GLYPH_GUTTER, LOGO_GUTTER, fontSizes, measure, drawnWidth, CHIP_HEIGHT, chipW, techText, underTextWidth, flowLabelBox, nodeSize;
 var init_text_metrics = __esm({
   "src/text-metrics.ts"() {
     "use strict";
@@ -92865,6 +92865,15 @@ var init_text_metrics = __esm({
         width: Math.ceil(Math.max(...lines.map((line) => line.length)) * fontSize * CHAR_WIDTH) + 6,
         height: lines.length * (fontSize + 3) + 4
       };
+    };
+    drawnWidth = (line, fontSize) => {
+      let ems = 0;
+      for (const letter of line)
+        if (/[iljtfrI.,:;'!|()[\]/ -]/.test(letter)) ems += 0.29;
+        else if (/[mwMW]/.test(letter)) ems += 0.8;
+        else if (/\p{Lu}/u.test(letter)) ems += 0.7;
+        else ems += 0.55;
+      return ems * fontSize;
     };
     CHIP_HEIGHT = 19;
     chipW = (name, scale = 1) => Math.ceil(name.length * 9.5 * scale * CHAR_WIDTH) + Math.round(16 * scale);
@@ -95009,6 +95018,59 @@ function labelsMeet([a, aShape], [b, bShape], gap = 0) {
     )
   );
 }
+function labelTouched(label, routes, shape) {
+  return labelParts(label, shape).some(
+    (part) => routes.some(
+      (pts) => pts.slice(1).some((b, i) => {
+        const a = pts[i];
+        return Math.max(a.x, b.x) > part.x && Math.min(a.x, b.x) < part.x + part.width && Math.max(a.y, b.y) > part.y && Math.min(a.y, b.y) < part.y + part.height;
+      })
+    )
+  );
+}
+function asideSpan(label, vertical2, shape) {
+  if (!vertical2) {
+    const rows2 = label.textH || label.height;
+    return [label.y + ASIDE_INSET.horizontal, label.y + rows2 - ASIDE_INSET.horizontal];
+  }
+  const rows = shape && label.textH > 0 && label.text ? label.text.split("\n") : [];
+  const drawn = Math.max(...rows.map((row) => drawnWidth(row, shape.font)));
+  const half = Math.min(rows.length ? drawn : label.width, label.width) / 2 - ASIDE_INSET.vertical;
+  const centre = label.x + label.width / 2;
+  return [centre - half, centre + half];
+}
+function seatedAside(label, own, edges, shape) {
+  if (!label.pinned?.aside) return false;
+  const through = own.pts.slice(1).some((b, i) => {
+    const a = own.pts[i];
+    const vertical2 = Math.abs(a.x - b.x) < 0.5;
+    if (vertical2 === Math.abs(a.y - b.y) < 0.5) return false;
+    const [from, to] = asideSpan(label, vertical2, shape);
+    const at = vertical2 ? a.x : a.y;
+    const [lo, hi] = vertical2 ? [label.y, label.y + label.height] : [label.x, label.x + label.width];
+    const [runLo, runHi] = vertical2 ? [Math.min(a.y, b.y), Math.max(a.y, b.y)] : [Math.min(a.x, b.x), Math.max(a.x, b.x)];
+    return at > from - 0.5 && at < to + 0.5 && runLo < lo + 0.5 && runHi > hi - 0.5;
+  });
+  const others = edges.filter((edge) => edge.id !== own.id).map((edge) => edge.pts);
+  return through && !labelTouched(label, others, shape);
+}
+function crossedLabels(scene, labelPositionOf, shapes) {
+  const found = [];
+  for (const edge of scene.edges) {
+    if (edge.pts.length < 2 || labelPositionOf(edge.id) !== "on-line") continue;
+    for (const label of edge.labels) {
+      if (!label.width || !label.height) continue;
+      const host = hostRunOf(label, edge.pts);
+      if (host === null || straddledBy(label, host, edge.id, scene.edges)) continue;
+      const by = scene.edges.find(
+        (other) => other !== edge && labelTouched(label, [other.pts], shapes.get(edge.id))
+      );
+      const text = label.text.replace(/\n/g, " ") || "(annotation)";
+      if (by) found.push({ edge: edge.id, detail: `${edge.id} "${text}" run ${by.id} across it` });
+    }
+  }
+  return found;
+}
 function labelShapes(model) {
   const shapes = /* @__PURE__ */ new Map();
   if (model.style.flowText === "numbered") return shapes;
@@ -95025,7 +95087,7 @@ function straddlerOf(label, own, edges) {
   const host = hostRunOf(label, own.pts);
   return host === null ? "" : straddledBy(label, host, own.id, edges);
 }
-function labelDefects(scene, labelPositionOf) {
+function labelDefects(scene, labelPositionOf, shapes) {
   const found = [];
   let current = "";
   const note = (kind, detail) => found.push({ kind, edge: current, detail });
@@ -95061,7 +95123,7 @@ function labelDefects(scene, labelPositionOf) {
         { x: textCentre.x, y: textCentre.y, width: 0, height: 0 },
         e.pts
       );
-      const onLine = onRun <= ON_LINE_SLACK * ON_LINE_SLACK;
+      const onLine = onRun <= ON_LINE_SLACK * ON_LINE_SLACK || seatedAside(l, e, scene.edges, shapes?.get(e.id));
       const requested = labelPositionOf(e.id);
       if (!onLine && requested === "on-line")
         note(
@@ -95080,7 +95142,7 @@ function labelDefects(scene, labelPositionOf) {
   }
   return found;
 }
-var LABEL_ADRIFT, LABEL_ATTACHED, PIERCE_SLACK, ON_LINE_SLACK, hostRunOf, straddledBy;
+var LABEL_ADRIFT, LABEL_ATTACHED, PIERCE_SLACK, ON_LINE_SLACK, hostRunOf, ASIDE_INSET, straddledBy;
 var init_label_defects = __esm({
   "src/label-defects.ts"() {
     "use strict";
@@ -95109,6 +95171,7 @@ var init_label_defects = __esm({
       }
       return best <= ON_LINE_SLACK * ON_LINE_SLACK ? vertical2 : null;
     };
+    ASIDE_INSET = { vertical: 8, horizontal: 4 };
     straddledBy = (l, vertical2, ownId, edges) => {
       const lo = vertical2 ? l.x : l.y;
       const hi = lo + (vertical2 ? l.width : l.height);
@@ -95185,7 +95248,10 @@ function drawingDefects(scene, model, overlaps, frames = false) {
   scanCrossingsAndTitles(m);
   scanDeadBands(m);
   scanTerminals(m);
-  if (frames) scanTitlesAndFrames(m);
+  if (frames) {
+    scanTitlesAndFrames(m);
+    scanCrossedLabels(m);
+  }
   return found;
 }
 function scanRuns(m) {
@@ -95381,8 +95447,16 @@ function scanSideTangles(m) {
 }
 function scanLabels(m) {
   const { scene, model, flowLabelPos, note } = m;
-  for (const defect of labelDefects(scene, (id) => flowLabelPos.get(id) ?? model.style.flowLabel))
-    note(defect.kind, defect.detail);
+  const aside = scene.edges.some((edge) => edge.labels.some((label) => label.pinned?.aside));
+  const shapes = aside ? labelShapes(model) : void 0;
+  const position = (id) => flowLabelPos.get(id) ?? model.style.flowLabel;
+  for (const defect of labelDefects(scene, position, shapes)) note(defect.kind, defect.detail);
+}
+function scanCrossedLabels(m) {
+  const { scene, model, flowLabelPos, note } = m;
+  const position = (id) => flowLabelPos.get(id) ?? model.style.flowLabel;
+  for (const { detail } of crossedLabels(scene, position, labelShapes(model)))
+    note("labelCrossed", detail);
 }
 function scanTurnsAndContainers(m) {
   const { scene, model, note } = m;
@@ -95577,6 +95651,8 @@ var init_drawing_defects = __esm({
       labelOrphan: 1,
       labelOffLine: 1,
       labelStraddled: 1,
+      // A flow across a label on its own line: masked by the halo, but a second line.
+      labelCrossed: 2,
       crossings: 2,
       fanTangle: 2,
       // Two flows of one node crossing as they leave it: each left where the other should.
@@ -100888,7 +100964,7 @@ function gateState(scene, model, frames = false, overlaps = 0) {
   const counts = /* @__PURE__ */ new Map();
   const serious = /* @__PURE__ */ new Set();
   for (const { kind, detail } of drawingDefects(scene, model, overlaps, frames)) {
-    if (kind === "alongSide" || kind === "boxGraze") continue;
+    if (kind === "alongSide" || kind === "boxGraze" || kind === "labelCrossed") continue;
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
     if ((TIER[kind] ?? 0) === 0 && !LABEL_KINDS.includes(kind)) serious.add(`${kind} ${detail}`);
   }
@@ -101412,62 +101488,71 @@ async function reseatLabels(scene, job) {
   }
   return defects;
 }
-function labelTouched(label, routes, shape) {
-  return labelParts(label, shape).some(
-    (part) => routes.some(
-      (pts) => pts.slice(1).some((b, i) => {
-        const a = pts[i];
-        return Math.max(a.x, b.x) > part.x && Math.min(a.x, b.x) < part.x + part.width && Math.max(a.y, b.y) > part.y && Math.min(a.y, b.y) < part.y + part.height;
-      })
-    )
-  );
+function clearSeats(slide, aside = 0) {
+  const { edge, label } = slide;
+  const found = [];
+  for (let i = 0; i + 1 < edge.pts.length; i++)
+    found.push(...clearOnRun(edge.pts[i], edge.pts[i + 1], slide, aside));
+  return nearestFirst(found, label);
 }
-function untouchedSeats(edge, label, routes, shape) {
-  const lead = label.textH > 0 ? label.textH / 2 : label.height / 2;
-  const parts = labelParts({ ...label, x: 0, y: 0 }, shape);
-  const seats = [];
+function asideSeats(slide) {
+  const { edge, label, shape } = slide;
+  const found = [];
   for (let i = 0; i + 1 < edge.pts.length; i++) {
     const [a, b] = [edge.pts[i], edge.pts[i + 1]];
     const vertical2 = Math.abs(a.x - b.x) < 0.5;
-    if (vertical2 === Math.abs(a.y - b.y) < 0.5) continue;
-    const along = (p) => vertical2 ? p.y : p.x;
-    const across = (p) => vertical2 ? p.x : p.y;
-    const size = vertical2 ? label.height : label.width;
-    const [lo, hi] = [Math.min(along(a), along(b)), Math.max(along(a), along(b)) - size];
-    if (Math.abs(along(b) - along(a)) < MIN_RUN || hi < lo) continue;
-    const side = vertical2 ? across(a) - label.width / 2 : across(a) - lead;
-    const blocked = [];
-    for (const pts of routes)
-      for (let j = 0; j + 1 < pts.length; j++) {
-        const [p, q] = [pts[j], pts[j + 1]];
-        const [s0, s1] = [Math.min(along(p), along(q)), Math.max(along(p), along(q))];
-        const [t0, t1] = [Math.min(across(p), across(q)), Math.max(across(p), across(q))];
-        for (const part of parts) {
-          const [o, length] = vertical2 ? [part.y, part.height] : [part.x, part.width];
-          const [c0, c1] = vertical2 ? [side + part.x, side + part.x + part.width] : [side + part.y, side + part.y + part.height];
-          if (t1 > c0 && t0 < c1) blocked.push([s0 - o - length, s1 - o]);
-        }
+    const [from, to] = asideSpan({ ...label, x: 0, y: 0 }, vertical2, shape);
+    const centre = vertical2 ? label.width / 2 : leadOf(label);
+    for (const way of [-1, 1])
+      for (let off = ASIDE_STEP; ; off += ASIDE_STEP) {
+        const at = centre - way * off;
+        if (at < from || at > to) break;
+        const seats = clearOnRun(a, b, slide, way * off);
+        found.push(...seats);
+        if (seats.length) break;
       }
-    blocked.sort((x, y) => x[0] - y[0]);
-    const now = vertical2 ? label.y : label.x;
-    let start = lo;
-    for (const [from, to] of [...blocked, [hi + 1, hi + 1]]) {
-      const end = Math.min(from, hi);
-      if (end >= start) {
-        const room = end - start >= 2 * SLIDE_INSET ? SLIDE_INSET : (end - start) / 2;
-        const at = Math.min(Math.max(now, start + room), end - room);
-        const seat = vertical2 ? { x: side, y: at } : { x: at, y: side };
-        seats.push({
-          seat,
-          far: Math.abs(seat.x - label.x) + Math.abs(seat.y - label.y)
-        });
-      }
-      start = Math.max(start, to);
-    }
   }
-  return seats.filter(({ far }) => far >= 1).sort((p, q) => p.far - q.far).map(({ seat }) => seat);
+  return nearestFirst(found, label);
 }
-var ALONG, MIN_RUN, GAP, meets, TRIES_PER_LABEL, TRIES_PER_DRAWING, SLIDE_INSET;
+function clearOnRun(a, b, { label, shape, routes, labels, solid }, aside) {
+  const vertical2 = Math.abs(a.x - b.x) < 0.5;
+  if (vertical2 === Math.abs(a.y - b.y) < 0.5) return [];
+  const [along, across, long, wide] = vertical2 ? ["y", "x", "height", "width"] : ["x", "y", "width", "height"];
+  const lo = Math.min(a[along], b[along]);
+  const hi = Math.max(a[along], b[along]) - label[long];
+  if (Math.abs(b[along] - a[along]) < MIN_RUN || hi < lo) return [];
+  const side = a[across] - (vertical2 ? label.width / 2 : leadOf(label)) + aside;
+  const blocked = [];
+  const block = (mine, others) => {
+    for (const other of others)
+      for (const part of mine) {
+        const from = side + part[across];
+        if (other[across] + other[wide] > from && other[across] < from + part[wide])
+          blocked.push([
+            other[along] - part[along] - part[long],
+            other[along] + other[long] - part[along]
+          ]);
+      }
+  };
+  const parts = labelParts({ ...label, x: 0, y: 0 }, shape);
+  block(parts, routes.flatMap(runBoxes));
+  block(parts, labels);
+  block([{ x: 0, y: 0, width: label.width, height: label.height }], solid);
+  blocked.sort((x, y) => x[0] - y[0]);
+  const seats = [];
+  let start = lo;
+  for (const [from, to] of [...blocked, [hi + 1, hi + 1]]) {
+    const end = Math.min(from, hi);
+    if (end >= start) {
+      const room = end - start >= 2 * SLIDE_INSET ? SLIDE_INSET : (end - start) / 2;
+      const at = Math.min(Math.max(label[along], start + room), end - room);
+      seats.push(vertical2 ? { x: side, y: at, aside } : { x: at, y: side, aside });
+    }
+    start = Math.max(start, to);
+  }
+  return seats;
+}
+var ALONG, MIN_RUN, GAP, meets, TRIES_PER_LABEL, TRIES_PER_DRAWING, SLIDE_INSET, ASIDE_STEP, farFrom, nearestFirst, leadOf, runBoxes;
 var init_label_reseat = __esm({
   "src/label-reseat.ts"() {
     "use strict";
@@ -101482,6 +101567,19 @@ var init_label_reseat = __esm({
     TRIES_PER_LABEL = 14;
     TRIES_PER_DRAWING = 42;
     SLIDE_INSET = 4;
+    ASIDE_STEP = 2;
+    farFrom = (label, seat) => Math.abs(seat.x - label.x) + Math.abs(seat.y - label.y);
+    nearestFirst = (seats, label) => seats.filter((seat) => farFrom(label, seat) >= 1).sort((p, q) => Math.abs(p.aside) - Math.abs(q.aside) || farFrom(label, p) - farFrom(label, q));
+    leadOf = (label) => label.textH > 0 ? label.textH / 2 : label.height / 2;
+    runBoxes = (pts) => pts.slice(1).map((b, i) => {
+      const a = pts[i];
+      return {
+        x: Math.min(a.x, b.x),
+        y: Math.min(a.y, b.y),
+        width: Math.abs(a.x - b.x),
+        height: Math.abs(a.y - b.y)
+      };
+    });
   }
 });
 
@@ -104999,7 +105097,9 @@ async function finishLayout(model, view, choice) {
 function everyDefect(scene, model, view, render2) {
   const copy = structuredClone(scene);
   for (const edge of copy.edges) for (const label of edge.labels) label.offset = void 0;
-  return measured(copy, model, view, render2);
+  const page = measured(copy, model, view, render2);
+  page.counts.delete("labelCrossed");
+  return page;
 }
 function hintedDefects(scene, model, view, render2) {
   return measured(structuredClone(scene), model, view, render2);
@@ -105053,47 +105153,53 @@ function clearChosenHugs(scene, model, view, render2) {
 function slideTouchedLabels(scene, model, view, render2) {
   const shapes = labelShapes(model);
   const position = new Map(model.flows.map((flow) => [flow.id, flow.style?.label]));
-  const titles = titleBoxesOf(scene, model);
-  const leaves = scene.nodes.filter((node) => !node.container);
-  const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  const solid = [
+    ...scene.nodes.filter((node) => !node.container),
+    ...titleBoxesOf(scene, model)
+  ];
+  const borders = scene.nodes.filter((node) => node.container).flatMap(bordersOf);
   let page;
   for (const edge of scene.edges) {
     if ((position.get(edge.id) ?? model.style.flowLabel) !== "on-line") continue;
+    const shape = shapes.get(edge.id);
     const routes = scene.edges.filter((other) => other !== edge).map((other) => other.pts);
     for (const label of edge.labels) {
       if (!label.width || !label.height || label.offset) continue;
-      if (!labelTouched(label, routes, shapes.get(edge.id))) continue;
+      if (!labelTouched(label, routes, shape)) continue;
       page ??= hintedDefects(scene, model, view, render2);
       const home = { x: label.x, y: label.y, pinned: label.pinned };
-      const others = scene.edges.flatMap((other) => other.labels.filter((it) => it !== label));
-      let tried = 0;
-      for (const seat of untouchedSeats(edge, label, routes, shapes.get(edge.id))) {
-        if (tried >= MAX_SLIDES) break;
-        const box = { ...seat, width: label.width, height: label.height };
-        if ([...leaves, ...titles].some((other) => overlaps(box, other))) continue;
-        const seated = [
-          { ...label, ...seat },
-          shapes.get(edge.id)
-        ];
-        if (others.some((other) => labelsMeet(seated, [other, shapes.get(other.flowId)]))) continue;
-        tried++;
-        Object.assign(label, seat, {
-          pinned: {
-            dx: seat.x - edge.pts[0].x,
-            dy: seat.y - edge.pts[0].y,
-            route: routeShape(edge.pts)
-          }
-        });
+      const labels = scene.edges.flatMap((other) => other.labels.filter((it) => it !== label)).flatMap((other) => labelParts(other, shapes.get(other.flowId)));
+      const anywhere = { edge, label, shape, routes, labels, solid };
+      const offFrames = { ...anywhere, solid: [...solid, ...borders] };
+      const sorts = [
+        () => clearSeats(offFrames),
+        () => clearSeats(anywhere),
+        () => asideSeats(offFrames),
+        () => asideSeats(anywhere)
+      ];
+      const slid = (seat) => {
+        const { x, y } = seat;
+        const [dx, dy] = [x - edge.pts[0].x, y - edge.pts[0].y];
+        const pinned = { dx, dy, route: routeShape(edge.pts), aside: seat.aside !== 0 };
+        Object.assign(label, { x, y, pinned });
         const { counts, width, height } = hintedDefects(scene, model, view, render2);
-        const kept = width <= page.width && height <= page.height && [...counts].every(([kind, count]) => count <= (page?.counts.get(kind) ?? 0));
-        if (kept) {
-          page = { counts, width, height };
-          break;
-        }
-        Object.assign(label, home);
-      }
+        const kept = width <= page.width && height <= page.height && [...counts].every(([kind, count]) => count <= (page.counts.get(kind) ?? 0)) && // Off centre is a price: paid only where the drawn label comes clear.
+        (!seat.aside || touchedIn(counts) < touchedIn(page.counts));
+        if (kept) page = { counts, width, height };
+        else Object.assign(label, home);
+        return kept;
+      };
+      sorts.some((seats) => seats().slice(0, MAX_SLIDES).some(slid));
     }
   }
+}
+function bordersOf({ x, y, width, height }) {
+  return [
+    { x, y, width, height: 0 },
+    { x, y: y + height, width, height: 0 },
+    { x, y, width: 0, height },
+    { x: x + width, y, width: 0, height }
+  ];
 }
 async function untangleChosen(scene, model, view, render2) {
   const page = everyDefect(scene, model, view, render2);
@@ -105208,7 +105314,7 @@ async function gateDefects(scene, model, view, frames = false) {
   fitCanvas(copy);
   const { overlapsAfter } = render2(model, view, copy);
   const found = drawingDefects(copy, model, overlapsAfter, frames).filter(
-    ({ kind }) => kind !== "sideTangle" && kind !== "boxHug" && kind !== "fanTangle" && kind !== "boxGraze"
+    ({ kind }) => !AFTER_CHOICE.has(kind)
   );
   for (let more = 1; more < overlapsAfter; more++)
     found.push({ kind: "overlaps", detail: `${overlapsAfter}` });
@@ -105776,7 +105882,7 @@ function facingSides(scene, model, view, { direction, bold = false }) {
   }
   return moved ? sides : void 0;
 }
-var orderOption, semiInteractiveOption, ACTOR_MIN_WIDTH, FIT_ROUNDS, FIT_AREA, PORT_PASS_ROUNDS, CROSSING_TIER, centerOf, isElkSource, elkPortId, DENSE_ENOUGH, DENSITY_GAIN, INGRESS_PARTITION, DEFAULT_INGRESS_KINDS, EGRESS_PARTITION, SLOT_SCALE, SIDE_TO_ELK, sideRequest, ON_BORDER, pointOn, containerPad, MIN_SIBLING_GAP, kidsOf, AXIS, SEGMENT_EPSILON, SLIDE_UNBOUNDED, SEAT_INSET, LEFT_MARGIN, RECLAIM_GAP, MIN_RECLAIM, MIN_RECLAIM_KEPT, RECLAIM_SHARE, RECLAIM_UNBUYABLE_TIER, RECLAIM_TRADE_SHARE, RECLAIM_TRADE_MIN, RECLAIM_LIFT_SHARE, BORDER_AIR, ARROW_ROOM2, RUN_CLEAR, ASPECT_TARGETS, MAX_SLIDES, pathLength2, changesBetween, AREA_SLACK, SIZE_SLACK, readingDirection, MANY_FLOWS;
+var orderOption, semiInteractiveOption, ACTOR_MIN_WIDTH, FIT_ROUNDS, FIT_AREA, PORT_PASS_ROUNDS, CROSSING_TIER, centerOf, isElkSource, elkPortId, DENSE_ENOUGH, DENSITY_GAIN, INGRESS_PARTITION, DEFAULT_INGRESS_KINDS, EGRESS_PARTITION, SLOT_SCALE, SIDE_TO_ELK, sideRequest, ON_BORDER, pointOn, containerPad, MIN_SIBLING_GAP, kidsOf, AXIS, SEGMENT_EPSILON, SLIDE_UNBOUNDED, SEAT_INSET, LEFT_MARGIN, RECLAIM_GAP, MIN_RECLAIM, MIN_RECLAIM_KEPT, RECLAIM_SHARE, RECLAIM_UNBUYABLE_TIER, RECLAIM_TRADE_SHARE, RECLAIM_TRADE_MIN, RECLAIM_LIFT_SHARE, BORDER_AIR, ARROW_ROOM2, RUN_CLEAR, ASPECT_TARGETS, MAX_SLIDES, touchedIn, pathLength2, AFTER_CHOICE, changesBetween, AREA_SLACK, SIZE_SLACK, readingDirection, MANY_FLOWS;
 var init_scene_layout = __esm({
   "src/scene-layout.ts"() {
     "use strict";
@@ -105848,10 +105954,12 @@ var init_scene_layout = __esm({
       page: 0.71
     };
     MAX_SLIDES = 4;
+    touchedIn = (counts) => (counts.get("labelStraddled") ?? 0) + (counts.get("labelCrossed") ?? 0);
     pathLength2 = (pts) => pts.reduce(
       (total, point, index) => index === 0 ? 0 : total + Math.abs(point.x - pts[index - 1].x) + Math.abs(point.y - pts[index - 1].y),
       0
     );
+    AFTER_CHOICE = /* @__PURE__ */ new Set(["sideTangle", "boxHug", "fanTangle", "boxGraze", "labelCrossed"]);
     changesBetween = (before, after) => [.../* @__PURE__ */ new Set([...before.keys(), ...after.keys()])].map((kind) => ({
       kind,
       delta: (after.get(kind) ?? 0) - (before.get(kind) ?? 0)

@@ -16,7 +16,7 @@
 import { type Box, type Point, boxToPolylineSq, boxToSegmentSq } from "./geometry.ts";
 import type { Model } from "./models/ast.ts";
 import type { Scene } from "./scene-layout.ts";
-import { fontSizes, measure, techText, underTextWidth } from "./text-metrics.ts";
+import { drawnWidth, fontSizes, measure, techText, underTextWidth } from "./text-metrics.ts";
 
 export type LabelDefectKind =
   | "labelAdrift"
@@ -150,6 +150,111 @@ export function labelsMeet(
   );
 }
 
+/** Whether any of `routes` passes through what of `label` is drawn (`labelParts`). */
+export function labelTouched(
+  label: Box & { textH: number; text?: string },
+  routes: Point[][],
+  shape?: LabelShape,
+): boolean {
+  return labelParts(label, shape).some((part) =>
+    routes.some((pts) =>
+      pts.slice(1).some((b, i) => {
+        const a = pts[i];
+        return (
+          Math.max(a.x, b.x) > part.x &&
+          Math.min(a.x, b.x) < part.x + part.width &&
+          Math.max(a.y, b.y) > part.y &&
+          Math.min(a.y, b.y) < part.y + part.height
+        );
+      }),
+    ),
+  );
+}
+
+/** How far inside its words, at least, the line of a label seated aside runs: down a vertical run, along a horizontal one. */
+const ASIDE_INSET = { vertical: 8, horizontal: 4 };
+/**
+ * How far a label's words reach across a run of that direction — the span its
+ * own line may cross them at when it is seated aside of centre.
+ */
+export function asideSpan(
+  label: Box & { textH: number; text?: string },
+  vertical: boolean,
+  shape?: LabelShape,
+): [number, number] {
+  if (!vertical) {
+    const rows = label.textH || label.height;
+    return [label.y + ASIDE_INSET.horizontal, label.y + rows - ASIDE_INSET.horizontal];
+  }
+  // The words as drawn, not as measured: a line in the slack beside them is not through them.
+  const rows = shape && label.textH > 0 && label.text ? label.text.split("\n") : [];
+  const drawn = Math.max(...rows.map((row) => drawnWidth(row, shape!.font)));
+  const half = Math.min(rows.length ? drawn : label.width, label.width) / 2 - ASIDE_INSET.vertical;
+  const centre = label.x + label.width / 2;
+  return [centre - half, centre + half];
+}
+
+/**
+ * Whether a label moved aside of centre (`SceneLabel.pinned.aside`) still reads
+ * as its own flow's: its line runs through the words, well inside them, and no
+ * other flow touches what of it is drawn. Only a label the layout moved there,
+ * every centred seat having failed, is measured so: any other one off centre is
+ * `labelOffLine`.
+ */
+function seatedAside(
+  label: Scene["edges"][number]["labels"][number],
+  own: { id: string; pts: Point[] },
+  edges: { id: string; pts: Point[] }[],
+  shape?: LabelShape,
+): boolean {
+  if (!label.pinned?.aside) return false;
+  const through = own.pts.slice(1).some((b, i) => {
+    const a = own.pts[i];
+    const vertical = Math.abs(a.x - b.x) < 0.5;
+    if (vertical === Math.abs(a.y - b.y) < 0.5) return false;
+    const [from, to] = asideSpan(label, vertical, shape);
+    const at = vertical ? a.x : a.y;
+    const [lo, hi] = vertical
+      ? [label.y, label.y + label.height]
+      : [label.x, label.x + label.width];
+    const [runLo, runHi] = vertical
+      ? [Math.min(a.y, b.y), Math.max(a.y, b.y)]
+      : [Math.min(a.x, b.x), Math.max(a.x, b.x)];
+    // Along the run, the whole label on it; half a pixel for rounding.
+    return at > from - 0.5 && at < to + 0.5 && runLo < lo + 0.5 && runHi > hi - 0.5;
+  });
+  const others = edges.filter((edge) => edge.id !== own.id).map((edge) => edge.pts);
+  return through && !labelTouched(label, others, shape);
+}
+
+/**
+ * Labels on their own line that another flow runs through — words, protocol
+ * line or chips — other than one alongside it (`labelStraddled`). The halo
+ * masks the crossing line, so it is the milder of the two: a reader still has
+ * to tell which of two lines is speaking.
+ */
+export function crossedLabels(
+  scene: Scene,
+  labelPositionOf: (edgeId: string) => string,
+  shapes: Map<string, LabelShape>,
+): { edge: string; detail: string }[] {
+  const found: { edge: string; detail: string }[] = [];
+  for (const edge of scene.edges) {
+    if (edge.pts.length < 2 || labelPositionOf(edge.id) !== "on-line") continue;
+    for (const label of edge.labels) {
+      if (!label.width || !label.height) continue;
+      const host = hostRunOf(label, edge.pts);
+      if (host === null || straddledBy(label, host, edge.id, scene.edges)) continue;
+      const by = scene.edges.find(
+        (other) => other !== edge && labelTouched(label, [other.pts], shapes.get(edge.id)),
+      );
+      const text = label.text.replace(/\n/g, " ") || "(annotation)";
+      if (by) found.push({ edge: edge.id, detail: `${edge.id} "${text}" run ${by.id} across it` });
+    }
+  }
+  return found;
+}
+
 /**
  * Per flow, how its label was measured (`LabelShape`); none in a numbered
  * view, whose labels are a number alone.
@@ -227,6 +332,7 @@ export function straddlerOf(
 export function labelDefects(
   scene: Scene,
   labelPositionOf: (edgeId: string) => string,
+  shapes?: Map<string, LabelShape>,
 ): LabelDefect[] {
   const found: LabelDefect[] = [];
   let current = "";
@@ -279,7 +385,8 @@ export function labelDefects(
         { x: textCentre.x, y: textCentre.y, width: 0, height: 0 },
         e.pts,
       );
-      const onLine = onRun <= ON_LINE_SLACK * ON_LINE_SLACK;
+      const onLine =
+        onRun <= ON_LINE_SLACK * ON_LINE_SLACK || seatedAside(l, e, scene.edges, shapes?.get(e.id));
       // Charged only where the author asked for a label *on* the run. An
       // `above`/`below` position (style block or inline `{ label: … }`) lifts
       // the text clear of the line by design, so measuring it against the run

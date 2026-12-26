@@ -267,6 +267,11 @@ The label's **text centre** more than 2px (`ON_LINE_SLACK`) from its own run.
 Measured on the text rows, which sit at the top of the box — a protocol line and
 business-object chips hang below, so the box centre is not the text centre.
 
+One label off centre is not charged: one the layout moved aside because no
+centred seat on any of its runs was clear (`SceneLabel.pinned.aside`), as long
+as its own line still runs through the words, at least 8px inside them as drawn
+(4px along a horizontal run), and no other flow touches the label.
+
 ### `labelStraddled` · ratchet
 
 **What you see:** a label with two parallel lines running under it, one of them
@@ -285,14 +290,26 @@ than overlapping it.
 On the chosen layout, after the author's hints, a label another flow passes
 through — its words or its chips, alongside or across — slides along its own
 line to the nearest seat no other flow touches (`slideTouchedLabels`): every
-clear stretch of its runs is found, not only seats at set points. Pinned there,
-and kept only if the drawing gains no defect and its page does not grow.
+clear stretch of its runs is found, past blocks and other labels, seats clear of
+a frame's border first. Only when no centred seat will do is it moved aside, by
+the least that clears it, its line still through its words. Pinned there, and
+kept only if the drawing gains no defect and its page does not grow; a seat
+aside must also leave fewer labels touched.
 
 *The router models this tier only as "does this route leave each label somewhere
 to sit". Real attribution is decided after every geometry pass, by `label-anchor`
 and the renderer's settler. `labelStraddled` is the one tier-1 defect a pass
 avoids up front — not by scoring it, but by deriving channel lanes far enough
 from parallel runs that the label cannot land on both (§4j).*
+
+### `labelCrossed` · ratchet
+
+**What you see:** a label with someone else's line passing behind it.
+Another flow runs through what of an on-line label is drawn (`labelParts`), other
+than one `labelStraddled` counts. Once per label. The halo masks the line, and
+the label's place on its own flow still says whose it is, so it sits a tier
+below `labelStraddled`. Candidate layouts are compared without it, and so are the
+repairs that run before labels are slid.
 
 ## Comparing two revisions
 
