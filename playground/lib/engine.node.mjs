@@ -107888,7 +107888,7 @@ function layoutBoxes(model, scene) {
 
 // src/api.ts
 init_themes();
-var version = true ? "1.0.0" : pkg.version;
+var version = true ? "1.1.0-beta1" : pkg.version;
 
 // src/playground.ts
 var ElkClass = import_elk_bundled.default;
