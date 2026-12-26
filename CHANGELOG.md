@@ -2,6 +2,26 @@
 
 All notable changes to the cairn project will be documented in this file.
 
+## [v1.1.0-beta1](https://github.com/R0kshan/cairn/releases/tag/v1.1.0-beta1) - 2026-12-26
+
+### Added
+- `side: left | top | right | bottom` seats an actor group or an external on one side of the drawing, in the logical and application views. An unknown side is **E0111**; `side:` on an element that does not take one is **E0228** — see `examples/positioning-groups.cairn`
+
+### Changed
+- Without `side:`, an actor group or external whose counterparts sit far across a `wide` or `tall` drawing is seated facing them when the drawing reads better for it
+- `compact: on` also tries its boxes at the normal spacing, and keeps that layout when the page is smaller and nothing reads worse
+- Large models drawn as a `slide` have fewer crossings, and are folded into rows only when that fits the slide clearly better
+- Existing diagrams may be laid out differently: routes, label positions and page sizes can change without any edit to the source
+- The README's large examples are real architecture diagrams, anonymized
+
+### Fixed
+- Every arrow meets its box square-on: none lies along the side it attaches to or ends on a corner
+- No flow runs along the side of a box it does not go to, and fewer pass just off one
+- Far fewer flows of one box cross each other as they leave it
+- A flow label another flow passes through slides along its own line to a clear spot where there is one, and fewer labels sit across a container's border
+- Containers are widened to fit their name, unless that would tangle the drawing or make it much larger
+- **Playground:** runs the current engine again; it had stayed on 1.0.0-RC18
+
 ## [v1.0.0](https://github.com/R0kshan/cairn/releases/tag/v1.0.0) - 2026-11-22
 
 ### Added
