@@ -279,7 +279,7 @@ function scanSideHugs(m: Measure): void {
 }
 
 /** Nearer than this to a box it does not go to, a flow seems to touch it. */
-const GRAZE_GAP = 6;
+export const GRAZE_GAP = 6;
 
 /**
  * A flow within `GRAZE_GAP` of a leaf box it does not attach to, anywhere on

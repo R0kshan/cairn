@@ -29,7 +29,7 @@ import { airOutContainers } from "./scene-layout.ts";
 import { labelsSeated } from "./edge-tidy.ts";
 import { anchorFlowLabels, keepsShape } from "./label-anchor.ts";
 import { roomInFrames, roomOffFrames, seatEnds } from "./label-room.ts";
-import { straddlerOf } from "./label-defects.ts";
+import { labelShapes, labelsMeet, straddlerOf } from "./label-defects.ts";
 import { titleBoxesOf } from "./route-detour.ts";
 import { segmentsCross } from "./edge-tidy.ts";
 import { inspect } from "./readability.ts";
@@ -933,6 +933,10 @@ function createLabelSettler(deps: {
   style: Model["style"];
 }): LabelSettler {
   const { scene, model, flowById, style } = deps;
+  const shapes = labelShapes(model);
+  // Two labels collide where what of each is drawn meets, not their boxes.
+  const labelsCollide = (a: SceneLabel, b: SceneLabel) =>
+    labelsMeet([a, shapes.get(a.flowId)], [b, shapes.get(b.flowId)]);
 
   const nodeBoxes: Box[] = scene.nodes
     .filter((node) => !node.container)
@@ -945,7 +949,7 @@ function createLabelSettler(deps: {
     let count = 0;
     for (let index = 0; index < labels.length; index++) {
       for (let otherIndex = index + 1; otherIndex < labels.length; otherIndex++)
-        if (boxesOverlap(labels[index], labels[otherIndex])) count++;
+        if (labelsCollide(labels[index], labels[otherIndex])) count++;
       for (const node of leaves) if (boxesOverlap(labels[index], node)) count++;
     }
     return count;
@@ -1097,7 +1101,7 @@ function createLabelSettler(deps: {
      * container name on the way out.
      */
     collides: (label) =>
-      labels.some((other) => other !== label && boxesOverlap(other, label)) ||
+      labels.some((other) => other !== label && labelsCollide(other, label)) ||
       nodeBoxes.some((node) => boxesOverlap(node, label)) ||
       titleBands.some((band) => boxesOverlap(band, label)),
     /** Can the reader tell, from this position alone, which flow is speaking? */

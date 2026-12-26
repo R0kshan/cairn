@@ -126,7 +126,10 @@ ceiling. The two axes are independent, so a tier-0 metric may still be a ratchet
 **What you see:** a label sitting on top of another label, or on a node box; one
 of the two is unreadable.
 Counted by the renderer after label settling. A name the diagram was asked to
-carry is simply gone.
+carry is simply gone. Two labels overlap where what of each is drawn meets —
+each text row, as wide as its own words, and the chip row under them, centred
+(`labelParts`) — not where their boxes do: one label may sit in another's
+empty corner, beside a short last line or a narrow chip row.
 *Note: `overlaps` is absent from `TIER`, so `TIER[kind] ?? 4` would score it
 tier 4 in the per-drawing gate. Harmless today only because must-be-zero is
 checked unconditionally.*
@@ -196,7 +199,12 @@ flow's own two ends, short of running through it (`throughBox`) or along a
 side (`boxHug`). Once per flow and box. Candidate layouts are compared without
 it (`gateDefects`); the repairs on the chosen layout keep no move that adds
 one, save a hug taken off a side that still passes near it, and the sweep
-holds each drawing to its count.
+holds each drawing to its count. After the hug repair, a middle run that
+grazes a box from beside it is moved straight away from it, 8px off and then
+6px (`clearBoxGrazes`); the first and last runs stay where the flow attaches,
+and a move that would flip or swallow a run beside it is not tried. Each move
+is kept on the same terms as a hug's: fewer grazes, nothing else worse, and a
+page no wider or taller.
 
 ### `deadBand` · must be 0
 **What you see:** a wide empty stripe across the drawing.
@@ -271,6 +279,12 @@ and not just the distance.
 
 Charged on-line only, so it and `labelPierced` partition the population rather
 than overlapping it.
+
+On the chosen layout, after the author's hints, a label another flow passes
+through — its words or its chips, alongside or across — slides along its own
+line to the nearest seat no other flow touches (`slideTouchedLabels`): every
+clear stretch of its runs is found, not only seats at set points. Pinned there,
+and kept only if the drawing gains no defect and its page does not grow.
 
 *The router models this tier only as "does this route leave each label somewhere
 to sit". Real attribution is decided after every geometry pass, by `label-anchor`

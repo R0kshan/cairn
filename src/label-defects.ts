@@ -14,7 +14,9 @@
  * has to rescue.
  */
 import { type Box, type Point, boxToPolylineSq, boxToSegmentSq } from "./geometry.ts";
+import type { Model } from "./models/ast.ts";
 import type { Scene } from "./scene-layout.ts";
+import { fontSizes, measure, techText, underTextWidth } from "./text-metrics.ts";
 
 export type LabelDefectKind =
   | "labelAdrift"
@@ -96,6 +98,75 @@ const hostRunOf = (l: Box & { textH: number }, pts: Point[]): boolean | null => 
   }
   return best <= ON_LINE_SLACK * ON_LINE_SLACK ? vertical : null;
 };
+
+/** How a flow's label was measured: its text's font size, and how wide it is under its text rows. */
+export interface LabelShape {
+  font: number;
+  under: number;
+}
+
+/**
+ * What of a label is drawn: each text row, centred and as wide as its own
+ * words, and under them, centred, its protocol line and chip row. Without its
+ * `shape`, the text rows as one block and the rest as wide as the box. A flow,
+ * or another label, in the box's empty corners — beside a short last line or
+ * a narrow chip row — touches nothing a reader sees.
+ */
+export function labelParts(l: Box & { textH: number; text?: string }, shape?: LabelShape): Box[] {
+  const parts: Box[] = [];
+  const rows = l.text ? l.text.split("\n") : [];
+  if (l.textH > 0 && shape && rows.length)
+    for (const [i, row] of rows.entries()) {
+      const width = Math.min(measure(row, shape.font).width, l.width);
+      const top = l.y + 2 + i * (shape.font + 3);
+      const bottom = Math.min(top + shape.font + 3, l.y + l.height);
+      if (bottom > top)
+        parts.push({ x: l.x + (l.width - width) / 2, y: top, width, height: bottom - top });
+    }
+  else if (l.textH > 0)
+    parts.push({ x: l.x, y: l.y, width: l.width, height: Math.min(l.textH, l.height) });
+  const under = shape ? shape.under : l.width;
+  const below = l.height - Math.max(l.textH, 0);
+  if (below > 0 && under > 0)
+    parts.push({ x: l.x + (l.width - under) / 2, y: l.y + l.textH, width: under, height: below });
+  return parts;
+}
+
+/** Whether what of two labels is drawn (`labelParts`) overlaps, more than `gap` apart or not. */
+export function labelsMeet(
+  [a, aShape]: [Box & { textH: number; text?: string }, LabelShape | undefined],
+  [b, bShape]: [Box & { textH: number; text?: string }, LabelShape | undefined],
+  gap = 0,
+): boolean {
+  const theirs = labelParts(b, bShape);
+  return labelParts(a, aShape).some((p) =>
+    theirs.some(
+      (q) =>
+        p.x < q.x + q.width + gap &&
+        q.x < p.x + p.width + gap &&
+        p.y < q.y + q.height + gap &&
+        q.y < p.y + p.height + gap,
+    ),
+  );
+}
+
+/**
+ * Per flow, how its label was measured (`LabelShape`); none in a numbered
+ * view, whose labels are a number alone.
+ */
+export function labelShapes(model: Model): Map<string, LabelShape> {
+  const shapes = new Map<string, LabelShape>();
+  if (model.style.flowText === "numbered") return shapes;
+  const { scale, edge: font } = fontSizes(model.style.font.size);
+  const name = new Map(model.businessObjects.map((bo) => [bo.id, bo.name]));
+  for (const flow of model.flows) {
+    const chips = (flow.objects ?? []).map((ref) => name.get(ref.id) ?? ref.id);
+    // A protocol line stands under the text only when there is text above it.
+    const tech = flow.label ? techText(flow.tech) : undefined;
+    shapes.set(flow.id, { font, under: underTextWidth(chips, tech || undefined, scale) });
+  }
+  return shapes;
+}
 
 /**
  * The first foreign run travelling **parallel to the label's own** and passing

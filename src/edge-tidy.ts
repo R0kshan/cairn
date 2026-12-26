@@ -17,7 +17,7 @@
  */
 
 import type { Scene, SceneEdge, SceneLabel, SceneNode } from "./scene-layout.ts";
-import { segmentsCross as properCross } from "./drawing-defects.ts";
+import { GRAZE_GAP, segmentsCross as properCross } from "./drawing-defects.ts";
 import { inspect, ladderVerdict } from "./readability.ts";
 import type { Profile } from "./readability.ts";
 import {
@@ -2165,6 +2165,72 @@ export function clearBoxHugs(
       if (tried()) break;
     }
   }
+}
+
+/** How far off a box `clearBoxGrazes` takes a run, most first: the hug pass's clearance, then the graze limit. */
+const GRAZE_CLEARANCES = [8, GRAZE_GAP];
+
+/**
+ * Moves a flow's middle runs off the leaf boxes they pass within `GRAZE_GAP`
+ * of and do not go to (`boxGraze`), straight away from the box, each move kept
+ * only if `keep` says so. The first and last runs stay: they hold where the flow
+ * attaches. A move that would flip or swallow a run beside it is not tried, and
+ * a run along a side is the hug pass's (`clearBoxHugs`). Flows in `frozen` keep
+ * their routes.
+ */
+export function clearBoxGrazes(
+  scene: Scene,
+  frozen: ReadonlySet<string>,
+  keep: () => boolean,
+): void {
+  const leaves = scene.nodes.filter((node) => !node.container);
+  for (const edge of scene.edges) {
+    if (frozen.has(edge.id)) continue;
+    const ends = [edge.pts[0], edge.pts[edge.pts.length - 1]];
+    const own = new Set(ends.map((p) => sideOf(p, leaves)?.node));
+    for (let i = 1; i + 2 < edge.pts.length; i++)
+      for (const node of leaves) {
+        const graze = own.has(node) ? null : grazeSeats(edge.pts[i], edge.pts[i + 1], node);
+        if (!graze) continue;
+        const { axis, seats } = graze;
+        const undo = edge.pts;
+        const now = undo[i][axis];
+        // The runs either side keep their direction and some length.
+        const keeps = (at: number, end: number) =>
+          Math.sign(at - end) === Math.sign(now - end) && Math.abs(at - end) >= 1;
+        for (const at of seats) {
+          if (!keeps(at, undo[i - 1][axis]) || !keeps(at, undo[i + 2][axis])) continue;
+          edge.pts = undo.map((p, k) => (k === i || k === i + 1 ? { ...p, [axis]: at } : p));
+          if (keep()) break;
+          edge.pts = undo;
+        }
+      }
+  }
+}
+
+/**
+ * Where the run from `a` to `b` may move to clear `node` by each of
+ * `GRAZE_CLEARANCES`, straight away from it — or nothing: the run does not
+ * pass within `GRAZE_GAP` of the box from beside it, or it runs along a side.
+ */
+function grazeSeats(
+  a: Point,
+  b: Point,
+  node: SceneNode,
+): { axis: "x" | "y"; seats: number[] } | null {
+  const vert = Math.abs(a.x - b.x) < ORTHOGONAL_EPSILON;
+  if (!vert && Math.abs(a.y - b.y) >= ORTHOGONAL_EPSILON) return null;
+  const [axis, runAxis] = vert ? (["x", "y"] as const) : (["y", "x"] as const);
+  const size = { x: node.width, y: node.height };
+  const [lo, hi] = [node[axis], node[axis] + size[axis]];
+  const [from, to] = [node[runAxis], node[runAxis] + size[runAxis]];
+  const [runLo, runHi] = [Math.min(a[runAxis], b[runAxis]), Math.max(a[runAxis], b[runAxis])];
+  const across = Math.max(lo - a[axis], a[axis] - hi, 0);
+  const along = Math.max(from - runHi, runLo - to, 0);
+  if (!across || Math.hypot(across, along) >= GRAZE_GAP) return null;
+  // Along a side for more than a pixel: `boxHug`'s, not this.
+  if (Math.min(runHi, to) - Math.max(runLo, from) > 1 && across + along < 3) return null;
+  return { axis, seats: GRAZE_CLEARANCES.map((c) => (a[axis] > hi ? hi + c : lo - c)) };
 }
 
 /** Fresh routes a squeezed run is offered, best first: each costs a render to judge. */

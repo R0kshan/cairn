@@ -81,6 +81,16 @@ export const chipW = (name: string, scale = 1) =>
 export const techText = (tech?: { protocol?: string; format?: string }) =>
   tech?.protocol ? `(${tech.protocol}${tech.format ? ", " + tech.format : ""})` : "";
 
+/**
+ * How wide a flow label is under its text rows: its protocol line and its chip
+ * row, both centred. 0 when it has neither.
+ */
+export const underTextWidth = (chipNames: string[], tech: string | undefined, scale = 1) => {
+  const chips = chipNames.reduce((sum, name) => sum + chipW(name, scale) + 4, -4);
+  const techW = tech ? Math.ceil(tech.length * 9 * scale * CHAR_WIDTH) + 6 : 0;
+  return Math.max(chips > 0 ? chips + 4 : 0, techW);
+};
+
 /** Calculates the bounding box dimensions for a flow label including text, chips, and tech details. */
 export const flowLabelBox = (opts: {
   text: string;
@@ -91,10 +101,8 @@ export const flowLabelBox = (opts: {
 }) => {
   const { text, chipNames, fontSize, tech, scale = 1 } = opts;
   const measured = text ? measure(text, fontSize) : { width: 0, height: 0 };
-  const chips = chipNames.reduce((sum, name) => sum + chipW(name, scale) + 4, -4);
-  const techW = tech ? Math.ceil(tech.length * 9 * scale * CHAR_WIDTH) + 6 : 0;
   return {
-    width: Math.max(measured.width, chips > 0 ? chips + 4 : 0, techW),
+    width: Math.max(measured.width, underTextWidth(chipNames, tech, scale)),
     height:
       measured.height + (tech ? 12 * scale : 0) + (chipNames.length ? CHIP_HEIGHT * scale : 0),
   };

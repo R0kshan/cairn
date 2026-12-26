@@ -778,6 +778,10 @@ Four opt-in properties trade whitespace for compactness. They compose with
 elements, these four work inside a box or inside a label. Out of range is
 **E0103**, reported rather than clamped.
 
+`compact: on` also lays its boxes out at the normal spacing, and keeps that
+layout when its page comes out smaller and nothing on it reads worse: the
+tighter spacing can leave a flow's label no room on its own line.
+
 | Property | Unit | Governs |
 |---|---|---|
 | `label-wrap: <n>` | characters, ≥ 1 | breaks element and container labels onto `n`-character lines |
