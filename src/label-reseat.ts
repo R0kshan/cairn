@@ -238,9 +238,12 @@ export function clearSeats(slide: Slide, aside = 0): SlideSeat[] {
 const farFrom = (label: SceneLabel, seat: SlideSeat) =>
   Math.abs(seat.x - label.x) + Math.abs(seat.y - label.y);
 
+/** Less than a pixel from where the label is, a seat is no move. */
+const isMove = (label: SceneLabel, seat: SlideSeat) => farFrom(label, seat) >= 1;
+
 const nearestFirst = (seats: SlideSeat[], label: SceneLabel) =>
   seats
-    .filter((seat) => farFrom(label, seat) >= 1)
+    .filter((seat) => isMove(label, seat))
     .sort((p, q) => Math.abs(p.aside) - Math.abs(q.aside) || farFrom(label, p) - farFrom(label, q));
 
 /**
@@ -261,7 +264,7 @@ export function asideSeats(slide: Slide): SlideSeat[] {
         // Moved right or down, the line runs through an earlier part of the words.
         const at = centre - way * off;
         if (at < from || at > to) break;
-        const seats = clearOnRun(a, b, slide, way * off);
+        const seats = clearOnRun(a, b, slide, way * off).filter((seat) => isMove(label, seat));
         found.push(...seats);
         if (seats.length) break;
       }

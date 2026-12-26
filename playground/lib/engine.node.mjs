@@ -101510,7 +101510,7 @@ function asideSeats(slide) {
       for (let off = ASIDE_STEP; ; off += ASIDE_STEP) {
         const at = centre - way * off;
         if (at < from || at > to) break;
-        const seats = clearOnRun(a, b, slide, way * off);
+        const seats = clearOnRun(a, b, slide, way * off).filter((seat) => isMove(label, seat));
         found.push(...seats);
         if (seats.length) break;
       }
@@ -101555,7 +101555,7 @@ function clearOnRun(a, b, { label, shape, routes, labels, solid }, aside) {
   }
   return seats;
 }
-var ALONG, MIN_RUN, GAP, meets, TRIES_PER_LABEL, TRIES_PER_DRAWING, SLIDE_INSET, ASIDE_STEP, farFrom, nearestFirst, leadOf, runBoxes;
+var ALONG, MIN_RUN, GAP, meets, TRIES_PER_LABEL, TRIES_PER_DRAWING, SLIDE_INSET, ASIDE_STEP, farFrom, isMove, nearestFirst, leadOf, runBoxes;
 var init_label_reseat = __esm({
   "src/label-reseat.ts"() {
     "use strict";
@@ -101572,7 +101572,8 @@ var init_label_reseat = __esm({
     SLIDE_INSET = 4;
     ASIDE_STEP = 0.5;
     farFrom = (label, seat) => Math.abs(seat.x - label.x) + Math.abs(seat.y - label.y);
-    nearestFirst = (seats, label) => seats.filter((seat) => farFrom(label, seat) >= 1).sort((p, q) => Math.abs(p.aside) - Math.abs(q.aside) || farFrom(label, p) - farFrom(label, q));
+    isMove = (label, seat) => farFrom(label, seat) >= 1;
+    nearestFirst = (seats, label) => seats.filter((seat) => isMove(label, seat)).sort((p, q) => Math.abs(p.aside) - Math.abs(q.aside) || farFrom(label, p) - farFrom(label, q));
     leadOf = (label) => label.textH > 0 ? label.textH / 2 : label.height / 2;
     runBoxes = (pts) => pts.slice(1).map((b, i) => {
       const a = pts[i];

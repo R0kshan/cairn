@@ -135,6 +135,10 @@ test("aside, a gap narrower than a couple of pixels is found, and the text row i
   const [seat] = asideSeats(slide);
   assert.ok(seat && Math.abs(seat.aside) > 10 && Math.abs(seat.aside) < 12);
 
+  // Clear half a pixel aside, too little to be a move: the next place is offered.
+  const barely = down.map((p) => ({ ...p, x: 123.25 }));
+  assert.equal(Math.abs(asideSeats({ ...slide, routes: [barely] })[0]?.aside), 1);
+
   // Along a horizontal run: a row 16px high in a 20px box holds the line 4px in, not the box.
   const row = { font: 13, under: 0 };
   const flat = { ...own, x: 60, y: 90, height: 20, textH: 20 };
