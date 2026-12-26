@@ -1,5 +1,5 @@
 application-compact.cairn  dim:962x479 n:18 e:13 ov:0  geom:6856c8a4914b color:faa346f52c48 text:25578bcb9ca8
-application-fr.cairn  dim:1202x463 n:18 e:13 ov:0  geom:6af82a735e6d color:47e9040f5fd3 text:1ace99f2a170
+application-fr.cairn  dim:1202x463 n:18 e:13 ov:0  geom:826c97aaafc3 color:47e9040f5fd3 text:1ace99f2a170
 application-gateway-auth.cairn  dim:1160x253 n:12 e:8 ov:0  geom:d1bcee8f73d7 color:be98c4ff0828 text:10d90e871b05
 application-large-fr.cairn  dim:2447x502 n:29 e:27 ov:0  geom:60d4d10fc119 color:0be1af82f77e text:7b730e88cea4
 application-large.cairn  dim:2353x505 n:29 e:27 ov:0  geom:1ce80f8f7a99 color:0be1af82f77e text:e7b5efed635e
@@ -12,11 +12,11 @@ application-system.cairn  dim:1131x272 n:14 e:8 ov:0  geom:6f9eb6b4c2de color:8d
 application-tech-stack-large-dense.cairn  dim:1995x440 n:27 e:30 ov:0  geom:0f81c2c03326 color:65ca71c98796 text:7d3d30651297
 application-tech-stack-large.cairn  dim:2187x636 n:27 e:30 ov:0  geom:7751c722477f color:347972d640ca text:632148cd5f63
 application-tech-stack.cairn  dim:1473x219 n:13 e:10 ov:0  geom:d018c5e94a65 color:d60459e79854 text:92cee4173ed3
-application.cairn  dim:1192x428 n:18 e:13 ov:0  geom:c9c7d6dff0cc color:47e9040f5fd3 text:25578bcb9ca8
+application.cairn  dim:1111x377 n:18 e:13 ov:0  geom:589ab20c23a2 color:47e9040f5fd3 text:25578bcb9ca8
 colors-custom.cairn  dim:745x154 n:8 e:3 ov:0  geom:6f40ac6b40fb color:0109da9c7117 text:a233211a41f2
 dispositions/application-large-page.cairn  dim:1311x1176 n:29 e:27 ov:0  geom:8a0d5312af00 color:91f4c67cfcfe text:c75d1f873e2c
-dispositions/application-large-slide.cairn  dim:2329x539 n:29 e:27 ov:0  geom:33276f2f7379 color:91f4c67cfcfe text:c75d1f873e2c
-dispositions/application-large-tall.cairn  dim:1117x1231 n:29 e:27 ov:0  geom:6c4dad0159e8 color:91f4c67cfcfe text:c75d1f873e2c
+dispositions/application-large-slide.cairn  dim:2329x539 n:29 e:27 ov:0  geom:b998eedd28b0 color:91f4c67cfcfe text:c75d1f873e2c
+dispositions/application-large-tall.cairn  dim:1117x1228 n:29 e:27 ov:0  geom:58414da88210 color:91f4c67cfcfe text:c75d1f873e2c
 dispositions/application-medium-page.cairn  dim:847x732 n:18 e:13 ov:0  geom:eb3488ea12ff color:e4579a40eca1 text:25578bcb9ca8
 dispositions/application-medium-slide.cairn  dim:1188x458 n:18 e:13 ov:0  geom:e7a01db9752e color:e4579a40eca1 text:25578bcb9ca8
 dispositions/application-medium-tall.cairn  dim:905.96x572 n:18 e:13 ov:0  geom:fc979517acae color:e4579a40eca1 text:25578bcb9ca8
@@ -34,9 +34,9 @@ dispositions/infrastructure-medium-wide.cairn  dim:1431x482 n:19 e:11 ov:0  geom
 dispositions/infrastructure-small-page.cairn  dim:192x663 n:9 e:3 ov:0  geom:24431a140863 color:33b5b16c3e97 text:e5b526ca3965
 dispositions/infrastructure-small-slide.cairn  dim:855x213 n:9 e:3 ov:0  geom:3b154638148f color:36cb7ff88f18 text:e2a5f48a9f40
 dispositions/infrastructure-small-tall.cairn  dim:192x663 n:9 e:3 ov:0  geom:24431a140863 color:33b5b16c3e97 text:e5b526ca3965
-dispositions/large-page.cairn  dim:2331x2242 n:47 e:42 ov:0  geom:245b0fea3ab0 color:2c1006f86575 text:160ff12476e5
-dispositions/large-slide.cairn  dim:1886x1638 n:47 e:42 ov:0  geom:4899ec6f46ee color:2c1006f86575 text:e2862da52ebb
-dispositions/large-tall.cairn  dim:2301x2184 n:47 e:42 ov:0  geom:9fa58d6efdec color:2c1006f86575 text:160ff12476e5
+dispositions/large-page.cairn  dim:2331x2242 n:47 e:42 ov:0  geom:89718760d0be color:2c1006f86575 text:160ff12476e5
+dispositions/large-slide.cairn  dim:1886x1638 n:47 e:42 ov:0  geom:cb4e52e8b651 color:2c1006f86575 text:e2862da52ebb
+dispositions/large-tall.cairn  dim:2301x2184 n:47 e:42 ov:0  geom:720769e3dafa color:2c1006f86575 text:160ff12476e5
 dispositions/medium-page.cairn  dim:974x1255 n:23 e:19 ov:0  geom:67c99d18ff96 color:6a2fa9616faf text:68e487464509
 dispositions/medium-slide.cairn  dim:2112x531 n:23 e:19 ov:0  geom:301a404a1ac4 color:6a2fa9616faf text:68e487464509
 dispositions/medium-tall.cairn  dim:974x1255 n:23 e:19 ov:0  geom:67c99d18ff96 color:6a2fa9616faf text:68e487464509
@@ -61,8 +61,8 @@ large-numbered.cairn  dim:2848x744 n:47 e:42 ov:0  geom:99ae3d60d317 color:ec197
 large.cairn  dim:3329x823 n:47 e:42 ov:0  geom:4d41509d5b60 color:59a033bd004f text:160ff12476e5
 logical-archi.cairn  dim:1751x870 n:26 e:17 ov:0  geom:26fcd5e5fee3 color:7fbd814cd857 text:c3d520475ecf
 logical-fr.cairn  dim:2358x495 n:23 e:19 ov:0  geom:6cf510d62a35 color:d962b7ddc1c3 text:dc87bf6a31bb
-logical-security.cairn  dim:1986x560 n:25 e:21 ov:0  geom:0173dc083900 color:23d684b4e51d text:4077c8715eda
-logical.cairn  dim:2195x493 n:23 e:19 ov:0  geom:5414b55c6c5e color:d962b7ddc1c3 text:489c31dd404b
+logical-security.cairn  dim:1986x560 n:25 e:21 ov:0  geom:dff804b7ebb0 color:23d684b4e51d text:4077c8715eda
+logical.cairn  dim:2195x467 n:23 e:19 ov:0  geom:5d90ffce3a87 color:d962b7ddc1c3 text:489c31dd404b
 medium.cairn  dim:1992x617 n:24 e:20 ov:0  geom:cc8208e374e9 color:2ed23f4211da text:06846a08b02d
 placement/baseline.cairn  dim:987x276 n:14 e:6 ov:0  geom:a2e159ea446a color:4d06ef3531ab text:fa3340e6308b
 placement/flow-label.cairn  dim:987x276 n:14 e:6 ov:0  geom:e7d78a7e05aa color:4d06ef3531ab text:fa3340e6308b

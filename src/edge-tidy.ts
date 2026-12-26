@@ -17,7 +17,7 @@
  */
 
 import type { Scene, SceneEdge, SceneLabel, SceneNode } from "./scene-layout.ts";
-import { segmentsCross as properCross } from "./drawing-defects.ts";
+import { GRAZE_GAP, segmentsCross as properCross } from "./drawing-defects.ts";
 import { inspect, ladderVerdict } from "./readability.ts";
 import type { Profile } from "./readability.ts";
 import {
@@ -2167,6 +2167,72 @@ export function clearBoxHugs(
   }
 }
 
+/** How far off a box `clearBoxGrazes` takes a run, most first: the hug pass's clearance, then the graze limit. */
+const GRAZE_CLEARANCES = [8, GRAZE_GAP];
+
+/**
+ * Moves a flow's middle runs off the leaf boxes they pass within `GRAZE_GAP`
+ * of and do not go to (`boxGraze`), straight away from the box, each move kept
+ * only if `keep` says so. The first and last runs stay: they hold where the flow
+ * attaches. A move that would flip or swallow a run beside it is not tried, and
+ * a run along a side is the hug pass's (`clearBoxHugs`). Flows in `frozen` keep
+ * their routes.
+ */
+export function clearBoxGrazes(
+  scene: Scene,
+  frozen: ReadonlySet<string>,
+  keep: () => boolean,
+): void {
+  const leaves = scene.nodes.filter((node) => !node.container);
+  for (const edge of scene.edges) {
+    if (frozen.has(edge.id)) continue;
+    const ends = [edge.pts[0], edge.pts[edge.pts.length - 1]];
+    const own = new Set(ends.map((p) => sideOf(p, leaves)?.node));
+    for (let i = 1; i + 2 < edge.pts.length; i++)
+      for (const node of leaves) {
+        const graze = own.has(node) ? null : grazeSeats(edge.pts[i], edge.pts[i + 1], node);
+        if (!graze) continue;
+        const { axis, seats } = graze;
+        const undo = edge.pts;
+        const now = undo[i][axis];
+        // The runs either side keep their direction and some length.
+        const keeps = (at: number, end: number) =>
+          Math.sign(at - end) === Math.sign(now - end) && Math.abs(at - end) >= 1;
+        for (const at of seats) {
+          if (!keeps(at, undo[i - 1][axis]) || !keeps(at, undo[i + 2][axis])) continue;
+          edge.pts = undo.map((p, k) => (k === i || k === i + 1 ? { ...p, [axis]: at } : p));
+          if (keep()) break;
+          edge.pts = undo;
+        }
+      }
+  }
+}
+
+/**
+ * Where the run from `a` to `b` may move to clear `node` by each of
+ * `GRAZE_CLEARANCES`, straight away from it — or nothing: the run does not
+ * pass within `GRAZE_GAP` of the box from beside it, or it runs along a side.
+ */
+function grazeSeats(
+  a: Point,
+  b: Point,
+  node: SceneNode,
+): { axis: "x" | "y"; seats: number[] } | null {
+  const vert = Math.abs(a.x - b.x) < ORTHOGONAL_EPSILON;
+  if (!vert && Math.abs(a.y - b.y) >= ORTHOGONAL_EPSILON) return null;
+  const [axis, runAxis] = vert ? (["x", "y"] as const) : (["y", "x"] as const);
+  const size = { x: node.width, y: node.height };
+  const [lo, hi] = [node[axis], node[axis] + size[axis]];
+  const [from, to] = [node[runAxis], node[runAxis] + size[runAxis]];
+  const [runLo, runHi] = [Math.min(a[runAxis], b[runAxis]), Math.max(a[runAxis], b[runAxis])];
+  const across = Math.max(lo - a[axis], a[axis] - hi, 0);
+  const along = Math.max(from - runHi, runLo - to, 0);
+  if (!across || Math.hypot(across, along) >= GRAZE_GAP) return null;
+  // Along a side for more than a pixel: `boxHug`'s, not this.
+  if (Math.min(runHi, to) - Math.max(runLo, from) > 1 && across + along < 3) return null;
+  return { axis, seats: GRAZE_CLEARANCES.map((c) => (a[axis] > hi ? hi + c : lo - c)) };
+}
+
 /** Fresh routes a squeezed run is offered, best first: each costs a render to judge. */
 const MAX_FRESH_TRIES = 8;
 /**
@@ -3208,16 +3274,12 @@ function* untanglings(
   { side, frozen }: { side: Side; frozen: ReadonlySet<string> },
   leaves: SceneNode[],
 ): Generator<Map<SceneEdge, Point[]>> {
-  const sorted = sortedSide(side, ends, leaves);
-  if (sorted) yield sorted;
   const corners = scene.edges.flatMap((edge) => edge.pts);
   const upright = vertical(side);
   const cuts = [
     ...corners.map((p) => (upright ? p.x : p.y)),
     ...leaves.flatMap((n) => (upright ? [n.x, n.x + n.width] : [n.y, n.y + n.height])),
   ];
-  // One flow of a tangled pair moved alone: to a free seat between the
-  // others', or turning at another depth; the smallest move first.
   const host = sideOf(ends[0].route[0], leaves)?.node;
   const along = (p: Point) => (upright ? p.y : p.x);
   const [lo, hi] = !host
@@ -3225,6 +3287,15 @@ function* untanglings(
     : upright
       ? [host.y + SIDE_INSET, host.y + host.height - SIDE_INSET]
       : [host.x + SIDE_INSET, host.x + host.width - SIDE_INSET];
+  const sorted = sortedSide(side, ends, leaves);
+  if (sorted) {
+    yield sorted;
+    // The order right but a moved flow wrong where it lands: that flow mended.
+    if (!routesHold(scene, sorted, leaves, true))
+      yield* mendedSort(sorted, ends, { side, span: [lo, hi], cuts }, leaves);
+  }
+  // One flow of a tangled pair moved alone: to a free seat between the
+  // others', or turning at another depth; the smallest move first.
   const moves: { next: Map<SceneEdge, Point[]>; moved: number }[] = [];
   const offer = (end: NodeEnd, other: NodeEnd, route: Point[] | null, moved: number) => {
     if (route && !tangled(route, other.route))
@@ -3266,6 +3337,68 @@ function* untanglings(
           yield new Map([[end.edge, pts]]);
       }
     }
+}
+
+/** Clear of a box side by more than `wouldHug`'s reach. */
+const HUG_CLEAR = 4;
+/** Re-seatings of a sorted side tried when its own seats will not do. */
+const MAX_SHIFTED_SORTS = 8;
+
+/**
+ * A side put in order (`sortedSide`) where a moved flow then rides or enters a
+ * box, merges with another or crowds a seat: first the moved flows' seats
+ * shifted together, each just clear of a nearby box's edge, the least shift
+ * first, kept 12px apart and inside the side; then one moved flow alone turning
+ * at another depth (`turnedAt`), nearest its own first.
+ */
+function* mendedSort(
+  sorted: Map<SceneEdge, Point[]>,
+  ends: NodeEnd[],
+  { side, span: [lo, hi], cuts }: { side: Side; span: [number, number]; cuts: number[] },
+  leaves: SceneNode[],
+): Generator<Map<SceneEdge, Point[]>> {
+  const along = (p: Point) => (vertical(side) ? p.y : p.x);
+  const turned: { next: Map<SceneEdge, Point[]>; moved: number }[] = [];
+  for (const [edge, pts] of sorted) {
+    const end = ends.find((e) => e.edge === edge);
+    if (!end) continue;
+    const route = end.atStart ? pts : [...pts].reverse();
+    for (const other of turnedAt({ ...end, route }, side, cuts, leaves))
+      turned.push({
+        next: new Map(sorted).set(edge, end.atStart ? other : [...other].reverse()),
+        moved: Math.abs(depth(other, side) - depth(route, side)),
+      });
+  }
+  turned.sort((p, q) => p.moved - q.moved);
+  const seats = ends.map((end) => along(end.route[0])).sort((a, b) => a - b);
+  // Which of those seats the sort hands to another flow.
+  const moved = new Set(
+    [...sorted].map(([edge, pts]) => {
+      const end = ends.find((e) => e.edge === edge);
+      return along((end?.atStart ?? true) ? pts[0] : pts[pts.length - 1]);
+    }),
+  );
+  const edges = leaves.flatMap((n) =>
+    vertical(side) ? [n.y, n.y + n.height] : [n.x, n.x + n.width],
+  );
+  const shifts = new Set<number>();
+  for (const edge of edges)
+    for (const seat of seats)
+      if (moved.has(seat))
+        for (const clear of [-HUG_CLEAR, HUG_CLEAR]) shifts.add(edge + clear - seat);
+  const fits = (at: number[]) =>
+    at.every((p, i) => p >= lo && p <= hi && (i === 0 || p - at[i - 1] >= MIN_ATTACH_GAP));
+  let tried = 0;
+  for (const shift of [...shifts].sort((a, b) => Math.abs(a) - Math.abs(b))) {
+    if (tried >= MAX_SHIFTED_SORTS) break;
+    const at = seats.map((p) => (moved.has(p) ? p + shift : p));
+    if (!fits(at)) continue;
+    const next = sortedSide(side, ends, leaves, at);
+    if (!next) continue;
+    tried++;
+    yield next;
+  }
+  for (const { next } of turned) yield next;
 }
 
 /**
@@ -3380,13 +3513,14 @@ const tangledOn = (ends: NodeEnd[]): number =>
 /**
  * The routes `ends`, all on one `side` of a box, take re-seated in the order that
  * lets each leave without crossing another (`sortSideSeats`), on the seats they
- * hold now. Null when that order is the one they are in, or a moved flow cannot
- * rejoin its route.
+ * hold now or on `at`, one per end low to high. Null when that order is the one
+ * they are in, or a moved flow cannot rejoin its route.
  */
 function sortedSide(
   side: Side,
   ends: NodeEnd[],
   leaves: SceneNode[],
+  at?: number[],
 ): Map<SceneEdge, Point[]> | null {
   const along = (p: Point) => (vertical(side) ? p.y : p.x);
   // Which way each turns first, toward the side's low end (0) or high end (2),
@@ -3408,10 +3542,13 @@ function sortedSide(
     if (p.rank === 2) return q.reach - p.reach;
     return along(a.route[0]) - along(b.route[0]);
   });
-  const seats = ends.map((end) => along(end.route[0])).sort((a, b) => a - b);
+  const seats = at ?? ends.map((end) => along(end.route[0])).sort((a, b) => a - b);
   const next = new Map<SceneEdge, Point[]>();
+  // Seats asked for by name are taken exactly: a flow left half a pixel short
+  // of one would sit nearer its neighbour than the gap they were spaced by.
+  const same = at ? 1e-6 : ORTHOGONAL_EPSILON;
   for (const [i, end] of order.entries()) {
-    if (Math.abs(along(end.route[0]) - seats[i]) < ORTHOGONAL_EPSILON) continue;
+    if (Math.abs(along(end.route[0]) - seats[i]) < same) continue;
     const route = slidTo(end, side, seats[i], leaves);
     if (!route) return null;
     next.set(end.edge, end.atStart ? route : [...route].reverse());

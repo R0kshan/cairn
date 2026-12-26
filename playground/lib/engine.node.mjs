@@ -92834,7 +92834,7 @@ function wrapText(text, maxChars) {
   if (currentLine) lines.push(currentLine);
   return lines.join("\n");
 }
-var DEFAULT_FONT_SIZE_NODE, FONT_SIZE_BASE, CHAR_WIDTH, GLYPH_GUTTER, LOGO_GUTTER, fontSizes, measure, CHIP_HEIGHT, chipW, techText, flowLabelBox, nodeSize;
+var DEFAULT_FONT_SIZE_NODE, FONT_SIZE_BASE, CHAR_WIDTH, GLYPH_GUTTER, LOGO_GUTTER, fontSizes, measure, CHIP_HEIGHT, chipW, techText, underTextWidth, flowLabelBox, nodeSize;
 var init_text_metrics = __esm({
   "src/text-metrics.ts"() {
     "use strict";
@@ -92869,23 +92869,26 @@ var init_text_metrics = __esm({
     CHIP_HEIGHT = 19;
     chipW = (name, scale = 1) => Math.ceil(name.length * 9.5 * scale * CHAR_WIDTH) + Math.round(16 * scale);
     techText = (tech) => tech?.protocol ? `(${tech.protocol}${tech.format ? ", " + tech.format : ""})` : "";
-    flowLabelBox = (opts) => {
-      const { text, chipNames, fontSize, tech, scale = 1 } = opts;
-      const measured = text ? measure(text, fontSize) : { width: 0, height: 0 };
+    underTextWidth = (chipNames, tech, scale = 1) => {
       const chips = chipNames.reduce((sum, name) => sum + chipW(name, scale) + 4, -4);
       const techW = tech ? Math.ceil(tech.length * 9 * scale * CHAR_WIDTH) + 6 : 0;
+      return Math.max(chips > 0 ? chips + 4 : 0, techW);
+    };
+    flowLabelBox = (opts) => {
+      const { text, chipNames, fontSize, tech, scale = 1 } = opts;
+      const measured2 = text ? measure(text, fontSize) : { width: 0, height: 0 };
       return {
-        width: Math.max(measured.width, chips > 0 ? chips + 4 : 0, techW),
-        height: measured.height + (tech ? 12 * scale : 0) + (chipNames.length ? CHIP_HEIGHT * scale : 0)
+        width: Math.max(measured2.width, underTextWidth(chipNames, tech, scale)),
+        height: measured2.height + (tech ? 12 * scale : 0) + (chipNames.length ? CHIP_HEIGHT * scale : 0)
       };
     };
     nodeSize = (kind, label, fontSize = DEFAULT_FONT_SIZE_NODE, room = {}) => {
       const { gutter = 0, sidePad } = room;
       const isActor = kind === "actor";
-      const measured = measure(label, isActor ? fontSize - 1.5 : fontSize);
+      const measured2 = measure(label, isActor ? fontSize - 1.5 : fontSize);
       return {
-        width: isActor ? Math.max(64, measured.width + (sidePad ?? 4) * 2) : Math.max(sidePad === void 0 ? 140 : 64, measured.width + (sidePad ?? 8) * 2 + gutter),
-        height: isActor ? 56 + (label.split("\n").length - 1) * 11 : Math.max(46, measured.height + 18)
+        width: isActor ? Math.max(64, measured2.width + (sidePad ?? 4) * 2) : Math.max(sidePad === void 0 ? 140 : 64, measured2.width + (sidePad ?? 8) * 2 + gutter),
+        height: isActor ? 56 + (label.split("\n").length - 1) * 11 : Math.max(46, measured2.height + 18)
       };
     };
   }
@@ -94186,7 +94189,7 @@ function connectorLabel(flow, routed, style) {
   const chips = style.chipsOf(flow);
   const text = style.numbered ? style.numLabel(flow).text : flow.label ? foldWrap(flow.label, flowWrapOf(flow, style)) : techText(flow.tech) || (chips.length ? "" : void 0);
   if (text === void 0) return void 0;
-  const measured = style.numbered ? { width: Math.round(26 * style.scale), height: Math.round(17 * style.scale) } : flowLabelBox({
+  const measured2 = style.numbered ? { width: Math.round(26 * style.scale), height: Math.round(17 * style.scale) } : flowLabelBox({
     text,
     chipNames: chips,
     fontSize: style.edge,
@@ -94198,14 +94201,14 @@ function connectorLabel(flow, routed, style) {
   if (points.length >= 6) {
     const segmentLeft = Math.min(points[2].x, points[3].x);
     const segmentRight = Math.max(points[2].x, points[3].x);
-    const availableSpan = Math.max(40, segmentRight - segmentLeft - measured.width - 20);
+    const availableSpan = Math.max(40, segmentRight - segmentLeft - measured2.width - 20);
     return {
       flowId: flow.id,
       text,
       x: segmentLeft + 10 + routed.laneIndex * 173 % availableSpan,
       y: routed.labelY,
-      width: measured.width,
-      height: measured.height,
+      width: measured2.width,
+      height: measured2.height,
       textH
     };
   }
@@ -94214,10 +94217,10 @@ function connectorLabel(flow, routed, style) {
   return {
     flowId: flow.id,
     text,
-    x: (secondLast.x + last.x) / 2 - measured.width / 2,
-    y: last.y - measured.height - 4,
-    width: measured.width,
-    height: measured.height,
+    x: (secondLast.x + last.x) / 2 - measured2.width / 2,
+    y: last.y - measured2.height - 4,
+    width: measured2.width,
+    height: measured2.height,
     textH
   };
 }
@@ -94979,6 +94982,45 @@ var init_label_anchor = __esm({
 });
 
 // src/label-defects.ts
+function labelParts(l, shape) {
+  const parts = [];
+  const rows = l.text ? l.text.split("\n") : [];
+  if (l.textH > 0 && shape && rows.length)
+    for (const [i, row] of rows.entries()) {
+      const width = Math.min(measure(row, shape.font).width, l.width);
+      const top = l.y + 2 + i * (shape.font + 3);
+      const bottom = Math.min(top + shape.font + 3, l.y + l.height);
+      if (bottom > top)
+        parts.push({ x: l.x + (l.width - width) / 2, y: top, width, height: bottom - top });
+    }
+  else if (l.textH > 0)
+    parts.push({ x: l.x, y: l.y, width: l.width, height: Math.min(l.textH, l.height) });
+  const under = shape ? shape.under : l.width;
+  const below = l.height - Math.max(l.textH, 0);
+  if (below > 0 && under > 0)
+    parts.push({ x: l.x + (l.width - under) / 2, y: l.y + l.textH, width: under, height: below });
+  return parts;
+}
+function labelsMeet([a, aShape], [b, bShape], gap = 0) {
+  const theirs = labelParts(b, bShape);
+  return labelParts(a, aShape).some(
+    (p) => theirs.some(
+      (q) => p.x < q.x + q.width + gap && q.x < p.x + p.width + gap && p.y < q.y + q.height + gap && q.y < p.y + p.height + gap
+    )
+  );
+}
+function labelShapes(model) {
+  const shapes = /* @__PURE__ */ new Map();
+  if (model.style.flowText === "numbered") return shapes;
+  const { scale, edge: font } = fontSizes(model.style.font.size);
+  const name = new Map(model.businessObjects.map((bo) => [bo.id, bo.name]));
+  for (const flow of model.flows) {
+    const chips = (flow.objects ?? []).map((ref) => name.get(ref.id) ?? ref.id);
+    const tech = flow.label ? techText(flow.tech) : void 0;
+    shapes.set(flow.id, { font, under: underTextWidth(chips, tech || void 0, scale) });
+  }
+  return shapes;
+}
 function straddlerOf(label, own, edges) {
   const host = hostRunOf(label, own.pts);
   return host === null ? "" : straddledBy(label, host, own.id, edges);
@@ -95043,6 +95085,7 @@ var init_label_defects = __esm({
   "src/label-defects.ts"() {
     "use strict";
     init_geometry();
+    init_text_metrics();
     LABEL_ADRIFT = 20;
     LABEL_ATTACHED = 6;
     PIERCE_SLACK = 1;
@@ -95131,6 +95174,7 @@ function drawingDefects(scene, model, overlaps, frames = false) {
   if (overlaps > 0) m.note("overlaps", `${overlaps}`);
   scanRuns(m);
   scanSideHugs(m);
+  scanBoxGrazes(m);
   scanThroughBoxes(m);
   scanSeats(m);
   scanSeatGaps(m);
@@ -95173,7 +95217,7 @@ function scanRuns(m) {
         const gap = Math.abs(a.at - b.at);
         const shared = Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo);
         if (gap < 3 && shared > 8) note("coincident", `${a.id}~${b.id} gap=${gap.toFixed(1)}`);
-        else if (gap < 10 && shared > 40)
+        else if (gap < NEAR_PARALLEL_GAP && shared > 40)
           note("nearParallel", `${a.id}~${b.id} gap=${gap.toFixed(1)} run=${shared.toFixed(0)}`);
       }
 }
@@ -95196,6 +95240,30 @@ function scanSideHugs(m) {
             `${s.id} ${gap.toFixed(1)}px off ${n.id} ${vertical2 ? "v" : "h"}-side shared=${shared.toFixed(0)}`
           );
       }
+}
+function scanBoxGrazes(m) {
+  const { scene, model, leaves, note } = m;
+  const edgeEnds = new Map(model.flows.map((f) => [f.id, /* @__PURE__ */ new Set([f.from, f.to])]));
+  for (const edge of scene.edges)
+    for (const n of leaves) {
+      if (edgeEnds.get(edge.id)?.has(n.id)) continue;
+      let nearest2 = Number.POSITIVE_INFINITY;
+      let along = false;
+      let through = false;
+      for (let i = 0; i + 1 < edge.pts.length; i++) {
+        const [a, b] = [edge.pts[i], edge.pts[i + 1]];
+        const dx = Math.max(n.x - Math.max(a.x, b.x), Math.min(a.x, b.x) - (n.x + n.width), 0);
+        const dy = Math.max(n.y - Math.max(a.y, b.y), Math.min(a.y, b.y) - (n.y + n.height), 0);
+        nearest2 = Math.min(nearest2, Math.hypot(dx, dy));
+        const shared = Math.abs(a.x - b.x) < 0.5 ? Math.min(Math.max(a.y, b.y), n.y + n.height) - Math.max(Math.min(a.y, b.y), n.y) : Math.min(Math.max(a.x, b.x), n.x + n.width) - Math.max(Math.min(a.x, b.x), n.x);
+        if (shared > 1 && dx + dy < 3) along = true;
+        const inX = Math.min(a.x, b.x) < n.x + n.width - 1 && Math.max(a.x, b.x) > n.x + 1;
+        const inY = Math.min(a.y, b.y) < n.y + n.height - 1 && Math.max(a.y, b.y) > n.y + 1;
+        if (inX && inY) through = true;
+      }
+      if (!through && nearest2 < GRAZE_GAP && !along)
+        note("boxGraze", `${edge.id} ${nearest2.toFixed(1)}px off ${n.id}`);
+    }
 }
 function scanThroughBoxes(m) {
   const { leaves, note, V, H } = m;
@@ -95484,7 +95552,7 @@ function scanTitlesAndFrames(m) {
         for (const node of framesThrough(label, containers))
           note("labelOnFrame", `${edge.id} label across ${node.id}'s frame`);
 }
-var TIER, segmentsCross;
+var TIER, segmentsCross, NEAR_PARALLEL_GAP, GRAZE_GAP;
 var init_drawing_defects = __esm({
   "src/drawing-defects.ts"() {
     "use strict";
@@ -95523,6 +95591,8 @@ var init_drawing_defects = __esm({
       sideHug: 1,
       // A flow running along a box's side, however briefly: which box is it going to?
       boxHug: 0,
+      // A flow passing a box it does not go to close enough to seem to touch it.
+      boxGraze: 1,
       // A container's name running out of its frame loses the end of the name.
       titleOverflow: 0,
       // A label across a container's border: which side of the frame is it on?
@@ -95541,6 +95611,8 @@ var init_drawing_defects = __esm({
       const aVertical = Math.abs(a1.x - a2.x) < 0.5;
       return aVertical ? { x: a1.x, y: b1.y } : { x: b1.x, y: a1.y };
     };
+    NEAR_PARALLEL_GAP = 10;
+    GRAZE_GAP = 6;
   }
 });
 
@@ -98173,6 +98245,43 @@ function clearBoxHugs(scene, titleBoxes, frozen, keep) {
     }
   }
 }
+function clearBoxGrazes(scene, frozen, keep) {
+  const leaves = scene.nodes.filter((node) => !node.container);
+  for (const edge of scene.edges) {
+    if (frozen.has(edge.id)) continue;
+    const ends = [edge.pts[0], edge.pts[edge.pts.length - 1]];
+    const own = new Set(ends.map((p) => sideOf(p, leaves)?.node));
+    for (let i = 1; i + 2 < edge.pts.length; i++)
+      for (const node of leaves) {
+        const graze = own.has(node) ? null : grazeSeats(edge.pts[i], edge.pts[i + 1], node);
+        if (!graze) continue;
+        const { axis, seats } = graze;
+        const undo = edge.pts;
+        const now = undo[i][axis];
+        const keeps = (at, end) => Math.sign(at - end) === Math.sign(now - end) && Math.abs(at - end) >= 1;
+        for (const at of seats) {
+          if (!keeps(at, undo[i - 1][axis]) || !keeps(at, undo[i + 2][axis])) continue;
+          edge.pts = undo.map((p, k) => k === i || k === i + 1 ? { ...p, [axis]: at } : p);
+          if (keep()) break;
+          edge.pts = undo;
+        }
+      }
+  }
+}
+function grazeSeats(a, b, node) {
+  const vert = Math.abs(a.x - b.x) < ORTHOGONAL_EPSILON;
+  if (!vert && Math.abs(a.y - b.y) >= ORTHOGONAL_EPSILON) return null;
+  const [axis, runAxis] = vert ? ["x", "y"] : ["y", "x"];
+  const size = { x: node.width, y: node.height };
+  const [lo, hi] = [node[axis], node[axis] + size[axis]];
+  const [from, to] = [node[runAxis], node[runAxis] + size[runAxis]];
+  const [runLo, runHi] = [Math.min(a[runAxis], b[runAxis]), Math.max(a[runAxis], b[runAxis])];
+  const across = Math.max(lo - a[axis], a[axis] - hi, 0);
+  const along = Math.max(from - runHi, runLo - to, 0);
+  if (!across || Math.hypot(across, along) >= GRAZE_GAP) return null;
+  if (Math.min(runHi, to) - Math.max(runLo, from) > 1 && across + along < 3) return null;
+  return { axis, seats: GRAZE_CLEARANCES.map((c) => a[axis] > hi ? hi + c : lo - c) };
+}
 function redrawn(scene, edge, leaves, wanted = () => true) {
   const start = sideOf(edge.pts[0], leaves);
   const far = sideOf(edge.pts[edge.pts.length - 1], leaves);
@@ -98745,8 +98854,6 @@ async function sortSideSeats(scene, frozen, keep) {
     }
 }
 function* untanglings(scene, ends, { side, frozen }, leaves) {
-  const sorted = sortedSide(side, ends, leaves);
-  if (sorted) yield sorted;
   const corners = scene.edges.flatMap((edge) => edge.pts);
   const upright = vertical(side);
   const cuts = [
@@ -98756,6 +98863,12 @@ function* untanglings(scene, ends, { side, frozen }, leaves) {
   const host = sideOf(ends[0].route[0], leaves)?.node;
   const along = (p) => upright ? p.y : p.x;
   const [lo, hi] = !host ? [0, -1] : upright ? [host.y + SIDE_INSET, host.y + host.height - SIDE_INSET] : [host.x + SIDE_INSET, host.x + host.width - SIDE_INSET];
+  const sorted = sortedSide(side, ends, leaves);
+  if (sorted) {
+    yield sorted;
+    if (!routesHold(scene, sorted, leaves, true))
+      yield* mendedSort(sorted, ends, { side, span: [lo, hi], cuts }, leaves);
+  }
   const moves = [];
   const offer = (end, other, route, moved) => {
     if (route && !tangled(route, other.route))
@@ -98796,6 +98909,48 @@ function* untanglings(scene, ends, { side, frozen }, leaves) {
           yield /* @__PURE__ */ new Map([[end.edge, pts]]);
       }
     }
+}
+function* mendedSort(sorted, ends, { side, span: [lo, hi], cuts }, leaves) {
+  const along = (p) => vertical(side) ? p.y : p.x;
+  const turned = [];
+  for (const [edge, pts] of sorted) {
+    const end = ends.find((e) => e.edge === edge);
+    if (!end) continue;
+    const route = end.atStart ? pts : [...pts].reverse();
+    for (const other of turnedAt({ ...end, route }, side, cuts, leaves))
+      turned.push({
+        next: new Map(sorted).set(edge, end.atStart ? other : [...other].reverse()),
+        moved: Math.abs(depth(other, side) - depth(route, side))
+      });
+  }
+  turned.sort((p, q) => p.moved - q.moved);
+  const seats = ends.map((end) => along(end.route[0])).sort((a, b) => a - b);
+  const moved = new Set(
+    [...sorted].map(([edge, pts]) => {
+      const end = ends.find((e) => e.edge === edge);
+      return along(end?.atStart ?? true ? pts[0] : pts[pts.length - 1]);
+    })
+  );
+  const edges = leaves.flatMap(
+    (n) => vertical(side) ? [n.y, n.y + n.height] : [n.x, n.x + n.width]
+  );
+  const shifts = /* @__PURE__ */ new Set();
+  for (const edge of edges)
+    for (const seat of seats)
+      if (moved.has(seat))
+        for (const clear of [-HUG_CLEAR2, HUG_CLEAR2]) shifts.add(edge + clear - seat);
+  const fits = (at) => at.every((p, i) => p >= lo && p <= hi && (i === 0 || p - at[i - 1] >= MIN_ATTACH_GAP));
+  let tried = 0;
+  for (const shift of [...shifts].sort((a, b) => Math.abs(a) - Math.abs(b))) {
+    if (tried >= MAX_SHIFTED_SORTS) break;
+    const at = seats.map((p) => moved.has(p) ? p + shift : p);
+    if (!fits(at)) continue;
+    const next = sortedSide(side, ends, leaves, at);
+    if (!next) continue;
+    tried++;
+    yield next;
+  }
+  for (const { next } of turned) yield next;
 }
 function squeezedIn({ end, other }, ends, { side, span: [lo, hi] }, leaves) {
   const along = (p) => vertical(side) ? p.y : p.x;
@@ -98867,7 +99022,7 @@ function turnedAt(end, side, cuts, leaves) {
   }
   return routes;
 }
-function sortedSide(side, ends, leaves) {
+function sortedSide(side, ends, leaves, at) {
   const along = (p) => vertical(side) ? p.y : p.x;
   const shape = ({ route }) => {
     const turn = route.findIndex(
@@ -98885,10 +99040,11 @@ function sortedSide(side, ends, leaves) {
     if (p.rank === 2) return q.reach - p.reach;
     return along(a.route[0]) - along(b.route[0]);
   });
-  const seats = ends.map((end) => along(end.route[0])).sort((a, b) => a - b);
+  const seats = at ?? ends.map((end) => along(end.route[0])).sort((a, b) => a - b);
   const next = /* @__PURE__ */ new Map();
+  const same = at ? 1e-6 : ORTHOGONAL_EPSILON;
   for (const [i, end] of order.entries()) {
-    if (Math.abs(along(end.route[0]) - seats[i]) < ORTHOGONAL_EPSILON) continue;
+    if (Math.abs(along(end.route[0]) - seats[i]) < same) continue;
     const route = slidTo(end, side, seats[i], leaves);
     if (!route) return null;
     next.set(end.edge, end.atStart ? route : [...route].reverse());
@@ -100639,7 +100795,7 @@ function optimiseRoutes(scene, titleBoxes = [], folded = false, only) {
   }
   for (const edge of scene.edges) if (edge.pts.length >= 2) enforceOrthogonal(edge);
 }
-var sideFixed, ORTHOGONAL_EPSILON, MIN_HUG_SPAN, MIN_BOX_HUG_SPAN, CHANNEL_INSET, SNAP, JOG_SNAP, ARRIVAL_JOG, SIDE_INSET, MIN_SIDE_INSET, FAN_REACH2, SEAT_OFFSETS, segmentsCross2, segmentLength, wouldMerge, SHARED_SEAT, OPPOSITE, faceOf, FRAME_REACH, LEAVING_REACH, LEAVING_CLEAR, MAX_FRESH_TRIES, MAX_FRESH_OFFERS, BUNDLE_GAP, seatAt2, seatWithAlong, crossingsOf, MAX_UNTANGLE_TRIES, depth, tangledOn, tangled, normalOf, vertical, ESCAPE_CLEARS, SEAT_GRID, SEAT_CLEAR2, CHANNEL_MARGIN, CHANNEL_STEP, CHANNEL_CLEAR;
+var sideFixed, ORTHOGONAL_EPSILON, MIN_HUG_SPAN, MIN_BOX_HUG_SPAN, CHANNEL_INSET, SNAP, JOG_SNAP, ARRIVAL_JOG, SIDE_INSET, MIN_SIDE_INSET, FAN_REACH2, SEAT_OFFSETS, segmentsCross2, segmentLength, wouldMerge, SHARED_SEAT, OPPOSITE, faceOf, FRAME_REACH, LEAVING_REACH, LEAVING_CLEAR, GRAZE_CLEARANCES, MAX_FRESH_TRIES, MAX_FRESH_OFFERS, BUNDLE_GAP, seatAt2, seatWithAlong, crossingsOf, MAX_UNTANGLE_TRIES, HUG_CLEAR2, MAX_SHIFTED_SORTS, depth, tangledOn, tangled, normalOf, vertical, ESCAPE_CLEARS, SEAT_GRID, SEAT_CLEAR2, CHANNEL_MARGIN, CHANNEL_STEP, CHANNEL_CLEAR;
 var init_edge_tidy = __esm({
   "src/edge-tidy.ts"() {
     "use strict";
@@ -100681,6 +100837,7 @@ var init_edge_tidy = __esm({
     FRAME_REACH = 48;
     LEAVING_REACH = 6;
     LEAVING_CLEAR = 8;
+    GRAZE_CLEARANCES = [8, GRAZE_GAP];
     MAX_FRESH_TRIES = 8;
     MAX_FRESH_OFFERS = 2e4;
     BUNDLE_GAP = 24;
@@ -100702,6 +100859,8 @@ var init_edge_tidy = __esm({
       return count;
     };
     MAX_UNTANGLE_TRIES = 6;
+    HUG_CLEAR2 = 4;
+    MAX_SHIFTED_SORTS = 8;
     depth = (route, side) => Math.abs(vertical(side) ? route[1].x - route[0].x : route[1].y - route[0].y);
     tangledOn = (ends) => ends.reduce(
       (count, a, i) => count + ends.slice(i + 1).filter((b) => tangled(a.route, b.route)).length,
@@ -100729,7 +100888,7 @@ function gateState(scene, model, frames = false, overlaps = 0) {
   const counts = /* @__PURE__ */ new Map();
   const serious = /* @__PURE__ */ new Set();
   for (const { kind, detail } of drawingDefects(scene, model, overlaps, frames)) {
-    if (kind === "alongSide") continue;
+    if (kind === "alongSide" || kind === "boxGraze") continue;
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
     if ((TIER[kind] ?? 0) === 0 && !LABEL_KINDS.includes(kind)) serious.add(`${kind} ${detail}`);
   }
@@ -101204,6 +101363,7 @@ async function reseatLabels(scene, job) {
   const position = new Map(model.flows.map((flow) => [flow.id, flow.style?.label]));
   const positionOf = (flow) => position.get(flow) ?? model.style.flowLabel;
   let budget = TRIES_PER_DRAWING;
+  const shapes = labelShapes(model);
   for (const id of flows) {
     if (positionOf(id) !== "on-line") continue;
     const edge = scene.edges.find((candidate) => candidate.id === id);
@@ -101220,7 +101380,13 @@ async function reseatLabels(scene, job) {
         if (tries <= 0) break;
         if (Math.abs(seat.x - home.x) < 1 && Math.abs(seat.y - home.y) < 1) continue;
         const box = { ...seat, width: label.width, height: label.height };
-        if ([...others, ...leaves, ...titleBoxes].some((other) => meets(box, other))) continue;
+        if ([...leaves, ...titleBoxes].some((other) => meets(box, other))) continue;
+        const seated = [
+          { ...label, ...seat },
+          shapes.get(id)
+        ];
+        if (others.some((other) => labelsMeet(seated, [other, shapes.get(other.flowId)], GAP)))
+          continue;
         Object.assign(label, seat);
         const own = labelDefects(scene, positionOf).some((defect) => defect.edge === id);
         Object.assign(label, { x: home.x, y: home.y });
@@ -101246,7 +101412,62 @@ async function reseatLabels(scene, job) {
   }
   return defects;
 }
-var ALONG, MIN_RUN, GAP, meets, TRIES_PER_LABEL, TRIES_PER_DRAWING;
+function labelTouched(label, routes, shape) {
+  return labelParts(label, shape).some(
+    (part) => routes.some(
+      (pts) => pts.slice(1).some((b, i) => {
+        const a = pts[i];
+        return Math.max(a.x, b.x) > part.x && Math.min(a.x, b.x) < part.x + part.width && Math.max(a.y, b.y) > part.y && Math.min(a.y, b.y) < part.y + part.height;
+      })
+    )
+  );
+}
+function untouchedSeats(edge, label, routes, shape) {
+  const lead = label.textH > 0 ? label.textH / 2 : label.height / 2;
+  const parts = labelParts({ ...label, x: 0, y: 0 }, shape);
+  const seats = [];
+  for (let i = 0; i + 1 < edge.pts.length; i++) {
+    const [a, b] = [edge.pts[i], edge.pts[i + 1]];
+    const vertical2 = Math.abs(a.x - b.x) < 0.5;
+    if (vertical2 === Math.abs(a.y - b.y) < 0.5) continue;
+    const along = (p) => vertical2 ? p.y : p.x;
+    const across = (p) => vertical2 ? p.x : p.y;
+    const size = vertical2 ? label.height : label.width;
+    const [lo, hi] = [Math.min(along(a), along(b)), Math.max(along(a), along(b)) - size];
+    if (Math.abs(along(b) - along(a)) < MIN_RUN || hi < lo) continue;
+    const side = vertical2 ? across(a) - label.width / 2 : across(a) - lead;
+    const blocked = [];
+    for (const pts of routes)
+      for (let j = 0; j + 1 < pts.length; j++) {
+        const [p, q] = [pts[j], pts[j + 1]];
+        const [s0, s1] = [Math.min(along(p), along(q)), Math.max(along(p), along(q))];
+        const [t0, t1] = [Math.min(across(p), across(q)), Math.max(across(p), across(q))];
+        for (const part of parts) {
+          const [o, length] = vertical2 ? [part.y, part.height] : [part.x, part.width];
+          const [c0, c1] = vertical2 ? [side + part.x, side + part.x + part.width] : [side + part.y, side + part.y + part.height];
+          if (t1 > c0 && t0 < c1) blocked.push([s0 - o - length, s1 - o]);
+        }
+      }
+    blocked.sort((x, y) => x[0] - y[0]);
+    const now = vertical2 ? label.y : label.x;
+    let start = lo;
+    for (const [from, to] of [...blocked, [hi + 1, hi + 1]]) {
+      const end = Math.min(from, hi);
+      if (end >= start) {
+        const room = end - start >= 2 * SLIDE_INSET ? SLIDE_INSET : (end - start) / 2;
+        const at = Math.min(Math.max(now, start + room), end - room);
+        const seat = vertical2 ? { x: side, y: at } : { x: at, y: side };
+        seats.push({
+          seat,
+          far: Math.abs(seat.x - label.x) + Math.abs(seat.y - label.y)
+        });
+      }
+      start = Math.max(start, to);
+    }
+  }
+  return seats.filter(({ far }) => far >= 1).sort((p, q) => p.far - q.far).map(({ seat }) => seat);
+}
+var ALONG, MIN_RUN, GAP, meets, TRIES_PER_LABEL, TRIES_PER_DRAWING, SLIDE_INSET;
 var init_label_reseat = __esm({
   "src/label-reseat.ts"() {
     "use strict";
@@ -101260,6 +101481,7 @@ var init_label_reseat = __esm({
     meets = (a, b) => a.x < b.x + b.width + GAP && b.x < a.x + a.width + GAP && a.y < b.y + b.height + GAP && b.y < a.y + a.height + GAP;
     TRIES_PER_LABEL = 14;
     TRIES_PER_DRAWING = 42;
+    SLIDE_INSET = 4;
   }
 });
 
@@ -102123,6 +102345,8 @@ function createNodeRenderers(paint) {
 }
 function createLabelSettler(deps) {
   const { scene, model, flowById, style } = deps;
+  const shapes = labelShapes(model);
+  const labelsCollide = (a, b) => labelsMeet([a, shapes.get(a.flowId)], [b, shapes.get(b.flowId)]);
   const nodeBoxes = scene.nodes.filter((node) => !node.container).map((node) => ({ x: node.x, y: node.y, width: node.width, height: node.height }));
   const labels = scene.edges.flatMap((edge) => edge.labels);
   const countLabelOverlaps = () => {
@@ -102130,7 +102354,7 @@ function createLabelSettler(deps) {
     let count = 0;
     for (let index = 0; index < labels.length; index++) {
       for (let otherIndex = index + 1; otherIndex < labels.length; otherIndex++)
-        if (boxesOverlap(labels[index], labels[otherIndex])) count++;
+        if (labelsCollide(labels[index], labels[otherIndex])) count++;
       for (const node of leaves) if (boxesOverlap(labels[index], node)) count++;
     }
     return count;
@@ -102216,7 +102440,7 @@ function createLabelSettler(deps) {
      * needed to escape began escaping, and five `slide` drawings put one on a
      * container name on the way out.
      */
-    collides: (label) => labels.some((other) => other !== label && boxesOverlap(other, label)) || nodeBoxes.some((node) => boxesOverlap(node, label)) || titleBands.some((band) => boxesOverlap(band, label)),
+    collides: (label) => labels.some((other) => other !== label && labelsCollide(other, label)) || nodeBoxes.some((node) => boxesOverlap(node, label)) || titleBands.some((band) => boxesOverlap(band, label)),
     /** Can the reader tell, from this position alone, which flow is speaking? */
     attributableHere: (label) => {
       const own = offOwnRun(label);
@@ -102943,7 +103167,7 @@ function toElkNode2(element, sizing, root = false) {
       children: element.children.map((child) => toElkNode2(child, sizing))
     };
   }
-  const measured = measure(element.label ?? element.id, nodeFontSize);
+  const measured2 = measure(element.label ?? element.id, nodeFontSize);
   const isActor = element.kind === "actor";
   const gutter = (glyphKinds.has(element.kind) ? GLYPH_GUTTER : 0) + (element.logo ? LOGO_GUTTER : 0);
   const sidePad = labelPadding ?? (compact ? 5 : 6);
@@ -102955,8 +103179,8 @@ function toElkNode2(element, sizing, root = false) {
     width: isActor ? Math.max(
       ACTOR_MIN_WIDTH,
       measure(element.label ?? element.id, nodeFontSize - 1.5).width + actorSidePad * 2
-    ) : Math.max(minWidth, measured.width + sidePad * 2 + gutter),
-    height: isActor ? 54 + ((element.label ?? element.id).split("\n").length - 1) * 11 : Math.max(compact ? 36 : 38, measured.height + (compact ? 10 : 12))
+    ) : Math.max(minWidth, measured2.width + sidePad * 2 + gutter),
+    height: isActor ? 54 + ((element.label ?? element.id).split("\n").length - 1) * 11 : Math.max(compact ? 36 : 38, measured2.height + (compact ? 10 : 12))
   };
 }
 function walkElkNodes(elkNode, offsetX, offsetY, kindOf) {
@@ -103576,6 +103800,7 @@ function attachSideDiagnostics(scene, model) {
 }
 function buildElkGraph(ctx, direction, options) {
   const { model, view, compact, numbered, fonts } = ctx;
+  const spaced = compact && !ctx.roomy;
   const reversed = elkReversedFlows(ctx, options);
   const glyphKinds = new Set(view.glyphKinds ?? []);
   const graph = {
@@ -103598,10 +103823,10 @@ function buildElkGraph(ctx, direction, options) {
       "elk.layered.feedbackEdges": "true",
       "elk.layered.thoroughness": "30",
       "elk.separateConnectedComponents": "false",
-      "elk.layered.spacing.nodeNodeBetweenLayers": compact ? "10" : "16",
-      "elk.spacing.nodeNode": compact ? "8" : "11",
-      "elk.spacing.edgeEdge": compact ? "7" : "9",
-      "elk.spacing.edgeNode": compact ? "8" : "10",
+      "elk.layered.spacing.nodeNodeBetweenLayers": spaced ? "10" : "16",
+      "elk.spacing.nodeNode": spaced ? "8" : "11",
+      "elk.spacing.edgeEdge": spaced ? "7" : "9",
+      "elk.spacing.edgeNode": spaced ? "8" : "10",
       "elk.spacing.edgeLabel": "2",
       "elk.layered.edgeLabels.sideSelection": "SMART_DOWN",
       "elk.edgeLabels.placement": "CENTER",
@@ -104698,7 +104923,14 @@ function markDeclaredTerminals(edges, model, view, layout2) {
   }
 }
 async function layout(model, view) {
-  return finishLayout(model, view, await chooseLayout(model, view));
+  const scene = await finishLayout(model, view, await chooseLayout(model, view));
+  if (!model.style.compact) return scene;
+  const roomy = await finishLayout(model, view, await chooseLayout(model, view, true, true));
+  const { render: render2 } = await Promise.resolve().then(() => (init_svg_render(), svg_render_exports));
+  const was = hintedDefects(scene, model, view, render2);
+  const now = hintedDefects(roomy, model, view, render2);
+  const noWorse = [...now.counts].every(([kind, count]) => count <= (was.counts.get(kind) ?? 0));
+  return noWorse && now.width * now.height < was.width * was.height ? roomy : scene;
 }
 function levelCandidate(candidate, model) {
   const titles = titleBoxesOf(candidate, model);
@@ -104759,6 +104991,7 @@ async function finishLayout(model, view, choice) {
   clearChosenHugs(scene, model, view, render2);
   await untangleChosen(scene, model, view, render2);
   applyAuthorPositioning(scene, model);
+  slideTouchedLabels(scene, model, view, render2);
   shiftIntoCanvas(scene);
   fitCanvas(scene);
   return scene;
@@ -104766,6 +104999,12 @@ async function finishLayout(model, view, choice) {
 function everyDefect(scene, model, view, render2) {
   const copy = structuredClone(scene);
   for (const edge of copy.edges) for (const label of edge.labels) label.offset = void 0;
+  return measured(copy, model, view, render2);
+}
+function hintedDefects(scene, model, view, render2) {
+  return measured(structuredClone(scene), model, view, render2);
+}
+function measured(copy, model, view, render2) {
   shiftIntoCanvas(copy);
   fitCanvas(copy);
   const { overlapsAfter } = render2(model, view, copy);
@@ -104788,23 +105027,73 @@ function hintedFlows(model) {
 }
 function clearChosenHugs(scene, model, view, render2) {
   const titles = titleBoxesOf(scene, model);
-  const page = everyDefect(scene, model, view, render2);
-  if (!page.counts.get("boxHug")) return;
-  let before = page.counts;
-  clearBoxHugs(scene, titles, hintedFlows(model), () => {
-    const labels = scene.edges.map((edge) => edge.labels.map((label) => ({ ...label })));
-    anchorFlowLabels(scene, titles, false, true);
-    const { counts: after, width, height } = everyDefect(scene, model, view, render2);
-    const grown = width > page.width || height > page.height;
-    const cleared = (after.get("boxHug") ?? 0) < (before.get("boxHug") ?? 0);
-    if (cleared && !grown && [...after].every(([kind, count]) => count <= (before.get(kind) ?? 0))) {
-      before = after;
-      return true;
+  for (const kind of ["boxHug", "boxGraze"]) {
+    const page = everyDefect(scene, model, view, render2);
+    if (!page.counts.get(kind)) continue;
+    let before = page.counts;
+    const keep = () => {
+      const labels = scene.edges.map((edge) => edge.labels.map((label) => ({ ...label })));
+      anchorFlowLabels(scene, titles, false, true);
+      const { counts: after, width, height } = everyDefect(scene, model, view, render2);
+      const grown = width > page.width || height > page.height;
+      const cleared = (before.get(kind) ?? 0) - (after.get(kind) ?? 0);
+      const allowed = (other) => (before.get(other) ?? 0) + (kind === "boxHug" && other === "boxGraze" ? cleared : 0);
+      if (cleared > 0 && !grown && [...after].every(([other, count]) => count <= allowed(other))) {
+        before = after;
+        return true;
+      }
+      for (const [i, edge] of scene.edges.entries())
+        for (const [j, label] of edge.labels.entries()) Object.assign(label, labels[i][j]);
+      return false;
+    };
+    if (kind === "boxHug") clearBoxHugs(scene, titles, hintedFlows(model), keep);
+    else clearBoxGrazes(scene, hintedFlows(model), keep);
+  }
+}
+function slideTouchedLabels(scene, model, view, render2) {
+  const shapes = labelShapes(model);
+  const position = new Map(model.flows.map((flow) => [flow.id, flow.style?.label]));
+  const titles = titleBoxesOf(scene, model);
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  let page;
+  for (const edge of scene.edges) {
+    if ((position.get(edge.id) ?? model.style.flowLabel) !== "on-line") continue;
+    const routes = scene.edges.filter((other) => other !== edge).map((other) => other.pts);
+    for (const label of edge.labels) {
+      if (!label.width || !label.height || label.offset) continue;
+      if (!labelTouched(label, routes, shapes.get(edge.id))) continue;
+      page ??= hintedDefects(scene, model, view, render2);
+      const home = { x: label.x, y: label.y, pinned: label.pinned };
+      const others = scene.edges.flatMap((other) => other.labels.filter((it) => it !== label));
+      let tried = 0;
+      for (const seat of untouchedSeats(edge, label, routes, shapes.get(edge.id))) {
+        if (tried >= MAX_SLIDES) break;
+        const box = { ...seat, width: label.width, height: label.height };
+        if ([...leaves, ...titles].some((other) => overlaps(box, other))) continue;
+        const seated = [
+          { ...label, ...seat },
+          shapes.get(edge.id)
+        ];
+        if (others.some((other) => labelsMeet(seated, [other, shapes.get(other.flowId)]))) continue;
+        tried++;
+        Object.assign(label, seat, {
+          pinned: {
+            dx: seat.x - edge.pts[0].x,
+            dy: seat.y - edge.pts[0].y,
+            route: routeShape(edge.pts)
+          }
+        });
+        const { counts, width, height } = hintedDefects(scene, model, view, render2);
+        const kept = width <= page.width && height <= page.height && [...counts].every(([kind, count]) => count <= (page?.counts.get(kind) ?? 0));
+        if (kept) {
+          page = { counts, width, height };
+          break;
+        }
+        Object.assign(label, home);
+      }
     }
-    for (const [i, edge] of scene.edges.entries())
-      for (const [j, label] of edge.labels.entries()) Object.assign(label, labels[i][j]);
-    return false;
-  });
+  }
 }
 async function untangleChosen(scene, model, view, render2) {
   const page = everyDefect(scene, model, view, render2);
@@ -104919,7 +105208,7 @@ async function gateDefects(scene, model, view, frames = false) {
   fitCanvas(copy);
   const { overlapsAfter } = render2(model, view, copy);
   const found = drawingDefects(copy, model, overlapsAfter, frames).filter(
-    ({ kind }) => kind !== "sideTangle" && kind !== "boxHug" && kind !== "fanTangle"
+    ({ kind }) => kind !== "sideTangle" && kind !== "boxHug" && kind !== "fanTangle" && kind !== "boxGraze"
   );
   for (let more = 1; more < overlapsAfter; more++)
     found.push({ kind: "overlaps", detail: `${overlapsAfter}` });
@@ -105158,17 +105447,12 @@ function keptThroughDensity(options) {
     ...options?.crossingFreeDetours ? { crossingFreeDetours: true } : {}
   };
 }
-async function chooseLayout(model, view, orient = true) {
+async function chooseLayout(model, view, orient = true, roomy = false) {
   const rawElk = await getElk();
   const businessObjectName = new Map(model.businessObjects.map((bo) => [bo.id, bo.name]));
   const numbered = model.style.flowText === "numbered";
   const compact = model.style.compact;
-  const {
-    edge: edgeFontSize,
-    node: nodeFontSize,
-    cont: containerFontSize,
-    scale: fontScale
-  } = fontSizes(model.style.font.size);
+  const fonts = fontSizes(model.style.font.size);
   const disposition = model.style.disposition;
   const aspectTarget = ASPECT_TARGETS[disposition];
   const ingressExternalElements = view.partitionByOrder ? computeIngressExternalElements(model) : /* @__PURE__ */ new Set();
@@ -105179,13 +105463,9 @@ async function chooseLayout(model, view, orient = true) {
     ingressExternal: ingressExternalElements,
     slotOf: readingSlots(model, view, { ingressExternal: ingressExternalElements, sideBand }),
     compact,
+    roomy,
     numbered,
-    fonts: {
-      edge: edgeFontSize,
-      node: nodeFontSize,
-      cont: containerFontSize,
-      scale: fontScale
-    },
+    fonts,
     businessObjectName,
     sideBand
   };
@@ -105202,7 +105482,7 @@ async function chooseLayout(model, view, orient = true) {
     const walkedNodes = walkElkNodes(result2, 0, 0, kindOf);
     const nodes = walkedNodes.map((walked) => walked.node);
     for (const walked of walkedNodes) origins[walked.id] = { x: walked.x, y: walked.y };
-    const edges = collectSceneEdges(result2, origins, numbered, edgeFontSize);
+    const edges = collectSceneEdges(result2, origins, numbered, fonts.edge);
     const reversed = elkReversedFlows(graphContext, laidOutWith);
     for (const edge of edges) if (reversed.has(edge.id)) edge.pts.reverse();
     markDeclaredTerminals(edges, model, view, { laidOutWith, disposition });
@@ -105496,7 +105776,7 @@ function facingSides(scene, model, view, { direction, bold = false }) {
   }
   return moved ? sides : void 0;
 }
-var orderOption, semiInteractiveOption, ACTOR_MIN_WIDTH, FIT_ROUNDS, FIT_AREA, PORT_PASS_ROUNDS, CROSSING_TIER, centerOf, isElkSource, elkPortId, DENSE_ENOUGH, DENSITY_GAIN, INGRESS_PARTITION, DEFAULT_INGRESS_KINDS, EGRESS_PARTITION, SLOT_SCALE, SIDE_TO_ELK, sideRequest, ON_BORDER, pointOn, containerPad, MIN_SIBLING_GAP, kidsOf, AXIS, SEGMENT_EPSILON, SLIDE_UNBOUNDED, SEAT_INSET, LEFT_MARGIN, RECLAIM_GAP, MIN_RECLAIM, MIN_RECLAIM_KEPT, RECLAIM_SHARE, RECLAIM_UNBUYABLE_TIER, RECLAIM_TRADE_SHARE, RECLAIM_TRADE_MIN, RECLAIM_LIFT_SHARE, BORDER_AIR, ARROW_ROOM2, RUN_CLEAR, ASPECT_TARGETS, pathLength2, changesBetween, AREA_SLACK, SIZE_SLACK, readingDirection, MANY_FLOWS;
+var orderOption, semiInteractiveOption, ACTOR_MIN_WIDTH, FIT_ROUNDS, FIT_AREA, PORT_PASS_ROUNDS, CROSSING_TIER, centerOf, isElkSource, elkPortId, DENSE_ENOUGH, DENSITY_GAIN, INGRESS_PARTITION, DEFAULT_INGRESS_KINDS, EGRESS_PARTITION, SLOT_SCALE, SIDE_TO_ELK, sideRequest, ON_BORDER, pointOn, containerPad, MIN_SIBLING_GAP, kidsOf, AXIS, SEGMENT_EPSILON, SLIDE_UNBOUNDED, SEAT_INSET, LEFT_MARGIN, RECLAIM_GAP, MIN_RECLAIM, MIN_RECLAIM_KEPT, RECLAIM_SHARE, RECLAIM_UNBUYABLE_TIER, RECLAIM_TRADE_SHARE, RECLAIM_TRADE_MIN, RECLAIM_LIFT_SHARE, BORDER_AIR, ARROW_ROOM2, RUN_CLEAR, ASPECT_TARGETS, MAX_SLIDES, pathLength2, changesBetween, AREA_SLACK, SIZE_SLACK, readingDirection, MANY_FLOWS;
 var init_scene_layout = __esm({
   "src/scene-layout.ts"() {
     "use strict";
@@ -105509,6 +105789,7 @@ var init_scene_layout = __esm({
     init_edge_tidy();
     init_readability();
     init_label_anchor();
+    init_label_defects();
     init_label_room();
     init_label_reseat();
     init_run_spread();
@@ -105566,6 +105847,7 @@ var init_scene_layout = __esm({
       slide: 16 / 9,
       page: 0.71
     };
+    MAX_SLIDES = 4;
     pathLength2 = (pts) => pts.reduce(
       (total, point, index) => index === 0 ? 0 : total + Math.abs(point.x - pts[index - 1].x) + Math.abs(point.y - pts[index - 1].y),
       0
@@ -107606,7 +107888,7 @@ function layoutBoxes(model, scene) {
 
 // src/api.ts
 init_themes();
-var version = true ? "1.0.0" : pkg.version;
+var version = true ? "1.1.0-beta1" : pkg.version;
 
 // src/playground.ts
 var ElkClass = import_elk_bundled.default;

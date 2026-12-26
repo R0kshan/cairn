@@ -46,12 +46,14 @@ import {
   swapCrossingSideSeats,
   swapCrossingSiblingSeats,
   tidyEdges,
+  clearBoxGrazes,
   clearBoxHugs,
 } from "./edge-tidy.ts";
 import { inspect, type Profile } from "./readability.ts";
-import { anchorFlowLabels } from "./label-anchor.ts";
+import { anchorFlowLabels, routeShape } from "./label-anchor.ts";
+import { labelShapes, labelsMeet } from "./label-defects.ts";
 import { LABEL_KINDS, makeRoomForLabels } from "./label-room.ts";
-import { reseatLabels } from "./label-reseat.ts";
+import { labelTouched, reseatLabels, untouchedSeats } from "./label-reseat.ts";
 import { spreadNearParallels } from "./run-spread.ts";
 import {
   type DrawingDefect,
@@ -1222,6 +1224,8 @@ interface GraphContext {
    */
   slotOf: Map<string, number>;
   compact: boolean;
+  /** Compact boxes with the normal spacing between them (`layout`). */
+  roomy?: boolean;
   numbered: boolean;
   fonts: { edge: number; node: number; cont: number; scale: number };
   businessObjectName: Map<string, string>;
@@ -1818,6 +1822,7 @@ function buildElkGraph(
   options?: GraphOptions,
 ): ElkNode {
   const { model, view, compact, numbered, fonts } = ctx;
+  const spaced = compact && !ctx.roomy;
   const reversed = elkReversedFlows(ctx, options);
   // `slide-fold.ts` sizes nodes on its own path, so it reserves the same gutter
   // there (`leafSize`). The two must stay in step: a view that declares
@@ -1847,10 +1852,10 @@ function buildElkGraph(
       "elk.layered.feedbackEdges": "true",
       "elk.layered.thoroughness": "30",
       "elk.separateConnectedComponents": "false",
-      "elk.layered.spacing.nodeNodeBetweenLayers": compact ? "10" : "16",
-      "elk.spacing.nodeNode": compact ? "8" : "11",
-      "elk.spacing.edgeEdge": compact ? "7" : "9",
-      "elk.spacing.edgeNode": compact ? "8" : "10",
+      "elk.layered.spacing.nodeNodeBetweenLayers": spaced ? "10" : "16",
+      "elk.spacing.nodeNode": spaced ? "8" : "11",
+      "elk.spacing.edgeEdge": spaced ? "7" : "9",
+      "elk.spacing.edgeNode": spaced ? "8" : "10",
       "elk.spacing.edgeLabel": "2",
       "elk.layered.edgeLabels.sideSelection": "SMART_DOWN",
       "elk.edgeLabels.placement": "CENTER",
@@ -4061,7 +4066,18 @@ function markDeclaredTerminals(
  * applied to what it drew.
  */
 export async function layout(model: Model, view: View): Promise<Scene> {
-  return finishLayout(model, view, await chooseLayout(model, view));
+  const scene = await finishLayout(model, view, await chooseLayout(model, view));
+  if (!model.style.compact) return scene;
+  // Compact spacing can leave a label no seat on its own line, and the layout
+  // that needs that seat is lost to a looser one. The same boxes at the normal
+  // spacing are kept when they come out on a smaller page and no worse in any
+  // kind, so compact is never looser than it has to be.
+  const roomy = await finishLayout(model, view, await chooseLayout(model, view, true, true));
+  const { render } = await import("./svg-render.ts");
+  const was = hintedDefects(scene, model, view, render);
+  const now = hintedDefects(roomy, model, view, render);
+  const noWorse = [...now.counts].every(([kind, count]) => count <= (was.counts.get(kind) ?? 0));
+  return noWorse && now.width * now.height < was.width * was.height ? roomy : scene;
 }
 
 /**
@@ -4177,6 +4193,8 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
   clearChosenHugs(scene, model, view, render);
   await untangleChosen(scene, model, view, render);
   applyAuthorPositioning(scene, model);
+  // After the hints: they move the routes a label is judged against.
+  slideTouchedLabels(scene, model, view, render);
   // The last pass that moves anything, and after the hints: a translation cannot
   // change what any pass above decided, and seating the drawing at the margin
   // only means anything once everything that moves it has moved it. `fitCanvas`
@@ -4188,7 +4206,9 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
 
 /**
  * Every defect the sweep counts on `scene` as laid out — frames, tangles and
- * all, nothing filtered for a judge — by kind, and the page as rendered.
+ * all, nothing filtered for a judge — by kind, and the page as rendered. For
+ * the hint-free layout: a label is measured where it was seated, never at an
+ * author's offset (`hintedDefects` keeps those).
  */
 function everyDefect(
   scene: Scene,
@@ -4198,6 +4218,25 @@ function everyDefect(
 ): { counts: Map<string, number>; width: number; height: number } {
   const copy = structuredClone(scene);
   for (const edge of copy.edges) for (const label of edge.labels) label.offset = undefined;
+  return measured(copy, model, view, render);
+}
+
+/** `everyDefect` after the author's hints: a label they moved stays where the render keeps it. */
+function hintedDefects(
+  scene: Scene,
+  model: Model,
+  view: View,
+  render: typeof import("./svg-render.ts")["render"],
+): ReturnType<typeof everyDefect> {
+  return measured(structuredClone(scene), model, view, render);
+}
+
+function measured(
+  copy: Scene,
+  model: Model,
+  view: View,
+  render: typeof import("./svg-render.ts")["render"],
+): ReturnType<typeof everyDefect> {
   shiftIntoCanvas(copy);
   fitCanvas(copy);
   const { overlapsAfter } = render(model, view, copy);
@@ -4231,11 +4270,11 @@ function hintedFlows(model: Model): Set<string> {
 }
 
 /**
- * Runs along a box they do not go to (`clearBoxHugs`), moved on the chosen
- * layout alone: cleared inside each candidate, a few pixels of border could
- * tip which layout wins. Each move kept only where it clears a hug, the page
- * grows neither wider nor taller, and the drawing as the sweep counts it gains
- * nothing.
+ * Runs along a box they do not go to (`clearBoxHugs`), then runs passing just
+ * off one (`clearBoxGrazes`), moved on the chosen layout alone: cleared inside
+ * each candidate, a few pixels of border could tip which layout wins. Each move
+ * kept only where it clears what its pass is for, the page grows neither wider
+ * nor taller, and the drawing as the sweep counts it gains nothing.
  */
 function clearChosenHugs(
   scene: Scene,
@@ -4244,27 +4283,96 @@ function clearChosenHugs(
   render: typeof import("./svg-render.ts")["render"],
 ): void {
   const titles = titleBoxesOf(scene, model);
-  const page = everyDefect(scene, model, view, render);
-  if (!page.counts.get("boxHug")) return;
-  let before = page.counts;
-  clearBoxHugs(scene, titles, hintedFlows(model), () => {
-    const labels = scene.edges.map((edge) => edge.labels.map((label) => ({ ...label })));
-    anchorFlowLabels(scene, titles, false, true);
-    const { counts: after, width, height } = everyDefect(scene, model, view, render);
-    const grown = width > page.width || height > page.height;
-    const cleared = (after.get("boxHug") ?? 0) < (before.get("boxHug") ?? 0);
-    if (
-      cleared &&
-      !grown &&
-      [...after].every(([kind, count]) => count <= (before.get(kind) ?? 0))
-    ) {
-      before = after;
-      return true;
+  // Hugs first: a run taken off a side may be left passing just off it.
+  for (const kind of ["boxHug", "boxGraze"]) {
+    const page = everyDefect(scene, model, view, render);
+    if (!page.counts.get(kind)) continue;
+    let before = page.counts;
+    const keep = () => {
+      const labels = scene.edges.map((edge) => edge.labels.map((label) => ({ ...label })));
+      anchorFlowLabels(scene, titles, false, true);
+      const { counts: after, width, height } = everyDefect(scene, model, view, render);
+      const grown = width > page.width || height > page.height;
+      const cleared = (before.get(kind) ?? 0) - (after.get(kind) ?? 0);
+      // A run taken off a side may still pass near it: a hug made a graze is a gain.
+      const allowed = (other: string) =>
+        (before.get(other) ?? 0) + (kind === "boxHug" && other === "boxGraze" ? cleared : 0);
+      if (cleared > 0 && !grown && [...after].every(([other, count]) => count <= allowed(other))) {
+        before = after;
+        return true;
+      }
+      for (const [i, edge] of scene.edges.entries())
+        for (const [j, label] of edge.labels.entries()) Object.assign(label, labels[i][j]);
+      return false;
+    };
+    if (kind === "boxHug") clearBoxHugs(scene, titles, hintedFlows(model), keep);
+    else clearBoxGrazes(scene, hintedFlows(model), keep);
+  }
+}
+
+/** Seats a label another flow touches is slid to, at most, on the chosen layout. */
+const MAX_SLIDES = 4;
+
+/**
+ * Labels another flow passes through, its words or its chips, slid along
+ * their own line to the nearest seat no other flow touches (`untouchedSeats`),
+ * on the chosen layout alone: a label's seat must never decide which layout
+ * wins. Each slide is pinned, and kept only where the drawing as the sweep
+ * counts it gains nothing and its page grows neither wider nor taller.
+ */
+function slideTouchedLabels(
+  scene: Scene,
+  model: Model,
+  view: View,
+  render: typeof import("./svg-render.ts")["render"],
+): void {
+  const shapes = labelShapes(model);
+  const position = new Map(model.flows.map((flow) => [flow.id, flow.style?.label]));
+  const titles = titleBoxesOf(scene, model);
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const overlaps = (a: Box, b: Box) =>
+    a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  let page: ReturnType<typeof everyDefect> | undefined;
+  for (const edge of scene.edges) {
+    if ((position.get(edge.id) ?? model.style.flowLabel) !== "on-line") continue;
+    const routes = scene.edges.filter((other) => other !== edge).map((other) => other.pts);
+    for (const label of edge.labels) {
+      if (!label.width || !label.height || label.offset) continue;
+      if (!labelTouched(label, routes, shapes.get(edge.id))) continue;
+      page ??= hintedDefects(scene, model, view, render);
+      const home = { x: label.x, y: label.y, pinned: label.pinned };
+      const others = scene.edges.flatMap((other) => other.labels.filter((it) => it !== label));
+      let tried = 0;
+      for (const seat of untouchedSeats(edge, label, routes, shapes.get(edge.id))) {
+        if (tried >= MAX_SLIDES) break;
+        const box = { ...seat, width: label.width, height: label.height };
+        if ([...leaves, ...titles].some((other) => overlaps(box, other))) continue;
+        const seated: Parameters<typeof labelsMeet>[0] = [
+          { ...label, ...seat },
+          shapes.get(edge.id),
+        ];
+        if (others.some((other) => labelsMeet(seated, [other, shapes.get(other.flowId)]))) continue;
+        tried++;
+        Object.assign(label, seat, {
+          pinned: {
+            dx: seat.x - edge.pts[0].x,
+            dy: seat.y - edge.pts[0].y,
+            route: routeShape(edge.pts),
+          },
+        });
+        const { counts, width, height } = hintedDefects(scene, model, view, render);
+        const kept =
+          width <= page.width &&
+          height <= page.height &&
+          [...counts].every(([kind, count]) => count <= (page?.counts.get(kind) ?? 0));
+        if (kept) {
+          page = { counts, width, height };
+          break;
+        }
+        Object.assign(label, home);
+      }
     }
-    for (const [i, edge] of scene.edges.entries())
-      for (const [j, label] of edge.labels.entries()) Object.assign(label, labels[i][j]);
-    return false;
-  });
+  }
 }
 
 /**
@@ -4512,9 +4620,12 @@ async function gateDefects(
   const { overlapsAfter } = render(model, view, copy);
   // `sideTangle` is answered after this judge by `polishCandidate`, and
   // `boxHug` and `fanTangle` on the winner (`clearChosenHugs`,
-  // `untangleChosen`): none is traded for a different layout.
+  // `untangleChosen`): none is traded for a different layout. `boxGraze` is
+  // the sweep's to hold, and the repairs' on the winner never to add, but for
+  // a hug they turn into one.
   const found = drawingDefects(copy, model, overlapsAfter, frames).filter(
-    ({ kind }) => kind !== "sideTangle" && kind !== "boxHug" && kind !== "fanTangle",
+    ({ kind }) =>
+      kind !== "sideTangle" && kind !== "boxHug" && kind !== "fanTangle" && kind !== "boxGraze",
   );
   // The gate notes overlaps once; a candidate is charged each one, so going
   // from one to three is not free.
@@ -4958,17 +5069,17 @@ function keptThroughDensity(options: GraphOptions | undefined): GraphOptions {
   };
 }
 
-async function chooseLayout(model: Model, view: View, orient = true): Promise<LayoutChoice> {
+async function chooseLayout(
+  model: Model,
+  view: View,
+  orient = true,
+  roomy = false,
+): Promise<LayoutChoice> {
   const rawElk = await getElk();
   const businessObjectName = new Map(model.businessObjects.map((bo) => [bo.id, bo.name]));
   const numbered = model.style.flowText === "numbered";
   const compact = model.style.compact;
-  const {
-    edge: edgeFontSize,
-    node: nodeFontSize,
-    cont: containerFontSize,
-    scale: fontScale,
-  } = fontSizes(model.style.font.size);
+  const fonts = fontSizes(model.style.font.size);
 
   const disposition = model.style.disposition;
   const aspectTarget = ASPECT_TARGETS[disposition];
@@ -4984,13 +5095,9 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
     ingressExternal: ingressExternalElements,
     slotOf: readingSlots(model, view, { ingressExternal: ingressExternalElements, sideBand }),
     compact,
+    roomy,
     numbered,
-    fonts: {
-      edge: edgeFontSize,
-      node: nodeFontSize,
-      cont: containerFontSize,
-      scale: fontScale,
-    },
+    fonts,
     businessObjectName,
     sideBand,
   };
@@ -5022,7 +5129,7 @@ async function chooseLayout(model: Model, view: View, orient = true): Promise<La
     const nodes = walkedNodes.map((walked) => walked.node);
     for (const walked of walkedNodes) origins[walked.id] = { x: walked.x, y: walked.y };
 
-    const edges = collectSceneEdges(result, origins, numbered, edgeFontSize);
+    const edges = collectSceneEdges(result, origins, numbered, fonts.edge);
     // Flip back what `elkEnds` handed elk reversed: the author drew both a
     // producer's and a consumer's flow *at* the queue, and a reply runs from the
     // system to the actor however elk was handed it — that is what the

@@ -22,7 +22,13 @@ import { type DrawingDefect, judgeChanges, TIER } from "./drawing-defects.ts";
 import type { Box, TitleBox } from "./geometry.ts";
 import { type GateState, LABEL_KINDS } from "./label-room.ts";
 import { routeShape } from "./label-anchor.ts";
-import { labelDefects } from "./label-defects.ts";
+import {
+  type LabelShape,
+  labelDefects,
+  labelParts,
+  labelShapes,
+  labelsMeet,
+} from "./label-defects.ts";
 import type { Model } from "./models/ast.ts";
 import type { Scene, SceneEdge, SceneLabel } from "./scene-layout.ts";
 
@@ -129,6 +135,7 @@ export async function reseatLabels(
   const position = new Map(model.flows.map((flow) => [flow.id, flow.style?.label]));
   const positionOf = (flow: string) => position.get(flow) ?? model.style.flowLabel;
   let budget = TRIES_PER_DRAWING;
+  const shapes = labelShapes(model);
   for (const id of flows) {
     if (positionOf(id) !== "on-line") continue;
     const edge = scene.edges.find((candidate) => candidate.id === id);
@@ -147,7 +154,14 @@ export async function reseatLabels(
         // What the renderer's settler would move it off at once: another
         // label, a block, a container's name.
         const box = { ...seat, width: label.width, height: label.height };
-        if ([...others, ...leaves, ...titleBoxes].some((other) => meets(box, other))) continue;
+        if ([...leaves, ...titleBoxes].some((other) => meets(box, other))) continue;
+        // Another label only where what of each is drawn would meet.
+        const seated: [SceneLabel, LabelShape | undefined] = [
+          { ...label, ...seat },
+          shapes.get(id),
+        ];
+        if (others.some((other) => labelsMeet(seated, [other, shapes.get(other.flowId)], GAP)))
+          continue;
         // And a seat that does not, as seated here, clear this label's own
         // defects is not worth a render.
         Object.assign(label, seat);
@@ -175,4 +189,93 @@ export async function reseatLabels(
     }
   }
   return defects;
+}
+
+/** Kept in from either end of a clear stretch, so the seat is not on its edge. */
+const SLIDE_INSET = 4;
+
+/** Whether any of `routes` passes through what of `label` is drawn (`labelParts`). */
+export function labelTouched(
+  label: SceneLabel,
+  routes: { x: number; y: number }[][],
+  shape?: LabelShape,
+): boolean {
+  return labelParts(label, shape).some((part) =>
+    routes.some((pts) =>
+      pts.slice(1).some((b, i) => {
+        const a = pts[i];
+        return (
+          Math.max(a.x, b.x) > part.x &&
+          Math.min(a.x, b.x) < part.x + part.width &&
+          Math.max(a.y, b.y) > part.y &&
+          Math.min(a.y, b.y) < part.y + part.height
+        );
+      }),
+    ),
+  );
+}
+
+/**
+ * Seats on `edge`'s own runs, text on the line, where none of `routes` passes
+ * through what of `label` is drawn (its parts carry their own padding): per
+ * run, each stretch of such
+ * seats, and in it the seat nearest the label's present one. Nearest first.
+ * Every stretch is found, not only seats at set points along the run: a gap
+ * between two flows that falls between those points is the one that matters.
+ */
+export function untouchedSeats(
+  edge: SceneEdge,
+  label: SceneLabel,
+  routes: { x: number; y: number }[][],
+  shape?: LabelShape,
+): { x: number; y: number }[] {
+  const lead = label.textH > 0 ? label.textH / 2 : label.height / 2;
+  const parts = labelParts({ ...label, x: 0, y: 0 }, shape);
+  const seats: { seat: { x: number; y: number }; far: number }[] = [];
+  for (let i = 0; i + 1 < edge.pts.length; i++) {
+    const [a, b] = [edge.pts[i], edge.pts[i + 1]];
+    const vertical = Math.abs(a.x - b.x) < 0.5;
+    if (vertical === Math.abs(a.y - b.y) < 0.5) continue;
+    const along = (p: { x: number; y: number }) => (vertical ? p.y : p.x);
+    const across = (p: { x: number; y: number }) => (vertical ? p.x : p.y);
+    const size = vertical ? label.height : label.width;
+    const [lo, hi] = [Math.min(along(a), along(b)), Math.max(along(a), along(b)) - size];
+    if (Math.abs(along(b) - along(a)) < MIN_RUN || hi < lo) continue;
+    // The box's corner across the run is fixed by the line; along it, free.
+    const side = vertical ? across(a) - label.width / 2 : across(a) - lead;
+    const blocked: [number, number][] = [];
+    for (const pts of routes)
+      for (let j = 0; j + 1 < pts.length; j++) {
+        const [p, q] = [pts[j], pts[j + 1]];
+        const [s0, s1] = [Math.min(along(p), along(q)), Math.max(along(p), along(q))];
+        const [t0, t1] = [Math.min(across(p), across(q)), Math.max(across(p), across(q))];
+        for (const part of parts) {
+          const [o, length] = vertical ? [part.y, part.height] : [part.x, part.width];
+          const [c0, c1] = vertical
+            ? [side + part.x, side + part.x + part.width]
+            : [side + part.y, side + part.y + part.height];
+          if (t1 > c0 && t0 < c1) blocked.push([s0 - o - length, s1 - o]);
+        }
+      }
+    blocked.sort((x, y) => x[0] - y[0]);
+    const now = vertical ? label.y : label.x;
+    let start = lo;
+    for (const [from, to] of [...blocked, [hi + 1, hi + 1] as [number, number]]) {
+      const end = Math.min(from, hi);
+      if (end >= start) {
+        const room = end - start >= 2 * SLIDE_INSET ? SLIDE_INSET : (end - start) / 2;
+        const at = Math.min(Math.max(now, start + room), end - room);
+        const seat = vertical ? { x: side, y: at } : { x: at, y: side };
+        seats.push({
+          seat,
+          far: Math.abs(seat.x - label.x) + Math.abs(seat.y - label.y),
+        });
+      }
+      start = Math.max(start, to);
+    }
+  }
+  return seats
+    .filter(({ far }) => far >= 1)
+    .sort((p, q) => p.far - q.far)
+    .map(({ seat }) => seat);
 }

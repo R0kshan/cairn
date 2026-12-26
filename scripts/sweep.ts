@@ -108,11 +108,18 @@ const CEILING_RATE: Record<string, number> = {
   // Two flows on one side of a node crossing on their first two runs out of it.
   // Introduced at 119 over 4940 flow-instances; putting each side in the order
   // its flows turn, or making room for one between two others, on the chosen
-  // layout cleared 107 without a drawing getting worse. The 12 left have no
+  // layout cleared 109 without a drawing getting worse. The 10 left have no
   // move that is not a trade: a moved run whose label then has no clear seat,
   // or that would ride a box, crowd a seat or run beside another flow. Lower it
   // toward zero; never raise it to go green.
-  fanTangle: 0.0025,
+  fanTangle: 0.0021,
+  // A flow passing within 6px of a box it does not go to, short of running
+  // along it: introduced at 39 over 4940 flow-instances, so that no repair on
+  // the chosen layout can add one; a drawing's own count may still rise where
+  // the ladder pays for it. Moving middle runs off the box on that layout
+  // cleared 6 without a drawing getting worse. Lower it toward zero; never
+  // raise it to go green.
+  boxGraze: 0.00668,
   // Two flows of one node crossing on their first two runs out of it from two
   // different sides. Introduced at 164 over 4940 flow-instances; re-seating and
   // re-laying out with both on one side cleared 118 without a drawing getting
@@ -250,7 +257,9 @@ let totalFlows = 0;
  * improve sixty drawings and quietly make one worse, and every total still
  * falls. `tests/__snapshots__/readability.baseline` records, per drawing ×
  * metric, the defect count last accepted — and **no drawing may exceed its
- * recorded count on any metric**. Improvements don't auto-lower the floor
+ * recorded count on any metric** unless the ladder pays for the rise
+ * (`judgeChanges`): a gain at a higher tier, or fewer defects in total at its
+ * own. Improvements don't auto-lower the floor
  * (a partial run must never rewrite a gate); run with `--update-baseline` to
  * accept them, which merges only the drawings actually swept, so `--only` and
  * `--shard` runs update their slice and leave the rest untouched.

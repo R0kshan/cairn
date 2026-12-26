@@ -126,7 +126,10 @@ ceiling. The two axes are independent, so a tier-0 metric may still be a ratchet
 **What you see:** a label sitting on top of another label, or on a node box; one
 of the two is unreadable.
 Counted by the renderer after label settling. A name the diagram was asked to
-carry is simply gone.
+carry is simply gone. Two labels overlap where what of each is drawn meets —
+each text row, as wide as its own words, and the chip row under them, centred
+(`labelParts`) — not where their boxes do: one label may sit in another's
+empty corner, beside a short last line or a narrow chip row.
 *Note: `overlaps` is absent from `TIER`, so `TIER[kind] ?? 4` would score it
 tier 4 in the per-drawing gate. Harmless today only because must-be-zero is
 checked unconditionally.*
@@ -187,6 +190,23 @@ those), ranked by fewest crossings, then turns, then length run within 24px
 alongside another flow, then length. Candidate layouts are compared without it (`gateDefects`): clearing a
 few pixels of border must not change which layout wins. Container frames are
 `sideHug`'s.
+
+### `boxGraze` · ratchet
+**What you see:** a flow brushing past a box it does not go to: a corner on
+the box's corner, or a run stopping just short of its side.
+Any part of the route within 6px (`GRAZE_GAP`) of a box that is not one of the
+flow's own two ends, short of running through it (`throughBox`) or along a
+side (`boxHug`). Once per flow and box. Candidate layouts are compared without
+it (`gateDefects`); the repairs on the chosen layout keep no move that adds
+one, save a hug taken off a side that still passes near it. The sweep holds
+each drawing to its count unless the ladder pays for a rise (`judgeChanges`):
+a gain at a higher tier, or fewer defects in total at its own, such as two
+`labelOnFrame` cleared for one graze. The corpus ceiling holds either way. After the hug repair, a middle run that
+grazes a box from beside it is moved straight away from it, 8px off and then
+6px (`clearBoxGrazes`); the first and last runs stay where the flow attaches,
+and a move that would flip or swallow a run beside it is not tried. Each move
+is kept on the same terms as a hug's: fewer grazes, nothing else worse, and a
+page no wider or taller.
 
 ### `deadBand` · must be 0
 **What you see:** a wide empty stripe across the drawing.
@@ -261,6 +281,12 @@ and not just the distance.
 
 Charged on-line only, so it and `labelPierced` partition the population rather
 than overlapping it.
+
+On the chosen layout, after the author's hints, a label another flow passes
+through — its words or its chips, alongside or across — slides along its own
+line to the nearest seat no other flow touches (`slideTouchedLabels`): every
+clear stretch of its runs is found, not only seats at set points. Pinned there,
+and kept only if the drawing gains no defect and its page does not grow.
 
 *The router models this tier only as "does this route leave each label somewhere
 to sit". Real attribution is decided after every geometry pass, by `label-anchor`
@@ -357,6 +383,9 @@ further from the end of the side it turns toward. On the chosen layout
 (`untangleChosen`), cairn puts the side in that order, makes room for one flow
 between two others by pushing them apart, or moves one turn or draws one flow
 afresh, keeping only what the drawing as the sweep counts it gains nothing for;
+an order whose seats would put a moved flow along or through a box, or on
+another flow's run, is kept with those seats shifted together clear of the box,
+or with that flow turning at another depth;
 the moved flows' labels are seated again first. When two flows sharing two
 sides cross, each shared side is tried. Pairs whose ends at that side are both
 pinned or held on a queue's cap, or whose runs are both the author's own

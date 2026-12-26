@@ -100,9 +100,9 @@
 <path d="M 1699 145.16666666666666 L 1699 308.5 L 1817 308.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <text x="198.25" y="376.05" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Open an account</text>
 <text x="661.5" y="355.33333333333337" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Enrol a second factor</text>
-<text x="313.8125" y="388.05" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Sign in</text>
-<rect x="260.3125" y="396.05" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="313.8125" y="407.05" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Verified identity</text>
+<text x="316" y="388.05" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Sign in</text>
+<rect x="262.5" y="396.05" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="316" y="407.05" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Verified identity</text>
 <text x="622.25" y="423.83333333333337" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Sign in on behalf</text>
 <rect x="568.75" y="431.83333333333337" width="107" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="622.25" y="442.83333333333337" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Verified identity</text>

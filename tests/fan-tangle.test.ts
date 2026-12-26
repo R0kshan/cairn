@@ -90,3 +90,51 @@ test("two flows both drawn by the author's own runs are the author's call", () =
     0,
   );
 });
+
+// HUB's north side: A rises 100px before turning east, C 40px, and C's run
+// cuts A's riser. Put in order, A would rise just beside BOX's right edge, and
+// the side has no other seat for either.
+const crowded = (): Scene => ({
+  width: 500,
+  height: 400,
+  layoutMs: 0,
+  nodes: [
+    node("HUB", 100, 300, 75, 50),
+    node("BOX", 60, 210, 78, 40),
+    node("TA", 400, 180, 40, 40),
+    node("TC", 400, 240, 40, 40),
+  ],
+  edges: [
+    edge("A", [
+      { x: 160, y: 300 },
+      { x: 160, y: 200 },
+      { x: 400, y: 200 },
+    ]),
+    edge("C", [
+      { x: 140, y: 300 },
+      { x: 140, y: 260 },
+      { x: 400, y: 260 },
+    ]),
+  ],
+});
+
+test("a side put in order shifts off a box its new seats would ride", async () => {
+  const s = crowded();
+  const shaped = {
+    ...model,
+    flows: [
+      { id: "A", from: "HUB", to: "TA" },
+      { id: "C", from: "HUB", to: "TC" },
+    ],
+  } as unknown as typeof model;
+  const count = () => drawingDefects(s, shaped, 0).filter((d) => d.kind === "fanTangle").length;
+  assert.equal(count(), 1);
+  await sortSideSeats(s, new Set(), async () => true);
+  assert.equal(count(), 0);
+  const [a, c] = s.edges;
+  // A, rising further, now seats before C on the same side, clear of BOX's edge at x=138.
+  assert.ok(a.pts[0].y === 300 && c.pts[0].y === 300);
+  assert.ok(a.pts[0].x < c.pts[0].x);
+  assert.ok(a.pts[0].x - 138 >= 3);
+  assert.deepEqual(a.pts.at(-1), { x: 400, y: 200 });
+});
