@@ -257,7 +257,9 @@ let totalFlows = 0;
  * improve sixty drawings and quietly make one worse, and every total still
  * falls. `tests/__snapshots__/readability.baseline` records, per drawing ×
  * metric, the defect count last accepted — and **no drawing may exceed its
- * recorded count on any metric**. Improvements don't auto-lower the floor
+ * recorded count on any metric** unless the ladder pays for the rise
+ * (`judgeChanges`): a gain at a higher tier, or fewer defects in total at its
+ * own. Improvements don't auto-lower the floor
  * (a partial run must never rewrite a gate); run with `--update-baseline` to
  * accept them, which merges only the drawings actually swept, so `--only` and
  * `--shard` runs update their slice and leave the rest untouched.
