@@ -183,8 +183,12 @@ export function asideSpan(
   shape?: LabelShape,
 ): [number, number] {
   if (!vertical) {
-    const rows = label.textH || label.height;
-    return [label.y + ASIDE_INSET.horizontal, label.y + rows - ASIDE_INSET.horizontal];
+    // The text rows alone: the box is padded round them, and holds the chips below.
+    const rows = labelParts({ ...label, height: label.textH || label.height }, shape);
+    return [
+      Math.min(...rows.map((row) => row.y)) + ASIDE_INSET.horizontal,
+      Math.max(...rows.map((row) => row.y + row.height)) - ASIDE_INSET.horizontal,
+    ];
   }
   // The words as drawn, not as measured: a line in the slack beside them is not through them.
   const rows = shape && label.textH > 0 && label.text ? label.text.split("\n") : [];

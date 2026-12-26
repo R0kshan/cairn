@@ -95030,8 +95030,11 @@ function labelTouched(label, routes, shape) {
 }
 function asideSpan(label, vertical2, shape) {
   if (!vertical2) {
-    const rows2 = label.textH || label.height;
-    return [label.y + ASIDE_INSET.horizontal, label.y + rows2 - ASIDE_INSET.horizontal];
+    const rows2 = labelParts({ ...label, height: label.textH || label.height }, shape);
+    return [
+      Math.min(...rows2.map((row) => row.y)) + ASIDE_INSET.horizontal,
+      Math.max(...rows2.map((row) => row.y + row.height)) - ASIDE_INSET.horizontal
+    ];
   }
   const rows = shape && label.textH > 0 && label.text ? label.text.split("\n") : [];
   const drawn = Math.max(...rows.map((row) => drawnWidth(row, shape.font)));
@@ -101567,7 +101570,7 @@ var init_label_reseat = __esm({
     TRIES_PER_LABEL = 14;
     TRIES_PER_DRAWING = 42;
     SLIDE_INSET = 4;
-    ASIDE_STEP = 2;
+    ASIDE_STEP = 0.5;
     farFrom = (label, seat) => Math.abs(seat.x - label.x) + Math.abs(seat.y - label.y);
     nearestFirst = (seats, label) => seats.filter((seat) => farFrom(label, seat) >= 1).sort((p, q) => Math.abs(p.aside) - Math.abs(q.aside) || farFrom(label, p) - farFrom(label, q));
     leadOf = (label) => label.textH > 0 ? label.textH / 2 : label.height / 2;

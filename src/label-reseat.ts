@@ -194,8 +194,8 @@ export async function reseatLabels(
 
 /** Kept in from either end of a clear stretch, so the seat is not on its edge. */
 const SLIDE_INSET = 4;
-/** How much further aside each offer of a label off centre is, and at least that far. */
-const ASIDE_STEP = 2;
+/** How much further aside each place looked at is: fine enough that no gap wider than this is missed. */
+const ASIDE_STEP = 0.5;
 
 /**
  * A label to slide along its flow, and what it may not touch there: `routes`

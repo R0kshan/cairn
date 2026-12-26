@@ -121,3 +121,39 @@ test("a block on the line is slid past, not only the flows", () => {
   });
   assert.ok(seats.length > 0 && seats.every((seat) => seat.x >= 210));
 });
+
+test("aside, a gap narrower than a couple of pixels is found, and the text row is what holds the line", () => {
+  const down = [
+    { x: 100, y: 0 },
+    { x: 100, y: 400 },
+  ];
+  const narrow = { font: 12, under: 0 };
+  const own = { ...label(76.5, 100), text: "aaaaaa", width: 47, height: 19, textH: 19 };
+  const tall: SceneEdge = { id: "F", pts: down, labels: [own] };
+  const beside = down.map((p) => ({ ...p, x: 113 }));
+  const slide = { edge: tall, label: own, shape: narrow, routes: [beside], labels: [], solid: [] };
+  const [seat] = asideSeats(slide);
+  assert.ok(seat && Math.abs(seat.aside) > 10 && Math.abs(seat.aside) < 12);
+
+  // Along a horizontal run: a row 16px high in a 20px box holds the line 4px in, not the box.
+  const row = { font: 13, under: 0 };
+  const flat = { ...own, x: 60, y: 90, height: 20, textH: 20 };
+  const across: SceneEdge = {
+    id: "F",
+    pts: [
+      { x: 0, y: 100 },
+      { x: 400, y: 100 },
+    ],
+    labels: [flat],
+  };
+  const above = across.pts.map((p) => ({ ...p, y: 96.5 }));
+  const flatSlide = {
+    edge: across,
+    label: flat,
+    shape: row,
+    routes: [above],
+    labels: [],
+    solid: [],
+  };
+  assert.deepEqual(asideSeats(flatSlide), []);
+});
