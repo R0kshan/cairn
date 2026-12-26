@@ -304,7 +304,7 @@ from parallel runs that the label cannot land on both (§4j).*
 
 ### `labelCrossed` · ratchet
 
-**What you see:** a label with someone else's line passing behind it.
+**What you see:** a label with another flow's line passing behind it.
 Another flow runs through what of an on-line label is drawn (`labelParts`), other
 than one `labelStraddled` counts. Once per label. The halo masks the line, and
 the label's place on its own flow still says whose it is, so it sits a tier
