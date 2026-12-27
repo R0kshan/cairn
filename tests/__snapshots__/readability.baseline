@@ -5,7 +5,6 @@ anonymized/architecture-applicative/slide	longDetour	3
 anonymized/architecture-applicative/slide	turnHeavy	3
 anonymized/architecture-logique/wide	attachAway	3
 anonymized/architecture-logique/wide	crossings	16
-anonymized/architecture-logique/wide	labelOffLine	1
 anonymized/architecture-logique/wide	labelOnFrame	1
 anonymized/architecture-logique/wide	labelStraddled	1
 anonymized/architecture-logique/wide	turnHeavy	6
@@ -111,7 +110,6 @@ application-large-fr/wide	turnHeavy	4
 application-large/page	crossings	7
 application-large/page	titleStruck	2
 application-large/slide	crossings	8
-application-large/slide	labelOffLine	1
 application-large/slide	turnHeavy	1
 application-large/tall	boxGraze	1
 application-large/tall	crossings	4
@@ -259,7 +257,6 @@ application/slide	crossings	2
 application/slide	jog<=6	1
 application/slide	turnHeavy	2
 application/tall	crossings	2
-application/tall	labelOffLine	1
 application/tall	labelOnFrame	1
 application/tall	labelStraddled	1
 application/wide	crossings	1
@@ -272,7 +269,6 @@ dispositions/application-large-page/page	titleStruck	1
 dispositions/application-large-page/slide	attachAway	3
 dispositions/application-large-page/slide	crossings	9
 dispositions/application-large-page/slide	jog<=6	1
-dispositions/application-large-page/slide	labelOffLine	1
 dispositions/application-large-page/slide	turnHeavy	5
 dispositions/application-large-page/tall	crossings	12
 dispositions/application-large-page/tall	labelOnFrame	1
@@ -288,7 +284,6 @@ dispositions/application-large-slide/page	titleStruck	1
 dispositions/application-large-slide/slide	attachAway	3
 dispositions/application-large-slide/slide	crossings	9
 dispositions/application-large-slide/slide	jog<=6	1
-dispositions/application-large-slide/slide	labelOffLine	1
 dispositions/application-large-slide/slide	turnHeavy	5
 dispositions/application-large-slide/tall	crossings	12
 dispositions/application-large-slide/tall	labelOnFrame	1
@@ -304,7 +299,6 @@ dispositions/application-large-tall/page	titleStruck	1
 dispositions/application-large-tall/slide	attachAway	3
 dispositions/application-large-tall/slide	crossings	9
 dispositions/application-large-tall/slide	jog<=6	1
-dispositions/application-large-tall/slide	labelOffLine	1
 dispositions/application-large-tall/slide	turnHeavy	5
 dispositions/application-large-tall/tall	crossings	12
 dispositions/application-large-tall/tall	labelOnFrame	1
@@ -321,7 +315,6 @@ dispositions/application-medium-page/slide	crossings	2
 dispositions/application-medium-page/slide	jog<=6	1
 dispositions/application-medium-page/slide	turnHeavy	2
 dispositions/application-medium-page/tall	crossings	2
-dispositions/application-medium-page/tall	labelOffLine	1
 dispositions/application-medium-page/tall	labelOnFrame	1
 dispositions/application-medium-page/tall	labelStraddled	1
 dispositions/application-medium-page/wide	crossings	1
@@ -331,7 +324,6 @@ dispositions/application-medium-slide/slide	crossings	2
 dispositions/application-medium-slide/slide	jog<=6	1
 dispositions/application-medium-slide/slide	turnHeavy	2
 dispositions/application-medium-slide/tall	crossings	2
-dispositions/application-medium-slide/tall	labelOffLine	1
 dispositions/application-medium-slide/tall	labelOnFrame	1
 dispositions/application-medium-slide/tall	labelStraddled	1
 dispositions/application-medium-slide/wide	crossings	1
@@ -341,21 +333,20 @@ dispositions/application-medium-tall/slide	crossings	2
 dispositions/application-medium-tall/slide	jog<=6	1
 dispositions/application-medium-tall/slide	turnHeavy	2
 dispositions/application-medium-tall/tall	crossings	2
-dispositions/application-medium-tall/tall	labelOffLine	1
 dispositions/application-medium-tall/tall	labelOnFrame	1
 dispositions/application-medium-tall/tall	labelStraddled	1
 dispositions/application-medium-tall/wide	crossings	1
-dispositions/application-small-page/page	labelOffLine	1
+dispositions/application-small-page/page	(clean)	0
 dispositions/application-small-page/slide	turnHeavy	1
 dispositions/application-small-page/tall	jog<=20	2
 dispositions/application-small-page/tall	titleStruck	1
 dispositions/application-small-page/wide	turnHeavy	1
-dispositions/application-small-slide/page	labelOffLine	1
+dispositions/application-small-slide/page	(clean)	0
 dispositions/application-small-slide/slide	turnHeavy	1
 dispositions/application-small-slide/tall	jog<=20	2
 dispositions/application-small-slide/tall	titleStruck	1
 dispositions/application-small-slide/wide	turnHeavy	1
-dispositions/application-small-tall/page	labelOffLine	1
+dispositions/application-small-tall/page	(clean)	0
 dispositions/application-small-tall/slide	turnHeavy	1
 dispositions/application-small-tall/tall	jog<=20	2
 dispositions/application-small-tall/tall	titleStruck	1
@@ -890,7 +881,6 @@ logical-fr/tall	longDetour	1
 logical-fr/tall	sideTangle	1
 logical-fr/tall	turnHeavy	1
 logical-fr/wide	crossings	1
-logical-fr/wide	labelOffLine	1
 logical-fr/wide	labelOnFrame	1
 logical-fr/wide	labelStraddled	1
 logical-fr/wide	turnHeavy	3
