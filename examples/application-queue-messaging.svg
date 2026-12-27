@@ -28,11 +28,11 @@
 <text x="265" y="65.6959319957021" font-size="12.5" text-anchor="middle" fill="#17202c">messages</text>
 <path d="M 127 104 L 174.5 104 L 174.5 137.12999900659042 L 222 137.12999900659042" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 430 126.66251131798094 L 380 126.66251131798094 L 380 102.12999900659042 L 330 102.12999900659042" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 430 109.16251131798096 L 406 109.16251131798096 L 406 71.9459319957021 L 330 71.9459319957021" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 430 109.16251131798096 L 402 109.16251131798096 L 402 71.9459319957021 L 330 71.9459319957021" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 127 86.5 L 174.5 86.5 L 174.5 54.4459319957021 L 222 54.4459319957021" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <text x="174.5" y="123.81499950329521" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(AMQP)</text>
-<text x="380" y="118.62999900659042" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(AMQP)</text>
-<text x="368" y="75.1959319957021" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(AMQP)</text>
+<text x="380" y="120.16251131798094" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(AMQP)</text>
+<text x="366" y="75.1959319957021" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(AMQP)</text>
 <text x="174.5" y="78.9459319957021" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(AMQP)</text>
 <line x1="20" y1="181" x2="549" y2="181" stroke="#e6e9ee" stroke-width="1"/>
 <text x="20" y="203" font-size="11" font-weight="bold" fill="#3a4553">LEGEND</text>

@@ -54,6 +54,8 @@ export const TIER: Record<string, number> = {
   boxHug: 0,
   // A flow passing a box it does not go to close enough to seem to touch it.
   boxGraze: 1,
+  // The same beside a container's frame, for a stretch of it: a double border.
+  frameGraze: 2,
   // A container's name running out of its frame loses the end of the name.
   titleOverflow: 0,
   // A label across a container's border: which side of the frame is it on?
@@ -249,7 +251,8 @@ function scanRuns(m: Measure): void {
 /**
  * A run within 3px of a box side it does not attach to, alongside it for any
  * length (`boxHug`), or of a container's frame for more than 24px (`sideHug`),
- * reads as part of the border: the eye cannot tell the flow from the frame it
+ * reads as part of the border (within `GRAZE_GAP` of a frame, as a second one:
+ * `frameGraze`): the eye cannot tell the flow from the frame it
  * rides (the run at x=1027 along SUIV_FLUX's left side x=1026 in
  * logical-archi; F08 along the Settlement layer's left side for 207px in
  * medium-tall). An endpoint exempts its own node — a flow may leave its
@@ -278,6 +281,11 @@ function scanSideHugs(m: Measure): void {
         if (gap < 3)
           note(
             n.container ? "sideHug" : "boxHug",
+            `${s.id} ${gap.toFixed(1)}px off ${n.id} ${vertical ? "v" : "h"}-side shared=${shared.toFixed(0)}`,
+          );
+        else if (n.container && gap < GRAZE_GAP - 0.01)
+          note(
+            "frameGraze",
             `${s.id} ${gap.toFixed(1)}px off ${n.id} ${vertical ? "v" : "h"}-side shared=${shared.toFixed(0)}`,
           );
       }

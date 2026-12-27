@@ -17,6 +17,7 @@ All notable changes to the cairn project will be documented in this file.
 ### Fixed
 - Every arrow meets its box square-on: none lies along the side it attaches to or ends on a corner
 - No flow runs along the side of a box it does not go to, and fewer pass just off one
+- Fewer flows run just beside a container's frame
 - Far fewer flows of one box cross each other as they leave it
 - A flow label another flow passes through slides along its own line to a clear spot; where there is none, it sits off centre on its line, just far enough to clear the other flow
 - Fewer labels sit beside their own line, or across a container's border
