@@ -275,7 +275,8 @@ as its own line still runs through the words, at least 8px inside them as drawn
 On the chosen layout, a label drawn off its line is brought back by the same step
 that clears labels of other flows (`slideLabels`, below): a centred seat first,
 aside of centre only when there is none. It keeps 6px from any other label, and
-moves only if that puts it back on its line and nothing else gets worse.
+moves only if that puts it back on its line and nothing else gets worse. One
+another flow also touches is slid clear of that flow instead, without the 6px.
 
 ### `labelStraddled` · ratchet
 
