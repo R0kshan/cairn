@@ -87,6 +87,22 @@ test("a run with no room on its box's side is offered the frame's other side, or
   assert.equal(frozen.edges[0].pts[3].y, 103);
 });
 
+test("points along a straight run neither hide it nor hold it", () => {
+  const split = scene(103);
+  split.edges[0].pts.splice(3, 0, { x: 300, y: 103 });
+  assert.equal(kinds(split, "frameGraze"), 1);
+  clearFrameGrazes(split, new Set(), apart, () => true);
+  assert.deepEqual(
+    split.edges[0].pts.map((p) => p.y),
+    [200, 200, 108, 108, 108],
+  );
+  // 30px beside the frame in two halves, each short of the 24px that counts.
+  const halves = scene(103);
+  halves.nodes[0].x = -120;
+  halves.edges[0].pts.splice(2, 2, { x: 150, y: 103 }, { x: 165, y: 103 }, { x: 450, y: 103 });
+  assert.equal(kinds(halves, "frameGraze"), 1);
+});
+
 test("a run is not moved off one frame onto another, however briefly it passes it", () => {
   const near = scene(103);
   // Its side at y=109 lies under only 15px of the run.

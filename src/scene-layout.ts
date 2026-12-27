@@ -67,6 +67,7 @@ import {
   TIER,
   drawingDefects,
   judgeChanges,
+  runEnd,
   segmentsCross as properCross,
 } from "./drawing-defects.ts";
 import {
@@ -4376,7 +4377,7 @@ function clearChosenFrames(
 function carryLabels(edge: SceneEdge, was: { x: number; y: number }[]): void {
   const moved = was.findIndex((p, i) => p.x !== edge.pts[i].x || p.y !== edge.pts[i].y);
   const [dx, dy] = [edge.pts[moved].x - was[moved].x, edge.pts[moved].y - was[moved].y];
-  const [a, b] = [was[moved], was[moved + 1]];
+  const [a, b] = [was[moved], was[runEnd(was, moved)]];
   for (const label of edge.labels) {
     const lead = label.textH > 0 ? label.textH / 2 : label.height / 2;
     const onRun = dx

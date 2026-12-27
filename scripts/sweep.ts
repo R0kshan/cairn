@@ -120,11 +120,11 @@ const CEILING_RATE: Record<string, number> = {
   // cleared 6 without a drawing getting worse. Lower it toward zero; never
   // raise it to go green.
   boxGraze: 0.00668,
-  // A flow travelling 3 to 6px off a container's frame. Introduced at 158 over
+  // A flow travelling 3 to 6px off a container's frame. Introduced at 157 over
   // 4940 flow-instances; moving such runs off the frame on the chosen layout
-  // cleared 89 without a drawing getting worse. Lower it; never raise it to go
+  // cleared 90 without a drawing getting worse. Lower it; never raise it to go
   // green.
-  frameGraze: 0.01396,
+  frameGraze: 0.01356,
   // Two flows of one node crossing on their first two runs out of it from two
   // different sides. Introduced at 164 over 4940 flow-instances; re-seating and
   // re-laying out with both on one side cleared 118 without a drawing getting

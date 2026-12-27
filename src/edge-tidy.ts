@@ -17,7 +17,7 @@
  */
 
 import type { Scene, SceneEdge, SceneLabel, SceneNode } from "./scene-layout.ts";
-import { GRAZE_GAP, segmentsCross as properCross } from "./drawing-defects.ts";
+import { GRAZE_GAP, grazesFrame, runEnd, segmentsCross as properCross } from "./drawing-defects.ts";
 import { inspect, ladderVerdict } from "./readability.ts";
 import type { Profile } from "./readability.ts";
 import {
@@ -2258,14 +2258,15 @@ export function clearFrameGrazes(
   const frames = scene.nodes.filter((node) => node.container);
   for (const edge of scene.edges) {
     if (frozen.has(edge.id)) continue;
-    for (let i = 0; i + 1 < edge.pts.length; i++)
+    for (let i = 0; i + 1 < edge.pts.length; i = runEnd(edge.pts, i))
       for (const frame of frames) {
         if (attached(edge.id, frame.id)) continue;
-        for (const seat of frameSeats(edge.pts[i], edge.pts[i + 1], frame)) {
+        const run = [i, runEnd(edge.pts, i)] as const;
+        for (const seat of frameSeats(edge.pts[i], edge.pts[run[1]], frame)) {
           const was = edge.pts;
-          if (!runMayMove(was, i, seat, leaves) || nearsFrame(was, i, seat, frames)) continue;
+          if (!runMayMove(was, run, seat, leaves) || nearsFrame(was, run, seat, frames)) continue;
           const { axis, at } = seat;
-          edge.pts = was.map((p, k) => (k === i || k === i + 1 ? { ...p, [axis]: at } : p));
+          edge.pts = was.map((p, k) => (k >= run[0] && k <= run[1] ? { ...p, [axis]: at } : p));
           if (keep(edge, was)) break;
           edge.pts = was;
         }
@@ -2283,8 +2284,8 @@ function frameSeats(a: Point, b: Point, frame: SceneNode): { axis: "x" | "y"; at
     Math.min(Math.max(a[runAxis], b[runAxis]), frame[runAxis] + size[runAxis]) -
     Math.max(Math.min(a[runAxis], b[runAxis]), frame[runAxis]);
   if (shared <= FRAME_SHARED) return [];
-  const side = [frame[axis], frame[axis] + size[axis]].find(
-    (border) => Math.abs(a[axis] - border) < GRAZE_GAP - 0.01,
+  const side = [frame[axis], frame[axis] + size[axis]].find((border) =>
+    grazesFrame(Math.abs(a[axis] - border)),
   );
   if (side === undefined) return [];
   const way = a[axis] < side ? -1 : 1;
@@ -2294,33 +2295,33 @@ function frameSeats(a: Point, b: Point, frame: SceneNode): { axis: "x" | "y"; at
 }
 
 /**
- * Whether moving run `i` of `pts` to `at` would leave it nearer than `GRAZE_GAP`
+ * Whether moving the run from `pts[i]` to `pts[j]` to `at` would leave it nearer than `GRAZE_GAP`
  * to a frame's side, and nearer than it was, over any stretch: too short a one
  * is charged by nothing, and still reads as clutter. The flow's own frames too.
  */
 function nearsFrame(
   pts: Point[],
-  i: number,
+  [i, j]: readonly [number, number],
   { axis, at }: { axis: "x" | "y"; at: number },
   frames: SceneNode[],
 ): boolean {
   const runAxis = axis === "x" ? "y" : "x";
-  const [lo, hi] = [pts[i][runAxis], pts[i + 1][runAxis]].sort((p, q) => p - q);
+  const [lo, hi] = [pts[i][runAxis], pts[j][runAxis]].sort((p, q) => p - q);
   return frames.some((frame) => {
     const size = { x: frame.width, y: frame.height };
     if (Math.min(hi, frame[runAxis] + size[runAxis]) - Math.max(lo, frame[runAxis]) <= 1)
       return false;
     return [frame[axis], frame[axis] + size[axis]].some((side) => {
       const gap = Math.abs(at - side);
-      return gap < GRAZE_GAP - 0.01 && gap < Math.abs(pts[i][axis] - side);
+      return grazesFrame(gap) && gap < Math.abs(pts[i][axis] - side);
     });
   });
 }
 
-/** Whether run `i` of `pts` may move to `at`: the runs beside it keep their direction and some length, an end its box side. */
+/** Whether the run from `pts[i]` to `pts[j]` may move to `at`: the runs beside it keep their direction and some length, an end its box side. */
 function runMayMove(
   pts: Point[],
-  i: number,
+  [i, j]: readonly [number, number],
   { axis, at }: { axis: "x" | "y"; at: number },
   leaves: SceneNode[],
 ): boolean {
@@ -2339,7 +2340,7 @@ function runMayMove(
   };
   return (
     (i === 0 ? slides(pts[0]) : holds(pts[i - 1][axis])) &&
-    (i + 2 === pts.length ? slides(pts[i + 1]) : holds(pts[i + 2][axis]))
+    (j + 1 === pts.length ? slides(pts[j]) : holds(pts[j + 1][axis]))
   );
 }
 

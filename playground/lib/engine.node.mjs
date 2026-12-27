@@ -95240,6 +95240,7 @@ function drawingDefects(scene, model, overlaps, frames = false) {
   if (overlaps > 0) m.note("overlaps", `${overlaps}`);
   scanRuns(m);
   scanSideHugs(m);
+  scanFrameGrazes(m);
   scanBoxGrazes(m);
   scanThroughBoxes(m);
   scanSeats(m);
@@ -95308,12 +95309,38 @@ function scanSideHugs(m) {
             n.container ? "sideHug" : "boxHug",
             `${s.id} ${gap.toFixed(1)}px off ${n.id} ${vertical2 ? "v" : "h"}-side shared=${shared.toFixed(0)}`
           );
-        else if (n.container && gap < GRAZE_GAP - 0.01)
+      }
+}
+function runEnd(pts, i) {
+  const along = (axis) => {
+    let end = i;
+    while (end + 1 < pts.length && Math.abs(pts[end + 1][axis] - pts[i][axis]) < 0.5) end++;
+    return end;
+  };
+  return Math.max(along("x"), along("y"), i + 1);
+}
+function scanFrameGrazes(m) {
+  const { scene, model, note } = m;
+  const ends = new Map(model.flows.map((f) => [f.id, /* @__PURE__ */ new Set([f.from, f.to])]));
+  const frames = scene.nodes.filter((n) => n.container);
+  for (const { id, pts } of scene.edges)
+    for (let i = 0; i + 1 < pts.length; i = runEnd(pts, i)) {
+      const [a, b] = [pts[i], pts[runEnd(pts, i)]];
+      const vertical2 = Math.abs(a.x - b.x) < 0.5;
+      if (!vertical2 && Math.abs(a.y - b.y) >= 0.5) continue;
+      const [axis, along] = vertical2 ? ["x", "y"] : ["y", "x"];
+      for (const n of frames) {
+        if (ends.get(id)?.has(n.id)) continue;
+        const size = { x: n.width, y: n.height };
+        const shared = Math.min(Math.max(a[along], b[along]), n[along] + size[along]) - Math.max(Math.min(a[along], b[along]), n[along]);
+        const gap = Math.min(Math.abs(a[axis] - n[axis]), Math.abs(a[axis] - n[axis] - size[axis]));
+        if (shared > 24 && gap >= 3 && grazesFrame(gap))
           note(
             "frameGraze",
-            `${s.id} ${gap.toFixed(1)}px off ${n.id} ${vertical2 ? "v" : "h"}-side shared=${shared.toFixed(0)}`
+            `${id} ${gap.toFixed(1)}px off ${n.id} ${vertical2 ? "v" : "h"}-side shared=${shared.toFixed(0)}`
           );
       }
+    }
 }
 function scanBoxGrazes(m) {
   const { scene, model, leaves, note } = m;
@@ -95634,7 +95661,7 @@ function scanTitlesAndFrames(m) {
         for (const node of framesThrough(label, containers))
           note("labelOnFrame", `${edge.id} label across ${node.id}'s frame`);
 }
-var TIER, segmentsCross, NEAR_PARALLEL_GAP, GRAZE_GAP;
+var TIER, segmentsCross, NEAR_PARALLEL_GAP, GRAZE_GAP, grazesFrame;
 var init_drawing_defects = __esm({
   "src/drawing-defects.ts"() {
     "use strict";
@@ -95699,6 +95726,7 @@ var init_drawing_defects = __esm({
     };
     NEAR_PARALLEL_GAP = 10;
     GRAZE_GAP = 6;
+    grazesFrame = (gap) => gap < GRAZE_GAP - 0.01;
   }
 });
 
@@ -98373,14 +98401,15 @@ function clearFrameGrazes(scene, frozen, attached, keep) {
   const frames = scene.nodes.filter((node) => node.container);
   for (const edge of scene.edges) {
     if (frozen.has(edge.id)) continue;
-    for (let i = 0; i + 1 < edge.pts.length; i++)
+    for (let i = 0; i + 1 < edge.pts.length; i = runEnd(edge.pts, i))
       for (const frame of frames) {
         if (attached(edge.id, frame.id)) continue;
-        for (const seat of frameSeats(edge.pts[i], edge.pts[i + 1], frame)) {
+        const run = [i, runEnd(edge.pts, i)];
+        for (const seat of frameSeats(edge.pts[i], edge.pts[run[1]], frame)) {
           const was = edge.pts;
-          if (!runMayMove(was, i, seat, leaves) || nearsFrame(was, i, seat, frames)) continue;
+          if (!runMayMove(was, run, seat, leaves) || nearsFrame(was, run, seat, frames)) continue;
           const { axis, at } = seat;
-          edge.pts = was.map((p, k) => k === i || k === i + 1 ? { ...p, [axis]: at } : p);
+          edge.pts = was.map((p, k) => k >= run[0] && k <= run[1] ? { ...p, [axis]: at } : p);
           if (keep(edge, was)) break;
           edge.pts = was;
         }
@@ -98395,7 +98424,7 @@ function frameSeats(a, b, frame) {
   const shared = Math.min(Math.max(a[runAxis], b[runAxis]), frame[runAxis] + size[runAxis]) - Math.max(Math.min(a[runAxis], b[runAxis]), frame[runAxis]);
   if (shared <= FRAME_SHARED) return [];
   const side = [frame[axis], frame[axis] + size[axis]].find(
-    (border) => Math.abs(a[axis] - border) < GRAZE_GAP - 0.01
+    (border) => grazesFrame(Math.abs(a[axis] - border))
   );
   if (side === void 0) return [];
   const way = a[axis] < side ? -1 : 1;
@@ -98403,20 +98432,20 @@ function frameSeats(a, b, frame) {
     (dir) => GRAZE_CLEARANCES.map((clearance) => ({ axis, at: side + dir * clearance }))
   );
 }
-function nearsFrame(pts, i, { axis, at }, frames) {
+function nearsFrame(pts, [i, j], { axis, at }, frames) {
   const runAxis = axis === "x" ? "y" : "x";
-  const [lo, hi] = [pts[i][runAxis], pts[i + 1][runAxis]].sort((p, q) => p - q);
+  const [lo, hi] = [pts[i][runAxis], pts[j][runAxis]].sort((p, q) => p - q);
   return frames.some((frame) => {
     const size = { x: frame.width, y: frame.height };
     if (Math.min(hi, frame[runAxis] + size[runAxis]) - Math.max(lo, frame[runAxis]) <= 1)
       return false;
     return [frame[axis], frame[axis] + size[axis]].some((side) => {
       const gap = Math.abs(at - side);
-      return gap < GRAZE_GAP - 0.01 && gap < Math.abs(pts[i][axis] - side);
+      return grazesFrame(gap) && gap < Math.abs(pts[i][axis] - side);
     });
   });
 }
-function runMayMove(pts, i, { axis, at }, leaves) {
+function runMayMove(pts, [i, j], { axis, at }, leaves) {
   const now = pts[i][axis];
   const holds = (end) => Math.sign(at - end) === Math.sign(now - end) && Math.abs(at - end) >= 1;
   const slides = (end) => {
@@ -98428,7 +98457,7 @@ function runMayMove(pts, i, { axis, at }, leaves) {
     const far = node[axis] + (axis === "x" ? node.width : node.height);
     return at >= node[axis] + CORNER_ROOM && at <= far - CORNER_ROOM;
   };
-  return (i === 0 ? slides(pts[0]) : holds(pts[i - 1][axis])) && (i + 2 === pts.length ? slides(pts[i + 1]) : holds(pts[i + 2][axis]));
+  return (i === 0 ? slides(pts[0]) : holds(pts[i - 1][axis])) && (j + 1 === pts.length ? slides(pts[j]) : holds(pts[j + 1][axis]));
 }
 function redrawn(scene, edge, leaves, wanted = () => true) {
   const start = sideOf(edge.pts[0], leaves);
@@ -105252,7 +105281,7 @@ function clearChosenFrames(scene, model, view, render2) {
 function carryLabels(edge, was) {
   const moved = was.findIndex((p, i) => p.x !== edge.pts[i].x || p.y !== edge.pts[i].y);
   const [dx, dy] = [edge.pts[moved].x - was[moved].x, edge.pts[moved].y - was[moved].y];
-  const [a, b] = [was[moved], was[moved + 1]];
+  const [a, b] = [was[moved], was[runEnd(was, moved)]];
   for (const label of edge.labels) {
     const lead = label.textH > 0 ? label.textH / 2 : label.height / 2;
     const onRun = dx ? Math.abs(label.x + label.width / 2 - a.x) <= label.width / 2 && label.y + lead > Math.min(a.y, b.y) && label.y + lead < Math.max(a.y, b.y) : Math.abs(label.y + lead - a.y) <= lead && label.x + label.width / 2 > Math.min(a.x, b.x) && label.x + label.width / 2 < Math.max(a.x, b.x);
