@@ -4,11 +4,17 @@
  * nothing a reader sees.
  */
 
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { labelDefects, labelParts, labelTouched, labelsMeet } from "../src/label-defects.ts";
 import { asideSeats, clearSeats } from "../src/label-reseat.ts";
 import type { Scene, SceneEdge, SceneLabel } from "../src/scene-layout.ts";
+import { drawingDefects } from "../src/drawing-defects.ts";
+import { parse } from "../src/parser.ts";
+import { layout } from "../src/scene-layout.ts";
+import { render } from "../src/svg-render.ts";
+import { views } from "../src/views.ts";
 
 const shape = { font: 12, under: 60 };
 
@@ -160,4 +166,14 @@ test("aside, a gap narrower than a couple of pixels is found, and the text row i
     solid: [],
   };
   assert.deepEqual(asideSeats(flatSlide), []);
+});
+
+test("a label drawn off its line is brought back onto it", async () => {
+  const source = readFileSync(new URL("../examples/application.cairn", import.meta.url), "utf8");
+  const { model } = parse(source);
+  model.style.disposition = "tall";
+  const scene = await layout(model, views[model.type!]);
+  const { overlapsAfter } = render(model, views[model.type!], scene);
+  const kinds = drawingDefects(scene, model, overlapsAfter, true).map(({ kind }) => kind);
+  assert.equal(kinds.includes("labelOffLine"), false);
 });

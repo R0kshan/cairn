@@ -140,7 +140,7 @@ const CEILING_RATE: Record<string, number> = {
   // consumer runs it added arrive at a queue already ringed by its publishers,
   // and the settler has nowhere along those runs left to seat their labels. A
   // corpus recalibration, not a relaxation — the predicate is unchanged.
-  labelOffLine: 0.00748,
+  labelOffLine: 0.00485,
   // A second run travelling parallel to the label's own, inside its box
   // (INVARIANTS §4j). Calibrated *after* the lane fix that introduced the
   // metric, not before it: at the time the predicate was written the corpus

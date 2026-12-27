@@ -272,6 +272,11 @@ centred seat on any of its runs was clear (`SceneLabel.pinned.aside`), as long
 as its own line still runs through the words, at least 8px inside them as drawn
 (4px along a horizontal run), and no other flow touches the label.
 
+On the chosen layout, a label drawn off its line is brought back by the same step
+that clears labels of other flows (`slideLabels`, below): a centred seat first,
+aside of centre only when there is none. It keeps 6px from any other label, and
+moves only if that puts it back on its line and nothing else gets worse.
+
 ### `labelStraddled` · ratchet
 
 **What you see:** a label with two parallel lines running under it, one of them
@@ -289,7 +294,7 @@ than overlapping it.
 
 On the chosen layout, after the author's hints, a label another flow passes
 through — its words or its chips, alongside or across — slides along its own
-line to the nearest seat no other flow touches (`slideTouchedLabels`): every
+line to the nearest seat no other flow touches (`slideLabels`): every
 clear stretch of its runs is found, past blocks and other labels, seats clear of
 a frame's border first. Only when no centred seat will do is it moved aside, by
 the least that clears it, its line still through its words. Pinned there, and

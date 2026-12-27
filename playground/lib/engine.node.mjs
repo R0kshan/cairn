@@ -105093,7 +105093,7 @@ async function finishLayout(model, view, choice) {
   clearChosenHugs(scene, model, view, render2);
   await untangleChosen(scene, model, view, render2);
   applyAuthorPositioning(scene, model);
-  slideTouchedLabels(scene, model, view, render2);
+  slideLabels(scene, model, view, render2);
   shiftIntoCanvas(scene);
   fitCanvas(scene);
   return scene;
@@ -105113,10 +105113,13 @@ function measured(copy, model, view, render2) {
   fitCanvas(copy);
   const { overlapsAfter } = render2(model, view, copy);
   const counts = /* @__PURE__ */ new Map();
-  for (const { kind } of drawingDefects(copy, model, overlapsAfter, true))
+  const offLine = /* @__PURE__ */ new Set();
+  for (const { kind, detail } of drawingDefects(copy, model, overlapsAfter, true)) {
     if (kind !== "overlaps") counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    if (kind === "labelOffLine") offLine.add(detail.split(" ")[0]);
+  }
   if (overlapsAfter > 0) counts.set("overlaps", overlapsAfter);
-  return { counts, width: copy.width, height: copy.height };
+  return { counts, offLine, width: copy.width, height: copy.height };
 }
 function hintedFlows(model) {
   const moved = /* @__PURE__ */ new Set();
@@ -105154,7 +105157,7 @@ function clearChosenHugs(scene, model, view, render2) {
     else clearBoxGrazes(scene, hintedFlows(model), keep);
   }
 }
-function slideTouchedLabels(scene, model, view, render2) {
+function slideLabels(scene, model, view, render2) {
   const shapes = labelShapes(model);
   const position = new Map(model.flows.map((flow) => [flow.id, flow.style?.label]));
   const solid = [
@@ -105162,17 +105165,17 @@ function slideTouchedLabels(scene, model, view, render2) {
     ...titleBoxesOf(scene, model)
   ];
   const borders = scene.nodes.filter((node) => node.container).flatMap(bordersOf);
-  let page;
+  let page = hintedDefects(scene, model, view, render2);
   for (const edge of scene.edges) {
     if ((position.get(edge.id) ?? model.style.flowLabel) !== "on-line") continue;
     const shape = shapes.get(edge.id);
     const routes = scene.edges.filter((other) => other !== edge).map((other) => other.pts);
     for (const label of edge.labels) {
       if (!label.width || !label.height || label.offset) continue;
-      if (!labelTouched(label, routes, shape)) continue;
-      page ??= hintedDefects(scene, model, view, render2);
+      const touched = labelTouched(label, routes, shape);
+      if (!touched && !page.offLine.has(edge.id)) continue;
       const home = { x: label.x, y: label.y, pinned: label.pinned };
-      const labels = scene.edges.flatMap((other) => other.labels.filter((it) => it !== label)).flatMap((other) => labelParts(other, shapes.get(other.flowId)));
+      const labels = scene.edges.flatMap((other) => other.labels.filter((it) => it !== label)).flatMap((other) => labelParts(other, shapes.get(other.flowId))).map((part) => touched ? part : grownBy(part, BACK_GAP));
       const anywhere = { edge, label, shape, routes, labels, solid };
       const offFrames = { ...anywhere, solid: [...solid, ...borders] };
       const sorts = [
@@ -105186,10 +105189,10 @@ function slideTouchedLabels(scene, model, view, render2) {
         const [dx, dy] = [x - edge.pts[0].x, y - edge.pts[0].y];
         const pinned = { dx, dy, route: routeShape(edge.pts), aside: seat.aside !== 0 };
         Object.assign(label, { x, y, pinned });
-        const { counts, width, height } = hintedDefects(scene, model, view, render2);
-        const kept = width <= page.width && height <= page.height && [...counts].every(([kind, count]) => count <= (page.counts.get(kind) ?? 0)) && // Off centre is a price: paid only where the drawn label comes clear.
-        (!seat.aside || touchedIn(counts) < touchedIn(page.counts));
-        if (kept) page = { counts, width, height };
+        const next = hintedDefects(scene, model, view, render2);
+        const kept = next.width <= page.width && next.height <= page.height && [...next.counts].every(([kind, count]) => count <= (page.counts.get(kind) ?? 0)) && // Off centre is a price: paid only where the drawn label comes clear.
+        (touched ? !seat.aside || touchedIn(next.counts) < touchedIn(page.counts) : next.offLine.size < page.offLine.size);
+        if (kept) page = next;
         else Object.assign(label, home);
         return kept;
       };
@@ -105886,7 +105889,7 @@ function facingSides(scene, model, view, { direction, bold = false }) {
   }
   return moved ? sides : void 0;
 }
-var orderOption, semiInteractiveOption, ACTOR_MIN_WIDTH, FIT_ROUNDS, FIT_AREA, PORT_PASS_ROUNDS, CROSSING_TIER, centerOf, isElkSource, elkPortId, DENSE_ENOUGH, DENSITY_GAIN, INGRESS_PARTITION, DEFAULT_INGRESS_KINDS, EGRESS_PARTITION, SLOT_SCALE, SIDE_TO_ELK, sideRequest, ON_BORDER, pointOn, containerPad, MIN_SIBLING_GAP, kidsOf, AXIS, SEGMENT_EPSILON, SLIDE_UNBOUNDED, SEAT_INSET, LEFT_MARGIN, RECLAIM_GAP, MIN_RECLAIM, MIN_RECLAIM_KEPT, RECLAIM_SHARE, RECLAIM_UNBUYABLE_TIER, RECLAIM_TRADE_SHARE, RECLAIM_TRADE_MIN, RECLAIM_LIFT_SHARE, BORDER_AIR, ARROW_ROOM2, RUN_CLEAR, ASPECT_TARGETS, MAX_SLIDES, touchedIn, pathLength2, AFTER_CHOICE, changesBetween, AREA_SLACK, SIZE_SLACK, readingDirection, MANY_FLOWS;
+var orderOption, semiInteractiveOption, ACTOR_MIN_WIDTH, FIT_ROUNDS, FIT_AREA, PORT_PASS_ROUNDS, CROSSING_TIER, centerOf, isElkSource, elkPortId, DENSE_ENOUGH, DENSITY_GAIN, INGRESS_PARTITION, DEFAULT_INGRESS_KINDS, EGRESS_PARTITION, SLOT_SCALE, SIDE_TO_ELK, sideRequest, ON_BORDER, pointOn, containerPad, MIN_SIBLING_GAP, kidsOf, AXIS, SEGMENT_EPSILON, SLIDE_UNBOUNDED, SEAT_INSET, LEFT_MARGIN, RECLAIM_GAP, MIN_RECLAIM, MIN_RECLAIM_KEPT, RECLAIM_SHARE, RECLAIM_UNBUYABLE_TIER, RECLAIM_TRADE_SHARE, RECLAIM_TRADE_MIN, RECLAIM_LIFT_SHARE, BORDER_AIR, ARROW_ROOM2, RUN_CLEAR, ASPECT_TARGETS, MAX_SLIDES, BACK_GAP, touchedIn, grownBy, pathLength2, AFTER_CHOICE, changesBetween, AREA_SLACK, SIZE_SLACK, readingDirection, MANY_FLOWS;
 var init_scene_layout = __esm({
   "src/scene-layout.ts"() {
     "use strict";
@@ -105958,7 +105961,14 @@ var init_scene_layout = __esm({
       page: 0.71
     };
     MAX_SLIDES = 4;
+    BACK_GAP = 6;
     touchedIn = (counts) => (counts.get("labelStraddled") ?? 0) + (counts.get("labelCrossed") ?? 0);
+    grownBy = ({ x, y, width, height }, by) => ({
+      x: x - by,
+      y: y - by,
+      width: width + 2 * by,
+      height: height + 2 * by
+    });
     pathLength2 = (pts) => pts.reduce(
       (total, point, index) => index === 0 ? 0 : total + Math.abs(point.x - pts[index - 1].x) + Math.abs(point.y - pts[index - 1].y),
       0

@@ -198,10 +198,10 @@
 <text x="1097" y="305" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Commande de produit</text>
 <rect x="1064" y="313.28" width="66" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="1097" y="325.58" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Matériel</text>
-<text x="1074" y="525.56" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Transmission au contrôle</text>
-<text x="1074" y="541.56" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">d'anomalies</text>
-<rect x="1044" y="549.8399999999999" width="60" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="1074" y="562.1399999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Dossier</text>
+<text x="1074" y="519.56" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Transmission au contrôle</text>
+<text x="1074" y="535.56" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">d'anomalies</text>
+<rect x="1044" y="543.8399999999999" width="60" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="1074" y="556.1399999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Dossier</text>
 <line x1="20" y1="826" x2="1744" y2="826" stroke="#e6e9ee" stroke-width="1"/>
 <text x="20" y="851.8" font-size="12.3" font-weight="bold" fill="#3a4553">OBJETS MÉTIER</text>
 <rect x="150" y="840.4" width="60" height="16.8" rx="8.4" fill="#fff2d4" stroke="#d3a01f"/>
