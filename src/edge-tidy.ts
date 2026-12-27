@@ -2037,7 +2037,7 @@ export function clearLeavingRuns(scene: Scene, titleBoxes: TitleBox[] = []): voi
  * perpendicular seat is often right, and `clearSideHugs` owns the cases where one
  * must move); never a channel; never a pinned terminal, whose side is the
  * author's (§17). And kept only if no defect of any kind grew — measured across
- * the whole scene, since a straightened flow can land on someone else's.
+ * the whole scene, since a straightened flow can land on another flow's.
  */
 export function reseatAwayTerminals(scene: Scene, titleBoxes: TitleBox[] = []): void {
   const leaves = scene.nodes.filter((node) => !node.container);

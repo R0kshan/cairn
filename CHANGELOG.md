@@ -18,7 +18,8 @@ All notable changes to the cairn project will be documented in this file.
 - Every arrow meets its box square-on: none lies along the side it attaches to or ends on a corner
 - No flow runs along the side of a box it does not go to, and fewer pass just off one
 - Far fewer flows of one box cross each other as they leave it
-- A flow label another flow passes through slides along its own line to a clear spot where there is one, and fewer labels sit across a container's border
+- A flow label another flow passes through slides along its own line to a clear spot; where there is none, it sits off centre on its line, just far enough to clear the other flow
+- Fewer labels sit across a container's border
 - Containers are widened to fit their name, unless that would tangle the drawing or make it much larger
 - **Playground:** runs the current engine again; it had stayed on 1.0.0-RC18
 

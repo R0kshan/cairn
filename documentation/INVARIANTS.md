@@ -186,8 +186,11 @@ swept, catching three different ways attribution fails:
 - **`labelStraddled` — ratchet.** The on-line exemption above holds only for a
   run *crossing* the label. A run **parallel** to the one it sits on, inside its
   box, leaves the reader nothing at all. §4j.
+- **`labelCrossed` — ratchet.** The run crossing an on-line label, exempt
+  above, is still a second line at the words. Counted by what of the label is
+  drawn, and cleared on the chosen layout where the label has another seat.
 
-All three fight invariant §1. An overlapping label is unreadable; an ambiguous
+All of these fight invariant §1. An overlapping label is unreadable; an ambiguous
 one is only misleading, so **zero overlaps wins**. `settleLabelPositions` tries
 every escape that preserves attribution first — including re-seating the label
 on a different run of the same flow — and only then a round that abandons it.
