@@ -2,7 +2,7 @@
 
 All notable changes to the cairn project will be documented in this file.
 
-## [v1.1.0-beta1](https://github.com/R0kshan/cairn/releases/tag/v1.1.0-beta1) - 2026-12-26
+## [v1.1.0-beta](https://github.com/R0kshan/cairn/releases/tag/v1.1.0-beta) - 2026-12-28
 
 ### Added
 - `side: left | top | right | bottom` seats an actor group or an external on one side of the drawing, in the logical and application views. An unknown side is **E0111**; `side:` on an element that does not take one is **E0228** — see `examples/positioning-groups.cairn`
