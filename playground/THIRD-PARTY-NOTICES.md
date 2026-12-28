@@ -155,7 +155,7 @@ Read the Bun and JavaScriptCore sections below before you ship.
 
 ## elkjs
 
-Version 0.12.0, inlined unmodified. Upstream: https://github.com/kieler/elkjs
+Version 0.12.2, inlined unmodified. Upstream: https://github.com/kieler/elkjs
 
 Declared license: `EPL-2.0 OR GPL-3.0-or-later`. cairn elects **EPL-2.0** — full
 text in [`licenses/elkjs-EPL-2.0.md`](./licenses/elkjs-EPL-2.0.md), a verbatim
@@ -169,7 +169,7 @@ and `files` ships that copy in the tarball.
 
 Per EPL-2.0 §3.1(a): the source code for elkjs is available under the EPL-2.0,
 and can be obtained from https://github.com/kieler/elkjs or from the published
-package at https://registry.npmjs.org/elkjs/-/elkjs-0.12.0.tgz — the exact
+package at https://registry.npmjs.org/elkjs/-/elkjs-0.12.2.tgz — the exact
 version is pinned in `package-lock.json`, which each artifact's build provenance
 ties it back to.
 

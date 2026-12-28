@@ -13,7 +13,7 @@ directory: it is metadata about the texts, not one of them.
 
 | File | Applies to | Fetched from |
 | --- | --- | --- |
-| `elkjs-EPL-2.0.md` | elkjs 0.12.0, inlined into every bundle and binary | the Eclipse Public License 2.0 as published by the Eclipse Foundation |
+| `elkjs-EPL-2.0.md` | elkjs 0.12.2, inlined into every bundle and binary | the Eclipse Public License 2.0 as published by the Eclipse Foundation |
 | `simple-icons-CC0-1.0.md` | Simple Icons 16.29.0, the project-wide grant | simple-icons' own `LICENSE.md` at that version |
 | `bun-LICENSE.md` | the Bun runtime embedded in the release binaries | `https://raw.githubusercontent.com/oven-sh/bun/bun-v1.4.0/LICENSE.md` |
 | `LGPL-2.1.txt` | JavaScriptCore/WebKit and tinycc, statically linked by Bun | `https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt` |
