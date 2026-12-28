@@ -159,6 +159,7 @@ test("the sweep sees a name past its frame and a label across a border", () => {
   } as unknown as Parameters<typeof drawingDefects>[0];
   const model = {
     flows: [],
+    businessObjects: [],
     style: { font: { size: 12 }, flowLabel: "center" },
   } as unknown as Parameters<typeof drawingDefects>[1];
   const kinds = (frames: boolean) =>

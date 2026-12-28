@@ -8,7 +8,7 @@
  */
 import { leavingRuns } from "./geometry.ts";
 import { framesThrough } from "./label-anchor.ts";
-import { labelDefects } from "./label-defects.ts";
+import { crossedLabels, labelDefects, labelShapes } from "./label-defects.ts";
 import type { Model } from "./models/ast.ts";
 import { titleBoxesOf } from "./route-detour.ts";
 import type { Scene, SceneNode } from "./scene-layout.ts";
@@ -36,6 +36,8 @@ export const TIER: Record<string, number> = {
   labelOrphan: 1,
   labelOffLine: 1,
   labelStraddled: 1,
+  // A flow across a label on its own line: masked by the halo, but a second line.
+  labelCrossed: 2,
   crossings: 2,
   fanTangle: 2,
   // Two flows of one node crossing as they leave it: each left where the other should.
@@ -52,6 +54,8 @@ export const TIER: Record<string, number> = {
   boxHug: 0,
   // A flow passing a box it does not go to close enough to seem to touch it.
   boxGraze: 1,
+  // The same beside a container's frame, for a stretch of it: a double border.
+  frameGraze: 2,
   // A container's name running out of its frame loses the end of the name.
   titleOverflow: 0,
   // A label across a container's border: which side of the frame is it on?
@@ -187,6 +191,7 @@ export function drawingDefects(
   if (overlaps > 0) m.note("overlaps", `${overlaps}`);
   scanRuns(m);
   scanSideHugs(m);
+  scanFrameGrazes(m);
   scanBoxGrazes(m);
   scanThroughBoxes(m);
   scanSeats(m);
@@ -198,7 +203,10 @@ export function drawingDefects(
   scanCrossingsAndTitles(m);
   scanDeadBands(m);
   scanTerminals(m);
-  if (frames) scanTitlesAndFrames(m);
+  if (frames) {
+    scanTitlesAndFrames(m);
+    scanCrossedLabels(m);
+  }
   return found;
 }
 
@@ -280,6 +288,52 @@ function scanSideHugs(m: Measure): void {
 
 /** Nearer than this to a box it does not go to, a flow seems to touch it. */
 export const GRAZE_GAP = 6;
+
+/**
+ * Whether a run `gap` off a frame's side is near enough to graze it. A hundredth short of the limit, so a run placed exactly on it is clear.
+ */
+export const grazesFrame = (gap: number) => gap < GRAZE_GAP - 0.01;
+
+/** The last point of the straight run that starts at `pts[i]`: a route may keep points along it. */
+export function runEnd(pts: { x: number; y: number }[], i: number): number {
+  const along = (axis: "x" | "y") => {
+    let end = i;
+    while (end + 1 < pts.length && Math.abs(pts[end + 1][axis] - pts[i][axis]) < 0.5) end++;
+    return end;
+  };
+  return Math.max(along("x"), along("y"), i + 1);
+}
+
+/**
+ * A straight run 3px to `GRAZE_GAP` off a container's frame it does not attach
+ * to, sharing more than 24px of it: a second border beside the first. Nearer is
+ * `sideHug`. Each whole run once per frame, whatever points lie along it.
+ */
+function scanFrameGrazes(m: Measure): void {
+  const { scene, model, note } = m;
+  const ends = new Map(model.flows.map((f) => [f.id, new Set([f.from, f.to])]));
+  const frames = scene.nodes.filter((n) => n.container);
+  for (const { id, pts } of scene.edges)
+    for (let i = 0; i + 1 < pts.length; i = runEnd(pts, i)) {
+      const [a, b] = [pts[i], pts[runEnd(pts, i)]];
+      const vertical = Math.abs(a.x - b.x) < 0.5;
+      if (!vertical && Math.abs(a.y - b.y) >= 0.5) continue;
+      const [axis, along] = vertical ? (["x", "y"] as const) : (["y", "x"] as const);
+      for (const n of frames) {
+        if (ends.get(id)?.has(n.id)) continue;
+        const size = { x: n.width, y: n.height };
+        const shared =
+          Math.min(Math.max(a[along], b[along]), n[along] + size[along]) -
+          Math.max(Math.min(a[along], b[along]), n[along]);
+        const gap = Math.min(Math.abs(a[axis] - n[axis]), Math.abs(a[axis] - n[axis] - size[axis]));
+        if (shared > 24 && gap >= 3 && grazesFrame(gap))
+          note(
+            "frameGraze",
+            `${id} ${gap.toFixed(1)}px off ${n.id} ${vertical ? "v" : "h"}-side shared=${shared.toFixed(0)}`,
+          );
+      }
+    }
+}
 
 /**
  * A flow within `GRAZE_GAP` of a leaf box it does not attach to, anywhere on
@@ -472,8 +526,19 @@ function scanSideTangles(m: Measure): void {
  */
 function scanLabels(m: Measure): void {
   const { scene, model, flowLabelPos, note } = m;
-  for (const defect of labelDefects(scene, (id) => flowLabelPos.get(id) ?? model.style.flowLabel))
-    note(defect.kind, defect.detail);
+  // Only a label seated aside is measured by its words: spared the rest.
+  const aside = scene.edges.some((edge) => edge.labels.some((label) => label.pinned?.aside));
+  const shapes = aside ? labelShapes(model) : undefined;
+  const position = (id: string) => flowLabelPos.get(id) ?? model.style.flowLabel;
+  for (const defect of labelDefects(scene, position, shapes)) note(defect.kind, defect.detail);
+}
+
+/** Labels another flow crosses (`labelCrossed`): the sweep's, and the repairs' on the chosen layout. */
+function scanCrossedLabels(m: Measure): void {
+  const { scene, model, flowLabelPos, note } = m;
+  const position = (id: string) => flowLabelPos.get(id) ?? model.style.flowLabel;
+  for (const { detail } of crossedLabels(scene, position, labelShapes(model)))
+    note("labelCrossed", detail);
 }
 
 /**

@@ -17,7 +17,7 @@
  */
 
 import type { Scene, SceneEdge, SceneLabel, SceneNode } from "./scene-layout.ts";
-import { GRAZE_GAP, segmentsCross as properCross } from "./drawing-defects.ts";
+import { GRAZE_GAP, grazesFrame, runEnd, segmentsCross as properCross } from "./drawing-defects.ts";
 import { inspect, ladderVerdict } from "./readability.ts";
 import type { Profile } from "./readability.ts";
 import {
@@ -2037,7 +2037,7 @@ export function clearLeavingRuns(scene: Scene, titleBoxes: TitleBox[] = []): voi
  * perpendicular seat is often right, and `clearSideHugs` owns the cases where one
  * must move); never a channel; never a pinned terminal, whose side is the
  * author's (§17). And kept only if no defect of any kind grew — measured across
- * the whole scene, since a straightened flow can land on someone else's.
+ * the whole scene, since a straightened flow can land on another flow's.
  */
 export function reseatAwayTerminals(scene: Scene, titleBoxes: TitleBox[] = []): void {
   const leaves = scene.nodes.filter((node) => !node.container);
@@ -2231,6 +2231,117 @@ function grazeSeats(
   // Along a side for more than a pixel: `boxHug`'s, not this.
   if (Math.min(runHi, to) - Math.max(runLo, from) > 1 && across + along < 3) return null;
   return { axis, seats: GRAZE_CLEARANCES.map((c) => (a[axis] > hi ? hi + c : lo - c)) };
+}
+
+/** Shared with a frame's side, at least, for a run beside it to read as a second border: the sweep's own span. */
+const FRAME_SHARED = 24;
+/** How near a corner of its box a moved run may attach. */
+const CORNER_ROOM = 6;
+
+/**
+ * Moves runs that travel within `GRAZE_GAP` of a container's frame
+ * (`frameGraze`, or `sideHug` nearer still) away from it: on their own side of
+ * the frame by each of `GRAZE_CLEARANCES`, then on the other. A first or last
+ * run moves too, its end sliding along the side of the box it attaches to, clear
+ * of the corners. None is tried that would bring the run near another frame
+ * (`nearsFrame`). Each move kept only if `keep` says so, and none tried that
+ * would flip or swallow a run beside it. `attached` names a flow's own ends,
+ * whose frames it may run beside. Flows in `frozen` keep their routes.
+ */
+export function clearFrameGrazes(
+  scene: Scene,
+  frozen: ReadonlySet<string>,
+  attached: (flow: string, node: string) => boolean,
+  keep: (edge: SceneEdge, was: Point[]) => boolean,
+): void {
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const frames = scene.nodes.filter((node) => node.container);
+  for (const edge of scene.edges) {
+    if (frozen.has(edge.id)) continue;
+    for (let i = 0; i + 1 < edge.pts.length; i = runEnd(edge.pts, i))
+      for (const frame of frames) {
+        if (attached(edge.id, frame.id)) continue;
+        const run = [i, runEnd(edge.pts, i)] as const;
+        for (const seat of frameSeats(edge.pts[i], edge.pts[run[1]], frame)) {
+          const was = edge.pts;
+          if (!runMayMove(was, run, seat, leaves) || nearsFrame(was, run, seat, frames)) continue;
+          const { axis, at } = seat;
+          edge.pts = was.map((p, k) => (k >= run[0] && k <= run[1] ? { ...p, [axis]: at } : p));
+          if (keep(edge, was)) break;
+          edge.pts = was;
+        }
+      }
+  }
+}
+
+/** Where the run from `a` to `b` may move to clear the side of `frame` it runs beside, its own side of it first. */
+function frameSeats(a: Point, b: Point, frame: SceneNode): { axis: "x" | "y"; at: number }[] {
+  const vert = Math.abs(a.x - b.x) < ORTHOGONAL_EPSILON;
+  if (!vert && Math.abs(a.y - b.y) >= ORTHOGONAL_EPSILON) return [];
+  const [axis, runAxis] = vert ? (["x", "y"] as const) : (["y", "x"] as const);
+  const size = { x: frame.width, y: frame.height };
+  const shared =
+    Math.min(Math.max(a[runAxis], b[runAxis]), frame[runAxis] + size[runAxis]) -
+    Math.max(Math.min(a[runAxis], b[runAxis]), frame[runAxis]);
+  if (shared <= FRAME_SHARED) return [];
+  const side = [frame[axis], frame[axis] + size[axis]].find((border) =>
+    grazesFrame(Math.abs(a[axis] - border)),
+  );
+  if (side === undefined) return [];
+  const way = a[axis] < side ? -1 : 1;
+  return [way, -way].flatMap((dir) =>
+    GRAZE_CLEARANCES.map((clearance) => ({ axis, at: side + dir * clearance })),
+  );
+}
+
+/**
+ * Whether moving the run from `pts[i]` to `pts[j]` to `at` would leave it nearer than `GRAZE_GAP`
+ * to a frame's side, and nearer than it was, over any stretch: too short a one
+ * is charged by nothing, and still reads as clutter. The flow's own frames too.
+ */
+function nearsFrame(
+  pts: Point[],
+  [i, j]: readonly [number, number],
+  { axis, at }: { axis: "x" | "y"; at: number },
+  frames: SceneNode[],
+): boolean {
+  const runAxis = axis === "x" ? "y" : "x";
+  const [lo, hi] = [pts[i][runAxis], pts[j][runAxis]].sort((p, q) => p - q);
+  return frames.some((frame) => {
+    const size = { x: frame.width, y: frame.height };
+    if (Math.min(hi, frame[runAxis] + size[runAxis]) - Math.max(lo, frame[runAxis]) <= 1)
+      return false;
+    return [frame[axis], frame[axis] + size[axis]].some((side) => {
+      const gap = Math.abs(at - side);
+      return grazesFrame(gap) && gap < Math.abs(pts[i][axis] - side);
+    });
+  });
+}
+
+/** Whether the run from `pts[i]` to `pts[j]` may move to `at`: the runs beside it keep their direction and some length, an end its box side. */
+function runMayMove(
+  pts: Point[],
+  [i, j]: readonly [number, number],
+  { axis, at }: { axis: "x" | "y"; at: number },
+  leaves: SceneNode[],
+): boolean {
+  const now = pts[i][axis];
+  const holds = (end: number) =>
+    Math.sign(at - end) === Math.sign(now - end) && Math.abs(at - end) >= 1;
+  const slides = (end: Point) => {
+    const seat = sideOf(end, leaves);
+    if (!seat) return false;
+    // Seated on a side the run meets square-on, it slides along that side.
+    const across = seat.side === "east" || seat.side === "west" ? "y" : "x";
+    if (across !== axis) return false;
+    const { node } = seat;
+    const far = node[axis] + (axis === "x" ? node.width : node.height);
+    return at >= node[axis] + CORNER_ROOM && at <= far - CORNER_ROOM;
+  };
+  return (
+    (i === 0 ? slides(pts[0]) : holds(pts[i - 1][axis])) &&
+    (j + 1 === pts.length ? slides(pts[j]) : holds(pts[j + 1][axis]))
+  );
 }
 
 /** Fresh routes a squeezed run is offered, best first: each costs a render to judge. */

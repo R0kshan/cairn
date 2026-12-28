@@ -87,7 +87,7 @@
 <text x="2265" y="56.25" font-size="12.5" text-anchor="middle" fill="#17202c">Group</text>
 <text x="2265" y="70.75" font-size="12.5" text-anchor="middle" fill="#17202c">ERP</text>
 <path d="M 144 347.5 L 168 347.5 L 168 385 L 192 385" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 300 384.5 L 346 384.5 L 346 329.91666666666663 L 496 329.91666666666663" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 300 384.5 L 394 384.5 L 394 329.91666666666663 L 496 329.91666666666663" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 300 317.91666666666663 L 496 317.91666666666663" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 312 231.33333333333334 L 462 231 L 462 306 L 496 305.91666666666663" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 312 215.66666666666666 L 472 216 L 472 282.25 L 754 282.25" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -113,7 +113,7 @@
 <path d="M 604 325.49999999999994 L 886 325.49999999999994 L 886 484 L 987 484 A 5 5 0 0 1 997 484 L 2082 484" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 144 429 L 881 429 A 5 5 0 0 1 891 429 L 1056 429" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 2211 67 L 2196 67 A 5 5 0 0 0 2186 67 L 1545 67 L 1545 237 L 1579 237.41666666666669" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="421" y="347.16666666666663" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
+<text x="394" y="354.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
 <text x="398" y="321.16666666666663" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(CDN, HTTPS)</text>
 <text x="387" y="234.41666666666669" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>
 <text x="535" y="285.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API_REST, JSON)</text>

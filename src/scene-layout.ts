@@ -48,18 +48,26 @@ import {
   tidyEdges,
   clearBoxGrazes,
   clearBoxHugs,
+  clearFrameGrazes,
 } from "./edge-tidy.ts";
 import { inspect, type Profile } from "./readability.ts";
 import { anchorFlowLabels, routeShape } from "./label-anchor.ts";
-import { labelShapes, labelsMeet } from "./label-defects.ts";
+import { labelParts, labelShapes, labelTouched } from "./label-defects.ts";
 import { LABEL_KINDS, makeRoomForLabels } from "./label-room.ts";
-import { labelTouched, reseatLabels, untouchedSeats } from "./label-reseat.ts";
+import {
+  type Slide,
+  type SlideSeat,
+  asideSeats,
+  clearSeats,
+  reseatLabels,
+} from "./label-reseat.ts";
 import { spreadNearParallels } from "./run-spread.ts";
 import {
   type DrawingDefect,
   TIER,
   drawingDefects,
   judgeChanges,
+  runEnd,
   segmentsCross as properCross,
 } from "./drawing-defects.ts";
 import {
@@ -126,8 +134,10 @@ export interface SceneLabel extends Box {
    * A seat the readability gate chose for this label (`label-reseat.ts`), kept
    * by every re-anchor while its flow's route is the one it was chosen on.
    * Relative to the route's first point, so moving the whole drawing keeps it.
+   * `aside`: its line runs through the words off their centre, as no centred
+   * seat would do (`slideLabels`).
    */
-  pinned?: { dx: number; dy: number; route: { x: number; y: number }[] };
+  pinned?: { dx: number; dy: number; route: { x: number; y: number }[]; aside?: boolean };
 }
 export interface SceneEdge {
   id: string;
@@ -4192,9 +4202,10 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
       : levelled.scene;
   clearChosenHugs(scene, model, view, render);
   await untangleChosen(scene, model, view, render);
+  clearChosenFrames(scene, model, view, render);
   applyAuthorPositioning(scene, model);
   // After the hints: they move the routes a label is judged against.
-  slideTouchedLabels(scene, model, view, render);
+  slideLabels(scene, model, view, render);
   // The last pass that moves anything, and after the hints: a translation cannot
   // change what any pass above decided, and seating the drawing at the margin
   // only means anything once everything that moves it has moved it. `fitCanvas`
@@ -4206,7 +4217,7 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
 
 /**
  * Every defect the sweep counts on `scene` as laid out — frames, tangles and
- * all, nothing filtered for a judge — by kind, and the page as rendered. For
+ * all — by kind, and the page as rendered; `frameGraze` and `labelCrossed`, cleared later, are left out. For
  * the hint-free layout: a label is measured where it was seated, never at an
  * author's offset (`hintedDefects` keeps those).
  */
@@ -4215,7 +4226,21 @@ function everyDefect(
   model: Model,
   view: View,
   render: typeof import("./svg-render.ts")["render"],
-): { counts: Map<string, number>; width: number; height: number } {
+): { counts: Map<string, number>; offLine: Set<string>; width: number; height: number } {
+  const page = unhintedDefects(scene, model, view, render);
+  // Runs are cleared of frames, and labels slid clear, after every repair judged by this one.
+  page.counts.delete("frameGraze");
+  page.counts.delete("labelCrossed");
+  return page;
+}
+
+/** `everyDefect` with nothing left out. */
+function unhintedDefects(
+  scene: Scene,
+  model: Model,
+  view: View,
+  render: typeof import("./svg-render.ts")["render"],
+): ReturnType<typeof measured> {
   const copy = structuredClone(scene);
   for (const edge of copy.edges) for (const label of edge.labels) label.offset = undefined;
   return measured(copy, model, view, render);
@@ -4241,12 +4266,16 @@ function measured(
   fitCanvas(copy);
   const { overlapsAfter } = render(model, view, copy);
   const counts = new Map<string, number>();
-  for (const { kind } of drawingDefects(copy, model, overlapsAfter, true))
+  // The flows with a label off its line: such a defect's detail opens with its flow.
+  const offLine = new Set<string>();
+  for (const { kind, detail } of drawingDefects(copy, model, overlapsAfter, true)) {
     if (kind !== "overlaps") counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    if (kind === "labelOffLine") offLine.add(detail.split(" ")[0]);
+  }
   // Noted once by the sweep, but each one counts here, as in `gateDefects`.
   if (overlapsAfter > 0) counts.set("overlaps", overlapsAfter);
   // The page as rendered: `render` compacts and refits it after layout.
-  return { counts, width: copy.width, height: copy.height };
+  return { counts, offLine, width: copy.width, height: copy.height };
 }
 
 /**
@@ -4310,17 +4339,82 @@ function clearChosenHugs(
   }
 }
 
-/** Seats a label another flow touches is slid to, at most, on the chosen layout. */
+/**
+ * Runs travelling just beside a container's frame (`clearFrameGrazes`), moved
+ * off it on the chosen layout alone, for the reason `clearChosenHugs` gives. The
+ * labels on a moved run go with it. Each move kept only where fewer runs ride a
+ * frame, the page grows neither wider nor taller, and the drawing as the sweep
+ * counts it gains nothing.
+ */
+function clearChosenFrames(
+  scene: Scene,
+  model: Model,
+  view: View,
+  render: typeof import("./svg-render.ts")["render"],
+): void {
+  const riding = (counts: Map<string, number>) =>
+    (counts.get("frameGraze") ?? 0) + (counts.get("sideHug") ?? 0);
+  let page = unhintedDefects(scene, model, view, render);
+  if (!riding(page.counts)) return;
+  const ends = new Map(model.flows.map((flow) => [flow.id, [flow.from, flow.to]]));
+  const attached = (flow: string, node: string) => ends.get(flow)?.includes(node) ?? false;
+  clearFrameGrazes(scene, hintedFlows(model), attached, (edge, was) => {
+    const home = edge.labels.map((label) => ({ ...label }));
+    carryLabels(edge, was);
+    const next = unhintedDefects(scene, model, view, render);
+    const kept =
+      riding(next.counts) < riding(page.counts) &&
+      next.width <= page.width &&
+      next.height <= page.height &&
+      [...next.counts].every(([kind, count]) => count <= (page.counts.get(kind) ?? 0));
+    if (kept) page = next;
+    else for (const [i, label] of edge.labels.entries()) Object.assign(label, home[i]);
+    return kept;
+  });
+}
+
+/** Takes `edge`'s labels along with the run of it that moved from `was`, and pins them to the new route where they were pinned to the old. */
+function carryLabels(edge: SceneEdge, was: { x: number; y: number }[]): void {
+  const moved = was.findIndex((p, i) => p.x !== edge.pts[i].x || p.y !== edge.pts[i].y);
+  const [dx, dy] = [edge.pts[moved].x - was[moved].x, edge.pts[moved].y - was[moved].y];
+  const [a, b] = [was[moved], was[runEnd(was, moved)]];
+  for (const label of edge.labels) {
+    const lead = label.textH > 0 ? label.textH / 2 : label.height / 2;
+    const onRun = dx
+      ? Math.abs(label.x + label.width / 2 - a.x) <= label.width / 2 &&
+        label.y + lead > Math.min(a.y, b.y) &&
+        label.y + lead < Math.max(a.y, b.y)
+      : Math.abs(label.y + lead - a.y) <= lead &&
+        label.x + label.width / 2 > Math.min(a.x, b.x) &&
+        label.x + label.width / 2 < Math.max(a.x, b.x);
+    if (onRun) Object.assign(label, { x: label.x + dx, y: label.y + dy });
+    if (label.pinned)
+      label.pinned = {
+        ...label.pinned,
+        dx: label.x - edge.pts[0].x,
+        dy: label.y - edge.pts[0].y,
+        route: routeShape(edge.pts),
+      };
+  }
+}
+
+/** Seats of each sort a label another flow touches is offered, at most, on the chosen layout. */
 const MAX_SLIDES = 4;
 
+/** Kept between a label brought back onto its line and any other: it had clear air where it was. */
+const BACK_GAP = 6;
+
 /**
- * Labels another flow passes through, its words or its chips, slid along
- * their own line to the nearest seat no other flow touches (`untouchedSeats`),
- * on the chosen layout alone: a label's seat must never decide which layout
- * wins. Each slide is pinned, and kept only where the drawing as the sweep
- * counts it gains nothing and its page grows neither wider nor taller.
+ * Labels another flow passes through, its words or its chips, and labels drawn
+ * off their own line (`labelOffLine`), slid along that line to the nearest seat
+ * no other flow touches (`clearSeats`), on the chosen layout alone: a label's seat must never decide which layout
+ * wins. Seats clear of the frames' borders come first. Only when no centred
+ * seat on any of its runs would do is a label moved aside, its line still
+ * through the words (`asideSeats`), and only if that clears it. A label off its
+ * line moves only if that puts it back on. Each slide is pinned, and kept only where the drawing as the sweep counts it gains nothing
+ * and its page grows neither wider nor taller.
  */
-function slideTouchedLabels(
+function slideLabels(
   scene: Scene,
   model: Model,
   view: View,
@@ -4328,51 +4422,76 @@ function slideTouchedLabels(
 ): void {
   const shapes = labelShapes(model);
   const position = new Map(model.flows.map((flow) => [flow.id, flow.style?.label]));
-  const titles = titleBoxesOf(scene, model);
-  const leaves = scene.nodes.filter((node) => !node.container);
-  const overlaps = (a: Box, b: Box) =>
-    a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-  let page: ReturnType<typeof everyDefect> | undefined;
+  const solid: Box[] = [
+    ...scene.nodes.filter((node) => !node.container),
+    ...titleBoxesOf(scene, model),
+  ];
+  const borders = scene.nodes.filter((node) => node.container).flatMap(bordersOf);
+  // As drawn: the renderer moves a label off its line where it has to.
+  let page = hintedDefects(scene, model, view, render);
   for (const edge of scene.edges) {
     if ((position.get(edge.id) ?? model.style.flowLabel) !== "on-line") continue;
+    const shape = shapes.get(edge.id);
     const routes = scene.edges.filter((other) => other !== edge).map((other) => other.pts);
     for (const label of edge.labels) {
       if (!label.width || !label.height || label.offset) continue;
-      if (!labelTouched(label, routes, shapes.get(edge.id))) continue;
-      page ??= hintedDefects(scene, model, view, render);
+      const touched = labelTouched(label, routes, shape);
+      if (!touched && !page.offLine.has(edge.id)) continue;
       const home = { x: label.x, y: label.y, pinned: label.pinned };
-      const others = scene.edges.flatMap((other) => other.labels.filter((it) => it !== label));
-      let tried = 0;
-      for (const seat of untouchedSeats(edge, label, routes, shapes.get(edge.id))) {
-        if (tried >= MAX_SLIDES) break;
-        const box = { ...seat, width: label.width, height: label.height };
-        if ([...leaves, ...titles].some((other) => overlaps(box, other))) continue;
-        const seated: Parameters<typeof labelsMeet>[0] = [
-          { ...label, ...seat },
-          shapes.get(edge.id),
-        ];
-        if (others.some((other) => labelsMeet(seated, [other, shapes.get(other.flowId)]))) continue;
-        tried++;
-        Object.assign(label, seat, {
-          pinned: {
-            dx: seat.x - edge.pts[0].x,
-            dy: seat.y - edge.pts[0].y,
-            route: routeShape(edge.pts),
-          },
-        });
-        const { counts, width, height } = hintedDefects(scene, model, view, render);
+      const labels = scene.edges
+        .flatMap((other) => other.labels.filter((it) => it !== label))
+        .flatMap((other) => labelParts(other, shapes.get(other.flowId)))
+        .map((part) => (touched ? part : grownBy(part, BACK_GAP)));
+      const anywhere: Slide = { edge, label, shape, routes, labels, solid };
+      const offFrames: Slide = { ...anywhere, solid: [...solid, ...borders] };
+      const sorts = [
+        () => clearSeats(offFrames),
+        () => clearSeats(anywhere),
+        () => asideSeats(offFrames),
+        () => asideSeats(anywhere),
+      ];
+      const slid = (seat: SlideSeat): boolean => {
+        const { x, y } = seat;
+        const [dx, dy] = [x - edge.pts[0].x, y - edge.pts[0].y];
+        const pinned = { dx, dy, route: routeShape(edge.pts), aside: seat.aside !== 0 };
+        Object.assign(label, { x, y, pinned });
+        const next = hintedDefects(scene, model, view, render);
         const kept =
-          width <= page.width &&
-          height <= page.height &&
-          [...counts].every(([kind, count]) => count <= (page?.counts.get(kind) ?? 0));
-        if (kept) {
-          page = { counts, width, height };
-          break;
-        }
-        Object.assign(label, home);
-      }
+          next.width <= page.width &&
+          next.height <= page.height &&
+          [...next.counts].every(([kind, count]) => count <= (page.counts.get(kind) ?? 0)) &&
+          // Off centre is a price: paid only where the drawn label comes clear.
+          (touched
+            ? !seat.aside || touchedIn(next.counts) < touchedIn(page.counts)
+            : next.offLine.size < page.offLine.size);
+        if (kept) page = next;
+        else Object.assign(label, home);
+        return kept;
+      };
+      sorts.some((seats) => seats().slice(0, MAX_SLIDES).some(slid));
     }
   }
+}
+
+/** Labels another flow runs through, alongside or across, of a drawing's defects by kind. */
+const touchedIn = (counts: Map<string, number>) =>
+  (counts.get("labelStraddled") ?? 0) + (counts.get("labelCrossed") ?? 0);
+
+const grownBy = ({ x, y, width, height }: Box, by: number): Box => ({
+  x: x - by,
+  y: y - by,
+  width: width + 2 * by,
+  height: height + 2 * by,
+});
+
+/** A frame's four sides, each a box with no thickness. */
+function bordersOf({ x, y, width, height }: Box): Box[] {
+  return [
+    { x, y, width, height: 0 },
+    { x, y: y + height, width, height: 0 },
+    { x, y, width: 0, height },
+    { x: x + width, y, width: 0, height },
+  ];
 }
 
 /**
@@ -4603,6 +4722,16 @@ async function gateCounts(scene: Scene, model: Model, view: View): Promise<Map<s
   return counts;
 }
 
+/** Defects no candidate layout is judged by: each is repaired on the chosen one. */
+const AFTER_CHOICE = new Set([
+  "sideTangle",
+  "boxHug",
+  "fanTangle",
+  "boxGraze",
+  "frameGraze",
+  "labelCrossed",
+]);
+
 /** What the readability gate charges `scene`, defect by defect (`gateCounts`). */
 async function gateDefects(
   scene: Scene,
@@ -4622,10 +4751,10 @@ async function gateDefects(
   // `boxHug` and `fanTangle` on the winner (`clearChosenHugs`,
   // `untangleChosen`): none is traded for a different layout. `boxGraze` is
   // the sweep's to hold, and the repairs' on the winner never to add, but for
-  // a hug they turn into one.
+  // a hug they turn into one. So is `labelCrossed`: a label is slid clear on
+  // the winner (`slideLabels`), and its seat never decides which wins.
   const found = drawingDefects(copy, model, overlapsAfter, frames).filter(
-    ({ kind }) =>
-      kind !== "sideTangle" && kind !== "boxHug" && kind !== "fanTangle" && kind !== "boxGraze",
+    ({ kind }) => !AFTER_CHOICE.has(kind),
   );
   // The gate notes overlaps once; a candidate is charged each one, so going
   // from one to three is not free.

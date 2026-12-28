@@ -24,6 +24,7 @@ import { type GateState, LABEL_KINDS } from "./label-room.ts";
 import { routeShape } from "./label-anchor.ts";
 import {
   type LabelShape,
+  asideSpan,
   labelDefects,
   labelParts,
   labelShapes,
@@ -193,89 +194,142 @@ export async function reseatLabels(
 
 /** Kept in from either end of a clear stretch, so the seat is not on its edge. */
 const SLIDE_INSET = 4;
+/** How much further aside each place looked at is: fine enough that no gap wider than this is missed. */
+const ASIDE_STEP = 0.5;
 
-/** Whether any of `routes` passes through what of `label` is drawn (`labelParts`). */
-export function labelTouched(
-  label: SceneLabel,
-  routes: { x: number; y: number }[][],
-  shape?: LabelShape,
-): boolean {
-  return labelParts(label, shape).some((part) =>
-    routes.some((pts) =>
-      pts.slice(1).some((b, i) => {
-        const a = pts[i];
-        return (
-          Math.max(a.x, b.x) > part.x &&
-          Math.min(a.x, b.x) < part.x + part.width &&
-          Math.max(a.y, b.y) > part.y &&
-          Math.min(a.y, b.y) < part.y + part.height
-        );
-      }),
-    ),
-  );
+/**
+ * A label to slide along its flow, and what it may not touch there: `routes`
+ * and `labels` what of it is drawn, `solid` its whole box.
+ */
+export interface Slide {
+  edge: SceneEdge;
+  label: SceneLabel;
+  shape?: LabelShape;
+  routes: { x: number; y: number }[][];
+  /** What of the other labels is drawn (`labelParts`). */
+  labels: Box[];
+  /** Blocks, container names, and the frames' borders if they are to be kept off. */
+  solid: Box[];
+}
+
+export interface SlideSeat {
+  x: number;
+  y: number;
+  /** How far the label's own line runs from the centre of its words. */
+  aside: number;
 }
 
 /**
- * Seats on `edge`'s own runs, text on the line, where none of `routes` passes
- * through what of `label` is drawn (its parts carry their own padding): per
- * run, each stretch of such
- * seats, and in it the seat nearest the label's present one. Nearest first.
- * Every stretch is found, not only seats at set points along the run: a gap
- * between two flows that falls between those points is the one that matters.
+ * Seats on the flow's own runs, `aside` from centred on the line, where nothing
+ * of `slide`'s touches the label (its parts carry their own padding): per
+ * run, each stretch of such seats, and in it the seat nearest the label's
+ * present one. Nearest first. Every stretch is found, not only seats at set
+ * points along the run: a gap between two flows that falls between those points
+ * is the one that matters.
  */
-export function untouchedSeats(
-  edge: SceneEdge,
-  label: SceneLabel,
-  routes: { x: number; y: number }[][],
-  shape?: LabelShape,
-): { x: number; y: number }[] {
-  const lead = label.textH > 0 ? label.textH / 2 : label.height / 2;
-  const parts = labelParts({ ...label, x: 0, y: 0 }, shape);
-  const seats: { seat: { x: number; y: number }; far: number }[] = [];
+export function clearSeats(slide: Slide, aside = 0): SlideSeat[] {
+  const { edge, label } = slide;
+  const found: SlideSeat[] = [];
+  for (let i = 0; i + 1 < edge.pts.length; i++)
+    found.push(...clearOnRun(edge.pts[i], edge.pts[i + 1], slide, aside));
+  return nearestFirst(found, label);
+}
+
+const farFrom = (label: SceneLabel, seat: SlideSeat) =>
+  Math.abs(seat.x - label.x) + Math.abs(seat.y - label.y);
+
+/** Less than a pixel from where the label is, a seat is no move. */
+const isMove = (label: SceneLabel, seat: SlideSeat) => farFrom(label, seat) >= 1;
+
+const nearestFirst = (seats: SlideSeat[], label: SceneLabel) =>
+  seats
+    .filter((seat) => isMove(label, seat))
+    .sort((p, q) => Math.abs(p.aside) - Math.abs(q.aside) || farFrom(label, p) - farFrom(label, q));
+
+/**
+ * Seats aside of centre, for a label no centred seat on any of its runs would
+ * do: per run and side, the least far aside that is clear, its line
+ * still well inside the words (`asideSpan`). Least far aside first.
+ */
+export function asideSeats(slide: Slide): SlideSeat[] {
+  const { edge, label, shape } = slide;
+  const found: SlideSeat[] = [];
   for (let i = 0; i + 1 < edge.pts.length; i++) {
     const [a, b] = [edge.pts[i], edge.pts[i + 1]];
     const vertical = Math.abs(a.x - b.x) < 0.5;
-    if (vertical === Math.abs(a.y - b.y) < 0.5) continue;
-    const along = (p: { x: number; y: number }) => (vertical ? p.y : p.x);
-    const across = (p: { x: number; y: number }) => (vertical ? p.x : p.y);
-    const size = vertical ? label.height : label.width;
-    const [lo, hi] = [Math.min(along(a), along(b)), Math.max(along(a), along(b)) - size];
-    if (Math.abs(along(b) - along(a)) < MIN_RUN || hi < lo) continue;
-    // The box's corner across the run is fixed by the line; along it, free.
-    const side = vertical ? across(a) - label.width / 2 : across(a) - lead;
-    const blocked: [number, number][] = [];
-    for (const pts of routes)
-      for (let j = 0; j + 1 < pts.length; j++) {
-        const [p, q] = [pts[j], pts[j + 1]];
-        const [s0, s1] = [Math.min(along(p), along(q)), Math.max(along(p), along(q))];
-        const [t0, t1] = [Math.min(across(p), across(q)), Math.max(across(p), across(q))];
-        for (const part of parts) {
-          const [o, length] = vertical ? [part.y, part.height] : [part.x, part.width];
-          const [c0, c1] = vertical
-            ? [side + part.x, side + part.x + part.width]
-            : [side + part.y, side + part.y + part.height];
-          if (t1 > c0 && t0 < c1) blocked.push([s0 - o - length, s1 - o]);
-        }
+    const [from, to] = asideSpan({ ...label, x: 0, y: 0 }, vertical, shape);
+    const centre = vertical ? label.width / 2 : leadOf(label);
+    for (const way of [-1, 1])
+      for (let off = ASIDE_STEP; ; off += ASIDE_STEP) {
+        // Moved right or down, the line runs through an earlier part of the words.
+        const at = centre - way * off;
+        if (at < from || at > to) break;
+        const seats = clearOnRun(a, b, slide, way * off).filter((seat) => isMove(label, seat));
+        found.push(...seats);
+        if (seats.length) break;
       }
-    blocked.sort((x, y) => x[0] - y[0]);
-    const now = vertical ? label.y : label.x;
-    let start = lo;
-    for (const [from, to] of [...blocked, [hi + 1, hi + 1] as [number, number]]) {
-      const end = Math.min(from, hi);
-      if (end >= start) {
-        const room = end - start >= 2 * SLIDE_INSET ? SLIDE_INSET : (end - start) / 2;
-        const at = Math.min(Math.max(now, start + room), end - room);
-        const seat = vertical ? { x: side, y: at } : { x: at, y: side };
-        seats.push({
-          seat,
-          far: Math.abs(seat.x - label.x) + Math.abs(seat.y - label.y),
-        });
-      }
-      start = Math.max(start, to);
-    }
   }
-  return seats
-    .filter(({ far }) => far >= 1)
-    .sort((p, q) => p.far - q.far)
-    .map(({ seat }) => seat);
+  return nearestFirst(found, label);
 }
+
+/** From the top of a label's box to the middle of its words. */
+const leadOf = (label: SceneLabel) => (label.textH > 0 ? label.textH / 2 : label.height / 2);
+
+function clearOnRun(
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+  { label, shape, routes, labels, solid }: Slide,
+  aside: number,
+): SlideSeat[] {
+  const vertical = Math.abs(a.x - b.x) < 0.5;
+  if (vertical === Math.abs(a.y - b.y) < 0.5) return [];
+  const [along, across, long, wide] = vertical
+    ? (["y", "x", "height", "width"] as const)
+    : (["x", "y", "width", "height"] as const);
+  const lo = Math.min(a[along], b[along]);
+  const hi = Math.max(a[along], b[along]) - label[long];
+  if (Math.abs(b[along] - a[along]) < MIN_RUN || hi < lo) return [];
+  // The box's corner across the run is fixed by the line; along it, free.
+  const side = a[across] - (vertical ? label.width / 2 : leadOf(label)) + aside;
+  const blocked: [number, number][] = [];
+  const block = (mine: Box[], others: Box[]) => {
+    for (const other of others)
+      for (const part of mine) {
+        const from = side + part[across];
+        if (other[across] + other[wide] > from && other[across] < from + part[wide])
+          blocked.push([
+            other[along] - part[along] - part[long],
+            other[along] + other[long] - part[along],
+          ]);
+      }
+  };
+  const parts = labelParts({ ...label, x: 0, y: 0 }, shape);
+  block(parts, routes.flatMap(runBoxes));
+  block(parts, labels);
+  block([{ x: 0, y: 0, width: label.width, height: label.height }], solid);
+  blocked.sort((x, y) => x[0] - y[0]);
+  const seats: SlideSeat[] = [];
+  let start = lo;
+  for (const [from, to] of [...blocked, [hi + 1, hi + 1] as [number, number]]) {
+    const end = Math.min(from, hi);
+    if (end >= start) {
+      const room = end - start >= 2 * SLIDE_INSET ? SLIDE_INSET : (end - start) / 2;
+      const at = Math.min(Math.max(label[along], start + room), end - room);
+      seats.push(vertical ? { x: side, y: at, aside } : { x: at, y: side, aside });
+    }
+    start = Math.max(start, to);
+  }
+  return seats;
+}
+
+/** Each run of a route as a box with no thickness. */
+const runBoxes = (pts: { x: number; y: number }[]): Box[] =>
+  pts.slice(1).map((b, i) => {
+    const a = pts[i];
+    return {
+      x: Math.min(a.x, b.x),
+      y: Math.min(a.y, b.y),
+      width: Math.abs(a.x - b.x),
+      height: Math.abs(a.y - b.y),
+    };
+  });
