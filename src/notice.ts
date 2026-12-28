@@ -24,7 +24,7 @@
  */
 
 /** elkjs release inlined into every bundle and binary. Matches package-lock.json. */
-export const ELKJS_VERSION = "0.12.0";
+export const ELKJS_VERSION = "0.12.2";
 
 /** simple-icons release the vendored paths in `src/logos.ts` came from. */
 export const SIMPLE_ICONS_VERSION = "16.29.0";
