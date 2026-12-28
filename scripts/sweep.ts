@@ -120,6 +120,11 @@ const CEILING_RATE: Record<string, number> = {
   // cleared 6 without a drawing getting worse. Lower it toward zero; never
   // raise it to go green.
   boxGraze: 0.00668,
+  // A flow travelling 3 to 6px off a container's frame. Introduced at 157 over
+  // 4940 flow-instances; moving such runs off the frame on the chosen layout
+  // cleared 90 without a drawing getting worse. Lower it; never raise it to go
+  // green.
+  frameGraze: 0.01356,
   // Two flows of one node crossing on their first two runs out of it from two
   // different sides. Introduced at 164 over 4940 flow-instances; re-seating and
   // re-laying out with both on one side cleared 118 without a drawing getting
@@ -210,7 +215,7 @@ const CEILING_RATE: Record<string, number> = {
   // reroute that owns the corridor, never a tolerated merge.
   // Halved again 0.0127 -> 0.0044 (49 -> 17) by the same clearance work that
   // raised the two ceilings above — the tier-1 win those trades paid for.
-  sideHug: 0.0006,
+  sideHug: 0.0004,
   // Measured from 2026-12: a container's name running past its frame, which
   // elk never sized it for. 113 over 5091 flow-instances, 7 once the layout
   // asks elk for the room (`fittingTitles`), 4 once the renderer also widens a

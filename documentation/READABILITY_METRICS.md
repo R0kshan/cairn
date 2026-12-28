@@ -208,6 +208,21 @@ and a move that would flip or swallow a run beside it is not tried. Each move
 is kept on the same terms as a hug's: fewer grazes, nothing else worse, and a
 page no wider or taller.
 
+### `frameGraze` · ratchet
+**What you see:** a flow travelling just beside a container's frame, like a
+second border.
+A run 3 to 6px (`GRAZE_GAP`) off a frame side it does not attach to, sharing more
+than 24px of it, a straight run counted whole whatever points lie along it.
+Nearer is `sideHug`. Candidate layouts are compared without it, and so are the
+repairs that run before its own; only the two finished drawings `compact: on`
+chooses between are compared with it. On the chosen layout,
+`clearFrameGrazes` moves such a run, `sideHug`'s too, 8px off the frame and then
+6px, on its own side of it first. A first or last run moves as well: its end
+slides along the side of the box it attaches to, at least 6px from the corners.
+No move is tried that would bring the run near another frame, over however short
+a stretch, and each is kept only if fewer runs ride a frame, nothing else is
+worse, and the page grows neither wider nor taller.
+
 ### `deadBand` · must be 0
 **What you see:** a wide empty stripe across the drawing.
 A horizontal band ≥ 30px tall crossed by no node, no label and no horizontal run
