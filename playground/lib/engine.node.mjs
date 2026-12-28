@@ -98253,7 +98253,7 @@ function assignLanes2(subset, laneIndexOf, alloc) {
     const innermost = remaining.findIndex(
       (plan2) => !remaining.some((other) => other !== plan2 && enclosedBy(other, plan2))
     );
-    const [plan] = remaining.splice(innermost < 0 ? 0 : innermost, 1);
+    const [plan] = remaining.splice(Math.max(innermost, 0), 1);
     laneIndexOf.set(plan.edge.id, alloc(plan.exitX, plan.entry.x));
   }
 }
@@ -105571,7 +105571,7 @@ function collectSceneEdges(elkNode, origins, numbered, edgeFontSize) {
         const segmentLength2 = Math.hypot(last.x - secondLast.x, last.y - secondLast.y) || 1;
         const unitX = (last.x - secondLast.x) / segmentLength2, unitY = (last.y - secondLast.y) / segmentLength2;
         const rawStepBack = 20 + label.width / 2;
-        const stepBack = rawStepBack < 0 ? 0 : rawStepBack > segmentLength2 - 2 ? segmentLength2 - 2 : rawStepBack;
+        const stepBack = rawStepBack < 0 ? 0 : Math.min(rawStepBack, segmentLength2 - 2);
         let perpX = -unitY, perpY = unitX;
         if (perpY > 0) {
           perpX = -perpX;

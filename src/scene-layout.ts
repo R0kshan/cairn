@@ -572,8 +572,7 @@ function collectSceneEdges(
         const unitX = (last.x - secondLast.x) / segmentLength,
           unitY = (last.y - secondLast.y) / segmentLength;
         const rawStepBack = 20 + label.width / 2;
-        const stepBack =
-          rawStepBack < 0 ? 0 : rawStepBack > segmentLength - 2 ? segmentLength - 2 : rawStepBack;
+        const stepBack = rawStepBack < 0 ? 0 : Math.min(rawStepBack, segmentLength - 2);
         let perpX = -unitY,
           perpY = unitX;
         if (perpY > 0) {
