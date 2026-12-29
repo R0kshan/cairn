@@ -21,6 +21,7 @@ import {
 } from "./text-metrics.ts";
 import { foldedLayout } from "./slide-fold.ts";
 import { getElk } from "./elk-engine.ts";
+import { remember, sceneKey, withMemo, work } from "./layout-memo.ts";
 import { rerouteDetours, titleBoxesOf } from "./route-detour.ts";
 import {
   type Box,
@@ -3712,6 +3713,29 @@ export function airOutContainers(scene: Scene): void {
   }
 }
 
+/**
+ * `scene` after the geometry passes, run once for each layout elk came up with:
+ * two candidates can start from the same one. Each caller gets a copy of its
+ * own, since it goes on moving things in it.
+ */
+function settledGeometry(
+  scene: Scene,
+  model: Model,
+  options: Parameters<typeof runGeometryPasses>[2],
+): Scene {
+  const settled = remember(
+    model,
+    "geometry",
+    () => `${!!options.laneOf} ${options.crossingFreeDetours} ${sceneKey(scene)}`,
+    () => {
+      const passed = structuredClone(scene);
+      runGeometryPasses(passed, model, options);
+      return passed;
+    },
+  );
+  return { ...structuredClone(settled), layoutMs: scene.layoutMs };
+}
+
 function runGeometryPasses(
   scene: Scene,
   model: Model,
@@ -4075,6 +4099,10 @@ function markDeclaredTerminals(
  * applied to what it drew.
  */
 export async function layout(model: Model, view: View): Promise<Scene> {
+  return withMemo(model, () => laidOut(model, view));
+}
+
+async function laidOut(model: Model, view: View): Promise<Scene> {
   const scene = await finishLayout(model, view, await chooseLayout(model, view));
   if (!model.style.compact) return scene;
   // Compact spacing can leave a label no seat on its own line, and the layout
@@ -4095,7 +4123,9 @@ export async function layout(model: Model, view: View): Promise<Scene> {
  * behaves on one known geometry, which orientation would otherwise replace.
  */
 export async function layoutAsAuthored(model: Model, view: View): Promise<Scene> {
-  return finishLayout(model, view, await chooseLayout(model, view, false));
+  return withMemo(model, async () =>
+    finishLayout(model, view, await chooseLayout(model, view, false)),
+  );
 }
 
 /**
@@ -4263,7 +4293,7 @@ function measured(
 ): ReturnType<typeof everyDefect> {
   shiftIntoCanvas(copy);
   fitCanvas(copy);
-  const { overlapsAfter } = render(model, view, copy);
+  const overlapsAfter = trialRender(copy, model, view, render);
   const counts = new Map<string, number>();
   // The flows with a label off its line: such a defect's detail opens with its flow.
   const offLine = new Set<string>();
@@ -4721,6 +4751,31 @@ async function gateCounts(scene: Scene, model: Model, view: View): Promise<Map<s
   return counts;
 }
 
+/**
+ * `copy` rendered to be judged, and left as the render leaves it: `render`
+ * settles labels and compacts the scene it is given. Returns the labels it
+ * could not keep apart.
+ */
+function trialRender(
+  copy: Scene,
+  model: Model,
+  view: View,
+  render: typeof import("./svg-render.ts")["render"],
+): number {
+  const { drawn, overlapsAfter } = remember(
+    model,
+    "render",
+    () => sceneKey(copy),
+    () => {
+      work.trialRenders++;
+      const scene = structuredClone(copy);
+      return { overlapsAfter: render(model, view, scene).overlapsAfter, drawn: scene };
+    },
+  );
+  Object.assign(copy, structuredClone(drawn));
+  return overlapsAfter;
+}
+
 /** Defects no candidate layout is judged by: each is repaired on the chosen one. */
 const AFTER_CHOICE = new Set([
   "sideTangle",
@@ -4745,7 +4800,7 @@ async function gateDefects(
   for (const edge of copy.edges) for (const label of edge.labels) label.offset = undefined;
   shiftIntoCanvas(copy);
   fitCanvas(copy);
-  const { overlapsAfter } = render(model, view, copy);
+  const overlapsAfter = trialRender(copy, model, view, render);
   // `sideTangle` is answered after this judge by `polishCandidate`, and
   // `boxHug` and `fanTangle` on the winner (`clearChosenHugs`,
   // `untangleChosen`): none is traded for a different layout. `boxGraze` is
@@ -5197,13 +5252,32 @@ function keptThroughDensity(options: GraphOptions | undefined): GraphOptions {
   };
 }
 
+/** `elk`, asked only once for each graph: two candidates can come down to the same one. */
+function rememberingElk(elk: ELK, model: Model): ELK {
+  const layout = async (graph: ElkNode): Promise<ElkNode> => {
+    const key = JSON.stringify(graph);
+    const laid = await remember(
+      model,
+      "elk",
+      () => key,
+      async () => {
+        work.elkLayouts++;
+        return JSON.stringify(await elk.layout(graph));
+      },
+    );
+    // Each caller gets its own copy: the passes edit what elk hands back.
+    return JSON.parse(laid) as ElkNode;
+  };
+  return Object.assign(Object.create(elk) as ELK, { layout });
+}
+
 async function chooseLayout(
   model: Model,
   view: View,
   orient = true,
   roomy = false,
 ): Promise<LayoutChoice> {
-  const rawElk = await getElk();
+  const rawElk = rememberingElk(await getElk(), model);
   const businessObjectName = new Map(model.businessObjects.map((bo) => [bo.id, bo.name]));
   const numbered = model.style.flowText === "numbered";
   const compact = model.style.compact;
@@ -5275,13 +5349,12 @@ async function chooseLayout(
       edges,
       layoutMs,
     };
-    runGeometryPasses(scene, model, {
+    return settledGeometry(scene, model, {
       numbered,
       sideways: disposition === "page" || disposition === "tall",
       laneOf: lanes ? laneOf : undefined,
       crossingFreeDetours: laidOutWith?.crossingFreeDetours ?? false,
     });
-    return scene;
   };
 
   const laneOf = laneAssignment(model, view);

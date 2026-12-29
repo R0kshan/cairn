@@ -14,6 +14,7 @@
  * to `label-anchor` and `settleLabelPositions` (§4a, §4d).
  */
 
+import { work } from "./layout-memo.ts";
 import type { Scene, SceneEdge, SceneNode } from "./scene-layout.ts";
 import type { Point, TitleBox } from "./geometry.ts";
 
@@ -548,6 +549,7 @@ function scanPairs(ctx: Inspector, subj: Subject, query: Query): void {
   const mine = ctx.runsFor(subj.edge, subj.pts, own);
   const myBounds = ctx.boundsFor(subj.edge, subj.pts, own);
   for (const other of ctx.scene.edges) {
+    if (refused(profile)) return;
     if (other.id === subj.edge.id) continue;
     const theirs = overrides.get(other.id) ?? other.pts;
     if (theirs.length < 2) continue;
@@ -567,6 +569,32 @@ function scanPairs(ctx: Inspector, subj: Subject, query: Query): void {
     scanSharedSeats(subj, them, key, profile);
   }
 }
+
+/**
+ * A candidate's profile while it is being scored against `before`, which knows
+ * as soon as the ladder must refuse it (`ladderVerdict`): it has gained a defect
+ * at least as severe as the worst `before` holds, so nothing it could lose
+ * further up is left to pay for it.
+ */
+export class Weighing extends Map<string, number> {
+  refused = false;
+  private readonly before: Profile;
+  private readonly worst: number;
+
+  constructor(before: Profile) {
+    super();
+    this.before = before;
+    this.worst = Math.min(5, ...before.values());
+  }
+
+  override set(key: string, tier: number): this {
+    if (tier <= this.worst && this.before.get(key) !== tier) this.refused = true;
+    return super.set(key, tier);
+  }
+}
+
+/** Whether scoring `profile` any further is wasted. */
+const refused = (profile: Profile) => profile instanceof Weighing && profile.refused;
 
 /**
  * A scene inspector. Precomputes what every judgement needs (leaf boxes,
@@ -589,7 +617,6 @@ export function inspect(scene: Scene, titleBoxes: TitleBox[] = []) {
     runs.drop(id);
     ends.drop(id);
     bounds.drop(id);
-    lastSolo = null;
   };
 
   const ctx: Inspector = {
@@ -634,9 +661,7 @@ export function inspect(scene: Scene, titleBoxes: TitleBox[] = []) {
    * are not computed — that is what makes this affordable per candidate.
    *
    * `soloOnly` stops before the pairwise phase, returning only what a route
-   * costs on its own: through a box, a container, a title, a weave. An optimiser
-   * rejecting a candidate for a solo tier-0 defect never needs the expensive
-   * half (every edge × every segment pair). Sound because the phases emit
+   * costs on its own: through a box, a container, a title, a weave. Sound because the phases emit
    * disjoint key namespaces, so a solo key here appears in the full profile too
    * — same code, never a second predicate meaning *almost* this (§3).
    */
@@ -664,39 +689,47 @@ export function inspect(scene: Scene, titleBoxes: TitleBox[] = []) {
     return key;
   };
 
-  // An optimiser asks for the solo half of a candidate (`soloOnly`), then, if
-  // nothing there is fatal, for the whole of the same candidate: the second
-  // call starts from the first's answer instead of scanning it again.
-  let lastSolo: { ids: Set<string>; overrides: Map<string, Point[]>; profile: Profile } | null =
-    null;
-  const local = (ids: Set<string>, overrides: Map<string, Point[]>, soloOnly = false): Profile => {
-    const reuse = !soloOnly && lastSolo?.ids === ids && lastSolo.overrides === overrides;
-    const profile: Profile = reuse && lastSolo ? new Map(lastSolo.profile) : new Map();
+  const local = (
+    ids: Set<string>,
+    overrides: Map<string, Point[]>,
+    soloOnly = false,
+    profile: Profile = new Map(),
+  ): Profile => {
     const query: Query = { ids, overrides, profile };
-
+    const subjects: Subject[] = [];
+    // What each route costs on its own first: the cheap half, and enough to
+    // refuse most candidates.
     for (const edge of scene.edges) {
       if (!ids.has(edge.id)) continue;
       const pts = overrides.get(edge.id) ?? edge.pts;
       if (pts.length < 2) continue;
       const subj: Subject = { edge, pts, ends: ctx.endsFor(edge, pts, overrides.has(edge.id)) };
-
-      if (!reuse) {
-        const route = routeKey(edge.id, pts);
-        againstBoxes(route, "destroyed", profile, (into) => scanDestroyed(ctx, subj, into));
-        scanLabelSeats(ctx, subj, profile);
-        scanArrowRoom(subj, profile);
-        againstBoxes(route, "hugs", profile, (into) => scanBorderHugs(ctx, subj, into));
-        scanEyeTravel(subj, profile);
-      }
-
-      if (soloOnly) continue;
-      scanPairs(ctx, subj, query);
+      subjects.push(subj);
+      const route = routeKey(edge.id, pts);
+      againstBoxes(route, "destroyed", profile, (into) => scanDestroyed(ctx, subj, into));
+      if (refused(profile)) return profile;
+      scanLabelSeats(ctx, subj, profile);
+      scanArrowRoom(subj, profile);
+      againstBoxes(route, "hugs", profile, (into) => scanBorderHugs(ctx, subj, into));
+      scanEyeTravel(subj, profile);
+      if (refused(profile)) return profile;
     }
-    if (soloOnly) lastSolo = { ids, overrides, profile: new Map(profile) };
+    if (!soloOnly) for (const subj of subjects) scanPairs(ctx, subj, query);
     return profile;
   };
 
-  return { local, sideOf, endsOf, forget, leaves, boxes, holds };
+  /** What `ids` would cost on `overrides`, or null once the ladder is sure to refuse it against `before`. */
+  const weigh = (
+    ids: Set<string>,
+    overrides: Map<string, Point[]>,
+    before: Profile,
+  ): Profile | null => {
+    work.routesWeighed++;
+    const after = local(ids, overrides, false, new Weighing(before));
+    return refused(after) ? null : after;
+  };
+
+  return { local, weigh, sideOf, endsOf, forget, leaves, boxes, holds };
 }
 
 /**
@@ -718,15 +751,9 @@ export function ladderAccepts(before: Profile, after: Profile): boolean {
  * attribution, and the tier is the only way to tell those apart.
  */
 export function ladderVerdict(before: Profile, after: Profile): number {
-  for (let tier = 0; tier < 5; tier++) {
-    const was = new Set([...before].filter(([, t]) => t === tier).map(([key]) => key));
-    const now = new Set([...after].filter(([, t]) => t === tier).map(([key]) => key));
-    let gained = false;
-    let lost = false;
-    for (const key of now) if (!was.has(key)) gained = true;
-    for (const key of was) if (!now.has(key)) lost = true;
-    if (gained) return -1;
-    if (lost) return tier;
-  }
-  return -1;
+  let gained = 5;
+  let lost = 5;
+  for (const [key, tier] of after) if (tier < gained && before.get(key) !== tier) gained = tier;
+  for (const [key, tier] of before) if (tier < lost && after.get(key) !== tier) lost = tier;
+  return lost < gained ? lost : -1;
 }

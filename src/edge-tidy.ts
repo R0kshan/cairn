@@ -5983,29 +5983,11 @@ function createLadderModel(deps: {
    * scene, not only those in `ids`.
    */
   const beforeCache = new Map<string, Profile>();
-  const soloCache = new Map<string, Profile>();
-  const cached = (store: Map<string, Profile>, ids: Set<string>, make: () => Profile): Profile => {
+  const profileNow = (ids: Set<string>): Profile => {
     const key = `${clock.generation}|${[...ids].sort().join(",")}`;
-    const hit = store.get(key);
-    if (hit) return hit;
-    const made = make();
-    store.set(key, made);
-    return made;
-  };
-  const profileNow = (ids: Set<string>): Profile =>
-    cached(beforeCache, ids, () => inspector.local(ids, new Map()));
-
-  /**
-   * Does this candidate gain a tier-0 defect *on its own* — a run put through a
-   * box, a container or a title? `ladderVerdict` rejects any tier-0 gain
-   * outright, so answering yes here settles the candidate without the pairwise
-   * phase, which costs every edge in the drawing.
-   */
-  const selfWrecks = (ids: Set<string>, overrides: Map<string, Point[]>): boolean => {
-    const was = cached(soloCache, ids, () => inspector.local(ids, new Map(), true));
-    for (const [key, tier] of inspector.local(ids, overrides, true))
-      if (tier === 0 && !was.has(key)) return true;
-    return false;
+    let profile = beforeCache.get(key);
+    if (!profile) beforeCache.set(key, (profile = inspector.local(ids, new Map())));
+    return profile;
   };
 
   /**
@@ -6036,15 +6018,16 @@ function createLadderModel(deps: {
     /** The ladder's verdict on a move, and what the drawing would look like after it. */
     weigh: (group, overrides) => {
       const ids = new Set(group.map((edge) => edge.id));
-      if (selfWrecks(ids, overrides)) return null;
-      const after = inspector.local(ids, overrides);
-      if (ladderVerdict(profileNow(ids), after) < 0) return null;
+      const before = profileNow(ids);
+      const after = inspector.weigh(ids, overrides, before);
+      if (!after || ladderVerdict(before, after) < 0) return null;
       return { after, damage: damage(after) };
     },
     tryMove: (group, overrides) => {
       const ids = new Set(group.map((edge) => edge.id));
-      if (selfWrecks(ids, overrides)) return false;
-      const verdict = ladderVerdict(profileNow(ids), inspector.local(ids, overrides));
+      const before = profileNow(ids);
+      const after = inspector.weigh(ids, overrides, before);
+      const verdict = after ? ladderVerdict(before, after) : -1;
       if (verdict < 0) return false;
       // What the repair bought, for the renderer's label audit (§4d).
       scene.repairTier = Math.min(scene.repairTier ?? 5, verdict);
@@ -6074,7 +6057,6 @@ function createLadderModel(deps: {
       }
       clock.generation++;
       beforeCache.clear();
-      soloCache.clear();
       return true;
     },
   };
@@ -6212,9 +6194,18 @@ function repairEdge(o: RouteOptimiser, edge: SceneEdge): boolean {
  * accepted step a strict improvement, so this terminates.
  */
 function repairToFixpoint(o: RouteOptimiser): void {
+  // A flow with no better route finds none again until another one moves.
+  let moves = 0;
+  const stuckSince = new Map<SceneEdge, number>();
   for (let round = 0; round < 3; round++) {
     let changed = false;
-    for (const edge of o.ordered) if (repairEdge(o, edge)) changed = true;
+    for (const edge of o.ordered) {
+      if (stuckSince.get(edge) === moves) continue;
+      if (repairEdge(o, edge)) {
+        changed = true;
+        moves++;
+      } else stuckSince.set(edge, moves);
+    }
     if (!changed) break;
   }
 }
