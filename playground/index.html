@@ -327,7 +327,7 @@ async function run() {
   clearTimeout(schedule._t);
   if (drawing !== null) {
     pending = drawing !== wanted();
-    if (pending) engine.abandonIfSlow();
+    engine.stillWanted(!pending);
     return;
   }
   const src = editor.value, from = drawing = wanted();
@@ -370,7 +370,7 @@ async function run() {
       // errors: do NOT render the diagram at all — clear it and show a clear
       // error state so it's unmistakable, pointing to the error list below.
       preview.classList.add('error');
-      lastBoxes = null;
+      lastBoxes = lastSvg = null;
       preview.innerHTML = `<div class="err-panel"><div class="err-icon">⚠</div>`
         + `<div class="err-h">${ne} error${ne > 1 ? 's' : ''} — diagram not rendered</div>`
         + `<div class="err-p">Fix the ${ne > 1 ? 'errors' : 'error'} listed below the editor and the diagram will render again automatically.</div></div>`;
@@ -380,7 +380,7 @@ async function run() {
   } catch (e) {
     drawn = from;
     preview.classList.add('error');
-    lastBoxes = null;
+    lastBoxes = lastSvg = lastMatrix = null;
     preview.innerHTML = `<div class="err-panel"><div class="err-icon">⚠</div>`
       + `<div class="err-h">Engine error — diagram not rendered</div>`
       + `<div class="err-p">${escapeHtml(e.message)}</div></div>`;
@@ -454,8 +454,8 @@ function download(content, mime, filename) {
 }
 
 document.getElementById('download').addEventListener('click', () => {
-  if (!lastSvg) return;
   if (!isCurrent()) return flash('still drawing — try again in a moment');
+  if (!lastSvg) return flash('no diagram to download');
   download(lastSvg, 'image/svg+xml', 'diagram.svg');
 });
 
@@ -480,7 +480,9 @@ document.getElementById('open-tab').addEventListener('click', () => {
 // A view tab announces itself on load, and on every reload. It cannot ask the
 // engine for a render, so whatever this tab last produced is replayed to it.
 viewChannel.onmessage = ({ data }) => {
-  if (data.type === 'hello') publishView();
+  if (data.type !== 'hello') return;
+  publishView();
+  if (!isCurrent()) markStale();
 };
 
 // The one place that knows what the view should currently show. Called after

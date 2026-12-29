@@ -3,7 +3,7 @@
  * checked: the page's side is handed a fake worker, the worker a fake `self`.
  */
 
-import { test } from "node:test";
+import { type TestContext, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -12,7 +12,8 @@ const PLAYGROUND = new URL("../playground/", import.meta.url);
 type Answer = { result?: { svg: string | null }; error?: string };
 
 /** A page-side engine whose workers answer, and whose clock moves, when told. */
-async function fakeEngine() {
+async function fakeEngine(t: TestContext) {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
   const { backgroundEngine } = await import(new URL("background-engine.js", PLAYGROUND).href);
   const workers: FakeWorker[] = [];
   class FakeWorker {
@@ -24,52 +25,58 @@ async function fakeEngine() {
       this.terminated = true;
     }
   }
-  const clock = { ms: 0 };
-  const engine = backgroundEngine(
-    () => {
-      workers.push(new FakeWorker());
-      return workers.at(-1);
-    },
-    () => clock.ms,
-  );
-  return { engine, workers, clock };
+  const engine = backgroundEngine(() => {
+    workers.push(new FakeWorker());
+    return workers.at(-1);
+  });
+  return { engine, workers, wait: (ms: number) => t.mock.timers.tick(ms) };
 }
 
-test("a quick drawing is finished, and its worker used again", async () => {
-  const { engine, workers, clock } = await fakeEngine();
+test("a quick drawing is finished, and its worker used again", async (t) => {
+  const { engine, workers, wait } = await fakeEngine(t);
   const drawing = engine.compile("a");
-  clock.ms = 2000;
-  engine.abandonIfSlow();
+  engine.stillWanted(false);
+  wait(1999);
   workers[0].onmessage({ data: { result: { svg: "A" } } });
   assert.deepEqual(await drawing, { svg: "A" });
   engine.compile("b");
+  wait(9000);
   assert.equal(workers.length, 1);
+  assert.ok(!workers[0].terminated, "the check for the first drawing stopped the second");
 });
 
-test("a slow drawing is stopped, and the next one starts on a new worker", async () => {
-  const { engine, workers, clock } = await fakeEngine();
+test("an outdated drawing is stopped once it proves slow, on whatever worker", async (t) => {
+  const { engine, workers, wait } = await fakeEngine(t);
+  // Outdated early on, with no edit after that to ask again.
   const first = engine.compile("a");
-  clock.ms = 2001;
-  engine.abandonIfSlow();
+  wait(500);
+  engine.stillWanted(false);
+  wait(1499);
+  assert.ok(!workers[0].terminated);
+  wait(1);
   assert.equal(await first, null);
   assert.ok(workers[0].terminated);
 
   const second = engine.compile("b");
-  clock.ms = 9000;
+  engine.stillWanted(false);
+  engine.stillWanted(true); // the edit was undone
+  wait(9000);
   workers[1].onmessage({ data: { result: { svg: "B" } } });
   assert.deepEqual(await second, { svg: "B" });
 
   // The last drawing was slow, so this one is not given two seconds to prove it.
   const third = engine.compile("c");
-  engine.abandonIfSlow();
+  engine.stillWanted(false);
+  wait(0);
   assert.equal(await third, null);
   // With nothing under way there is nothing to stop.
-  engine.abandonIfSlow();
+  engine.stillWanted(false);
+  wait(9000);
   assert.equal(workers.length, 2);
 });
 
-test("an engine error is reported, and a worker that broke is replaced", async () => {
-  const { engine, workers } = await fakeEngine();
+test("an engine error is reported, and a worker that broke is replaced", async (t) => {
+  const { engine, workers } = await fakeEngine(t);
   const refused = engine.compile("a");
   workers[0].onmessage({ data: { error: "no" } });
   await assert.rejects(refused, /^Error: no$/);

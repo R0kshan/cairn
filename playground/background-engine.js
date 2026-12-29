@@ -6,13 +6,18 @@ const SLOW_MS = 2000;
  * The page's side of engine-worker.js. One drawing at a time: the caller waits
  * for `compile` to settle before it asks again.
  */
-export function backgroundEngine(spawn, now = () => performance.now()) {
-  let worker = null, waiting = null, startedAt = 0, lastMs = 0;
+export function backgroundEngine(spawn) {
+  let worker = null, waiting = null, startedAt = 0, lastMs = 0, stopping;
 
   // A stopped or broken worker is replaced by the next `compile`.
   function drop() {
     worker?.terminate();
     worker = null;
+  }
+
+  function settled() {
+    clearTimeout(stopping);
+    waiting = null;
   }
 
   return {
@@ -21,15 +26,15 @@ export function backgroundEngine(spawn, now = () => performance.now()) {
       return new Promise((resolve, reject) => {
         worker ??= spawn();
         waiting = resolve;
-        startedAt = now();
+        startedAt = Date.now();
         worker.onmessage = ({ data }) => {
-          waiting = null;
+          settled();
           if (data.error !== undefined) return reject(new Error(data.error));
-          if (data.result.svg) lastMs = now() - startedAt;
+          if (data.result.svg) lastMs = Date.now() - startedAt;
           resolve(data.result);
         };
         worker.onerror = e => {
-          waiting = null;
+          settled();
           drop();
           reject(new Error(e.message || 'the engine could not be loaded'));
         };
@@ -37,13 +42,20 @@ export function backgroundEngine(spawn, now = () => performance.now()) {
       });
     },
 
-    /** The drawing under way is out of date: stop it if it is a slow one. */
-    abandonIfSlow() {
-      if (!waiting || Math.max(lastMs, now() - startedAt) <= SLOW_MS) return;
-      const abandoned = waiting;
-      waiting = null;
-      drop();
-      abandoned(null);
+    /**
+     * Whether the drawing under way is still the one to show. If not, it is
+     * stopped as soon as it proves slow: at once if the last one was.
+     */
+    stillWanted(wanted) {
+      clearTimeout(stopping);
+      if (wanted || !waiting) return;
+      const slowIn = SLOW_MS - Math.max(lastMs, Date.now() - startedAt);
+      stopping = setTimeout(() => {
+        const abandoned = waiting;
+        settled();
+        drop();
+        abandoned(null);
+      }, Math.max(0, slowIn));
     },
   };
 }
