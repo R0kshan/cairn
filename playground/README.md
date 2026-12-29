@@ -7,6 +7,8 @@ Structure (mirrors the `vercel-svg-badge-example` template):
 ```
 playground/
   index.html            client UI (live editor + preview)
+  background-engine.js   asks the worker for drawings, stops a slow outdated one
+  engine-worker.js       runs the engine off the page's thread
   cairn-engine.js        browser engine bundle (built)
   api/svg.mjs            serverless: GET /api/svg?src=… → image/svg+xml
   lib/engine.node.mjs    node engine bundle used by the function (built)

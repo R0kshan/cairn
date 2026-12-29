@@ -154,7 +154,8 @@
 </main>
 
 <script type="module">
-import { compile, version, themeNames, matrixCsv, matrixMd, matrixSvg } from './cairn-engine.js';
+import { version, themeNames, matrixCsv, matrixMd, matrixSvg } from './cairn-engine.js';
+import { backgroundEngine } from './background-engine.js';
 
 // Minimal starter scaffolds — one per diagram type. Each is a clean base
 // that compiles with zero errors so you can build up from it.
@@ -292,31 +293,51 @@ const b64encode = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)))
 const b64decode = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
 
 // --- Live render loop -------------------------------------------------------
-// Serialised (never overlap the ELK worker) + latest-wins: while a compile is
-// in flight, edits set `pending`; when it finishes we re-run against the newest
+// Serialised + latest-wins: while a compile is in flight, edits set `pending`;
+// when it finishes, or is abandoned for being slow, we re-run against the newest
 // text. When the DSL has errors we do NOT render the diagram — the preview
 // switches to a clear error state and points at the error list below.
-let running = false, pending = false;
+const engine = backgroundEngine(() => new Worker('./engine-worker.js', { type: 'module' }));
+let pending = false;
+
+// The page answers while the engine works, so the drawing on screen can be
+// behind the editor. `drawing` is what the engine is working from, `drawn` what
+// the preview shows. Until that is current, nothing may write to the source
+// from the drawing (its line numbers are the old text's) or export it.
+let drawing = null, drawn = null;
+const wanted = () => `${currentTheme}\n${editor.value}`;
+const isCurrent = () => drawn === wanted();
+
+function markStale() {
+  preview.classList.add('stale');
+  viewChannel.postMessage({ type: 'stale' });
+}
 
 // A diagram that arrived whole — pasted, templated, or carried by a shared
 // link — is one nobody has framed yet. Ordinary edits keep the reader's framing.
 let fitOnNextRender = true;
 
 function schedule() {
-  preview.classList.add('stale');
-  viewChannel.postMessage({ type: 'stale' });
+  markStale();
   clearTimeout(schedule._t);
   schedule._t = setTimeout(run, 120);
 }
 
 async function run() {
-  if (running) { pending = true; return; }
-  running = true;
-  const src = editor.value;
+  clearTimeout(schedule._t);
+  if (drawing !== null) {
+    pending = drawing !== wanted();
+    if (pending) engine.abandonIfSlow();
+    return;
+  }
+  const src = editor.value, from = drawing = wanted();
+  markStale();
   try {
     // `matrix: true` costs a pass over the flows — no layout — so the export
     // is ready the moment the button is clicked, without recompiling.
-    const r = await compile(src, { theme: currentTheme || undefined, matrix: true });
+    const r = await engine.compile(src, { theme: currentTheme || undefined, matrix: true });
+    if (!r) return;   // abandoned: `finally` starts on the newest text
+    drawn = from;
     lastMatrix = r.matrix;
     lastBoxes = r.boxes;
     diagsEl.innerHTML = r.diagnostics.map(d =>
@@ -339,7 +360,7 @@ async function run() {
       applyZoom();
       // Cleared only here, so a paste that does not compile is fitted once fixed.
       if (fitOnNextRender) {
-        fitOnNextRender = false;
+        fitOnNextRender = !isCurrent();   // a paste made meanwhile is still to come
         fitToPane();
       } else {
         preview.scrollTo(scrollLeft, scrollTop);
@@ -357,6 +378,7 @@ async function run() {
       publishView({ type: 'error', heading: `${ne} error${ne > 1 ? 's' : ''} — diagram not rendered`, status: stat.innerHTML });
     }
   } catch (e) {
+    drawn = from;
     preview.classList.add('error');
     lastBoxes = null;
     preview.innerHTML = `<div class="err-panel"><div class="err-icon">⚠</div>`
@@ -365,8 +387,9 @@ async function run() {
     stat.innerHTML = `<span class="err">engine error: ${escapeHtml(e.message)}</span>`;
     publishView({ type: 'error', heading: 'Engine error — diagram not rendered', status: stat.innerHTML });
   } finally {
-    running = false;
-    preview.classList.remove('stale');
+    drawing = null;
+    if (isCurrent()) preview.classList.remove('stale');
+    else markStale();
     if (pending) { pending = false; run(); }   // re-render against the newest text
   }
 }
@@ -432,6 +455,7 @@ function download(content, mime, filename) {
 
 document.getElementById('download').addEventListener('click', () => {
   if (!lastSvg) return;
+  if (!isCurrent()) return flash('still drawing — try again in a moment');
   download(lastSvg, 'image/svg+xml', 'diagram.svg');
 });
 
@@ -477,6 +501,7 @@ const MATRIX_FORMATS = {
 };
 
 document.getElementById('download-matrix').addEventListener('click', () => {
+  if (!isCurrent()) { flash('still drawing — try again in a moment'); return; }
   if (!lastMatrix || !lastMatrix.rows.length) { flash('no flows to tabulate'); return; }
   const ext = document.getElementById('matrix-format').value;
   const { mime, format } = MATRIX_FORMATS[ext];
@@ -1312,6 +1337,7 @@ const CURSOR_CLASSES = ['draggable', 'slide-x', 'slide-y', 'grab',
 // is concerned — recomputing the hover there would hide the button under it.
 wrapIcon.addEventListener('pointerdown', e => e.stopPropagation());
 wrapIcon.addEventListener('click', () => {
+  if (!isCurrent()) return;
   const next = writeWrap(editor.value, wrapIcon.line);
   if (next === editor.value) return;
   editor.value = next;
@@ -1323,7 +1349,7 @@ wrapIcon.addEventListener('click', () => {
 preview.addEventListener('pointermove', e => {
   if (dragStart || panStart || e.target === wrapIcon) return;
   const point = diagramPoint(e);
-  const held = grabAt(point);
+  const held = isCurrent() ? grabAt(point) : null;
   const box = held?.box ?? null;
   const run = box?.what === 'segment';
   const terminal = box?.what === 'terminal';
@@ -1336,7 +1362,7 @@ preview.addEventListener('pointermove', e => {
   else hideOverlay(HOVER);
   // The grips of the container in reach, whether or not the pointer is on one:
   // an affordance you only see once you are already on it is one nobody finds.
-  placeGrips(held?.grip ? held.box : containerUnder(point), held?.grip);
+  placeGrips(held?.grip ? held.box : isCurrent() ? containerUnder(point) : null, held?.grip);
 });
 
 preview.addEventListener('pointerleave', () => {
@@ -1370,12 +1396,12 @@ preview.addEventListener('pointermove', e => {
 
 function endDrag(e) {
   if (!dragStart) return;
-  const { box, grip, clientX, clientY, moved } = dragStart;
+  const { box, grip, clientX, clientY, moved, source } = dragStart;
   dragStart = null;
   hideOverlay(GHOST);
   hideGrips();
   preview.releasePointerCapture(e.pointerId);
-  if (!moved) return;
+  if (!moved || source !== editor.value) return;
   // A resize writes what the *box* changed by, not what the pointer travelled:
   // the engine's bounds have already held the drag, so the two differ the moment
   // a container meets its own children.
@@ -1428,9 +1454,9 @@ preview.addEventListener('pointerdown', e => {
   e.preventDefault();   // otherwise the browser starts dragging the SVG itself
   // An element under the pointer takes the drag; empty canvas still pans, so
   // both gestures live on the same button without a mode to switch between.
-  const held = grabAt(diagramPoint(e));
+  const held = isCurrent() ? grabAt(diagramPoint(e)) : null;
   if (held) {
-    dragStart = { ...held, clientX: e.clientX, clientY: e.clientY, moved: false };
+    dragStart = { ...held, clientX: e.clientX, clientY: e.clientY, moved: false, source: editor.value };
     preview.setPointerCapture(e.pointerId);
     return;
   }
