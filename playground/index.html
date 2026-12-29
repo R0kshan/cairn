@@ -365,8 +365,6 @@ async function run() {
       // match the preview backdrop to the theme's canvas colour
       const bg = (r.svg.match(/<rect width="\d+" height="\d+" fill="([^"]+)"\/>/) || [])[1];
       if (bg) preview.style.background = bg;
-      publishView({ type: 'svg', svg: r.svg, bg, status: stat.innerHTML,
-        title: (src.match(/^\s*diagram\s+\w+\s+"([^"]*)"/m) || [])[1] });
       applyZoom();
       // Cleared only here, so a paste that does not compile is fitted once fixed.
       if (fitOnNextRender) {
@@ -376,6 +374,8 @@ async function run() {
         preview.scrollTo(scrollLeft, scrollTop);
       }
       stat.innerHTML = `<span class="ok">✓</span> ${r.metrics.width}×${r.metrics.height} · layout ${r.metrics.layoutMs} ms${nw ? ` · <span style="color:var(--warn)">${nw} warning${nw > 1 ? 's' : ''}</span>` : ''} · engine v${version}`;
+      publishView({ type: 'svg', svg: r.svg, bg, status: stat.innerHTML,
+        title: (src.match(/^\s*diagram\s+\w+\s+"([^"]*)"/m) || [])[1] });
     } else {
       // errors: do NOT render the diagram at all — clear it and show a clear
       // error state so it's unmistakable, pointing to the error list below.
