@@ -27,6 +27,31 @@ setInterval(() => {
 const watched = () =>
   Boolean(process.stderr.isTTY) && process.env.TERM !== "dumb" && !process.env.CI;
 
+/** Starts the line, and returns what clears it. A build never fails for its spinner. */
+function startSpinner(file: string): () => Promise<void> {
+  // One row at most: "\r" only goes back to the start of the last one.
+  const room = Math.max(0, (process.stderr.columns || 80) - 20);
+  let spinner: Worker;
+  try {
+    spinner = new Worker(SPINNER, {
+      eval: true,
+      execArgv: [], // this process's own flags are not meant for it
+      workerData: basename(file).slice(0, room),
+    });
+  } catch {
+    return async () => {}; // threads can be forbidden: `node --permission`
+  }
+  spinner.on("error", () => {});
+  return async () => {
+    try {
+      await spinner.terminate();
+      writeSync(2, "\r\x1b[K");
+    } catch {
+      // The terminal is gone; the drawing is not.
+    }
+  };
+}
+
 /** Runs `draw`, showing on stderr that `file` is being drawn, and clears the line after. */
 export async function whileDrawing<T>(
   file: string,
@@ -34,17 +59,10 @@ export async function whileDrawing<T>(
   shown = watched(),
 ): Promise<T> {
   if (!shown) return draw();
-  const spinner = new Worker(SPINNER, {
-    eval: true,
-    execArgv: [], // this process's own flags are not meant for it
-    workerData: basename(file),
-  });
-  // A build never fails for its spinner.
-  spinner.on("error", () => {});
+  const stop = startSpinner(file);
   try {
     return await draw();
   } finally {
-    await spinner.terminate();
-    writeSync(2, "\r\x1b[K");
+    await stop();
   }
 }
