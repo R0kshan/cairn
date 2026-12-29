@@ -891,6 +891,7 @@ function boxAt(point) {
  * a place you can only move the container from.
  */
 function grabAt(point) {
+  if (!lastBoxes || !point) return null;   // an error is on screen, not a drawing
   const terminal = terminalAt(point);
   if (terminal) return { box: terminal, grip: null };
   for (const box of containersByArea()) {
