@@ -825,7 +825,7 @@ function assignLanes(
     const innermost = remaining.findIndex(
       (plan) => !remaining.some((other) => other !== plan && enclosedBy(other, plan)),
     );
-    const [plan] = remaining.splice(innermost < 0 ? 0 : innermost, 1);
+    const [plan] = remaining.splice(Math.max(innermost, 0), 1);
     laneIndexOf.set(plan.edge.id, alloc(plan.exitX, plan.entry.x));
   }
 }
