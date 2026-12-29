@@ -96642,6 +96642,38 @@ var init_slide_fold = __esm({
   }
 });
 
+// src/layout-memo.ts
+async function withMemo(model, lay) {
+  if (memos.has(model)) return lay();
+  memos.set(model, /* @__PURE__ */ new Map());
+  try {
+    return await lay();
+  } finally {
+    memos.delete(model);
+  }
+}
+function remember(model, kind, key, make) {
+  const memo = memos.get(model);
+  if (!memo) return make();
+  const id = `${kind} ${key()}`;
+  if (memo.has(id)) return memo.get(id);
+  const made = make();
+  memo.set(id, made);
+  return made;
+}
+var memos, sceneKey, work;
+var init_layout_memo = __esm({
+  "src/layout-memo.ts"() {
+    "use strict";
+    memos = /* @__PURE__ */ new WeakMap();
+    sceneKey = (scene) => JSON.stringify(
+      { ...scene, layoutMs: 0 },
+      (_, value) => value instanceof Map || value instanceof Set ? [...value] : value
+    );
+    work = { elkLayouts: 0, trialRenders: 0, routesWeighed: 0 };
+  }
+});
+
 // src/geometry.ts
 var MIN_ATTACH_GAP, boxesOverlap, boxToSegmentSq, boxGapSq, boundsOf, leavingRuns, pathLength, DETOUR_RATIO, DETOUR_WASTE, isLongDetour, boxToPolylineSq;
 var init_geometry = __esm({
@@ -97374,6 +97406,10 @@ function judgeChanges(changes, fallbackTier) {
   return { unpaid, paid, gainedAt: Math.min(...gains) };
 }
 function drawingDefects(scene, model, overlaps, frames = false) {
+  const key = () => `${overlaps} ${frames} ${sceneKey(scene)}`;
+  return remember(model, "defects", key, () => measureDefects(scene, model, overlaps, frames));
+}
+function measureDefects(scene, model, overlaps, frames) {
   const found = [];
   const flowLabelPos = /* @__PURE__ */ new Map();
   for (const f of model.flows) if (f.style?.label) flowLabelPos.set(f.id, f.style.label);
@@ -97815,6 +97851,7 @@ var TIER, segmentsCross, NEAR_PARALLEL_GAP, GRAZE_GAP, grazesFrame;
 var init_drawing_defects = __esm({
   "src/drawing-defects.ts"() {
     "use strict";
+    init_layout_memo();
     init_geometry();
     init_label_anchor();
     init_label_defects();
@@ -99221,6 +99258,7 @@ function scanPairs(ctx, subj, query) {
   const mine = ctx.runsFor(subj.edge, subj.pts, own);
   const myBounds = ctx.boundsFor(subj.edge, subj.pts, own);
   for (const other of ctx.scene.edges) {
+    if (refused(profile)) return;
     if (other.id === subj.edge.id) continue;
     const theirs = overrides.get(other.id) ?? other.pts;
     if (theirs.length < 2) continue;
@@ -99251,7 +99289,6 @@ function inspect(scene, titleBoxes = []) {
     runs.drop(id);
     ends.drop(id);
     bounds2.drop(id);
-    lastSolo = null;
   };
   const ctx = {
     scene,
@@ -99294,49 +99331,46 @@ function inspect(scene, titleBoxes = []) {
     keys.set(pts, { id, coords, key });
     return key;
   };
-  let lastSolo = null;
-  const local = (ids, overrides, soloOnly = false) => {
-    const reuse = !soloOnly && lastSolo?.ids === ids && lastSolo.overrides === overrides;
-    const profile = reuse && lastSolo ? new Map(lastSolo.profile) : /* @__PURE__ */ new Map();
+  const local = (ids, overrides, soloOnly = false, profile = /* @__PURE__ */ new Map()) => {
     const query = { ids, overrides, profile };
+    const subjects = [];
     for (const edge of scene.edges) {
       if (!ids.has(edge.id)) continue;
       const pts = overrides.get(edge.id) ?? edge.pts;
       if (pts.length < 2) continue;
       const subj = { edge, pts, ends: ctx.endsFor(edge, pts, overrides.has(edge.id)) };
-      if (!reuse) {
-        const route = routeKey(edge.id, pts);
-        againstBoxes(route, "destroyed", profile, (into) => scanDestroyed(ctx, subj, into));
-        scanLabelSeats(ctx, subj, profile);
-        scanArrowRoom(subj, profile);
-        againstBoxes(route, "hugs", profile, (into) => scanBorderHugs(ctx, subj, into));
-        scanEyeTravel(subj, profile);
-      }
-      if (soloOnly) continue;
-      scanPairs(ctx, subj, query);
+      subjects.push(subj);
+      const route = routeKey(edge.id, pts);
+      againstBoxes(route, "destroyed", profile, (into) => scanDestroyed(ctx, subj, into));
+      if (refused(profile)) return profile;
+      scanLabelSeats(ctx, subj, profile);
+      scanArrowRoom(subj, profile);
+      againstBoxes(route, "hugs", profile, (into) => scanBorderHugs(ctx, subj, into));
+      scanEyeTravel(subj, profile);
+      if (refused(profile)) return profile;
     }
-    if (soloOnly) lastSolo = { ids, overrides, profile: new Map(profile) };
+    if (!soloOnly) for (const subj of subjects) scanPairs(ctx, subj, query);
     return profile;
   };
-  return { local, sideOf: sideOf2, endsOf, forget, leaves, boxes, holds };
+  const weigh = (ids, overrides, before) => {
+    work.routesWeighed++;
+    const after = local(ids, overrides, false, new Weighing(before));
+    return refused(after) ? null : after;
+  };
+  return { local, weigh, sideOf: sideOf2, endsOf, forget, leaves, boxes, holds };
 }
 function ladderVerdict(before, after) {
-  for (let tier = 0; tier < 5; tier++) {
-    const was = new Set([...before].filter(([, t]) => t === tier).map(([key]) => key));
-    const now = new Set([...after].filter(([, t]) => t === tier).map(([key]) => key));
-    let gained = false;
-    let lost = false;
-    for (const key of now) if (!was.has(key)) gained = true;
-    for (const key of was) if (!now.has(key)) lost = true;
-    if (gained) return -1;
-    if (lost) return tier;
-  }
-  return -1;
+  let gained = 5;
+  let lost = 5;
+  for (const [key, tier] of after) if (tier < gained && before.get(key) !== tier) gained = tier;
+  for (const [key, tier] of before) if (tier < lost && after.get(key) !== tier) lost = tier;
+  return lost < gained ? lost : -1;
 }
-var FAN_REACH, JOG_LIMIT, MAX_TURNS, AWAY_TOL, ARROW_ROOM, HUG_CLEAR, HUG_RUN, orthOf, farApart, pair, SEAT_CLEAR;
+var FAN_REACH, JOG_LIMIT, MAX_TURNS, AWAY_TOL, ARROW_ROOM, HUG_CLEAR, HUG_RUN, orthOf, farApart, pair, SEAT_CLEAR, Weighing, refused;
 var init_readability = __esm({
   "src/readability.ts"() {
     "use strict";
+    init_layout_memo();
     FAN_REACH = 48;
     JOG_LIMIT = 20;
     MAX_TURNS = 2;
@@ -99348,6 +99382,21 @@ var init_readability = __esm({
     farApart = (a, b) => a.x2 + 10 < b.x1 || b.x2 + 10 < a.x1 || a.y2 + 10 < b.y1 || b.y2 + 10 < a.y1;
     pair = (a, b) => a < b ? `${a}~${b}` : `${b}~${a}`;
     SEAT_CLEAR = 4;
+    Weighing = class extends Map {
+      refused = false;
+      before;
+      worst;
+      constructor(before) {
+        super();
+        this.before = before;
+        this.worst = Math.min(5, ...before.values());
+      }
+      set(key, tier) {
+        if (tier <= this.worst && this.before.get(key) !== tier) this.refused = true;
+        return super.set(key, tier);
+      }
+    };
+    refused = (profile) => profile instanceof Weighing && profile.refused;
   }
 });
 
@@ -101082,15 +101131,15 @@ async function swapCrossingSideSeats(scene, titleBoxes, keep) {
     for (const [edge, pts] of plan) edge.pts = pts;
     if (!await keep()) for (const [edge, pts] of was) edge.pts = pts;
   }
-  const refused = /* @__PURE__ */ new Set();
+  const refused2 = /* @__PURE__ */ new Set();
   for (let tries = 0; tries < 24; tries++) {
-    const swap = nextSideSwap(scene, leaves, titleBoxes, refused);
+    const swap = nextSideSwap(scene, leaves, titleBoxes, refused2);
     if (!swap) return;
     const was = new Map([...swap.next.keys()].map((edge) => [edge, edge.pts]));
     for (const [edge, pts] of swap.next) edge.pts = pts;
     if (await keep()) continue;
     for (const [edge, pts] of was) edge.pts = pts;
-    refused.add(swap.key);
+    refused2.add(swap.key);
   }
 }
 function planSideSwaps(scene, leaves, titleBoxes) {
@@ -101407,7 +101456,7 @@ function endsAtNode(scene, node) {
   }
   return ends;
 }
-function nextSideSwap(scene, leaves, titleBoxes, refused) {
+function nextSideSwap(scene, leaves, titleBoxes, refused2) {
   for (const node of leaves) {
     const ends = endsAtNode(scene, node);
     for (let i = 0; i < ends.length; i++)
@@ -101415,7 +101464,7 @@ function nextSideSwap(scene, leaves, titleBoxes, refused) {
         const [x, y] = [ends[i], ends[j]];
         if (x.side === y.side || x.fixed && y.fixed) continue;
         if (!tangled(x.route, y.route)) continue;
-        const [swap] = uncrossPair(scene, { node, x, y, ends }, leaves, { titleBoxes, refused });
+        const [swap] = uncrossPair(scene, { node, x, y, ends }, leaves, { titleBoxes, refused: refused2 });
         if (swap) return swap;
       }
   }
@@ -101423,7 +101472,7 @@ function nextSideSwap(scene, leaves, titleBoxes, refused) {
 }
 function uncrossPair(scene, pair2, leaves, seen) {
   const { node, x, y, ends } = pair2;
-  const { titleBoxes, refused, relaxed = false } = seen;
+  const { titleBoxes, refused: refused2, relaxed = false } = seen;
   const found = [];
   const vertical2 = (side) => side === "east" || side === "west";
   const seatOn = (side, along) => side === "north" ? { x: along, y: node.y } : side === "south" ? { x: along, y: node.y + node.height } : side === "west" ? { x: node.x, y: along } : { x: node.x + node.width, y: along };
@@ -101482,7 +101531,7 @@ function uncrossPair(scene, pair2, leaves, seen) {
   const struck = (pts) => pts.slice(1).filter((b, i) => segmentOverlapsTitle(titleBoxes, pts[i], b)).length;
   for (const [index, shape] of shapes.entries()) {
     const key = `${node.id} ${x.edge.id}~${y.edge.id} ${index}`;
-    if (refused.has(key)) continue;
+    if (refused2.has(key)) continue;
     const routeOf = (end) => shape.routes.get(end) ?? end.route;
     if (!relaxed && ends.some(
       (p, i) => ends.some((q, j) => j > i && tangled(routeOf(p), routeOf(q)) && !tangled(p.route, q.route))
@@ -102722,21 +102771,11 @@ function createSeatModel(titleBoxes) {
 function createLadderModel(deps) {
   const { scene, inspector, clock, preRouted, isChannelU } = deps;
   const beforeCache = /* @__PURE__ */ new Map();
-  const soloCache = /* @__PURE__ */ new Map();
-  const cached = (store, ids, make) => {
+  const profileNow = (ids) => {
     const key = `${clock.generation}|${[...ids].sort().join(",")}`;
-    const hit = store.get(key);
-    if (hit) return hit;
-    const made = make();
-    store.set(key, made);
-    return made;
-  };
-  const profileNow = (ids) => cached(beforeCache, ids, () => inspector.local(ids, /* @__PURE__ */ new Map()));
-  const selfWrecks = (ids, overrides) => {
-    const was = cached(soloCache, ids, () => inspector.local(ids, /* @__PURE__ */ new Map(), true));
-    for (const [key, tier] of inspector.local(ids, overrides, true))
-      if (tier === 0 && !was.has(key)) return true;
-    return false;
+    let profile = beforeCache.get(key);
+    if (!profile) beforeCache.set(key, profile = inspector.local(ids, /* @__PURE__ */ new Map()));
+    return profile;
   };
   const damage = (profile) => {
     const tiers = [0, 0, 0, 0, 0];
@@ -102753,15 +102792,16 @@ function createLadderModel(deps) {
     /** The ladder's verdict on a move, and what the drawing would look like after it. */
     weigh: (group, overrides) => {
       const ids = new Set(group.map((edge) => edge.id));
-      if (selfWrecks(ids, overrides)) return null;
-      const after = inspector.local(ids, overrides);
-      if (ladderVerdict(profileNow(ids), after) < 0) return null;
+      const before = profileNow(ids);
+      const after = inspector.weigh(ids, overrides, before);
+      if (!after || ladderVerdict(before, after) < 0) return null;
       return { after, damage: damage(after) };
     },
     tryMove: (group, overrides) => {
       const ids = new Set(group.map((edge) => edge.id));
-      if (selfWrecks(ids, overrides)) return false;
-      const verdict = ladderVerdict(profileNow(ids), inspector.local(ids, overrides));
+      const before = profileNow(ids);
+      const after = inspector.weigh(ids, overrides, before);
+      const verdict = after ? ladderVerdict(before, after) : -1;
       if (verdict < 0) return false;
       scene.repairTier = Math.min(scene.repairTier ?? 5, verdict);
       for (const edge of group) {
@@ -102778,7 +102818,6 @@ function createLadderModel(deps) {
       }
       clock.generation++;
       beforeCache.clear();
-      soloCache.clear();
       return true;
     }
   };
@@ -102832,9 +102871,17 @@ function repairEdge(o, edge) {
   return tryJointMove(o, edge, ids);
 }
 function repairToFixpoint(o) {
+  let moves = 0;
+  const stuckSince = /* @__PURE__ */ new Map();
   for (let round = 0; round < 3; round++) {
     let changed = false;
-    for (const edge of o.ordered) if (repairEdge(o, edge)) changed = true;
+    for (const edge of o.ordered) {
+      if (stuckSince.get(edge) === moves) continue;
+      if (repairEdge(o, edge)) {
+        changed = true;
+        moves++;
+      } else stuckSince.set(edge, moves);
+    }
     if (!changed) break;
   }
 }
@@ -105759,12 +105806,12 @@ async function denserLayout(base, elkPass) {
     { minLayers: true, dense: true },
     { placement: "LINEAR_SEGMENTS", dense: true }
   ];
-  const laidOut = await Promise.allSettled(densitySpecs.map((spec) => elkPass.layout(spec)));
+  const laidOut2 = await Promise.allSettled(densitySpecs.map((spec) => elkPass.layout(spec)));
   const areaOf = (scene) => scene.width * scene.height;
   const baseProfile = elkPass.profile(base);
   let bestArea = areaOf(base) * DENSITY_GAIN;
   let winner = null;
-  for (const [index, settled] of laidOut.entries()) {
+  for (const [index, settled] of laidOut2.entries()) {
     if (settled.status !== "fulfilled") continue;
     const candidate = elkPass.toScene(settled.value);
     if (areaOf(candidate) > bestArea) continue;
@@ -107127,6 +107174,19 @@ function airOutContainers(scene) {
     box.height = out.height;
   }
 }
+function settledGeometry(scene, model, options) {
+  const settled = remember(
+    model,
+    "geometry",
+    () => `${!!options.laneOf} ${options.crossingFreeDetours} ${sceneKey(scene)}`,
+    () => {
+      const passed = structuredClone(scene);
+      runGeometryPasses(passed, model, options);
+      return passed;
+    }
+  );
+  return { ...structuredClone(settled), layoutMs: scene.layoutMs };
+}
 function runGeometryPasses(scene, model, options) {
   const { numbered, sideways } = options;
   if (options.laneOf) snapLanes(scene, options.laneOf, sideways ? "y" : "x");
@@ -107275,6 +107335,9 @@ function markDeclaredTerminals(edges, model, view, layout2) {
   }
 }
 async function layout(model, view) {
+  return withMemo(model, () => laidOut(model, view));
+}
+async function laidOut(model, view) {
   const scene = await finishLayout(model, view, await chooseLayout(model, view));
   if (!model.style.compact) return scene;
   const roomy = await finishLayout(model, view, await chooseLayout(model, view, true, true));
@@ -107366,7 +107429,7 @@ function hintedDefects(scene, model, view, render2) {
 function measured(copy, model, view, render2) {
   shiftIntoCanvas(copy);
   fitCanvas(copy);
-  const { overlapsAfter } = render2(model, view, copy);
+  const overlapsAfter = trialRender(copy, model, view, render2);
   const counts = /* @__PURE__ */ new Map();
   const offLine = /* @__PURE__ */ new Set();
   for (const { kind, detail } of drawingDefects(copy, model, overlapsAfter, true)) {
@@ -107601,13 +107664,27 @@ async function gateCounts(scene, model, view) {
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
   return counts;
 }
+function trialRender(copy, model, view, render2) {
+  const { drawn, overlapsAfter } = remember(
+    model,
+    "render",
+    () => sceneKey(copy),
+    () => {
+      work.trialRenders++;
+      const scene = structuredClone(copy);
+      return { overlapsAfter: render2(model, view, scene).overlapsAfter, drawn: scene };
+    }
+  );
+  Object.assign(copy, structuredClone(drawn));
+  return overlapsAfter;
+}
 async function gateDefects(scene, model, view, frames = false) {
   const { render: render2 } = await Promise.resolve().then(() => (init_svg_render(), svg_render_exports));
   const copy = structuredClone(scene);
   for (const edge of copy.edges) for (const label of edge.labels) label.offset = void 0;
   shiftIntoCanvas(copy);
   fitCanvas(copy);
-  const { overlapsAfter } = render2(model, view, copy);
+  const overlapsAfter = trialRender(copy, model, view, render2);
   const found = drawingDefects(copy, model, overlapsAfter, frames).filter(
     ({ kind }) => !AFTER_CHOICE.has(kind)
   );
@@ -107848,8 +107925,24 @@ function keptThroughDensity(options) {
     ...options?.crossingFreeDetours ? { crossingFreeDetours: true } : {}
   };
 }
+function rememberingElk(elk, model) {
+  const layout2 = async (graph) => {
+    const key = JSON.stringify(graph);
+    const laid = await remember(
+      model,
+      "elk",
+      () => key,
+      async () => {
+        work.elkLayouts++;
+        return JSON.stringify(await elk.layout(graph));
+      }
+    );
+    return JSON.parse(laid);
+  };
+  return Object.assign(Object.create(elk), { layout: layout2 });
+}
 async function chooseLayout(model, view, orient = true, roomy = false) {
-  const rawElk = await getElk();
+  const rawElk = rememberingElk(await getElk(), model);
   const businessObjectName = new Map(model.businessObjects.map((bo) => [bo.id, bo.name]));
   const numbered = model.style.flowText === "numbered";
   const compact = model.style.compact;
@@ -107895,13 +107988,12 @@ async function chooseLayout(model, view, orient = true, roomy = false) {
       edges,
       layoutMs
     };
-    runGeometryPasses(scene, model, {
+    return settledGeometry(scene, model, {
       numbered,
       sideways: disposition === "page" || disposition === "tall",
       laneOf: lanes ? laneOf : void 0,
       crossingFreeDetours: laidOutWith?.crossingFreeDetours ?? false
     });
-    return scene;
   };
   const laneOf = laneAssignment(model, view);
   const startTime = Date.now();
@@ -107919,7 +108011,7 @@ async function chooseLayout(model, view, orient = true, roomy = false) {
       graphSpecs.map((spec) => layoutGraph(spec.direction, spec.options))
     );
     const { winner, fitScore } = frameFitWinner(
-      laidOutSpecs.map((laidOut) => laidOut.result),
+      laidOutSpecs.map((laidOut2) => laidOut2.result),
       disposition
     );
     result = winner.layoutResult;
@@ -107956,7 +108048,7 @@ async function chooseLayout(model, view, orient = true, roomy = false) {
         layout: (spec) => elk.layout(makeGraph(winnerDirection, { ...spec, ...orientation })),
         // Its specs carry the hub ports (none of them sets `hubPorts: false`), and
         // a candidate elk refuses is dropped rather than retried without them.
-        toScene: (laidOut) => sceneFromResult(laidOut, Date.now() - startTime, orientation),
+        toScene: (laidOut2) => sceneFromResult(laidOut2, Date.now() - startTime, orientation),
         profile: layoutProfile
       });
       if (denser) {
@@ -107987,10 +108079,10 @@ async function chooseLayout(model, view, orient = true, roomy = false) {
     specs,
     authored: { scene: authored, options: winnerOptions, finished: !many },
     lay: async (spec) => {
-      const laidOut = await layoutGraph(winnerDirection, spec).catch(() => null);
-      if (!laidOut) return null;
-      const scene = sceneFromResult(laidOut.result, Date.now() - startTime, laidOut.options);
-      return { scene, options: laidOut.options };
+      const laidOut2 = await layoutGraph(winnerDirection, spec).catch(() => null);
+      if (!laidOut2) return null;
+      const scene = sceneFromResult(laidOut2.result, Date.now() - startTime, laidOut2.options);
+      return { scene, options: laidOut2.options };
     },
     refine,
     extra: residedAlternatives
@@ -108184,6 +108276,7 @@ var init_scene_layout = __esm({
     init_text_metrics();
     init_slide_fold();
     init_elk_engine();
+    init_layout_memo();
     init_route_detour();
     init_geometry();
     init_compact();

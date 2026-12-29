@@ -6,6 +6,7 @@
  * gate would (`scene-layout.ts`, `prefersOriented`). INVARIANTS §3: one
  * predicate, never a second one meaning *almost* this.
  */
+import { remember, sceneKey } from "./layout-memo.ts";
 import { leavingRuns } from "./geometry.ts";
 import { framesThrough } from "./label-anchor.ts";
 import { crossedLabels, labelDefects, labelShapes } from "./label-defects.ts";
@@ -174,6 +175,16 @@ export function drawingDefects(
    * the whole corpus, a change of its own to be measured.
    */
   frames = false,
+): DrawingDefect[] {
+  const key = () => `${overlaps} ${frames} ${sceneKey(scene)}`;
+  return remember(model, "defects", key, () => measureDefects(scene, model, overlaps, frames));
+}
+
+function measureDefects(
+  scene: Scene,
+  model: Model,
+  overlaps: number,
+  frames: boolean,
 ): DrawingDefect[] {
   const found: DrawingDefect[] = [];
   const flowLabelPos = new Map<string, string>();

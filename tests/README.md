@@ -25,6 +25,7 @@ to a class of bug that actually shipped.
 | Structural digest | `corpus.test.ts` → `__snapshots__/corpus.digest` | Any change to any example's geometry, colour or text |
 | SVG fidelity | `corpus.test.ts` → `examples/*.svg` | Committed example SVGs drifting from the code |
 | Detailed snapshots | `snapshot.test.ts` → `__snapshots__/*.snap.svg` | Full SVG for one fixture per view, every theme, and the matrix export for every view × every format (csv/md/svg) |
+| Work done | `layout-work.test.ts` | A layout taking more elk runs, trial renders or route trials than its budget — counted, not timed, so it reads the same on any machine |
 | Readability | `scripts/sweep.ts` → `__snapshots__/readability.baseline` | The picture being *worse*, which every layer above passes |
 
 ### The digest is split three ways
