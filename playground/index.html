@@ -42,13 +42,22 @@
   .diag b.e { color:var(--err); } .diag b.w { color:var(--warn); }
   .diag .help { color:var(--dim); display:block; }
   a.note { color:var(--dim); text-decoration:underline; }
-  .right { flex:1; display:flex; flex-direction:column; min-width:0; }
+  .right { flex:1; display:flex; flex-direction:column; min-width:0; position:relative; }
   #preview { flex:1; overflow:auto; background:#ffffff; display:flex; align-items:flex-start; position:relative; cursor:grab; }
   #preview.panning { cursor:grabbing; }
   #preview.error { cursor:default; }
   /* flex:none, or a zoomed-in diagram gets shrunk back to the pane width. */
   #preview svg { max-width:none; flex:none; }
-  #preview.stale svg { opacity:.45; transition:opacity .1s; }
+  #preview.stale svg, #preview.stale .err-panel { opacity:.45; transition:opacity .1s; }
+  /* Only once a drawing takes a moment: a quick one would make it flash. */
+  #busy { position:absolute; top:50%; left:50%; width:44px; height:44px; margin:-22px 0 0 -22px; padding:9px;
+          border-radius:50%; background:#ffffff; box-shadow:0 1px 6px rgba(0,0,0,.3);
+          pointer-events:none; visibility:hidden; }
+  #preview.stale ~ #busy { visibility:visible; transition:visibility 0s .3s; }
+  #busy::after { content:''; display:block; height:100%; box-sizing:border-box; border-radius:50%;
+                 border:3px solid #d0d7de; border-top-color:#1f6feb; animation:spin .9s linear infinite; }
+  @keyframes spin { to { transform:rotate(1turn); } }
+  @media (prefers-reduced-motion:reduce) { #busy::after { animation-duration:4s; } }
   #preview.error { background:#fff5f5; }
   .err-panel { margin:auto; max-width:460px; padding:32px; text-align:center; }
   .err-panel .err-icon { font-size:52px; line-height:1; }
@@ -149,6 +158,7 @@
   <div id="splitter" title="Drag to resize · double-click to reset"></div>
   <div class="right">
     <div id="preview" title="Drag an element or a flow label to nudge it, slide one run of a flow across itself, or drag an end dot to another side — the DSL follows · drag the canvas to pan · ctrl/⌘ + wheel to zoom"></div>
+    <div id="busy" role="img" aria-label="Drawing the diagram…"></div>
     <div id="status"><span id="stat">loading engine…</span></div>
   </div>
 </main>
