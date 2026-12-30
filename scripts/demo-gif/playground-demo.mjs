@@ -62,7 +62,7 @@ async function drag(from, to, steps = 32) {
   await page.mouse.up();
 }
 const svgText = label => page.locator('#preview svg text', { hasText: label }).first();
-async function settle() { await pause(350); await page.waitForFunction(() => !document.getElementById('stat').textContent.includes('…')); }
+async function settle() { await pause(350); await page.waitForFunction(() => !document.getElementById('stat').textContent.includes('…') && !document.getElementById('preview').classList.contains('stale')); }
 // Clicks fit, pausing on the button first so the click — and the zoom readout
 // changing next to it — registers before the drawing jumps.
 async function fit() { await moveToEl(page.locator('#zoom-fit')); await pause(600); await page.locator('#zoom-fit').click(); await pause(700); }

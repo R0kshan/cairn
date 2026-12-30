@@ -17,6 +17,7 @@ import { views } from "./views.ts";
 import type { Diagnostic } from "./models/diagnostic.ts";
 import { esc } from "./xml-escape.ts";
 import { resolveLogoFiles } from "./logo-files.ts";
+import { whileDrawing } from "./progress.ts";
 
 function errorPanelSvg(file: string, diagnostics: Diagnostic[]): string {
   const errors = diagnostics.filter((diagnostic) => diagnostic.severity === "error").slice(0, 10);
@@ -80,7 +81,7 @@ export function watchCommand(file: string, outFile: string, theme?: string) {
     } else {
       try {
         const view = views[model.type!];
-        const scene = await layout(model, view);
+        const scene = await whileDrawing(file, () => layout(model, view));
         diags.push(...attachSideDiagnostics(scene, model));
         const { logos, diagnostics: logoDiagnostics } = resolveLogoFiles(model, file);
         diags.push(...logoDiagnostics);

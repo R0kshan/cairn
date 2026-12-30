@@ -27,6 +27,7 @@ import { loadThemeFile } from "./theme-file.ts";
 import { registerTheme, themeNames } from "./themes.ts";
 import { LOGO_NAMES } from "./logos.ts";
 import { notice } from "./notice.ts";
+import { whileDrawing } from "./progress.ts";
 
 const TYPE_FLAGS: Record<string, string> = {
   "--logical-architecture": "logical",
@@ -391,7 +392,7 @@ if (command === "version" || command === "--version" || command === "-v") {
   exitIfErrors(file, src, diagnostics);
   if (themeOverride) model.style.theme = themeOverride;
   const view = views[model.type!];
-  layout(model, view)
+  whileDrawing(file, () => layout(model, view))
     .then((scene) => {
       const { logos, diagnostics: logoDiagnostics } = resolveLogoFiles(model, file);
       diagnostics.push(...logoDiagnostics);
