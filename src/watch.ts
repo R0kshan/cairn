@@ -7,6 +7,7 @@
 
 import { watch as fsWatch, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, basename } from "node:path";
+import { duration } from "./duration.ts";
 import { parse } from "./parser.ts";
 import { validate } from "./validator.ts";
 import { renderHuman } from "./diagnostics.ts";
@@ -92,7 +93,7 @@ export function watchCommand(file: string, outFile: string, theme?: string) {
         if (diags.length)
           console.log(renderHuman(file, src, diags, process.stdout.isTTY ?? false) + "\n");
         console.log(
-          `\u2713 ${outFile} (${scene.width}\u00d7${scene.height}, layout ${scene.layoutMs} ms, label overlaps: ${overlapsAfter})`,
+          `\u2713 ${outFile} (${scene.width}\u00d7${scene.height}, drawn in ${duration(scene.layoutMs)}, label overlaps: ${overlapsAfter})`,
         );
       } catch (error: unknown) {
         const message = error instanceof Error ? error.message : String(error);

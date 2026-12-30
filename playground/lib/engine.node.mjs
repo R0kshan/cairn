@@ -107335,7 +107335,10 @@ function markDeclaredTerminals(edges, model, view, layout2) {
   }
 }
 async function layout(model, view) {
-  return withMemo(model, () => laidOut(model, view));
+  const started = Date.now();
+  const scene = await withMemo(model, () => laidOut(model, view));
+  scene.layoutMs = Date.now() - started;
+  return scene;
 }
 async function laidOut(model, view) {
   const scene = await finishLayout(model, view, await chooseLayout(model, view));
