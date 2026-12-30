@@ -403,7 +403,7 @@ cairn build my-system.cairn -o my-system.svg     # -o optional; defaults to the 
 cairn build my-system.cairn --theme nord         # or --theme ./my-theme.json
 ```
 
-On validation errors nothing is written and the exit code is 1; warnings are printed but do not block.
+On validation errors nothing is written and the exit code is 1; warnings are printed but do not block. A large diagram can take a while: in a terminal, a line on stderr shows that it is being drawn and for how long.
 
 ### Export the flow matrix
 
