@@ -107335,7 +107335,10 @@ function markDeclaredTerminals(edges, model, view, layout2) {
   }
 }
 async function layout(model, view) {
-  return withMemo(model, () => laidOut(model, view));
+  const started = Date.now();
+  const scene = await withMemo(model, () => laidOut(model, view));
+  scene.layoutMs = Date.now() - started;
+  return scene;
 }
 async function laidOut(model, view) {
   const scene = await finishLayout(model, view, await chooseLayout(model, view));
@@ -110400,12 +110403,19 @@ function layoutBoxes(model, scene) {
 init_themes();
 var version = true ? "1.1.0-beta" : pkg.version;
 
+// src/duration.ts
+function duration(ms) {
+  if (ms < 1e3) return `${ms} ms`;
+  return `${(ms / 1e3).toFixed(ms < 9950 ? 1 : 0)} s`;
+}
+
 // src/playground.ts
 var ElkClass = import_elk_bundled.default;
 setElkFactory(() => new ElkClass());
 export {
   ThemeSpecError,
   compile,
+  duration,
   matrixCsv,
   matrixMd,
   matrixSvg,

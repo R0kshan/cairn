@@ -154,7 +154,7 @@
 </main>
 
 <script type="module">
-import { compile, version, themeNames, matrixCsv, matrixMd, matrixSvg } from './cairn-engine.js';
+import { compile, duration, version, themeNames, matrixCsv, matrixMd, matrixSvg } from './cairn-engine.js';
 
 // Minimal starter scaffolds — one per diagram type. Each is a clean base
 // that compiles with zero errors so you can build up from it.
@@ -344,7 +344,7 @@ async function run() {
       } else {
         preview.scrollTo(scrollLeft, scrollTop);
       }
-      stat.innerHTML = `<span class="ok">✓</span> ${r.metrics.width}×${r.metrics.height} · layout ${r.metrics.layoutMs} ms${nw ? ` · <span style="color:var(--warn)">${nw} warning${nw > 1 ? 's' : ''}</span>` : ''} · engine v${version}`;
+      stat.innerHTML = `<span class="ok">✓</span> ${r.metrics.width}×${r.metrics.height} · drawn in ${duration(r.metrics.layoutMs)}${nw ? ` · <span style="color:var(--warn)">${nw} warning${nw > 1 ? 's' : ''}</span>` : ''} · engine v${version}`;
     } else {
       // errors: do NOT render the diagram at all — clear it and show a clear
       // error state so it's unmistakable, pointing to the error list below.

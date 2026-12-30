@@ -22,6 +22,7 @@ import type { Model, Span } from "./models/ast.ts";
 import type { Diagnostic } from "./models/diagnostic.ts";
 import { watchCommand } from "./watch.ts";
 import { resolveLogoFiles } from "./logo-files.ts";
+import { duration } from "./duration.ts";
 import { loadThemeFile } from "./theme-file.ts";
 import { registerTheme, themeNames } from "./themes.ts";
 import { LOGO_NAMES } from "./logos.ts";
@@ -408,7 +409,7 @@ if (command === "version" || command === "--version" || command === "-v") {
       if (warnings.length)
         console.error(renderHuman(file, src, warnings, process.stderr.isTTY ?? false));
       console.log(
-        `\u2713 ${outFile} (${scene.width}\u00d7${scene.height}${fitInfo}, layout ${scene.layoutMs} ms, label overlaps: ${overlapsAfter}${overlapsBefore !== overlapsAfter ? ` (resolved: ${overlapsBefore - overlapsAfter})` : ""})`,
+        `\u2713 ${outFile} (${scene.width}\u00d7${scene.height}${fitInfo}, drawn in ${duration(scene.layoutMs)}, label overlaps: ${overlapsAfter}${overlapsBefore !== overlapsAfter ? ` (resolved: ${overlapsBefore - overlapsAfter})` : ""})`,
       );
       process.exit(0);
     })

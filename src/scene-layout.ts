@@ -190,6 +190,7 @@ export interface Scene {
   height: number;
   nodes: SceneNode[];
   edges: SceneEdge[];
+  /** How long the whole layout took, once `layout` returns it. */
   layoutMs: number;
   /**
    * Vertical bands `compactVertical` must not reclaim. An `offset:` that moves an
@@ -4099,7 +4100,11 @@ function markDeclaredTerminals(
  * applied to what it drew.
  */
 export async function layout(model: Model, view: View): Promise<Scene> {
-  return withMemo(model, () => laidOut(model, view));
+  const started = Date.now();
+  const scene = await withMemo(model, () => laidOut(model, view));
+  // Not a candidate's own time: comparing and repairing them is most of the wait.
+  scene.layoutMs = Date.now() - started;
+  return scene;
 }
 
 async function laidOut(model: Model, view: View): Promise<Scene> {
