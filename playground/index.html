@@ -154,7 +154,7 @@
 </main>
 
 <script type="module">
-import { compile, duration, version, themeNames, matrixCsv, matrixMd, matrixSvg } from './cairn-engine.js';
+import { compile, version, themeNames, matrixCsv, matrixMd, matrixSvg } from './cairn-engine.js';
 
 // Minimal starter scaffolds — one per diagram type. Each is a clean base
 // that compiles with zero errors so you can build up from it.
@@ -308,6 +308,9 @@ function schedule() {
   clearTimeout(schedule._t);
   schedule._t = setTimeout(run, 120);
 }
+
+// src/duration.ts, which the engine does not export: its surface is public.
+const duration = ms => ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(ms < 9950 ? 1 : 0)} s`;
 
 async function run() {
   if (running) { pending = true; return; }

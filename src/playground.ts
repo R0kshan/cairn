@@ -29,7 +29,6 @@ export {
   ThemeSpecError,
   version,
 } from "./api.ts";
-export { duration } from "./duration.ts";
 export type {
   ThemeSpec,
   ThemeOverrides,
