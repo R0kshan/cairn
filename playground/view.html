@@ -21,7 +21,16 @@
      from there — that is the whole point of a tab of its own. */
   #view svg { max-width:100%; height:auto; }
   /* Same signal the playground's preview uses while a compile is in flight. */
-  #view.stale svg { opacity:.45; transition:opacity .1s; }
+  #view.stale svg, #view.stale .panel { opacity:.45; transition:opacity .1s; }
+  /* Only once a drawing takes a moment: a quick one would make it flash. */
+  #busy { position:fixed; top:50%; left:50%; width:44px; height:44px; margin:-22px 0 0 -22px; padding:9px; box-sizing:border-box;
+          border-radius:50%; background:#ffffff; box-shadow:0 1px 6px rgba(0,0,0,.3);
+          pointer-events:none; visibility:hidden; }
+  #view.stale ~ #busy { visibility:visible; transition:visibility 0s .3s; }
+  #busy::after { content:''; display:block; height:100%; box-sizing:border-box; border-radius:50%;
+                 border:3px solid #d0d7de; border-top-color:#1f6feb; animation:spin .9s linear infinite; }
+  @keyframes spin { to { transform:rotate(1turn); } }
+  @media (prefers-reduced-motion:reduce) { #busy::after { animation-duration:4s; } }
   .panel { margin:auto; padding:2rem; text-align:center; color:var(--sub); }
   .panel .icon { font-size:1.6rem; }
   .panel h1 { font-size:1rem; margin:.4rem 0; color:var(--fg); }
@@ -41,6 +50,7 @@
     <p>Keep the playground tab open — this view follows its edits.</p>
   </div>
 </div>
+<div id="busy" role="img" aria-label="Drawing the diagram…"></div>
 <div id="status"><span id="stat">waiting for the playground…</span></div>
 <script type="module">
 // A read-only window onto the playground's current diagram.
