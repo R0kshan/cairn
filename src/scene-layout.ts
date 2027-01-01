@@ -52,6 +52,7 @@ import {
   clearBoxHugs,
   clearFrameGrazes,
   clearTitles,
+  simplifyExits,
 } from "./edge-tidy.ts";
 import { inspect, type Profile } from "./readability.ts";
 import { anchorFlowLabels, routeShape } from "./label-anchor.ts";
@@ -4240,6 +4241,12 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
       : levelled.scene;
   clearChosenHugs(scene, model, view, render);
   await untangleChosen(scene, model, view, render);
+  await simplifyExits(
+    scene,
+    titleBoxesOf(scene, model),
+    hintedFlows(model),
+    unlessWorse({ scene, model, view, render }, { judge: unhintedDefects, afresh: "last" }),
+  );
   clearChosenFrames(scene, model, view, render);
   await clearChosenNames(scene, model, view, render);
   applyAuthorPositioning(scene, model);
@@ -4711,7 +4718,11 @@ function unlessWorse(
     for (const seated of afresh === "first" ? [anchored, asTheyStood] : [asTheyStood, anchored]) {
       seated();
       const after = await settled();
-      if (!accepts(after)) continue;
+      if (!accepts(after)) {
+        // Worse in the routes themselves: no seating of the labels mends that.
+        if (worse(after, (kind) => kind.startsWith("label") || kind === "overlaps")) break;
+        continue;
+      }
       before = after;
       kept = new Map(scene.edges.map((edge) => [edge, edge.pts]));
       return true;

@@ -107,15 +107,15 @@
 <path d="M 1574.5 88 L 1084 88 L 1084 258 L 942.5 258 A 5 5 0 0 0 932.5 258 L 616.5 258" fill="none" stroke="#0e8ea6" stroke-width="1.3" marker-end="url(#arr6)"/>
 <path d="M 1551.5 152 L 1095.5 152 L 1095.5 271 L 942.5 271 A 5 5 0 0 0 932.5 271 L 616.5 271" fill="none" stroke="#9a9a1e" stroke-width="1.3" marker-end="url(#arr7)"/>
 <path d="M 1324.5 462.28 L 1359.5 462 L 1359.5 624 L 1551.5 624" fill="none" stroke="#e07b00" stroke-width="1.3" marker-end="url(#arr8)"/>
-<path d="M 1318.5 533.56 L 1348.5 534 L 1348.5 614 L 924.5 614 A 5 5 0 0 0 914.5 614 L 664.5 614 A 5 5 0 0 0 654.5 614 L 576.5 614 A 5 5 0 0 0 566.5 614 L 25.5 614 L 25.5 460 L 67 460" fill="none" stroke="#5a5a5a" stroke-width="1.3" marker-end="url(#arr9)"/>
+<path d="M 1264.5 558.56 L 1264.5 614 L 924.5 614 A 5 5 0 0 0 914.5 614 L 664.5 614 A 5 5 0 0 0 654.5 614 L 576.5 614 A 5 5 0 0 0 566.5 614 L 25.5 614 L 25.5 460 L 67 460" fill="none" stroke="#5a5a5a" stroke-width="1.3" marker-end="url(#arr9)"/>
 <path d="M 1687.5 490 L 1718.5 490 A 5 5 0 0 1 1728.5 490 L 1753.5 490 L 1753.5 793.8399999999999 L 659.5 793.8399999999999 L 659.5 498.61333333333334 L 625.5 498.61333333333334" fill="none" stroke="#1f77b4" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1318.5 398.28 L 1359.5 398 L 1359.5 427 L 1551.5 427" fill="none" stroke="#d62728" stroke-width="1.3" marker-end="url(#arr1)"/>
 <path d="M 1318.5 314 L 1342.5 314 L 1342.5 286 L 1551.5 286" fill="none" stroke="#2e8b57" stroke-width="1.3" marker-end="url(#arr2)"/>
 <path d="M 162.5 518 L 216 518 L 216 429.61333333333334 L 398.5 429.61333333333334 A 5 5 0 0 1 408.5 429.61333333333334 L 499.5 429.61333333333334" fill="none" stroke="#9467bd" stroke-width="1.3" marker-end="url(#arr3)"/>
 <path d="M 643.5 544.6133333333333 L 654.5 544.6133333333333 A 5 5 0 0 1 664.5 544.6133333333333 L 901.5 544.6133333333333 L 901.5 428.28" fill="none" stroke="#8c564b" stroke-width="1.3" marker-end="url(#arr4)"/>
-<path d="M 625.5 486.61333333333334 L 845.5 486.61333333333334 L 845.5 410.28 L 865.5 410.28" fill="none" stroke="#c1288a" stroke-width="1.3" marker-end="url(#arr5)"/>
+<path d="M 625.5 486.61333333333334 L 880.5 486.61333333333334 L 880.5 428.28" fill="none" stroke="#c1288a" stroke-width="1.3" marker-end="url(#arr5)"/>
 <path d="M 973.5 398.28 L 1210.5 398.28" fill="none" stroke="#0e8ea6" stroke-width="1.3" marker-end="url(#arr6)"/>
-<path d="M 973.5 410.28 L 993.5 410.28 L 993.5 462.28 L 1204.5 462.28" fill="none" stroke="#0e8ea6" stroke-width="1.3" marker-end="url(#arr6)"/>
+<path d="M 958.5 428.28 L 958.5 462.28 L 1204.5 462.28" fill="none" stroke="#0e8ea6" stroke-width="1.3" marker-end="url(#arr6)"/>
 <path d="M 973.5 386.28 L 983.5 386.28 L 983.5 301 L 1210.5 301" fill="none" stroke="#0e8ea6" stroke-width="1.3" marker-end="url(#arr6)"/>
 <path d="M 937.5 428.28 L 937.5 515.56 L 1210.5 515.56" fill="none" stroke="#0e8ea6" stroke-width="1.3" marker-end="url(#arr6)"/>
 <text x="1140.5" y="664" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Demande de dossier ou</text>
@@ -164,10 +164,10 @@
 <text x="1455.5" y="628" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Envoi de courrier</text>
 <rect x="1422.5" y="636.28" width="66" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="1455.5" y="648.5799999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Courrier</text>
-<text x="384.5" y="610" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Alerte d'anomalie</text>
-<text x="384.5" y="626" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">restituée à l'opérateur</text>
-<rect x="324.5" y="634.28" width="120" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="384.5" y="646.5799999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Alerte d'anomalie</text>
+<text x="378.75" y="610" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Alerte d'anomalie</text>
+<text x="378.75" y="626" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">restituée à l'opérateur</text>
+<rect x="318.75" y="634.28" width="120" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="378.75" y="646.5799999999999" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Alerte d'anomalie</text>
 <text x="659.5" y="708.4633333333334" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Transmission des</text>
 <text x="659.5" y="724.4633333333334" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">références et offre</text>
 <text x="659.5" y="740.4633333333334" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">produits</text>
@@ -185,16 +185,16 @@
 <text x="772.5" y="548.6133333333333" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Transmission flux</text>
 <rect x="742.5" y="556.8933333333333" width="60" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="772.5" y="569.1933333333333" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Dossier</text>
-<text x="752.5" y="490.61333333333334" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Transmission article</text>
-<rect x="692.5" y="498.8933333333333" width="120" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="752.5" y="511.1933333333333" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Article référencé</text>
+<text x="753" y="490.61333333333334" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Transmission article</text>
+<rect x="693" y="498.8933333333333" width="120" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="753" y="511.1933333333333" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Article référencé</text>
 <text x="1092" y="402.28" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Demande de dépôt en GED</text>
 <rect x="1026" y="410.55999999999995" width="132" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="1092" y="422.85999999999996" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Pièce justificative</text>
-<text x="1099" y="458.28" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Demande d'édition d'un</text>
-<text x="1099" y="474.28" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">courrier</text>
-<rect x="1069" y="482.55999999999995" width="60" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="1099" y="494.85999999999996" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Dossier</text>
+<text x="1081.5" y="458.28" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Demande d'édition d'un</text>
+<text x="1081.5" y="474.28" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">courrier</text>
+<rect x="1051.5" y="482.55999999999995" width="60" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="1081.5" y="494.85999999999996" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Dossier</text>
 <text x="1097" y="305" font-size="13" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Commande de produit</text>
 <rect x="1064" y="313.28" width="66" height="17" rx="8.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="1097" y="325.58" font-size="10.6" text-anchor="middle" fill="#6a5111" font-weight="bold">Matériel</text>

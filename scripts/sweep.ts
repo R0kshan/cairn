@@ -100,7 +100,7 @@ const CEILING_RATE: Record<string, number> = {
   // fixture copies) a longer route and two wrap-around attachments. A run
   // through a container's name is worse than a longer route, so the trade is
   // taken deliberately — see §4e. 0.0177 (90) after the fold fix.
-  longDetour: 0.01639,
+  longDetour: 0.01518,
   // Flows bundled tightly enough that no position exists which is both free of
   // overlaps and nearer its own run than its neighbours'. Lowering this means
   // giving the settler somewhere better to go, not relaxing the check.
@@ -124,13 +124,13 @@ const CEILING_RATE: Record<string, number> = {
   // 4940 flow-instances; moving such runs off the frame on the chosen layout
   // cleared 90 without a drawing getting worse, and taking the frames as drawn 15
   // more. Lower it; never raise it to go green.
-  frameGraze: 0.01052,
+  frameGraze: 0.01012,
   // Two flows of one node crossing on their first two runs out of it from two
   // different sides. Introduced at 164 over 4940 flow-instances; re-seating and
   // re-laying out with both on one side cleared 118 without a drawing getting
-  // worse. The 44 left are boxed in, mostly by a container's name where a flow
+  // worse. The 43 left are boxed in, mostly by a container's name where a flow
   // would have to land (`infrastructure-large`). Lower it; never raise it to go green.
-  sideTangle: 0.0089,
+  sideTangle: 0.0087,
   // Corridors so tight the label cannot clear every run in them: with flows
   // 12px apart, a two-line box with a business-object chip is taller than the
   // gap it would have to fit in. Lowering this means spreading the bundle, not
@@ -168,14 +168,14 @@ const CEILING_RATE: Record<string, number> = {
   // clean to go. The name slides clear of the rest where its frame has room
   // (`title-seat.ts`): 62 -> 25; where it has none the flow is taken off it
   // (`clearTitles`): 25 -> 7. Lower it; never raise it to go green.
-  titleStruck: 0.00141,
+  titleStruck: 0.00121,
   // Flows crossing anywhere in the drawing (INVARIANTS §4f). Most are inherent
   // to the topology; the ones that are not come from risers placed in the wrong
   // left-to-right order, which the nesting pass in edge-tidy repairs. Lowering
   // this means better lane ordering, never fewer flows. 0.5968 (3038) once a
   // folded slide brings a flow back into the middle by one gutter, not two;
   // 0.5709 (2906) once its gutter lanes are ordered (`assignLanes`).
-  crossings: 0.54068,
+  crossings: 0.53076,
   // Flows that weave (INVARIANTS §4g): more than two turns, when a straight
   // run, an L or a Z always suffices geometrically. What remains is flows whose
   // straighter route would cross something the weave currently dodges — the
@@ -190,7 +190,7 @@ const CEILING_RATE: Record<string, number> = {
   // reversed consumer runs 52. Never raise to clear a *layout* change; this one
   // re-prices deliberately redrawn fixtures, and the per-drawing floors below
   // still gate every individual drawing. 0.1462 (744) after the same fold fix.
-  turnHeavy: 0.1421,
+  turnHeavy: 0.13866,
   // Runs crossing a container that holds neither endpoint (INVARIANTS §4h).
   // Small enough to drive to zero eventually; the passes may never create one.
   throughContainer: 0,
@@ -206,7 +206,7 @@ const CEILING_RATE: Record<string, number> = {
   // wrap-around, never the reverse. sideHug fell 49 -> 17 in the same run, and
   // the per-drawing gate accepted every trade (§3). Never raise again to go
   // green.
-  attachAway: 0.04959,
+  attachAway: 0.04736,
   // A run riding a node or container side it does not attach to, close enough
   // that flow and frame read as one line. Calibrated *after* the clearance
   // pass that halved it: 49 over 3884 flow-instances. What remains is debt the
@@ -223,7 +223,7 @@ const CEILING_RATE: Record<string, number> = {
   // asks elk for the room (`fittingTitles`), 4 once the renderer also widens a
   // frame into empty room (`roomForNames`), 5 once neither may grow the drawing
   // by more than 5% of its area. Debt to clear, then an invariant.
-  titleOverflow: 0.0002,
+  titleOverflow: 0,
   // Measured from 2026-12: a flow label laid across a container's border. 642
   // over 5091, 507 once the last anchor and the gate read the same test
   // (`framesThrough`), 283 once it looks along the whole route for a clear
@@ -231,7 +231,7 @@ const CEILING_RATE: Record<string, number> = {
   // once it also steps a label's own run sideways, 118 once a frame is pushed
   // out past a label it runs through (`roomAroundLabels`), 108 once a label
   // also steps in off the drawing's edge. Debt to clear, then an invariant.
-  labelOnFrame: 0.01842,
+  labelOnFrame: 0.01781,
 };
 
 const totals: Record<string, number> = {};

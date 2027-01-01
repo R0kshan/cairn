@@ -95874,13 +95874,13 @@ var init_logos = __esm({
 // src/gutter-lanes.ts
 function laneCrossings(a, pa, b, pb) {
   if (pa === pb) return 0;
-  const across = (lane, laneAt, other, otherAt) => {
+  const across2 = (lane, laneAt, other, otherAt) => {
     const [lo, hi] = span(lane);
     return other.legs.filter(
       (leg) => leg.y > lo + 0.5 && leg.y < hi - 0.5 && (leg.side === "left" ? laneAt < otherAt : laneAt > otherAt)
     ).length;
   };
-  return across(a, pa, b, pb) + across(b, pb, a, pa);
+  return across2(a, pa, b, pb) + across2(b, pb, a, pa);
 }
 function totalCrossings(items, lanes) {
   let total = 0;
@@ -98810,7 +98810,7 @@ function squaredRoutes(route, box, other, head) {
   const flat = Math.abs(end.y - prev.y) < 0.5 && Math.abs(end.x - prev.x) >= 0.5;
   if (!upright && !flat) return [];
   const [a, c, aSize, cSize] = upright ? ["y", "x", "height", "width"] : ["x", "y", "width", "height"];
-  const at = (along, across) => a === "x" ? { x: along, y: across } : { x: across, y: along };
+  const at = (along, across2) => a === "x" ? { x: along, y: across2 } : { x: across2, y: along };
   const lo = box[c];
   const hi = box[c] + box[cSize];
   if (Math.abs(end[c] - lo) > TOL && Math.abs(end[c] - hi) > TOL) return [];
@@ -98830,10 +98830,10 @@ function squaredRoutes(route, box, other, head) {
   }
   const low = n === 2 ? Math.max(lo, other[c]) : lo;
   const high = n === 2 ? Math.min(hi, other[c] + other[cSize]) : hi;
-  const slide = (across) => {
+  const slide = (across2) => {
     const route2 = copy.map((point) => ({ ...point }));
     const [e, p] = [route2[n - 1], route2[n - 2]];
-    e[c] = p[c] = across;
+    e[c] = p[c] = across2;
     e[a] = p[a] < box[a] ? box[a] : box[a] + box[aSize];
     if (n === 2) p[a] = e[a] < other[a] ? other[a] : other[a] + other[aSize];
     return route2;
@@ -98841,13 +98841,13 @@ function squaredRoutes(route, box, other, head) {
   const margin = Math.min(MARGIN, (high - low) / 2);
   const routes = [];
   if (margin >= ROOM)
-    for (const across of /* @__PURE__ */ new Set([
+    for (const across2 of /* @__PURE__ */ new Set([
       Math.min(Math.max(end[c], low + margin), high - margin),
       (low + high) / 2,
       low + margin,
       high - margin
     ]))
-      routes.push(slide(across));
+      routes.push(slide(across2));
   if (n === 2) {
     const mid = (b, axis) => b[axis] + (axis === "x" ? b.width : b.height) / 2;
     const ahead = Math.sign(end[a] - prev[a]);
@@ -98897,7 +98897,7 @@ function followRoute(labels, was, now) {
     };
     const read = runs(was).sort((p, q) => distance(p) - distance(q))[0];
     if (!read || kept(read)) continue;
-    const [along, across, size] = read.upright ? ["y", "x", "height"] : ["x", "y", "width"];
+    const [along, across2, size] = read.upright ? ["y", "x", "height"] : ["x", "y", "width"];
     const onto = runs(now).filter((run) => run.upright === read.upright).sort((p, q) => Math.abs(q.a[along] - q.b[along]) - Math.abs(p.a[along] - p.b[along]))[0];
     if (!onto) continue;
     const start = Math.min(onto.a[along], onto.b[along]);
@@ -98905,7 +98905,7 @@ function followRoute(labels, was, now) {
     const half = label[size] / 2;
     const mid = stop - start > 2 * half ? Math.min(Math.max(centre[along], start + half), stop - half) : (start + stop) / 2;
     label[along] = Math.max(0, label[along] + mid - centre[along]);
-    label[across] = Math.max(0, label[across] + onto.a[across] - read.a[across]);
+    label[across2] = Math.max(0, label[across2] + onto.a[across2] - read.a[across2]);
   }
 }
 function translateScene(scene, dx, dy) {
@@ -99556,8 +99556,8 @@ function nodeHitTest(leaves) {
     const lo = Math.min(from, to);
     const hi = Math.max(from, to);
     return leaves.some((node) => {
-      const across = vertical2 ? at > node.x + 1 && at < node.x + node.width - 1 : at > node.y + 1 && at < node.y + node.height - 1;
-      if (!across) return false;
+      const across2 = vertical2 ? at > node.x + 1 && at < node.x + node.width - 1 : at > node.y + 1 && at < node.y + node.height - 1;
+      if (!across2) return false;
       return vertical2 ? node.y < hi - 1 && node.y + node.height > lo + 1 : node.x < hi - 1 && node.x + node.width > lo + 1;
     });
   };
@@ -99849,8 +99849,8 @@ function segmentOverlapsTitle(titleBoxes, a, b) {
 function runCutsForeignContainer(scene, owned, run) {
   for (const c of scene.nodes) {
     if (!c.container || owned.has(c)) continue;
-    const across = run.vert ? run.at > c.x + 1 && run.at < c.x + c.width - 1 : run.at > c.y + 1 && run.at < c.y + c.height - 1;
-    if (!across) continue;
+    const across2 = run.vert ? run.at > c.x + 1 && run.at < c.x + c.width - 1 : run.at > c.y + 1 && run.at < c.y + c.height - 1;
+    if (!across2) continue;
     const hits = run.vert ? c.y < run.hi - 1 && c.y + c.height > run.lo + 1 : c.x < run.hi - 1 && c.x + c.width > run.lo + 1;
     if (hits) return true;
   }
@@ -100638,10 +100638,10 @@ function grazeSeats(a, b, node) {
   const [lo, hi] = [node[axis], node[axis] + size[axis]];
   const [from, to] = [node[runAxis], node[runAxis] + size[runAxis]];
   const [runLo, runHi] = [Math.min(a[runAxis], b[runAxis]), Math.max(a[runAxis], b[runAxis])];
-  const across = Math.max(lo - a[axis], a[axis] - hi, 0);
+  const across2 = Math.max(lo - a[axis], a[axis] - hi, 0);
   const along = Math.max(from - runHi, runLo - to, 0);
-  if (!across || Math.hypot(across, along) >= GRAZE_GAP) return null;
-  if (Math.min(runHi, to) - Math.max(runLo, from) > 1 && across + along < 3) return null;
+  if (!across2 || Math.hypot(across2, along) >= GRAZE_GAP) return null;
+  if (Math.min(runHi, to) - Math.max(runLo, from) > 1 && across2 + along < 3) return null;
   return { axis, seats: GRAZE_CLEARANCES.map((c) => a[axis] > hi ? hi + c : lo - c) };
 }
 function clearFrameGrazes(scene, frozen, {
@@ -100677,7 +100677,6 @@ async function clearTitles(scene, titles, {
 }) {
   const leaves = scene.nodes.filter((node) => !node.container);
   const frames = scene.nodes.filter((node) => node.container);
-  const across = (pts, names) => names.filter((name) => pts.some((p, k) => k > 0 && segmentOverlapsTitle([name], pts[k - 1], p))).length;
   for (const edge of scene.edges) {
     if (frozen.has(edge.id)) continue;
     for (const [index, title] of titles.entries()) {
@@ -100713,26 +100712,12 @@ function* routesOffTitle(scene, edge, { title, frame }, leaves) {
       if (slid && sameSides(pts, slid, leaves) && !nearsFrame(pts, run, seat, frames)) yield slid;
     }
   }
-  const turned = [];
-  for (const end of ["start", "end"]) {
-    if (sideFixed(edge, end)) continue;
-    const route = end === "start" ? pts : [...pts].reverse();
-    const own = sideOf(route[0], leaves);
-    if (!own) continue;
-    for (const side of ["north", "south", "east", "west"]) {
-      if (side === own.side) continue;
-      const taken = endsAtNode(scene, own.node).filter((other) => other.side === side).map((other) => vertical(side) ? other.route[0].y : other.route[0].x);
-      const [lo, size] = vertical(side) ? [own.node.y, own.node.height] : [own.node.x, own.node.width];
-      for (const at of freeSeats(lo + SIDE_INSET, lo + size - SIDE_INSET, taken)) {
-        const seat = seatAt2(own.node, side, at);
-        for (const pts2 of [
-          rejoinRoute(seat, side, route, leaves),
-          ...roundFrames(seat, side, route, frames)
-        ])
-          if (pts2) turned.push(end === "start" ? pts2 : pts2.reverse());
-      }
-    }
-  }
+  const turned = otherSides(
+    scene,
+    edge,
+    leaves,
+    (seat, side, route) => roundFrames(seat, side, route, frames)
+  ).map((offer) => offer.pts);
   yield* turned.sort((p, q) => pathLength(p) - pathLength(q));
   yield* redrawn(
     scene,
@@ -100742,24 +100727,60 @@ function* routesOffTitle(scene, edge, { title, frame }, leaves) {
   );
 }
 function roundFrames(seat, side, route, frames) {
-  const [across, along] = vertical(side) ? ["x", "y"] : ["y", "x"];
+  const [across2, along] = vertical(side) ? ["x", "y"] : ["y", "x"];
   const out = side === "east" || side === "south" ? 1 : -1;
   const borders = frames.filter(
     (f) => seat.x >= f.x && seat.x <= f.x + f.width && seat.y >= f.y && seat.y <= f.y + f.height
-  ).map((f) => f[across] + (out < 0 ? 0 : across === "x" ? f.width : f.height));
+  ).map((f) => f[across2] + (out < 0 ? 0 : across2 === "x" ? f.width : f.height));
   const routes = [];
   for (const border of borders)
     for (const clearance of GRAZE_CLEARANCES) {
       const lane = border + out * clearance;
       for (let k = 1; k + 1 < route.length; k++) {
         if (Math.abs(route[k][along] - route[k + 1][along]) >= ORTHOGONAL_EPSILON) continue;
-        const turn = { ...seat, [across]: lane };
+        const turn = { ...seat, [across2]: lane };
         const join = { ...turn, [along]: route[k][along] };
         const pts = straightened([seat, turn, join, ...route.slice(k + 1)]);
         if (pts) routes.push(pts);
       }
     }
   return routes;
+}
+function otherSides(scene, edge, leaves, also = () => []) {
+  return ["start", "end"].flatMap((end) => {
+    const route = end === "start" ? edge.pts : [...edge.pts].reverse();
+    const own = sideOf(route[0], leaves);
+    if (!own || sideFixed(edge, end)) return [];
+    return ["north", "south", "east", "west"].flatMap((side) => {
+      if (side === own.side) return [];
+      const taken = endsAtNode(scene, own.node).filter((other) => other.side === side).map((other) => vertical(side) ? other.route[0].y : other.route[0].x);
+      const [lo, size] = vertical(side) ? [own.node.y, own.node.height] : [own.node.x, own.node.width];
+      return freeSeats(lo + SIDE_INSET, lo + size - SIDE_INSET, taken).flatMap((at) => {
+        const seat = seatAt2(own.node, side, at);
+        return [rejoinRoute(seat, side, route, leaves), ...also(seat, side, route)].filter((pts) => pts !== null).map((pts) => ({ end, pts: end === "start" ? pts : pts.reverse() }));
+      });
+    });
+  });
+}
+async function simplifyExits(scene, titles, frozen, keep) {
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const crossed2 = (edge, pts) => scene.edges.reduce((sum, other) => sum + (other === edge ? 0 : crossingsOf(pts, other.pts)), 0);
+  for (const edge of scene.edges) {
+    const was = edge.pts;
+    if (frozen.has(edge.id) || was.length < 4) continue;
+    const length = pathLength(was) * SIMPLER_LENGTH;
+    const crossings = crossed2(edge, was);
+    const offers = otherSides(scene, edge, leaves).filter(
+      ({ pts }) => pts.length < was.length && pathLength(pts) <= length && shortestEnd(pts) >= Math.min(shortestEnd(was), MIN_ATTACH_GAP) && crossed2(edge, pts) <= crossings && across(pts, titles) <= across(was, titles) && routesHold(scene, /* @__PURE__ */ new Map([[edge, pts]]), leaves, true)
+    ).sort(
+      (p, q) => p.pts.length - q.pts.length || Number(p.end === "end") - Number(q.end === "end") || pathLength(p.pts) - pathLength(q.pts)
+    );
+    for (const { pts } of offers.slice(0, MAX_SIMPLER_TRIES)) {
+      edge.pts = pts;
+      if (await keep()) break;
+      edge.pts = was;
+    }
+  }
 }
 function sameSides(pts, next, leaves) {
   return [0, -1].every((end) => {
@@ -100833,8 +100854,8 @@ function runMayMove(pts, [i, j], { axis, at }, leaves) {
   const slides = (end) => {
     const seat = sideOf(end, leaves);
     if (!seat) return false;
-    const across = seat.side === "east" || seat.side === "west" ? "y" : "x";
-    if (across !== axis) return false;
+    const across2 = seat.side === "east" || seat.side === "west" ? "y" : "x";
+    if (across2 !== axis) return false;
     const { node } = seat;
     const far = node[axis] + (axis === "x" ? node.width : node.height);
     return at >= node[axis] + CORNER_ROOM && at <= far - CORNER_ROOM;
@@ -101612,9 +101633,9 @@ function sortedSide(side, ends, leaves, at) {
 }
 function slidTo(end, side, along, leaves) {
   const { route } = end;
-  const across = (p) => vertical(side) ? p.y : p.x;
+  const across2 = (p) => vertical(side) ? p.y : p.x;
   const turn = route.findIndex(
-    (p, i) => i > 0 && Math.abs(across(p) - across(route[0])) >= ORTHOGONAL_EPSILON
+    (p, i) => i > 0 && Math.abs(across2(p) - across2(route[0])) >= ORTHOGONAL_EPSILON
   );
   const moved = (p) => vertical(side) ? { x: p.x, y: along } : { x: along, y: p.y };
   if (turn < 0) return rejoinRoute(moved(route[0]), side, route, leaves);
@@ -103101,8 +103122,8 @@ function createLaneModel(deps) {
     let reach = CHANNEL_CLEAR;
     for (const label of edge.labels) {
       if (!label.width || !label.height) continue;
-      const across = (vertical2 ? label.height : label.width) / 2 + STRADDLE_MARGIN;
-      if (across > reach) reach = across;
+      const across2 = (vertical2 ? label.height : label.width) / 2 + STRADDLE_MARGIN;
+      if (across2 > reach) reach = across2;
     }
     return reach;
   };
@@ -103352,7 +103373,7 @@ function optimiseRoutes(scene, titleBoxes = [], folded = false, only) {
   }
   for (const edge of scene.edges) if (edge.pts.length >= 2) enforceOrthogonal(edge);
 }
-var sideFixed, ORTHOGONAL_EPSILON, MIN_HUG_SPAN, MIN_BOX_HUG_SPAN, CHANNEL_INSET, SNAP, JOG_SNAP, ARRIVAL_JOG, SIDE_INSET, MIN_SIDE_INSET, FAN_REACH2, SEAT_OFFSETS, segmentsCross2, segmentLength, wouldMerge, SHARED_SEAT, OPPOSITE, faceOf, FRAME_REACH, LEAVING_REACH, LEAVING_CLEAR, GRAZE_CLEARANCES, TITLE_CLEARANCES, FRAME_CLEARANCES, FRAME_SHARED, CORNER_ROOM, MAX_TITLE_TRIES, MAX_FRESH_TRIES, MAX_FRESH_OFFERS, BUNDLE_GAP, seatAt2, seatWithAlong, crossingsOf, MAX_UNTANGLE_TRIES, HUG_CLEAR2, MAX_SHIFTED_SORTS, depth, tangledOn, tangled, normalOf, vertical, ESCAPE_CLEARS, SEAT_GRID, SEAT_CLEAR2, CHANNEL_MARGIN, CHANNEL_STEP, CHANNEL_CLEAR;
+var sideFixed, ORTHOGONAL_EPSILON, MIN_HUG_SPAN, MIN_BOX_HUG_SPAN, CHANNEL_INSET, SNAP, JOG_SNAP, ARRIVAL_JOG, SIDE_INSET, MIN_SIDE_INSET, FAN_REACH2, SEAT_OFFSETS, segmentsCross2, segmentLength, wouldMerge, SHARED_SEAT, OPPOSITE, faceOf, FRAME_REACH, LEAVING_REACH, LEAVING_CLEAR, GRAZE_CLEARANCES, TITLE_CLEARANCES, FRAME_CLEARANCES, FRAME_SHARED, CORNER_ROOM, across, MAX_TITLE_TRIES, shortestEnd, MAX_SIMPLER_TRIES, SIMPLER_LENGTH, MAX_FRESH_TRIES, MAX_FRESH_OFFERS, BUNDLE_GAP, seatAt2, seatWithAlong, crossingsOf, MAX_UNTANGLE_TRIES, HUG_CLEAR2, MAX_SHIFTED_SORTS, depth, tangledOn, tangled, normalOf, vertical, ESCAPE_CLEARS, SEAT_GRID, SEAT_CLEAR2, CHANNEL_MARGIN, CHANNEL_STEP, CHANNEL_CLEAR;
 var init_edge_tidy = __esm({
   "src/edge-tidy.ts"() {
     "use strict";
@@ -103399,7 +103420,11 @@ var init_edge_tidy = __esm({
     FRAME_CLEARANCES = [24, 16, ...GRAZE_CLEARANCES];
     FRAME_SHARED = 24;
     CORNER_ROOM = 6;
+    across = (pts, names) => names.filter((name) => pts.some((p, k) => k > 0 && segmentOverlapsTitle([name], pts[k - 1], p))).length;
     MAX_TITLE_TRIES = 12;
+    shortestEnd = (pts) => Math.min(pathLength(pts.slice(0, 2)), pathLength(pts.slice(-2)));
+    MAX_SIMPLER_TRIES = 4;
+    SIMPLER_LENGTH = 1.02;
     MAX_FRESH_TRIES = 8;
     MAX_FRESH_OFFERS = 2e4;
     BUNDLE_GAP = 24;
@@ -103544,7 +103569,7 @@ function growFrame(scene, node, { side, by }, maxArea = area(bounds(scene))) {
   const saved = snapshot(scene);
   const boxes = moves.map(({ frame }) => ({ ...frame }));
   const axis = horizontal ? "x" : "y";
-  const across = horizontal ? "y" : "x";
+  const across2 = horizontal ? "y" : "x";
   for (const { frame, was, to } of moves) {
     const lo = horizontal ? frame.y : frame.x;
     const hi = lo + (horizontal ? frame.height : frame.width);
@@ -103555,7 +103580,7 @@ function growFrame(scene, node, { side, by }, maxArea = area(bounds(scene))) {
       ]) {
         const point = edge.pts[end];
         const toward = edge.pts[next];
-        if (toward && Math.abs(point[axis] - was) < 0.5 && point[across] > lo && point[across] < hi && Math.abs(toward[across] - point[across]) < 0.5 && (toward[axis] - to) * outward > 0)
+        if (toward && Math.abs(point[axis] - was) < 0.5 && point[across2] > lo && point[across2] < hi && Math.abs(toward[across2] - point[across2]) < 0.5 && (toward[axis] - to) * outward > 0)
           point[axis] = to;
       }
     if (side === "right") frame.width = to - frame.x;
@@ -104003,17 +104028,17 @@ function asideSeats(slide) {
 function clearOnRun(a, b, { label, shape, routes, labels, solid }, aside) {
   const vertical2 = Math.abs(a.x - b.x) < 0.5;
   if (vertical2 === Math.abs(a.y - b.y) < 0.5) return [];
-  const [along, across, long, wide] = vertical2 ? ["y", "x", "height", "width"] : ["x", "y", "width", "height"];
+  const [along, across2, long, wide] = vertical2 ? ["y", "x", "height", "width"] : ["x", "y", "width", "height"];
   const lo = Math.min(a[along], b[along]);
   const hi = Math.max(a[along], b[along]) - label[long];
   if (Math.abs(b[along] - a[along]) < MIN_RUN || hi < lo) return [];
-  const side = a[across] - (vertical2 ? label.width / 2 : leadOf(label)) + aside;
+  const side = a[across2] - (vertical2 ? label.width / 2 : leadOf(label)) + aside;
   const blocked = [];
   const block = (mine, others) => {
     for (const other of others)
       for (const part of mine) {
-        const from = side + part[across];
-        if (other[across] + other[wide] > from && other[across] < from + part[wide])
+        const from = side + part[across2];
+        if (other[across2] + other[wide] > from && other[across2] < from + part[wide])
           blocked.push([
             other[along] - part[along] - part[long],
             other[along] + other[long] - part[along]
@@ -105706,7 +105731,7 @@ function crossed(laid) {
     for (const child of node.children ?? []) walk(child, ox + child.x, oy + child.y);
   };
   walk(laid, 0, 0);
-  const across = (h, v) => Math.min(h.x1, h.x2) < v.x1 && v.x1 < Math.max(h.x1, h.x2) && Math.min(v.y1, v.y2) < h.y1 && h.y1 < Math.max(v.y1, v.y2);
+  const across2 = (h, v) => Math.min(h.x1, h.x2) < v.x1 && v.x1 < Math.max(h.x1, h.x2) && Math.min(v.y1, v.y2) < h.y1 && h.y1 < Math.max(v.y1, v.y2);
   const flat = (run) => Math.abs(run.y1 - run.y2) < 0.5 && Math.abs(run.x1 - run.x2) >= 0.5;
   const upright = (run) => Math.abs(run.x1 - run.x2) < 0.5 && Math.abs(run.y1 - run.y2) >= 0.5;
   let count = 0;
@@ -105714,7 +105739,7 @@ function crossed(laid) {
     for (let j = i + 1; j < flows.length; j++)
       if (flows[i].some(
         (a) => flows[j].some(
-          (b) => flat(a) && upright(b) && across(a, b) || upright(a) && flat(b) && across(b, a)
+          (b) => flat(a) && upright(b) && across2(a, b) || upright(a) && flat(b) && across2(b, a)
         )
       ))
         count++;
@@ -107491,8 +107516,8 @@ function markDeclaredTerminals(edges, model, view, layout2) {
   const direction = readingDirection(disposition);
   const kept = (id, otherId, side) => {
     if (!side) return true;
-    const across = aside.get(rootAncestorOf(model, id) ?? "");
-    if (across) return side.value === asideFace(across, direction);
+    const across2 = aside.get(rootAncestorOf(model, id) ?? "");
+    if (across2) return side.value === asideFace(across2, direction);
     const facing = aside.get(rootAncestorOf(model, otherId) ?? "");
     return !facing || side.value === asideFace(facing === "before" ? "after" : "before", direction);
   };
@@ -107595,6 +107620,12 @@ async function finishLayout(model, view, choice) {
   const scene = noRegression(levelled.counts, reseated.counts) && crossings(reseated) <= crossings(levelled) ? reseated.scene : levelled.scene;
   clearChosenHugs(scene, model, view, render2);
   await untangleChosen(scene, model, view, render2);
+  await simplifyExits(
+    scene,
+    titleBoxesOf(scene, model),
+    hintedFlows(model),
+    unlessWorse({ scene, model, view, render: render2 }, { judge: unhintedDefects, afresh: "last" })
+  );
   clearChosenFrames(scene, model, view, render2);
   await clearChosenNames(scene, model, view, render2);
   applyAuthorPositioning(scene, model);
@@ -107858,7 +107889,10 @@ function unlessWorse({
     for (const seated of afresh === "first" ? [anchored, asTheyStood] : [asTheyStood, anchored]) {
       seated();
       const after = await settled();
-      if (!accepts(after)) continue;
+      if (!accepts(after)) {
+        if (worse(after, (kind) => kind.startsWith("label") || kind === "overlaps")) break;
+        continue;
+      }
       before = after;
       kept = new Map(scene.edges.map((edge) => [edge, edge.pts]));
       return true;
@@ -108107,10 +108141,10 @@ function sideComposer(elk, ctx) {
     if (!groupLayouts.has(key)) {
       const element = model.elements.find((candidate) => candidate.id === id);
       const alone = { ...ctx, model: { ...model, elements: [element], flows: [] } };
-      const across = direction === "RIGHT" ? "DOWN" : "RIGHT";
+      const across2 = direction === "RIGHT" ? "DOWN" : "RIGHT";
       groupLayouts.set(
         key,
-        elk.layout(buildElkGraph(alone, across)).then(
+        elk.layout(buildElkGraph(alone, across2)).then(
           (root) => ({ ...root, children: root.children?.map(fitTitle) })
         )
       );
@@ -108505,9 +108539,9 @@ function facingSides(scene, model, view, { direction, bold = false }) {
     const box = nodeOf.get(element.id);
     if (!box) continue;
     const members = new Set(subtreeIds(element));
-    const across = (view.partitions[element.kind] ?? 0) === 0 ? "before" : "after";
-    const face = asideFace(across, direction);
-    const coreFace = asideFace(across === "before" ? "after" : "before", direction);
+    const across2 = (view.partitions[element.kind] ?? 0) === 0 ? "before" : "after";
+    const face = asideFace(across2, direction);
+    const coreFace = asideFace(across2 === "before" ? "after" : "before", direction);
     const named = model.flows.some((flow) => {
       const [fromIn, toIn] = [members.has(flow.from), members.has(flow.to)];
       const off = (inside, side) => !!side && side.value !== (inside ? face : coreFace);

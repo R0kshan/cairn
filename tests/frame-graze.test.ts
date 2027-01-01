@@ -178,7 +178,10 @@ test("a run the render brings a frame up against is moved off it, its label in p
   const frame = drawn.nodes.find(({ id }) => id === "DMZ1")!;
   const flow = real.flows.find(({ from, to }) => from === "NGINX_I" && to === "AUTH_GW")!;
   const { pts, labels } = drawn.edges.find(({ id }) => id === flow.id)!;
-  const [top, bottom] = [pts[3], pts[2]];
+  const runs = pts.slice(1).map((b, i) => [pts[i], b]);
+  const [bottom, top] = runs.reduce((p, q) =>
+    Math.abs(q[0].y - q[1].y) > Math.abs(p[0].y - p[1].y) ? q : p,
+  );
   assert.ok(frame.x - top.x >= 16, `${frame.x - top.x}px off the frame`);
   const middle = labels[0].y + labels[0].height / 2;
   assert.ok(Math.abs(middle - (top.y + bottom.y) / 2) < 5, "the label left the middle of its run");

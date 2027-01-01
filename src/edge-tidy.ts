@@ -2293,6 +2293,11 @@ export function clearFrameGrazes(
   }
 }
 
+/** How many of `names` a route runs across. */
+const across = (pts: Point[], names: TitleBox[]): number =>
+  names.filter((name) => pts.some((p, k) => k > 0 && segmentOverlapsTitle([name], pts[k - 1], p)))
+    .length;
+
 /** Routes one flow across one name is offered, at most: each costs a render to judge. */
 const MAX_TITLE_TRIES = 12;
 
@@ -2317,9 +2322,6 @@ export async function clearTitles(
 ): Promise<void> {
   const leaves = scene.nodes.filter((node) => !node.container);
   const frames = scene.nodes.filter((node) => node.container);
-  const across = (pts: Point[], names: TitleBox[]) =>
-    names.filter((name) => pts.some((p, k) => k > 0 && segmentOverlapsTitle([name], pts[k - 1], p)))
-      .length;
   for (const edge of scene.edges) {
     if (frozen.has(edge.id)) continue;
     for (const [index, title] of titles.entries()) {
@@ -2367,30 +2369,9 @@ function* routesOffTitle(
       if (slid && sameSides(pts, slid, leaves) && !nearsFrame(pts, run, seat, frames)) yield slid;
     }
   }
-  const turned: Point[][] = [];
-  for (const end of ["start", "end"] as const) {
-    if (sideFixed(edge, end)) continue;
-    const route = end === "start" ? pts : [...pts].reverse();
-    const own = sideOf(route[0], leaves);
-    if (!own) continue;
-    for (const side of ["north", "south", "east", "west"] as Side[]) {
-      if (side === own.side) continue;
-      const taken = endsAtNode(scene, own.node)
-        .filter((other) => other.side === side)
-        .map((other) => (vertical(side) ? other.route[0].y : other.route[0].x));
-      const [lo, size] = vertical(side)
-        ? [own.node.y, own.node.height]
-        : [own.node.x, own.node.width];
-      for (const at of freeSeats(lo + SIDE_INSET, lo + size - SIDE_INSET, taken)) {
-        const seat = seatAt(own.node, side, at);
-        for (const pts of [
-          rejoinRoute(seat, side, route, leaves),
-          ...roundFrames(seat, side, route, frames),
-        ])
-          if (pts) turned.push(end === "start" ? pts : pts.reverse());
-      }
-    }
-  }
+  const turned = otherSides(scene, edge, leaves, (seat, side, route) =>
+    roundFrames(seat, side, route, frames),
+  ).map((offer) => offer.pts);
   yield* turned.sort((p, q) => sharedPathLength(p) - sharedPathLength(q));
   yield* redrawn(
     scene,
@@ -2426,6 +2407,92 @@ function roundFrames(seat: Point, side: Side, route: Point[], frames: SceneNode[
       }
     }
   return routes;
+}
+
+/**
+ * The routes of `edge` with one end, `end`, on another side of its box: out of
+ * each free seat there and back onto the route as it was (`rejoinRoute`), and
+ * whatever `also` makes of the seat. An end the author fixed stays.
+ */
+function otherSides(
+  scene: Scene,
+  edge: SceneEdge,
+  leaves: SceneNode[],
+  also: (seat: Point, side: Side, route: Point[]) => Point[][] = () => [],
+): { end: "start" | "end"; pts: Point[] }[] {
+  return (["start", "end"] as const).flatMap((end) => {
+    const route = end === "start" ? edge.pts : [...edge.pts].reverse();
+    const own = sideOf(route[0], leaves);
+    if (!own || sideFixed(edge, end)) return [];
+    return (["north", "south", "east", "west"] as Side[]).flatMap((side) => {
+      if (side === own.side) return [];
+      const taken = endsAtNode(scene, own.node)
+        .filter((other) => other.side === side)
+        .map((other) => (vertical(side) ? other.route[0].y : other.route[0].x));
+      const [lo, size] = vertical(side)
+        ? [own.node.y, own.node.height]
+        : [own.node.x, own.node.width];
+      return freeSeats(lo + SIDE_INSET, lo + size - SIDE_INSET, taken).flatMap((at) => {
+        const seat = seatAt(own.node, side, at);
+        return [rejoinRoute(seat, side, route, leaves), ...also(seat, side, route)]
+          .filter((pts) => pts !== null)
+          .map((pts) => ({ end, pts: end === "start" ? pts : pts.reverse() }));
+      });
+    });
+  });
+}
+
+/** The shorter of a route's first and last runs: under `MIN_ATTACH_GAP`, an arrowhead has no line behind it. */
+const shortestEnd = (pts: Point[]): number =>
+  Math.min(sharedPathLength(pts.slice(0, 2)), sharedPathLength(pts.slice(-2)));
+
+/** Simpler routes one flow is offered, at most: each costs a render to judge. */
+const MAX_SIMPLER_TRIES = 4;
+/** How much longer than it was a simpler route may be. */
+const SIMPLER_LENGTH = 1.02;
+
+/**
+ * Takes flows out of, or into, another side of their box where that turns fewer
+ * times, is no longer and crosses no more flows or containers' names. The fewest turns first; at
+ * equal turns the arrowhead stays and the start moves. Each kept only if `keep`
+ * says so. Flows in `frozen` keep their routes.
+ */
+export async function simplifyExits(
+  scene: Scene,
+  titles: TitleBox[],
+  frozen: ReadonlySet<string>,
+  keep: () => Promise<boolean>,
+): Promise<void> {
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const crossed = (edge: SceneEdge, pts: Point[]) =>
+    scene.edges.reduce((sum, other) => sum + (other === edge ? 0 : crossingsOf(pts, other.pts)), 0);
+  for (const edge of scene.edges) {
+    const was = edge.pts;
+    if (frozen.has(edge.id) || was.length < 4) continue;
+    const length = sharedPathLength(was) * SIMPLER_LENGTH;
+    const crossings = crossed(edge, was);
+    const offers = otherSides(scene, edge, leaves)
+      .filter(
+        ({ pts }) =>
+          pts.length < was.length &&
+          sharedPathLength(pts) <= length &&
+          shortestEnd(pts) >= Math.min(shortestEnd(was), MIN_ATTACH_GAP) &&
+          crossed(edge, pts) <= crossings &&
+          across(pts, titles) <= across(was, titles) &&
+          routesHold(scene, new Map([[edge, pts]]), leaves, true),
+      )
+      .sort(
+        (p, q) =>
+          p.pts.length - q.pts.length ||
+          Number(p.end === "end") - Number(q.end === "end") ||
+          sharedPathLength(p.pts) - sharedPathLength(q.pts),
+      );
+    for (const { pts } of offers.slice(0, MAX_SIMPLER_TRIES)) {
+      edge.pts = pts;
+      if (await keep()) break;
+      edge.pts = was;
+    }
+  }
 }
 
 /** Whether `next` leaves and arrives on the box sides `pts` does, clear of their corners. */
