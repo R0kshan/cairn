@@ -2233,6 +2233,8 @@ function grazeSeats(
   return { axis, seats: GRAZE_CLEARANCES.map((c) => (a[axis] > hi ? hi + c : lo - c)) };
 }
 
+/** How far off a name's band `clearTitles` takes a run: the band already stands clear of the words. */
+const TITLE_CLEARANCES = [0, GRAZE_GAP];
 /** Shared with a frame's side, at least, for a run beside it to read as a second border: the sweep's own span. */
 const FRAME_SHARED = 24;
 /** How near a corner of its box a moved run may attach. */
@@ -2272,6 +2274,194 @@ export function clearFrameGrazes(
         }
       }
   }
+}
+
+/** Routes one flow across one name is offered, at most: each costs a render to judge. */
+const MAX_TITLE_TRIES = 12;
+
+/**
+ * Takes flows drawn across a container's name off it, or just far enough to
+ * leave it room to slide (`seatTitles`): each is offered `routesOffTitle`, and
+ * the first `keep` accepts stays. Flows in `frozen` keep their routes.
+ */
+export async function clearTitles(
+  scene: Scene,
+  titles: TitleBox[],
+  {
+    frozen,
+    crossing,
+    keep,
+  }: {
+    frozen: ReadonlySet<string>;
+    /** How many flows cross a name once each has slid aside: a render is spent only on fewer. */
+    crossing: () => number;
+    keep: () => Promise<boolean>;
+  },
+): Promise<void> {
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const frames = scene.nodes.filter((node) => node.container);
+  const across = (pts: Point[], names: TitleBox[]) =>
+    names.filter((name) => pts.some((p, k) => k > 0 && segmentOverlapsTitle([name], pts[k - 1], p)))
+      .length;
+  for (const edge of scene.edges) {
+    if (frozen.has(edge.id)) continue;
+    for (const [index, title] of titles.entries()) {
+      const was = edge.pts;
+      const before = crossing();
+      if (!before) return;
+      if (!across(was, [title])) continue;
+      let judged = 0;
+      for (const pts of routesOffTitle(scene, edge, { title, frame: frames[index] }, leaves)) {
+        if (judged >= MAX_TITLE_TRIES) break;
+        if (across(pts, titles) > across(was, titles)) continue;
+        if (!routesHold(scene, new Map([[edge, pts]]), leaves, true)) continue;
+        edge.pts = pts;
+        if (crossing() < before) {
+          judged++;
+          if (await keep()) break;
+        }
+        edge.pts = was;
+      }
+    }
+  }
+}
+
+/**
+ * What a flow across `title` is offered, the least change first: the run across
+ * it slid along; an end entering its box by another side, off the run it was on;
+ * the flow drawn afresh. Yielded as asked for, so the costlier ones are only
+ * built once the cheaper have failed.
+ */
+function* routesOffTitle(
+  scene: Scene,
+  edge: SceneEdge,
+  { title, frame }: { title: TitleBox; frame: SceneNode },
+  leaves: SceneNode[],
+): Generator<Point[]> {
+  const { pts } = edge;
+  const frames = scene.nodes.filter((node) => node.container);
+  for (let i = 0; i + 1 < pts.length; i = runEnd(pts, i)) {
+    const run = [i, runEnd(pts, i)] as const;
+    if (!segmentOverlapsTitle([title], pts[i], pts[run[1]])) continue;
+    for (const seat of titleSeats(scene, edge, i, { title, frame })) {
+      const { axis, at } = seat;
+      const moved = pts.map((p, k) => (k >= run[0] && k <= run[1] ? { ...p, [axis]: at } : p));
+      const slid = straightened(moved);
+      if (slid && sameSides(pts, slid, leaves) && !nearsFrame(pts, run, seat, frames)) yield slid;
+    }
+  }
+  const turned: Point[][] = [];
+  for (const end of ["start", "end"] as const) {
+    if (sideFixed(edge, end)) continue;
+    const route = end === "start" ? pts : [...pts].reverse();
+    const own = sideOf(route[0], leaves);
+    if (!own) continue;
+    for (const side of ["north", "south", "east", "west"] as Side[]) {
+      if (side === own.side) continue;
+      const taken = endsAtNode(scene, own.node)
+        .filter((other) => other.side === side)
+        .map((other) => (vertical(side) ? other.route[0].y : other.route[0].x));
+      const [lo, size] = vertical(side)
+        ? [own.node.y, own.node.height]
+        : [own.node.x, own.node.width];
+      for (const at of freeSeats(lo + SIDE_INSET, lo + size - SIDE_INSET, taken)) {
+        const seat = seatAt(own.node, side, at);
+        for (const pts of [
+          rejoinRoute(seat, side, route, leaves),
+          ...roundFrames(seat, side, route, frames),
+        ])
+          if (pts) turned.push(end === "start" ? pts : pts.reverse());
+      }
+    }
+  }
+  yield* turned.sort((p, q) => sharedPathLength(p) - sharedPathLength(q));
+  yield* redrawn(
+    scene,
+    edge,
+    leaves,
+    (route) => !route.some((p, k) => k > 0 && segmentOverlapsTitle([title], route[k - 1], p)),
+  );
+}
+
+/**
+ * `route`, read from its seat, entering at `seat` on `side` instead from outside
+ * the frames around it: out past the side of each, then along to where it meets
+ * one of the route's own runs, and on as before.
+ */
+function roundFrames(seat: Point, side: Side, route: Point[], frames: SceneNode[]): Point[][] {
+  const [across, along] = vertical(side) ? (["x", "y"] as const) : (["y", "x"] as const);
+  const out = side === "east" || side === "south" ? 1 : -1;
+  const borders = frames
+    .filter(
+      (f) => seat.x >= f.x && seat.x <= f.x + f.width && seat.y >= f.y && seat.y <= f.y + f.height,
+    )
+    .map((f) => f[across] + (out < 0 ? 0 : across === "x" ? f.width : f.height));
+  const routes: Point[][] = [];
+  for (const border of borders)
+    for (const clearance of GRAZE_CLEARANCES) {
+      const lane = border + out * clearance;
+      for (let k = 1; k + 1 < route.length; k++) {
+        if (Math.abs(route[k][along] - route[k + 1][along]) >= ORTHOGONAL_EPSILON) continue;
+        const turn = { ...seat, [across]: lane };
+        const join = { ...turn, [along]: route[k][along] };
+        const pts = straightened([seat, turn, join, ...route.slice(k + 1)]);
+        if (pts) routes.push(pts);
+      }
+    }
+  return routes;
+}
+
+/** Whether `next` leaves and arrives on the box sides `pts` does, clear of their corners. */
+function sameSides(pts: Point[], next: Point[], leaves: SceneNode[]): boolean {
+  return [0, -1].every((end) => {
+    const [was, now] = [pts.at(end), next.at(end)].map((p) => p && sideOf(p, leaves));
+    const at = next.at(end);
+    if (!was || !now || !at || was.node !== now.node || was.side !== now.side) return false;
+    if (at.x === pts.at(end)?.x && at.y === pts.at(end)?.y) return true;
+    const [along, lo, size] = vertical(now.side)
+      ? [at.y, now.node.y, now.node.height]
+      : [at.x, now.node.x, now.node.width];
+    return along >= lo + CORNER_ROOM && along <= lo + size - CORNER_ROOM;
+  });
+}
+
+/** Where the run of `edge` from `pts[i]`, across the name `title` of `frame`, would leave it room, nearest first. */
+function titleSeats(
+  scene: Scene,
+  edge: SceneEdge,
+  i: number,
+  { title, frame }: { title: TitleBox; frame: SceneNode },
+): { axis: "x" | "y"; at: number }[] {
+  const now = edge.pts[i];
+  const after = edge.pts[runEnd(edge.pts, i)];
+  if (Math.abs(now.x - after.x) >= ORTHOGONAL_EPSILON)
+    return TITLE_CLEARANCES.map((c) => ({ axis: "y", at: title.y + title.height + c }));
+  // What else the name has beside it in its band: the frame's ends, and the other runs down it.
+  const beside = scene.edges
+    .filter((other) => other !== edge)
+    .flatMap((other) => other.pts.slice(1).map((b, k) => [other.pts[k], b] as const))
+    .filter(
+      ([a, b]) =>
+        Math.max(a.y, b.y) > title.y &&
+        Math.min(a.y, b.y) < title.y + title.height &&
+        a.x > frame.x &&
+        a.x < frame.x + frame.width,
+    )
+    .map(([a]) => a.x);
+  const starts = [title.x, ...beside];
+  const ends = [frame.x + frame.width, ...beside];
+  // In line with the flow's own runs as well: that leaves it a turn fewer.
+  return [
+    ...edge.pts.map((p) => p.x),
+    ...TITLE_CLEARANCES.flatMap((c) => [
+      ...starts.map((x) => x + title.width + c),
+      ...ends.map((x) => x - title.width - c),
+    ]),
+  ]
+    .filter((x) => x > frame.x && x < frame.x + frame.width && Math.abs(x - now.x) >= 1)
+    .sort((a, b) => Math.abs(a - now.x) - Math.abs(b - now.x))
+    .filter((x, k, all) => x !== all[k - 1])
+    .map((at) => ({ axis: "x", at }));
 }
 
 /** Where the run from `a` to `b` may move to clear the side of `frame` it runs beside, its own side of it first. */

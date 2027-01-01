@@ -98614,6 +98614,55 @@ var init_route_detour = __esm({
   }
 });
 
+// src/title-seat.ts
+function seatTitles(scene, model) {
+  for (const node of scene.nodes) delete node.titleShift;
+  const drawnOver = scene.edges.flatMap((edge) => [
+    ...runsOf(edge),
+    ...edge.labels.filter((label) => label.width && label.height)
+  ]);
+  const logos = new Set(withLogo(model.elements));
+  const containers = scene.nodes.filter((node) => node.container);
+  titleBoxesOf(scene, model).forEach((title, index) => {
+    if (!drawnOver.some((box) => boxesOverlap(title, box))) return;
+    const frame = containers[index];
+    const inside = scene.nodes.filter(
+      (node) => node !== frame && node.x >= frame.x && node.x + node.width <= frame.x + frame.width
+    );
+    const end = frame.x + frame.width - (logos.has(frame.id) ? LOGO : 0);
+    const seat = { ...title };
+    for (; ; ) {
+      const inTheWay = [...drawnOver, ...inside].find((box) => boxesOverlap(seat, box));
+      if (!inTheWay) break;
+      seat.x = inTheWay.x + inTheWay.width;
+      if (seat.x + seat.width > end) return;
+    }
+    frame.titleShift = seat.x - title.x;
+  });
+}
+var LOGO, withLogo, runsOf, flowsAcrossNames;
+var init_title_seat = __esm({
+  "src/title-seat.ts"() {
+    "use strict";
+    init_geometry();
+    init_route_detour();
+    LOGO = 27;
+    withLogo = (elements) => elements.flatMap((el) => [...el.logo ? [el.id] : [], ...withLogo(el.children)]);
+    runsOf = (edge) => edge.pts.slice(1).map((b, i) => {
+      const a = edge.pts[i];
+      return {
+        x: Math.min(a.x, b.x),
+        y: Math.min(a.y, b.y),
+        width: Math.abs(a.x - b.x),
+        height: Math.abs(a.y - b.y)
+      };
+    });
+    flowsAcrossNames = (scene, model) => titleBoxesOf(scene, model).map(
+      (title) => scene.edges.filter((edge) => runsOf(edge).some((run) => boxesOverlap(title, run))).length
+    ).reduce((sum, flows) => sum + flows, 0);
+  }
+});
+
 // src/compact.ts
 function compactVertical(scene) {
   const pinned = [];
@@ -98996,7 +99045,7 @@ function crossAt(a1, a2, b1, b2) {
   if (d1 === d2 || d3 === d4) return null;
   return orthOf(a1, a2) ? { x: a1.x, y: b1.y } : { x: b1.x, y: a1.y };
 }
-function runsOf(pts) {
+function runsOf2(pts) {
   const runs = [];
   for (let index = 0; index + 1 < pts.length; index++) {
     const a = pts[index];
@@ -99282,7 +99331,7 @@ function inspect(scene, titleBoxes = []) {
   const holds = containment(scene, boxes);
   const sideOf2 = (p) => seatOf(leaves, p);
   const endsOf = (pts) => [sideOf2(pts[0]), sideOf2(pts[pts.length - 1])];
-  const runs = memoise(runsOf);
+  const runs = memoise(runsOf2);
   const ends = memoise(endsOf);
   const bounds2 = memoise(boundsOf2);
   const forget = (id) => {
@@ -100614,6 +100663,125 @@ function clearFrameGrazes(scene, frozen, attached, keep) {
         }
       }
   }
+}
+async function clearTitles(scene, titles, {
+  frozen,
+  crossing,
+  keep
+}) {
+  const leaves = scene.nodes.filter((node) => !node.container);
+  const frames = scene.nodes.filter((node) => node.container);
+  const across = (pts, names) => names.filter((name) => pts.some((p, k) => k > 0 && segmentOverlapsTitle([name], pts[k - 1], p))).length;
+  for (const edge of scene.edges) {
+    if (frozen.has(edge.id)) continue;
+    for (const [index, title] of titles.entries()) {
+      const was = edge.pts;
+      const before = crossing();
+      if (!before) return;
+      if (!across(was, [title])) continue;
+      let judged = 0;
+      for (const pts of routesOffTitle(scene, edge, { title, frame: frames[index] }, leaves)) {
+        if (judged >= MAX_TITLE_TRIES) break;
+        if (across(pts, titles) > across(was, titles)) continue;
+        if (!routesHold(scene, /* @__PURE__ */ new Map([[edge, pts]]), leaves, true)) continue;
+        edge.pts = pts;
+        if (crossing() < before) {
+          judged++;
+          if (await keep()) break;
+        }
+        edge.pts = was;
+      }
+    }
+  }
+}
+function* routesOffTitle(scene, edge, { title, frame }, leaves) {
+  const { pts } = edge;
+  const frames = scene.nodes.filter((node) => node.container);
+  for (let i = 0; i + 1 < pts.length; i = runEnd(pts, i)) {
+    const run = [i, runEnd(pts, i)];
+    if (!segmentOverlapsTitle([title], pts[i], pts[run[1]])) continue;
+    for (const seat of titleSeats(scene, edge, i, { title, frame })) {
+      const { axis, at } = seat;
+      const moved = pts.map((p, k) => k >= run[0] && k <= run[1] ? { ...p, [axis]: at } : p);
+      const slid = straightened(moved);
+      if (slid && sameSides(pts, slid, leaves) && !nearsFrame(pts, run, seat, frames)) yield slid;
+    }
+  }
+  const turned = [];
+  for (const end of ["start", "end"]) {
+    if (sideFixed(edge, end)) continue;
+    const route = end === "start" ? pts : [...pts].reverse();
+    const own = sideOf(route[0], leaves);
+    if (!own) continue;
+    for (const side of ["north", "south", "east", "west"]) {
+      if (side === own.side) continue;
+      const taken = endsAtNode(scene, own.node).filter((other) => other.side === side).map((other) => vertical(side) ? other.route[0].y : other.route[0].x);
+      const [lo, size] = vertical(side) ? [own.node.y, own.node.height] : [own.node.x, own.node.width];
+      for (const at of freeSeats(lo + SIDE_INSET, lo + size - SIDE_INSET, taken)) {
+        const seat = seatAt2(own.node, side, at);
+        for (const pts2 of [
+          rejoinRoute(seat, side, route, leaves),
+          ...roundFrames(seat, side, route, frames)
+        ])
+          if (pts2) turned.push(end === "start" ? pts2 : pts2.reverse());
+      }
+    }
+  }
+  yield* turned.sort((p, q) => pathLength(p) - pathLength(q));
+  yield* redrawn(
+    scene,
+    edge,
+    leaves,
+    (route) => !route.some((p, k) => k > 0 && segmentOverlapsTitle([title], route[k - 1], p))
+  );
+}
+function roundFrames(seat, side, route, frames) {
+  const [across, along] = vertical(side) ? ["x", "y"] : ["y", "x"];
+  const out = side === "east" || side === "south" ? 1 : -1;
+  const borders = frames.filter(
+    (f) => seat.x >= f.x && seat.x <= f.x + f.width && seat.y >= f.y && seat.y <= f.y + f.height
+  ).map((f) => f[across] + (out < 0 ? 0 : across === "x" ? f.width : f.height));
+  const routes = [];
+  for (const border of borders)
+    for (const clearance of GRAZE_CLEARANCES) {
+      const lane = border + out * clearance;
+      for (let k = 1; k + 1 < route.length; k++) {
+        if (Math.abs(route[k][along] - route[k + 1][along]) >= ORTHOGONAL_EPSILON) continue;
+        const turn = { ...seat, [across]: lane };
+        const join = { ...turn, [along]: route[k][along] };
+        const pts = straightened([seat, turn, join, ...route.slice(k + 1)]);
+        if (pts) routes.push(pts);
+      }
+    }
+  return routes;
+}
+function sameSides(pts, next, leaves) {
+  return [0, -1].every((end) => {
+    const [was, now] = [pts.at(end), next.at(end)].map((p) => p && sideOf(p, leaves));
+    const at = next.at(end);
+    if (!was || !now || !at || was.node !== now.node || was.side !== now.side) return false;
+    if (at.x === pts.at(end)?.x && at.y === pts.at(end)?.y) return true;
+    const [along, lo, size] = vertical(now.side) ? [at.y, now.node.y, now.node.height] : [at.x, now.node.x, now.node.width];
+    return along >= lo + CORNER_ROOM && along <= lo + size - CORNER_ROOM;
+  });
+}
+function titleSeats(scene, edge, i, { title, frame }) {
+  const now = edge.pts[i];
+  const after = edge.pts[runEnd(edge.pts, i)];
+  if (Math.abs(now.x - after.x) >= ORTHOGONAL_EPSILON)
+    return TITLE_CLEARANCES.map((c) => ({ axis: "y", at: title.y + title.height + c }));
+  const beside = scene.edges.filter((other) => other !== edge).flatMap((other) => other.pts.slice(1).map((b, k) => [other.pts[k], b])).filter(
+    ([a, b]) => Math.max(a.y, b.y) > title.y && Math.min(a.y, b.y) < title.y + title.height && a.x > frame.x && a.x < frame.x + frame.width
+  ).map(([a]) => a.x);
+  const starts = [title.x, ...beside];
+  const ends = [frame.x + frame.width, ...beside];
+  return [
+    ...edge.pts.map((p) => p.x),
+    ...TITLE_CLEARANCES.flatMap((c) => [
+      ...starts.map((x) => x + title.width + c),
+      ...ends.map((x) => x - title.width - c)
+    ])
+  ].filter((x) => x > frame.x && x < frame.x + frame.width && Math.abs(x - now.x) >= 1).sort((a, b) => Math.abs(a - now.x) - Math.abs(b - now.x)).filter((x, k, all) => x !== all[k - 1]).map((at) => ({ axis: "x", at }));
 }
 function frameSeats(a, b, frame) {
   const vert = Math.abs(a.x - b.x) < ORTHOGONAL_EPSILON;
@@ -103169,7 +103337,7 @@ function optimiseRoutes(scene, titleBoxes = [], folded = false, only) {
   }
   for (const edge of scene.edges) if (edge.pts.length >= 2) enforceOrthogonal(edge);
 }
-var sideFixed, ORTHOGONAL_EPSILON, MIN_HUG_SPAN, MIN_BOX_HUG_SPAN, CHANNEL_INSET, SNAP, JOG_SNAP, ARRIVAL_JOG, SIDE_INSET, MIN_SIDE_INSET, FAN_REACH2, SEAT_OFFSETS, segmentsCross2, segmentLength, wouldMerge, SHARED_SEAT, OPPOSITE, faceOf, FRAME_REACH, LEAVING_REACH, LEAVING_CLEAR, GRAZE_CLEARANCES, FRAME_SHARED, CORNER_ROOM, MAX_FRESH_TRIES, MAX_FRESH_OFFERS, BUNDLE_GAP, seatAt2, seatWithAlong, crossingsOf, MAX_UNTANGLE_TRIES, HUG_CLEAR2, MAX_SHIFTED_SORTS, depth, tangledOn, tangled, normalOf, vertical, ESCAPE_CLEARS, SEAT_GRID, SEAT_CLEAR2, CHANNEL_MARGIN, CHANNEL_STEP, CHANNEL_CLEAR;
+var sideFixed, ORTHOGONAL_EPSILON, MIN_HUG_SPAN, MIN_BOX_HUG_SPAN, CHANNEL_INSET, SNAP, JOG_SNAP, ARRIVAL_JOG, SIDE_INSET, MIN_SIDE_INSET, FAN_REACH2, SEAT_OFFSETS, segmentsCross2, segmentLength, wouldMerge, SHARED_SEAT, OPPOSITE, faceOf, FRAME_REACH, LEAVING_REACH, LEAVING_CLEAR, GRAZE_CLEARANCES, TITLE_CLEARANCES, FRAME_SHARED, CORNER_ROOM, MAX_TITLE_TRIES, MAX_FRESH_TRIES, MAX_FRESH_OFFERS, BUNDLE_GAP, seatAt2, seatWithAlong, crossingsOf, MAX_UNTANGLE_TRIES, HUG_CLEAR2, MAX_SHIFTED_SORTS, depth, tangledOn, tangled, normalOf, vertical, ESCAPE_CLEARS, SEAT_GRID, SEAT_CLEAR2, CHANNEL_MARGIN, CHANNEL_STEP, CHANNEL_CLEAR;
 var init_edge_tidy = __esm({
   "src/edge-tidy.ts"() {
     "use strict";
@@ -103212,8 +103380,10 @@ var init_edge_tidy = __esm({
     LEAVING_REACH = 6;
     LEAVING_CLEAR = 8;
     GRAZE_CLEARANCES = [8, GRAZE_GAP];
+    TITLE_CLEARANCES = [0, GRAZE_GAP];
     FRAME_SHARED = 24;
     CORNER_ROOM = 6;
+    MAX_TITLE_TRIES = 12;
     MAX_FRESH_TRIES = 8;
     MAX_FRESH_OFFERS = 2e4;
     BUNDLE_GAP = 24;
@@ -103885,7 +104055,7 @@ var init_label_reseat = __esm({
 });
 
 // src/run-spread.ts
-function runsOf2(scene) {
+function runsOf3(scene) {
   const runs = [];
   for (const edge of scene.edges)
     for (let i = 0; i + 1 < edge.pts.length; i++) {
@@ -103905,7 +104075,7 @@ function runsOf2(scene) {
   return runs;
 }
 function nearPairs(scene) {
-  const runs = runsOf2(scene);
+  const runs = runsOf3(scene);
   const pairs = [];
   for (let p = 0; p < runs.length; p++)
     for (let q = p + 1; q < runs.length; q++) {
@@ -104341,49 +104511,6 @@ var init_xml_escape = __esm({
     esc = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     escAttr = (text) => esc(text).replace(/"/g, "&quot;");
     escComment = (text) => text.replace(/-{2,}/g, (run) => [...run].join(" ")).replace(/-$/, "- ");
-  }
-});
-
-// src/title-seat.ts
-function seatTitles(scene, model, logos) {
-  for (const node of scene.nodes) delete node.titleShift;
-  const drawnOver = scene.edges.flatMap((edge) => [
-    ...edge.pts.slice(1).map((b, i) => {
-      const a = edge.pts[i];
-      return {
-        x: Math.min(a.x, b.x),
-        y: Math.min(a.y, b.y),
-        width: Math.abs(a.x - b.x),
-        height: Math.abs(a.y - b.y)
-      };
-    }),
-    ...edge.labels.filter((label) => label.width && label.height)
-  ]);
-  const containers = scene.nodes.filter((node) => node.container);
-  titleBoxesOf(scene, model).forEach((title, index) => {
-    if (!drawnOver.some((box) => boxesOverlap(title, box))) return;
-    const frame = containers[index];
-    const inside = scene.nodes.filter(
-      (node) => node !== frame && node.x >= frame.x && node.x + node.width <= frame.x + frame.width
-    );
-    const end = frame.x + frame.width - (logos.has(frame.id) ? LOGO : 0);
-    const seat = { ...title };
-    for (; ; ) {
-      const inTheWay = [...drawnOver, ...inside].find((box) => boxesOverlap(seat, box));
-      if (!inTheWay) break;
-      seat.x = inTheWay.x + inTheWay.width;
-      if (seat.x + seat.width > end) return;
-    }
-    frame.titleShift = seat.x - title.x;
-  });
-}
-var LOGO;
-var init_title_seat = __esm({
-  "src/title-seat.ts"() {
-    "use strict";
-    init_geometry();
-    init_route_detour();
-    LOGO = 27;
   }
 });
 
@@ -105353,7 +105480,7 @@ function render(model, view, scene, options) {
   seatEnds(scene, model, flowById, countLabelOverlaps);
   fitCanvas(scene);
   const overlapsAfter = countLabelOverlaps();
-  seatTitles(scene, model, elementLogo);
+  seatTitles(scene, model);
   const drawnLogos = /* @__PURE__ */ new Set();
   const { renderContainerNode, renderLeafNode } = createNodeRenderers({
     palette,
@@ -107453,6 +107580,7 @@ async function finishLayout(model, view, choice) {
   clearChosenHugs(scene, model, view, render2);
   await untangleChosen(scene, model, view, render2);
   clearChosenFrames(scene, model, view, render2);
+  await clearChosenNames(scene, model, view, render2);
   applyAuthorPositioning(scene, model);
   slideLabels(scene, model, view, render2);
   shiftIntoCanvas(scene);
@@ -107476,7 +107604,7 @@ function hintedDefects(scene, model, view, render2) {
 function measured(copy, model, view, render2) {
   shiftIntoCanvas(copy);
   fitCanvas(copy);
-  const overlapsAfter = trialRender(copy, model, view, render2);
+  const { overlapsAfter, acrossNames } = trialRender(copy, model, view, render2);
   const counts = /* @__PURE__ */ new Map();
   const offLine = /* @__PURE__ */ new Set();
   for (const { kind, detail } of drawingDefects(copy, model, overlapsAfter, true)) {
@@ -107484,7 +107612,7 @@ function measured(copy, model, view, render2) {
     if (kind === "labelOffLine") offLine.add(detail.split(" ")[0]);
   }
   if (overlapsAfter > 0) counts.set("overlaps", overlapsAfter);
-  return { counts, offLine, width: copy.width, height: copy.height };
+  return { counts, offLine, acrossNames, width: copy.width, height: copy.height };
 }
 function hintedFlows(model) {
   const moved = /* @__PURE__ */ new Set();
@@ -107607,22 +107735,55 @@ function bordersOf({ x, y, width, height }) {
   ];
 }
 async function untangleChosen(scene, model, view, render2) {
-  const page = everyDefect(scene, model, view, render2);
-  if (!page.counts.get("fanTangle")) return;
-  const titles = titleBoxesOf(scene, model);
-  let before = page.counts;
-  let kept = new Map(scene.edges.map((edge) => [edge, edge.pts]));
-  const noWorse = (after) => [...after].every(([kind, count]) => count <= (before.get(kind) ?? 0));
-  const judged = () => {
-    const { counts, width, height } = everyDefect(scene, model, view, render2);
-    return { counts, grown: width > page.width || height > page.height };
-  };
-  const labelsOnly = (after) => [...after].every(
-    ([kind, count]) => count <= (before.get(kind) ?? 0) || kind.startsWith("label")
+  const drawing = { scene, model, view, render: render2 };
+  if (!everyDefect(scene, model, view, render2).counts.get("fanTangle")) return;
+  const keep = unlessWorse(drawing, { judge: everyDefect, afresh: "first" });
+  await sortSideSeats(scene, hintedFlows(model), keep);
+}
+async function clearChosenNames(scene, model, view, render2) {
+  if (!unhintedDefects(scene, model, view, render2).acrossNames) return;
+  const keep = unlessWorse(
+    { scene, model, view, render: render2 },
+    {
+      judge: unhintedDefects,
+      afresh: "last",
+      gains: (was, now) => now.acrossNames < was.acrossNames
+    }
   );
+  const crossing = () => {
+    seatTitles(scene, model);
+    const crossed2 = flowsAcrossNames(scene, model);
+    for (const node of scene.nodes) delete node.titleShift;
+    return crossed2;
+  };
+  await clearTitles(scene, titleBoxesOf(scene, model), {
+    frozen: hintedFlows(model),
+    crossing,
+    keep
+  });
+}
+function unlessWorse({
+  scene,
+  model,
+  view,
+  render: render2
+}, {
+  judge,
+  afresh,
+  gains = () => true
+}) {
+  const page = judge(scene, model, view, render2);
+  const titles = titleBoxesOf(scene, model);
+  let before = page;
+  let kept = new Map(scene.edges.map((edge) => [edge, edge.pts]));
+  const worse = (after, but = (_kind) => false) => [...after.counts].some(([kind, count]) => count > (before.counts.get(kind) ?? 0) && !but(kind));
+  const grown = (after) => after.width > page.width || after.height > page.height;
+  const accepts = (after) => !grown(after) && !worse(after) && gains(before, after);
   const settled = async () => {
-    const first = judged();
-    if (first.grown || noWorse(first.counts) || !labelsOnly(first.counts)) return first;
+    const first = judge(scene, model, view, render2);
+    if (grown(first) || !worse(first) || worse(first, (kind) => kind.startsWith("label")))
+      return first;
+    if (!gains(before, first)) return first;
     await reseatLabels(scene, {
       titleBoxes: titles,
       model,
@@ -107633,30 +107794,28 @@ async function untangleChosen(scene, model, view, render2) {
       // Only the moved flows': the others' were as good as their pass made them.
       flows: new Set(scene.edges.filter((edge) => kept.get(edge) !== edge.pts).map(({ id }) => id))
     });
-    return judged();
+    return judge(scene, model, view, render2);
   };
-  await sortSideSeats(scene, hintedFlows(model), async () => {
+  return async () => {
     const labels = scene.edges.map(
       (edge) => edge.labels.map((label) => ({ ...label, pinned: label.pinned }))
     );
-    const restore2 = () => {
+    const asTheyStood = () => {
       for (const [i, edge] of scene.edges.entries())
         for (const [j, label] of edge.labels.entries()) Object.assign(label, labels[i][j]);
     };
-    anchorFlowLabels(scene, titles, false, true);
-    let { counts, grown } = await settled();
-    if (grown || !noWorse(counts)) {
-      restore2();
-      ({ counts, grown } = await settled());
-    }
-    if (!grown && noWorse(counts)) {
-      before = counts;
+    const anchored = () => anchorFlowLabels(scene, titles, false, true);
+    for (const seated of afresh === "first" ? [anchored, asTheyStood] : [asTheyStood, anchored]) {
+      seated();
+      const after = await settled();
+      if (!accepts(after)) continue;
+      before = after;
       kept = new Map(scene.edges.map((edge) => [edge, edge.pts]));
       return true;
     }
-    restore2();
+    asTheyStood();
     return false;
-  });
+  };
 }
 function refuseScenicRepairs(scene, before) {
   const TOLERATED_DETOUR = 1.5;
@@ -107712,20 +107871,21 @@ async function gateCounts(scene, model, view) {
   return counts;
 }
 function trialRender(copy, model, view, render2) {
-  const { drawn, overlapsAfter } = remember(
+  const { drawn, ...counts } = remember(
     model,
     "render",
     () => sceneKey(copy),
     () => {
       work.trialRenders++;
       const scene = structuredClone(copy);
-      const { overlapsAfter: overlapsAfter2 } = render2(model, view, scene);
+      const { overlapsAfter } = render2(model, view, scene);
+      const acrossNames = flowsAcrossNames(scene, model);
       for (const node of scene.nodes) delete node.titleShift;
-      return { overlapsAfter: overlapsAfter2, drawn: scene };
+      return { overlapsAfter, acrossNames, drawn: scene };
     }
   );
   Object.assign(copy, structuredClone(drawn));
-  return overlapsAfter;
+  return counts;
 }
 async function gateDefects(scene, model, view, frames = false) {
   const { render: render2 } = await Promise.resolve().then(() => (init_svg_render(), svg_render_exports));
@@ -107733,7 +107893,7 @@ async function gateDefects(scene, model, view, frames = false) {
   for (const edge of copy.edges) for (const label of edge.labels) label.offset = void 0;
   shiftIntoCanvas(copy);
   fitCanvas(copy);
-  const overlapsAfter = trialRender(copy, model, view, render2);
+  const { overlapsAfter } = trialRender(copy, model, view, render2);
   const found = drawingDefects(copy, model, overlapsAfter, frames).filter(
     ({ kind }) => !AFTER_CHOICE.has(kind)
   );
@@ -108269,12 +108429,12 @@ function alternativeSpecs(authored, model, view, layout2) {
   const arranged = layout2.context && arrangement(authored, layout2.context, direction);
   const aside = facingSides(authored, model, view, { direction });
   const bolder = facingSides(authored, model, view, { direction, bold: true });
-  const sameSides = (a, b) => a?.size === b?.size && [...a ?? []].every(([id, side]) => b?.get(id) === side);
+  const sameSides2 = (a, b) => a?.size === b?.size && [...a ?? []].every(([id, side]) => b?.get(id) === side);
   const specs = [
     bandOriented && { bandOriented },
     bandOriented && { bandOriented, crossingFreeDetours: true },
     aside && { bandOriented, aside },
-    bolder && !sameSides(aside, bolder) && { bandOriented, aside: bolder },
+    bolder && !sameSides2(aside, bolder) && { bandOriented, aside: bolder },
     // Last, so that the layout they are held to the size of (`keepsSize`) is the
     // one cairn would have chosen without them.
     arranged && { arrangement: arranged },
@@ -108327,6 +108487,7 @@ var init_scene_layout = __esm({
     init_elk_engine();
     init_layout_memo();
     init_route_detour();
+    init_title_seat();
     init_geometry();
     init_compact();
     init_edge_tidy();

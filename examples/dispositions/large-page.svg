@@ -155,7 +155,7 @@
 <path d="M 555 114 L 555 207 L 482 207 L 482 421" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 583.5 348 L 583.5 358 L 487 358 A 5 5 0 0 0 477 358 L 423 358 A 5 5 0 0 0 413 358 L 218.5 358 A 5 5 0 0 0 208.5 358 L 125 358 L 125 2119" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 125 2166 L 125 2190 L 10 2190 L 10 191 L 208.5 191 A 5 5 0 0 1 218.5 191 L 461 191 A 5 5 0 0 1 471 191 L 550 191 A 5 5 0 0 1 560 191 L 593 191 L 592.6666666666667 301" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 638.5 348 L 638.5 492 L 831 492 L 831 932 L 819 932 L 819 1016 L 766 1016 L 766 1304 L 810 1304 L 810 1376" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 638.5 348 L 638.5 492 L 831 492 L 831 932 L 819 932 L 819 1016 L 766 1016 L 766 1304 L 714 1304 L 714 1384.75 L 738 1384.75" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 494 114 L 494 138 L 466 138 L 466 301" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 418 348 L 418 564 L 575 564 L 575 646" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 772.5 114 L 772.5 158 L 860 158 L 860 361" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -197,8 +197,8 @@
 <text x="1049" y="1490" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">context</text>
 <text x="1668" y="1318.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Personalized</text>
 <text x="1668" y="1333.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">suggestions</text>
-<text x="669.5" y="1395.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Loyalty balance</text>
-<text x="669.5" y="1410" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and benefits</text>
+<text x="254" y="1031.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Loyalty balance</text>
+<text x="254" y="1045.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and benefits</text>
 <text x="1766" y="1062" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Order</text>
 <text x="1766" y="1076.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">validation</text>
 <rect x="1744.5" y="1084.5" width="43" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>

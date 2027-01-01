@@ -12,9 +12,14 @@ import { render } from "../src/svg-render.ts";
 import { seatTitles } from "../src/title-seat.ts";
 import { views } from "../src/views.ts";
 
-const model = { flows: [], style: { font: { size: 12 } } } as unknown as Model;
+const modelWith = (logo = false) =>
+  ({
+    elements: [{ id: "ZONE", children: [], ...(logo && { logo: { value: "react" } }) }],
+    flows: [],
+    style: { font: { size: 12 } },
+  }) as unknown as Model;
 
-const NAME = titleBoxesOf(zone([]), model)[0];
+const NAME = titleBoxesOf(zone([]), modelWith())[0];
 
 /** A frame named "Zone", `width` wide from x=100, entered from above at each of `xs`. */
 function zone(xs: number[], width = 300): Scene {
@@ -45,8 +50,8 @@ function zone(xs: number[], width = 300): Scene {
   };
 }
 
-const shiftOf = (scene: Scene, logos: string[] = []) => {
-  seatTitles(scene, model, new Set(logos));
+const shiftOf = (scene: Scene, model = modelWith()) => {
+  seatTitles(scene, model);
   return scene.nodes[0].titleShift;
 };
 
@@ -87,8 +92,8 @@ test("a name with no free stretch in its frame does not move", () => {
   assert.equal(shiftOf(zone([NAME.x + 10], room)), 10);
   assert.equal(shiftOf(zone([NAME.x + 10], room - 1)), undefined);
   // The frame's own logo is in its other corner.
-  assert.equal(shiftOf(zone([NAME.x + 10], room), ["ZONE"]), undefined);
-  assert.equal(shiftOf(zone([NAME.x + 10], room + 27), ["ZONE"]), 10);
+  assert.equal(shiftOf(zone([NAME.x + 10], room), modelWith(true)), undefined);
+  assert.equal(shiftOf(zone([NAME.x + 10], room + 27), modelWith(true)), 10);
 });
 
 test("seating the names twice gives the same drawing", () => {
