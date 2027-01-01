@@ -216,11 +216,14 @@ than 24px of it, a straight run counted whole whatever points lie along it.
 Nearer is `sideHug`. Candidate layouts are compared without it, and so are the
 repairs that run before its own; only the two finished drawings `compact: on`
 chooses between are compared with it. On the chosen layout,
-`clearFrameGrazes` moves such a run, `sideHug`'s too, 8px off the frame and then
-6px, on its own side of it first. A first or last run moves as well: its end
+`clearFrameGrazes` moves such a run, `sideHug`'s too, 24px off the frame, or 16,
+8 or 6px where that will not do, on its own side of it first. The frame is taken
+as drawn: the render can widen it to hold a label. A move that leaves the flow's
+label where it was along the run is preferred. A first or last run moves as well: its end
 slides along the side of the box it attaches to, at least 6px from the corners.
 No move is tried that would bring the run near another frame, over however short
-a stretch, and each is kept only if fewer runs ride a frame, nothing else is
+a stretch, nor, unless nothing else will do, one that leaves under 12px of a run
+beside it; each is kept only if fewer runs ride a frame, nothing else is
 worse, and the page grows neither wider nor taller.
 
 ### `deadBand` · must be 0

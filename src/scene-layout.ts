@@ -4272,6 +4272,8 @@ function everyDefect(
   acrossNames: number;
   width: number;
   height: number;
+  /** The page as rendered. */
+  drawn: Scene;
 } {
   const page = unhintedDefects(scene, model, view, render);
   // Runs are cleared of frames, and labels slid clear, after every repair judged by this one.
@@ -4321,7 +4323,14 @@ function measured(
   // Noted once by the sweep, but each one counts here, as in `gateDefects`.
   if (overlapsAfter > 0) counts.set("overlaps", overlapsAfter);
   // The page as rendered: `render` compacts and refits it after layout.
-  return { counts, offLine, acrossNames, width: copy.width, height: copy.height };
+  return {
+    counts,
+    offLine,
+    acrossNames,
+    width: copy.width,
+    height: copy.height,
+    drawn: copy,
+  };
 }
 
 /**
@@ -4385,12 +4394,43 @@ function clearChosenHugs(
   }
 }
 
+/** What takes `drawn`, the rendered page, back over `scene`, if its boxes all moved alike. */
+function backOver(scene: Scene, drawn: Scene): { x: number; y: number } | null {
+  const at = new Map(drawn.nodes.map((node) => [node.id, node]));
+  const shifts = scene.nodes.flatMap((node) => {
+    const now = at.get(node.id);
+    return now && !node.container ? [{ x: node.x - now.x, y: node.y - now.y }] : [];
+  });
+  const [by] = shifts;
+  return by && shifts.every(({ x, y }) => Math.hypot(x - by.x, y - by.y) < 0.5) ? by : null;
+}
+
+/**
+ * The containers' frames as `drawn`, where `scene` has its boxes. The render
+ * widens a frame to hold a label, which can bring its side up against a run the
+ * layout had left well clear of it.
+ */
+function drawnFrames(scene: Scene, drawn: Scene): SceneNode[] {
+  const by = backOver(scene, drawn);
+  return (by ? drawn : scene).nodes
+    .filter((node) => node.container)
+    .map((frame) => ({ ...frame, x: frame.x + (by?.x ?? 0), y: frame.y + (by?.y ?? 0) }));
+}
+
+/** Where `drawn` has the labels of `flow`, over `scene`. */
+function drawnLabels(scene: Scene, drawn: Scene, flow: string): { x: number; y: number }[] {
+  const by = backOver(scene, drawn) ?? { x: 0, y: 0 };
+  const labels = drawn.edges.find(({ id }) => id === flow)?.labels ?? [];
+  return labels.map((label) => ({ x: label.x + by.x, y: label.y + by.y }));
+}
+
 /**
  * Runs travelling just beside a container's frame (`clearFrameGrazes`), moved
  * off it on the chosen layout alone, for the reason `clearChosenHugs` gives. The
- * labels on a moved run go with it. Each move kept only where fewer runs ride a
- * frame, the page grows neither wider nor taller, and the drawing as the sweep
- * counts it gains nothing.
+ * labels on a moved run go with it: a move that has the render seat them
+ * elsewhere along it is made only where no other would do. Each move kept only
+ * where fewer runs ride a frame, the page grows neither wider nor taller, and
+ * the drawing as the sweep counts it gains nothing.
  */
 function clearChosenFrames(
   scene: Scene,
@@ -4404,19 +4444,30 @@ function clearChosenFrames(
   if (!riding(page.counts)) return;
   const ends = new Map(model.flows.map((flow) => [flow.id, [flow.from, flow.to]]));
   const attached = (flow: string, node: string) => ends.get(flow)?.includes(node) ?? false;
-  clearFrameGrazes(scene, hintedFlows(model), attached, (edge, was) => {
-    const home = edge.labels.map((label) => ({ ...label }));
-    carryLabels(edge, was);
-    const next = unhintedDefects(scene, model, view, render);
-    const kept =
-      riding(next.counts) < riding(page.counts) &&
-      next.width <= page.width &&
-      next.height <= page.height &&
-      [...next.counts].every(([kind, count]) => count <= (page.counts.get(kind) ?? 0));
-    if (kept) page = next;
-    else for (const [i, label] of edge.labels.entries()) Object.assign(label, home[i]);
-    return kept;
-  });
+  const frames = () => drawnFrames(scene, page.drawn);
+  const clear = (lastResort: boolean) =>
+    clearFrameGrazes(scene, hintedFlows(model), { attached, frames, lastResort }, (edge, was) => {
+      const moved = was.findIndex((p, i) => p.x !== edge.pts[i].x || p.y !== edge.pts[i].y);
+      const home = edge.labels.map((label) => ({ ...label }));
+      carryLabels(edge, was);
+      const next = unhintedDefects(scene, model, view, render);
+      const along = Math.abs(edge.pts[moved].x - was[moved].x) > 0 ? "y" : "x";
+      const seated = drawnLabels(scene, next.drawn, edge.id);
+      const stayed = drawnLabels(scene, page.drawn, edge.id).every(
+        (label, i) => Math.abs(label[along] - seated[i][along]) < 1,
+      );
+      const kept =
+        (lastResort || stayed) &&
+        riding(next.counts) < riding(page.counts) &&
+        next.width <= page.width &&
+        next.height <= page.height &&
+        [...next.counts].every(([kind, count]) => count <= (page.counts.get(kind) ?? 0));
+      if (kept) page = next;
+      else for (const [i, label] of edge.labels.entries()) Object.assign(label, home[i]);
+      return kept;
+    });
+  clear(false);
+  if (riding(page.counts)) clear(true);
 }
 
 /** Takes `edge`'s labels along with the run of it that moved from `was`, and pins them to the new route where they were pinned to the old. */

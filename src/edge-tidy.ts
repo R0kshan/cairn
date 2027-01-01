@@ -2235,6 +2235,8 @@ function grazeSeats(
 
 /** How far off a name's band `clearTitles` takes a run: the band already stands clear of the words. */
 const TITLE_CLEARANCES = [0, GRAZE_GAP];
+/** How far off a frame `clearFrameGrazes` takes a run: well clear where there is room for it. */
+const FRAME_CLEARANCES = [24, 16, ...GRAZE_CLEARANCES];
 /** Shared with a frame's side, at least, for a run beside it to read as a second border: the sweep's own span. */
 const FRAME_SHARED = 24;
 /** How near a corner of its box a moved run may attach. */
@@ -2243,30 +2245,45 @@ const CORNER_ROOM = 6;
 /**
  * Moves runs that travel within `GRAZE_GAP` of a container's frame
  * (`frameGraze`, or `sideHug` nearer still) away from it: on their own side of
- * the frame by each of `GRAZE_CLEARANCES`, then on the other. A first or last
+ * the frame by each of `FRAME_CLEARANCES`, then on the other. A first or last
  * run moves too, its end sliding along the side of the box it attaches to, clear
  * of the corners. None is tried that would bring the run near another frame
- * (`nearsFrame`). Each move kept only if `keep` says so, and none tried that
- * would flip or swallow a run beside it. `attached` names a flow's own ends,
- * whose frames it may run beside. Flows in `frozen` keep their routes.
+ * (`nearsFrame`), or, but as a last resort, leave next to nothing of a run beside
+ * it (`squeezes`). Each
+ * move kept only if `keep` says so, and none tried that
+ * would flip or swallow a run beside it. `frames` are the containers
+ * as they will be drawn, asked for again at each flow, for a kept move can change
+ * them; `attached` names a flow's own ends, whose frames it may run beside. Flows
+ * in `frozen` keep their routes.
  */
 export function clearFrameGrazes(
   scene: Scene,
   frozen: ReadonlySet<string>,
-  attached: (flow: string, node: string) => boolean,
+  {
+    attached,
+    frames: drawn,
+    lastResort,
+  }: {
+    attached: (flow: string, node: string) => boolean;
+    frames: () => SceneNode[];
+    /** Offers what the first round would not: the least room, whatever it costs the runs beside. */
+    lastResort: boolean;
+  },
   keep: (edge: SceneEdge, was: Point[]) => boolean,
 ): void {
   const leaves = scene.nodes.filter((node) => !node.container);
-  const frames = scene.nodes.filter((node) => node.container);
   for (const edge of scene.edges) {
     if (frozen.has(edge.id)) continue;
+    const frames = drawn();
     for (let i = 0; i + 1 < edge.pts.length; i = runEnd(edge.pts, i))
       for (const frame of frames) {
         if (attached(edge.id, frame.id)) continue;
         const run = [i, runEnd(edge.pts, i)] as const;
-        for (const seat of frameSeats(edge.pts[i], edge.pts[run[1]], frame)) {
+        for (const seat of frameSeats(edge.pts[i], edge.pts[run[1]], frame, lastResort)) {
           const was = edge.pts;
-          if (!runMayMove(was, run, seat, leaves) || nearsFrame(was, run, seat, frames)) continue;
+          if (!runMayMove(was, run, seat, leaves)) continue;
+          if (!lastResort && squeezes(was, run, seat)) continue;
+          if (nearsFrame(was, run, seat, frames)) continue;
           const { axis, at } = seat;
           edge.pts = was.map((p, k) => (k >= run[0] && k <= run[1] ? { ...p, [axis]: at } : p));
           if (keep(edge, was)) break;
@@ -2465,7 +2482,12 @@ function titleSeats(
 }
 
 /** Where the run from `a` to `b` may move to clear the side of `frame` it runs beside, its own side of it first. */
-function frameSeats(a: Point, b: Point, frame: SceneNode): { axis: "x" | "y"; at: number }[] {
+function frameSeats(
+  a: Point,
+  b: Point,
+  frame: SceneNode,
+  lastResort: boolean,
+): { axis: "x" | "y"; at: number }[] {
   const vert = Math.abs(a.x - b.x) < ORTHOGONAL_EPSILON;
   if (!vert && Math.abs(a.y - b.y) >= ORTHOGONAL_EPSILON) return [];
   const [axis, runAxis] = vert ? (["x", "y"] as const) : (["y", "x"] as const);
@@ -2480,7 +2502,10 @@ function frameSeats(a: Point, b: Point, frame: SceneNode): { axis: "x" | "y"; at
   if (side === undefined) return [];
   const way = a[axis] < side ? -1 : 1;
   return [way, -way].flatMap((dir) =>
-    GRAZE_CLEARANCES.map((clearance) => ({ axis, at: side + dir * clearance })),
+    (lastResort ? GRAZE_CLEARANCES : FRAME_CLEARANCES).map((clearance) => ({
+      axis,
+      at: side + dir * clearance,
+    })),
   );
 }
 
@@ -2505,6 +2530,22 @@ function nearsFrame(
       const gap = Math.abs(at - side);
       return grazesFrame(gap) && gap < Math.abs(pts[i][axis] - side);
     });
+  });
+}
+
+/**
+ * Whether moving the run from `pts[i]` to `pts[j]` to `at` would leave a run
+ * beside it shorter than `MIN_ATTACH_GAP`, and shorter than it was: no line left
+ * behind an arrowhead, or a step too small to read as one.
+ */
+function squeezes(
+  pts: Point[],
+  [i, j]: readonly [number, number],
+  { axis, at }: { axis: "x" | "y"; at: number },
+): boolean {
+  return [pts[i - 1], pts[j + 1]].some((beside) => {
+    const left = beside ? Math.abs(at - beside[axis]) : Infinity;
+    return left < MIN_ATTACH_GAP && left < Math.abs(pts[i][axis] - beside[axis]);
   });
 }
 

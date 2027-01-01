@@ -23,7 +23,8 @@ const modelOf = (name: string): Model =>
 const BUDGET = {
   application: { elkLayouts: 16, trialRenders: 6, routesWeighed: 110_000 },
   medium: { elkLayouts: 17, trialRenders: 11, routesWeighed: 121_000 },
-  "infrastructure-large-fr": { elkLayouts: 3, trialRenders: 3, routesWeighed: 18_000 },
+  // 3 -> 4 renders: a run beside a frame is offered more room (`FRAME_CLEARANCES`).
+  "infrastructure-large-fr": { elkLayouts: 3, trialRenders: 4, routesWeighed: 18_000 },
   "application-tech-stack-large-dense": {
     elkLayouts: 20,
     trialRenders: 21,

@@ -144,7 +144,7 @@
 <path d="M 478 467.8 L 555 467.8 L 555 447 L 632 447" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 740 472.3 L 945 472.3 A 5 5 0 0 1 955 472.3 L 1078 472 L 1078 306 L 1154 306 L 1154 333 L 1590 333.3 L 1590 215.2 L 1624 215.2" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 734 585.8 L 734 607.8 L 816 607.8" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 878 631.3 L 878 651.3 L 547 651.3 A 5 5 0 0 0 537 651.3 L 344 651.3 L 344 552.3 L 370 552.3" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 878 631.3 L 878 667.3 L 547 667.3 A 5 5 0 0 0 537 667.3 L 344 667.3 L 344 552.3 L 370 552.3" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 940 518.1 L 955 518.1 A 5 5 0 0 1 965 518.1 L 1088 518.1 L 1088 317 L 1144 317 L 1144 344 L 1600 344.3 L 1600 282.2 L 1624 282.2" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 740 452.3 L 945 452.3 A 5 5 0 0 1 955 452.3 L 1058 452 L 1058 132.5 L 1306 132.5 A 5 5 0 0 1 1316 132.5 L 1519 132.5 A 5 5 0 0 1 1529 132.5 L 1529 132.5 A 5 5 0 0 1 1539 132.5 L 1624 132.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1732 148.2 L 1770 148.2 L 1770 125.7 L 1808 125.7" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -196,8 +196,8 @@
 <text x="1590" y="251.8" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">9</text>
 <text x="775" y="610.7" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">10</text>
 <text x="775" y="610.7" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">10</text>
-<text x="344" y="584.2" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">11</text>
-<text x="344" y="584.2" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">11</text>
+<text x="344" y="588.2" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">11</text>
+<text x="344" y="588.2" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">11</text>
 <text x="1014" y="520.9" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">12</text>
 <text x="1014" y="520.9" font-size="10.5" text-anchor="middle" fill="#3a4553" font-weight="bold">12</text>
 <text x="1341" y="135.4" font-size="10.5" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" font-weight="bold">13</text>
