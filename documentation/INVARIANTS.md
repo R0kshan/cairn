@@ -318,10 +318,13 @@ leave a neighbouring segment shorter than `JOG_SNAP` (a struck title traded for
 a visible wobble is not a fix: without that guard, 9 drawings gained a sub-6px
 jog).
 
-Vertical runs are **not** repaired yet, which is most of the remaining 1058:
-`page`/`tall` layouts are transposed, so their band crossings are vertical.
-Lowering this rate means teaching the pass to shift a riser sideways, or giving
-elk the bands as obstacles in the first place.
+Vertical runs are not moved: `page`/`tall` flows run down the drawing, so they
+enter a frame through its band. There the name gives way instead. `title-seat.ts`
+slides it right, along its band, to the nearest stretch free of runs, labels,
+boxes and the frame's own logo; a name nothing crosses stays in its corner. It is
+the last thing `render` does, and the layouts are judged with every name in its
+corner, so no route, label or box moves in answer to it. What remains are frames
+with no free stretch. Lowering the rate further means shifting the riser.
 
 ### 4f. Corridor risers nest, they do not interleave
 

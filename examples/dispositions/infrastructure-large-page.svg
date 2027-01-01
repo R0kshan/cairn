@@ -18,7 +18,7 @@
 <text x="438" y="457" font-size="13" font-weight="bold" fill="#17202c">K8s cluster</text>
 <text x="438" y="471" font-size="13" font-weight="bold" fill="#17202c">business</text>
 <rect x="472" y="700.6666666666666" width="290" height="143" rx="6" fill="#eaf5ef" stroke="#1a8f66" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="482" y="718.6666666666666" font-size="13" font-weight="bold" fill="#17202c">Data zone</text>
+<text x="622" y="718.6666666666666" font-size="13" font-weight="bold" fill="#17202c">Data zone</text>
 <rect x="624" y="732.6666666666666" width="129" height="100" rx="6" fill="#ffffff" stroke="#48546a" stroke-width="1.5"/>
 <text x="634" y="750.6666666666666" font-size="13" font-weight="bold" fill="#17202c">PostgreSQL</text>
 <text x="634" y="764.6666666666666" font-size="13" font-weight="bold" fill="#17202c">cluster</text>

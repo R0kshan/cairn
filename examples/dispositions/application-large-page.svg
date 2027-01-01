@@ -9,7 +9,7 @@
 <rect x="424" y="830" width="312.66666666666663" height="208.5" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
 <text x="434" y="848" font-size="13" font-weight="bold" fill="#17202c">Order management</text>
 <rect x="616" y="153" width="254" height="86" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
-<text x="626" y="171" font-size="13" font-weight="bold" fill="#17202c">Product repository</text>
+<text x="684.5" y="171" font-size="13" font-weight="bold" fill="#17202c">Product repository</text>
 <rect x="476" y="157" width="129" height="86" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
 <text x="486" y="175" font-size="13" font-weight="bold" fill="#17202c">Pricing</text>
 <rect x="306" y="542" width="176.5" height="198.5" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>

@@ -113,6 +113,8 @@ export interface SceneNode extends Box {
   kind: string;
   label: string;
   container: boolean;
+  /** How far right of its corner a container's name is drawn, clear of the flows (`seatTitles`). */
+  titleShift?: number;
 }
 export interface SceneLabel extends Box {
   flowId: string;
@@ -4774,7 +4776,11 @@ function trialRender(
     () => {
       work.trialRenders++;
       const scene = structuredClone(copy);
-      return { overlapsAfter: render(model, view, scene).overlapsAfter, drawn: scene };
+      const { overlapsAfter } = render(model, view, scene);
+      // Judged with every name in its corner: where the flows leave it is the
+      // render's last touch (`seatTitles`), and must not pick another layout.
+      for (const node of scene.nodes) delete node.titleShift;
+      return { overlapsAfter, drawn: scene };
     },
   );
   Object.assign(copy, structuredClone(drawn));

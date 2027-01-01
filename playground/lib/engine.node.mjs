@@ -97922,7 +97922,7 @@ function titleBoxesOf(scene, model) {
   const { cont: containerFontSize } = fontSizes(model.style.font.size);
   const compact = model.style.compact;
   return scene.nodes.filter((node) => node.container).map((node) => ({
-    x: node.x + 4,
+    x: node.x + 4 + (node.titleShift ?? 0),
     y: node.y,
     width: measure(node.label, containerFontSize).width + 12,
     height: (compact ? 11 : 13) + node.label.split("\n").length * 14
@@ -104344,6 +104344,49 @@ var init_xml_escape = __esm({
   }
 });
 
+// src/title-seat.ts
+function seatTitles(scene, model, logos) {
+  for (const node of scene.nodes) delete node.titleShift;
+  const drawnOver = scene.edges.flatMap((edge) => [
+    ...edge.pts.slice(1).map((b, i) => {
+      const a = edge.pts[i];
+      return {
+        x: Math.min(a.x, b.x),
+        y: Math.min(a.y, b.y),
+        width: Math.abs(a.x - b.x),
+        height: Math.abs(a.y - b.y)
+      };
+    }),
+    ...edge.labels.filter((label) => label.width && label.height)
+  ]);
+  const containers = scene.nodes.filter((node) => node.container);
+  titleBoxesOf(scene, model).forEach((title, index) => {
+    if (!drawnOver.some((box) => boxesOverlap(title, box))) return;
+    const frame = containers[index];
+    const inside = scene.nodes.filter(
+      (node) => node !== frame && node.x >= frame.x && node.x + node.width <= frame.x + frame.width
+    );
+    const end = frame.x + frame.width - (logos.has(frame.id) ? LOGO : 0);
+    const seat = { ...title };
+    for (; ; ) {
+      const inTheWay = [...drawnOver, ...inside].find((box) => boxesOverlap(seat, box));
+      if (!inTheWay) break;
+      seat.x = inTheWay.x + inTheWay.width;
+      if (seat.x + seat.width > end) return;
+    }
+    frame.titleShift = seat.x - title.x;
+  });
+}
+var LOGO;
+var init_title_seat = __esm({
+  "src/title-seat.ts"() {
+    "use strict";
+    init_geometry();
+    init_route_detour();
+    LOGO = 27;
+  }
+});
+
 // src/logo-attribution.ts
 function logoAttributionComment(drawn) {
   const licensed = [...drawn].sort().map((slug) => ({ slug, logo: LOGOS[slug] })).filter((entry) => entry.logo?.license);
@@ -104648,7 +104691,7 @@ function createNodeRenderers(paint) {
     let svg = `<rect x="${node.x}" y="${node.y}" width="${node.width}" height="${node.height}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="${nodeStyle.stroke?.width ?? 1.2}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>
 `;
     node.label.split("\n").forEach((line, index) => {
-      svg += `<text x="${node.x + 10}" y="${node.y + 18 + index * 14}" font-size="${containerFontSize}" font-weight="bold" fill="${text}">${esc(line)}</text>
+      svg += `<text x="${node.x + 10 + (node.titleShift ?? 0)}" y="${node.y + 18 + index * 14}" font-size="${containerFontSize}" font-weight="bold" fill="${text}">${esc(line)}</text>
 `;
     });
     svg += logoFor(node, stroke);
@@ -105310,6 +105353,7 @@ function render(model, view, scene, options) {
   seatEnds(scene, model, flowById, countLabelOverlaps);
   fitCanvas(scene);
   const overlapsAfter = countLabelOverlaps();
+  seatTitles(scene, model, elementLogo);
   const drawnLogos = /* @__PURE__ */ new Set();
   const { renderContainerNode, renderLeafNode } = createNodeRenderers({
     palette,
@@ -105362,11 +105406,10 @@ function render(model, view, scene, options) {
   if (style.legend === "auto") bands.renderLegendBand();
   const bandsSvg = bands.bandsSvg();
   const bandY = bands.bandY();
-  const viewHeight = scene.height;
   if (arrowMarkers.size === 0) markerName(defaultEdgeColor);
   const svg = svgDocument({
     width: scene.width,
-    height: bandY > viewHeight ? bandY + 14 : viewHeight,
+    height: bandY > scene.height ? bandY + 14 : scene.height,
     fontFamily: style.font.family,
     background: style.background ?? palette.background,
     arrowMarkers,
@@ -105395,6 +105438,7 @@ var init_svg_render = __esm({
     init_label_room();
     init_label_defects();
     init_route_detour();
+    init_title_seat();
     init_edge_tidy();
     init_readability();
     init_text_metrics();
@@ -107675,7 +107719,9 @@ function trialRender(copy, model, view, render2) {
     () => {
       work.trialRenders++;
       const scene = structuredClone(copy);
-      return { overlapsAfter: render2(model, view, scene).overlapsAfter, drawn: scene };
+      const { overlapsAfter: overlapsAfter2 } = render2(model, view, scene);
+      for (const node of scene.nodes) delete node.titleShift;
+      return { overlapsAfter: overlapsAfter2, drawn: scene };
     }
   );
   Object.assign(copy, structuredClone(drawn));

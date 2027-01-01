@@ -165,8 +165,9 @@ const CEILING_RATE: Record<string, number> = {
   // a title carries no halo, so anything crossing one strikes through the words.
   // `route-detour` has always avoided them when planning a channel; elk has not,
   // and the repair pass in edge-tidy can only move a run that has somewhere
-  // clean to go.
-  titleStruck: 0.01255,
+  // clean to go. The name slides clear of the rest where its frame has room
+  // (`title-seat.ts`): 62 -> 25. Lower it; never raise it to go green.
+  titleStruck: 0.00506,
   // Flows crossing anywhere in the drawing (INVARIANTS §4f). Most are inherent
   // to the topology; the ones that are not come from risers placed in the wrong
   // left-to-right order, which the nesting pass in edge-tidy repairs. Lowering

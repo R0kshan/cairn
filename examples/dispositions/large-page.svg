@@ -7,7 +7,7 @@
 <rect x="267" y="22" width="562" height="104" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="277" y="40" font-size="13" font-weight="bold" fill="#17202c">Internal teams</text>
 <rect x="720" y="1031" width="834" height="565" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
-<text x="730" y="1049" font-size="13" font-weight="bold" fill="#17202c">Commerce front</text>
+<text x="772" y="1049" font-size="13" font-weight="bold" fill="#17202c">Commerce front</text>
 <rect x="1044" y="1083" width="385" height="123" rx="6" fill="#fdfaf0" stroke="#cf9f2f" stroke-width="1"/>
 <text x="1054" y="1101" font-size="13" font-weight="bold" fill="#17202c">Sales channels</text>
 <rect x="726" y="1349" width="393" height="206" rx="6" fill="#fdfaf0" stroke="#cf9f2f" stroke-width="1"/>
@@ -27,7 +27,7 @@
 <rect x="538.5" y="1808" width="135" height="203" rx="6" fill="#fdfaf0" stroke="#cf9f2f" stroke-width="1"/>
 <text x="548.5" y="1826" font-size="13" font-weight="bold" fill="#17202c">Analytics</text>
 <rect x="62" y="2092" width="673" height="86" rx="6" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="72" y="2110" font-size="13" font-weight="bold" fill="#17202c">External systems</text>
+<text x="131" y="2110" font-size="13" font-weight="bold" fill="#17202c">External systems</text>
 <circle cx="1518" cy="133" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <path d="M 1507 155 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <text x="1518" y="167" font-size="11" text-anchor="middle" fill="#20364c">Web customer</text>

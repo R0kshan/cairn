@@ -31,6 +31,7 @@ import { anchorFlowLabels, keepsShape } from "./label-anchor.ts";
 import { roomInFrames, roomOffFrames, seatEnds } from "./label-room.ts";
 import { labelShapes, labelsMeet, straddlerOf } from "./label-defects.ts";
 import { titleBoxesOf } from "./route-detour.ts";
+import { seatTitles } from "./title-seat.ts";
 import { segmentsCross } from "./edge-tidy.ts";
 import { inspect } from "./readability.ts";
 import { chipW, techText, wrapText, fontSizes, GLYPH_GUTTER, LOGO_GUTTER } from "./text-metrics.ts";
@@ -782,7 +783,7 @@ function createNodeRenderers(paint: NodePaint) {
     const dash = dashArray(nodeStyle.stroke?.style);
     let svg = `<rect x="${node.x}" y="${node.y}" width="${node.width}" height="${node.height}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="${nodeStyle.stroke?.width ?? 1.2}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>\n`;
     node.label.split("\n").forEach((line, index) => {
-      svg += `<text x="${node.x + 10}" y="${node.y + 18 + index * 14}" font-size="${containerFontSize}" font-weight="bold" fill="${text}">${esc(line)}</text>\n`;
+      svg += `<text x="${node.x + 10 + (node.titleShift ?? 0)}" y="${node.y + 18 + index * 14}" font-size="${containerFontSize}" font-weight="bold" fill="${text}">${esc(line)}</text>\n`;
     });
     svg += logoFor(node, stroke);
     return svg;
@@ -1816,10 +1817,10 @@ export function render(
   fitCanvas(scene);
   // Counted on the drawing as it ships: every pass above can move a label.
   const overlapsAfter = countLabelOverlaps();
+  seatTitles(scene, model, elementLogo); // last: nothing may move in answer to a name that did
 
-  // Which licensed marks this render actually paints, and so what the document
-  // has to attribute. Declared here because the renderers fill it and the
-  // document reads it — the body has to exist before the notice can be honest.
+  // The licensed marks this render actually paints, for the document to attribute.
+  // The renderers fill it: the body has to exist before the notice can be honest.
   const drawnLogos = new Set<string>();
   const { renderContainerNode, renderLeafNode } = createNodeRenderers({
     palette,
@@ -1876,11 +1877,10 @@ export function render(
   const bandsSvg = bands.bandsSvg();
   const bandY = bands.bandY();
 
-  const viewHeight = scene.height;
   if (arrowMarkers.size === 0) markerName(defaultEdgeColor);
   const svg = svgDocument({
     width: scene.width,
-    height: bandY > viewHeight ? bandY + 14 : viewHeight,
+    height: bandY > scene.height ? bandY + 14 : scene.height,
     fontFamily: style.font.family,
     background: style.background ?? palette.background,
     arrowMarkers,

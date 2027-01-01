@@ -62,7 +62,7 @@ export function titleBoxesOf(scene: Scene, model: Model): TitleBox[] {
   return scene.nodes
     .filter((node) => node.container)
     .map((node) => ({
-      x: node.x + 4,
+      x: node.x + 4 + (node.titleShift ?? 0),
       y: node.y,
       width: measure(node.label, containerFontSize).width + 12,
       height: (compact ? 11 : 13) + node.label.split("\n").length * 14,
