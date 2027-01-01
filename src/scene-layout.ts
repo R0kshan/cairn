@@ -23,6 +23,7 @@ import { foldedLayout } from "./slide-fold.ts";
 import { getElk } from "./elk-engine.ts";
 import { remember, sceneKey, withMemo, work } from "./layout-memo.ts";
 import { rerouteDetours, titleBoxesOf } from "./route-detour.ts";
+import { flowsAcrossNames, seatTitles } from "./title-seat.ts";
 import {
   type Box,
   type Point,
@@ -50,6 +51,7 @@ import {
   clearBoxGrazes,
   clearBoxHugs,
   clearFrameGrazes,
+  clearTitles,
 } from "./edge-tidy.ts";
 import { inspect, type Profile } from "./readability.ts";
 import { anchorFlowLabels, routeShape } from "./label-anchor.ts";
@@ -4239,6 +4241,7 @@ async function finishLayout(model: Model, view: View, choice: LayoutChoice): Pro
   clearChosenHugs(scene, model, view, render);
   await untangleChosen(scene, model, view, render);
   clearChosenFrames(scene, model, view, render);
+  await clearChosenNames(scene, model, view, render);
   applyAuthorPositioning(scene, model);
   // After the hints: they move the routes a label is judged against.
   slideLabels(scene, model, view, render);
@@ -4262,7 +4265,14 @@ function everyDefect(
   model: Model,
   view: View,
   render: typeof import("./svg-render.ts")["render"],
-): { counts: Map<string, number>; offLine: Set<string>; width: number; height: number } {
+): {
+  counts: Map<string, number>;
+  offLine: Set<string>;
+  /** Flows still drawn across a container's name once it has slid aside (`seatTitles`). */
+  acrossNames: number;
+  width: number;
+  height: number;
+} {
   const page = unhintedDefects(scene, model, view, render);
   // Runs are cleared of frames, and labels slid clear, after every repair judged by this one.
   page.counts.delete("frameGraze");
@@ -4300,7 +4310,7 @@ function measured(
 ): ReturnType<typeof everyDefect> {
   shiftIntoCanvas(copy);
   fitCanvas(copy);
-  const overlapsAfter = trialRender(copy, model, view, render);
+  const { overlapsAfter, acrossNames } = trialRender(copy, model, view, render);
   const counts = new Map<string, number>();
   // The flows with a label off its line: such a defect's detail opens with its flow.
   const offLine = new Set<string>();
@@ -4311,7 +4321,7 @@ function measured(
   // Noted once by the sweep, but each one counts here, as in `gateDefects`.
   if (overlapsAfter > 0) counts.set("overlaps", overlapsAfter);
   // The page as rendered: `render` compacts and refits it after layout.
-  return { counts, offLine, width: copy.width, height: copy.height };
+  return { counts, offLine, acrossNames, width: copy.width, height: copy.height };
 }
 
 /**
@@ -4544,26 +4554,85 @@ async function untangleChosen(
   view: View,
   render: typeof import("./svg-render.ts")["render"],
 ): Promise<void> {
-  const page = everyDefect(scene, model, view, render);
-  if (!page.counts.get("fanTangle")) return;
+  const drawing = { scene, model, view, render };
+  if (!everyDefect(scene, model, view, render).counts.get("fanTangle")) return;
+  const keep = unlessWorse(drawing, { judge: everyDefect, afresh: "first" });
+  await sortSideSeats(scene, hintedFlows(model), keep);
+}
+
+/**
+ * Flows drawn across a container's name that has nowhere to slide to
+ * (`seatTitles`), taken off it on the chosen layout alone (`clearTitles`): each
+ * kept only where fewer flows cross a name and the drawing loses nothing.
+ */
+async function clearChosenNames(
+  scene: Scene,
+  model: Model,
+  view: View,
+  render: typeof import("./svg-render.ts")["render"],
+): Promise<void> {
+  if (!unhintedDefects(scene, model, view, render).acrossNames) return;
+  const keep = unlessWorse(
+    { scene, model, view, render },
+    {
+      judge: unhintedDefects,
+      afresh: "last",
+      gains: (was, now) => now.acrossNames < was.acrossNames,
+    },
+  );
+  const crossing = () => {
+    seatTitles(scene, model);
+    const crossed = flowsAcrossNames(scene, model);
+    for (const node of scene.nodes) delete node.titleShift;
+    return crossed;
+  };
+  await clearTitles(scene, titleBoxesOf(scene, model), {
+    frozen: hintedFlows(model),
+    crossing,
+    keep,
+  });
+}
+
+type Judgement = ReturnType<typeof everyDefect>;
+
+/**
+ * A judge of the routes moved since it last accepted: it seats the labels again
+ * and accepts a page no larger with nothing worse on it, and `gains`, if given.
+ * Refused, the labels go back where they were; the routes are the caller's.
+ */
+function unlessWorse(
+  {
+    scene,
+    model,
+    view,
+    render,
+  }: { scene: Scene; model: Model; view: View; render: typeof import("./svg-render.ts")["render"] },
+  {
+    judge,
+    afresh,
+    gains = () => true,
+  }: {
+    judge: typeof everyDefect;
+    /** Whether every label is anchored afresh before they are tried as they stand, or after. */
+    afresh: "first" | "last";
+    gains?: (was: Judgement, now: Judgement) => boolean;
+  },
+): () => Promise<boolean> {
+  const page = judge(scene, model, view, render);
   const titles = titleBoxesOf(scene, model);
-  let before = page.counts;
+  let before = page;
   // The routes as last kept: a flow whose route differs is one the offer moved.
   let kept = new Map(scene.edges.map((edge) => [edge, edge.pts]));
-  const noWorse = (after: Map<string, number>) =>
-    [...after].every(([kind, count]) => count <= (before.get(kind) ?? 0));
-  const judged = () => {
-    const { counts, width, height } = everyDefect(scene, model, view, render);
-    return { counts, grown: width > page.width || height > page.height };
-  };
-  const labelsOnly = (after: Map<string, number>) =>
-    [...after].every(
-      ([kind, count]) => count <= (before.get(kind) ?? 0) || kind.startsWith("label"),
-    );
+  const worse = (after: Judgement, but = (_kind: string) => false) =>
+    [...after.counts].some(([kind, count]) => count > (before.counts.get(kind) ?? 0) && !but(kind));
+  const grown = (after: Judgement) => after.width > page.width || after.height > page.height;
+  const accepts = (after: Judgement) => !grown(after) && !worse(after) && gains(before, after);
   // Worse only in labels: seated again by their own pass, and judged again.
   const settled = async () => {
-    const first = judged();
-    if (first.grown || noWorse(first.counts) || !labelsOnly(first.counts)) return first;
+    const first = judge(scene, model, view, render);
+    if (grown(first) || !worse(first) || worse(first, (kind) => kind.startsWith("label")))
+      return first;
+    if (!gains(before, first)) return first;
     await reseatLabels(scene, {
       titleBoxes: titles,
       model,
@@ -4574,33 +4643,31 @@ async function untangleChosen(
       // Only the moved flows': the others' were as good as their pass made them.
       flows: new Set(scene.edges.filter((edge) => kept.get(edge) !== edge.pts).map(({ id }) => id)),
     });
-    return judged();
+    return judge(scene, model, view, render);
   };
-  await sortSideSeats(scene, hintedFlows(model), async () => {
+  return async () => {
     // `pinned` named even where unset: a seat `reseatLabels` pins must not outlive a refusal.
     const labels = scene.edges.map((edge) =>
       edge.labels.map((label) => ({ ...label, pinned: label.pinned })),
     );
-    const restore = () => {
+    const asTheyStood = () => {
       for (const [i, edge] of scene.edges.entries())
         for (const [j, label] of edge.labels.entries()) Object.assign(label, labels[i][j]);
     };
     // Every label anchored afresh, or, where that undoes a seat their own pass
     // found earlier, the labels as they stood.
-    anchorFlowLabels(scene, titles, false, true);
-    let { counts, grown } = await settled();
-    if (grown || !noWorse(counts)) {
-      restore();
-      ({ counts, grown } = await settled());
-    }
-    if (!grown && noWorse(counts)) {
-      before = counts;
+    const anchored = () => anchorFlowLabels(scene, titles, false, true);
+    for (const seated of afresh === "first" ? [anchored, asTheyStood] : [asTheyStood, anchored]) {
+      seated();
+      const after = await settled();
+      if (!accepts(after)) continue;
+      before = after;
       kept = new Map(scene.edges.map((edge) => [edge, edge.pts]));
       return true;
     }
-    restore();
+    asTheyStood();
     return false;
-  });
+  };
 }
 
 /**
@@ -4768,8 +4835,8 @@ function trialRender(
   model: Model,
   view: View,
   render: typeof import("./svg-render.ts")["render"],
-): number {
-  const { drawn, overlapsAfter } = remember(
+): { overlapsAfter: number; acrossNames: number } {
+  const { drawn, ...counts } = remember(
     model,
     "render",
     () => sceneKey(copy),
@@ -4779,12 +4846,13 @@ function trialRender(
       const { overlapsAfter } = render(model, view, scene);
       // Judged with every name in its corner: where the flows leave it is the
       // render's last touch (`seatTitles`), and must not pick another layout.
+      const acrossNames = flowsAcrossNames(scene, model);
       for (const node of scene.nodes) delete node.titleShift;
-      return { overlapsAfter, drawn: scene };
+      return { overlapsAfter, acrossNames, drawn: scene };
     },
   );
   Object.assign(copy, structuredClone(drawn));
-  return overlapsAfter;
+  return counts;
 }
 
 /** Defects no candidate layout is judged by: each is repaired on the chosen one. */
@@ -4811,7 +4879,7 @@ async function gateDefects(
   for (const edge of copy.edges) for (const label of edge.labels) label.offset = undefined;
   shiftIntoCanvas(copy);
   fitCanvas(copy);
-  const overlapsAfter = trialRender(copy, model, view, render);
+  const { overlapsAfter } = trialRender(copy, model, view, render);
   // `sideTangle` is answered after this judge by `polishCandidate`, and
   // `boxHug` and `fanTangle` on the winner (`clearChosenHugs`,
   // `untangleChosen`): none is traded for a different layout. `boxGraze` is

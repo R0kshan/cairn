@@ -318,13 +318,18 @@ leave a neighbouring segment shorter than `JOG_SNAP` (a struck title traded for
 a visible wobble is not a fix: without that guard, 9 drawings gained a sub-6px
 jog).
 
-Vertical runs are not moved: `page`/`tall` flows run down the drawing, so they
-enter a frame through its band. There the name gives way instead. `title-seat.ts`
+`page`/`tall` flows run down the drawing, so they enter a frame through its
+band. There the name gives way first. `title-seat.ts`
 slides it right, along its band, to the nearest stretch free of runs, labels,
 boxes and the frame's own logo; a name nothing crosses stays in its corner. It is
 the last thing `render` does, and the layouts are judged with every name in its
-corner, so no route, label or box moves in answer to it. What remains are frames
-with no free stretch. Lowering the rate further means shifting the riser.
+corner, so no route, label or box moves in answer to it.
+
+Where the frame has no free stretch, the flow gives way (`clearTitles`, on the
+chosen layout): its run slides along, or it enters its box by another side, round
+the frame if need be, or it is drawn afresh. A route is kept only if fewer flows
+cross a name, nothing else on the drawing gets worse and the page does not grow.
+What remains are flows no such route was found for.
 
 ### 4f. Corridor risers nest, they do not interleave
 

@@ -1817,7 +1817,7 @@ export function render(
   fitCanvas(scene);
   // Counted on the drawing as it ships: every pass above can move a label.
   const overlapsAfter = countLabelOverlaps();
-  seatTitles(scene, model, elementLogo); // last: nothing may move in answer to a name that did
+  seatTitles(scene, model); // last: nothing may move in answer to a name that did
 
   // The licensed marks this render actually paints, for the document to attribute.
   // The renderers fill it: the body has to exist before the notice can be honest.
