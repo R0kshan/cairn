@@ -238,7 +238,8 @@ inside is how anything leaves a data centre and is *not* counted.
 **What you see:** a container's name with a line drawn through it, or a label
 parked on top of it.
 Boxes are drawn first and titles carry no halo, so anything crossing one destroys
-the words. Charged for runs **and** labels.
+the words. Charged for runs **and** labels. The renderer slides the name along
+the top of its frame to a free stretch (`seatTitles`); what is counted found none.
 
 ### `titleOverflow` · ratchet
 **What you see:** a container's name running out past its frame, or off the

@@ -95,7 +95,7 @@ application-gateway-auth/wide	(clean)	0
 application-large-fr/page	crossings	6
 application-large-fr/page	frameGraze	4
 application-large-fr/page	sideTangle	1
-application-large-fr/page	titleStruck	2
+application-large-fr/page	titleStruck	1
 application-large-fr/slide	attachAway	1
 application-large-fr/slide	crossings	11
 application-large-fr/slide	jog<=20	1
@@ -109,7 +109,6 @@ application-large-fr/wide	crossings	3
 application-large-fr/wide	jog<=20	2
 application-large-fr/wide	turnHeavy	4
 application-large/page	crossings	7
-application-large/page	titleStruck	2
 application-large/slide	crossings	8
 application-large/slide	turnHeavy	1
 application-large/tall	boxGraze	1
@@ -270,7 +269,6 @@ colors-custom/slide	(clean)	0
 colors-custom/tall	(clean)	0
 colors-custom/wide	(clean)	0
 dispositions/application-large-page/page	crossings	5
-dispositions/application-large-page/page	titleStruck	1
 dispositions/application-large-page/slide	attachAway	3
 dispositions/application-large-page/slide	crossings	9
 dispositions/application-large-page/slide	jog<=6	1
@@ -285,7 +283,6 @@ dispositions/application-large-page/wide	jog<=6	1
 dispositions/application-large-page/wide	labelOffLine	1
 dispositions/application-large-page/wide	turnHeavy	4
 dispositions/application-large-slide/page	crossings	5
-dispositions/application-large-slide/page	titleStruck	1
 dispositions/application-large-slide/slide	attachAway	3
 dispositions/application-large-slide/slide	crossings	9
 dispositions/application-large-slide/slide	jog<=6	1
@@ -300,7 +297,6 @@ dispositions/application-large-slide/wide	jog<=6	1
 dispositions/application-large-slide/wide	labelOffLine	1
 dispositions/application-large-slide/wide	turnHeavy	4
 dispositions/application-large-tall/page	crossings	5
-dispositions/application-large-tall/page	titleStruck	1
 dispositions/application-large-tall/slide	attachAway	3
 dispositions/application-large-tall/slide	crossings	9
 dispositions/application-large-tall/slide	jog<=6	1
@@ -344,24 +340,21 @@ dispositions/application-medium-tall/wide	crossings	1
 dispositions/application-small-page/page	(clean)	0
 dispositions/application-small-page/slide	turnHeavy	1
 dispositions/application-small-page/tall	jog<=20	2
-dispositions/application-small-page/tall	titleStruck	1
 dispositions/application-small-page/wide	turnHeavy	1
 dispositions/application-small-slide/page	(clean)	0
 dispositions/application-small-slide/slide	turnHeavy	1
 dispositions/application-small-slide/tall	jog<=20	2
-dispositions/application-small-slide/tall	titleStruck	1
 dispositions/application-small-slide/wide	turnHeavy	1
 dispositions/application-small-tall/page	(clean)	0
 dispositions/application-small-tall/slide	turnHeavy	1
 dispositions/application-small-tall/tall	jog<=20	2
-dispositions/application-small-tall/tall	titleStruck	1
 dispositions/application-small-tall/wide	turnHeavy	1
 dispositions/infrastructure-large-page/page	attachAway	3
 dispositions/infrastructure-large-page/page	boxGraze	1
 dispositions/infrastructure-large-page/page	crossings	4
 dispositions/infrastructure-large-page/page	frameGraze	1
 dispositions/infrastructure-large-page/page	sideTangle	2
-dispositions/infrastructure-large-page/page	titleStruck	2
+dispositions/infrastructure-large-page/page	titleStruck	1
 dispositions/infrastructure-large-page/page	turnHeavy	2
 dispositions/infrastructure-large-page/slide	attachAway	2
 dispositions/infrastructure-large-page/slide	crossings	2
@@ -371,7 +364,7 @@ dispositions/infrastructure-large-page/tall	boxGraze	1
 dispositions/infrastructure-large-page/tall	crossings	4
 dispositions/infrastructure-large-page/tall	frameGraze	1
 dispositions/infrastructure-large-page/tall	sideTangle	2
-dispositions/infrastructure-large-page/tall	titleStruck	2
+dispositions/infrastructure-large-page/tall	titleStruck	1
 dispositions/infrastructure-large-page/tall	turnHeavy	2
 dispositions/infrastructure-large-page/wide	attachAway	2
 dispositions/infrastructure-large-page/wide	crossings	2
@@ -381,7 +374,7 @@ dispositions/infrastructure-large-slide/page	boxGraze	1
 dispositions/infrastructure-large-slide/page	crossings	4
 dispositions/infrastructure-large-slide/page	frameGraze	1
 dispositions/infrastructure-large-slide/page	sideTangle	2
-dispositions/infrastructure-large-slide/page	titleStruck	2
+dispositions/infrastructure-large-slide/page	titleStruck	1
 dispositions/infrastructure-large-slide/page	turnHeavy	2
 dispositions/infrastructure-large-slide/slide	attachAway	2
 dispositions/infrastructure-large-slide/slide	crossings	2
@@ -391,7 +384,7 @@ dispositions/infrastructure-large-slide/tall	boxGraze	1
 dispositions/infrastructure-large-slide/tall	crossings	4
 dispositions/infrastructure-large-slide/tall	frameGraze	1
 dispositions/infrastructure-large-slide/tall	sideTangle	2
-dispositions/infrastructure-large-slide/tall	titleStruck	2
+dispositions/infrastructure-large-slide/tall	titleStruck	1
 dispositions/infrastructure-large-slide/tall	turnHeavy	2
 dispositions/infrastructure-large-slide/wide	attachAway	2
 dispositions/infrastructure-large-slide/wide	crossings	2
@@ -401,7 +394,7 @@ dispositions/infrastructure-large-tall/page	boxGraze	1
 dispositions/infrastructure-large-tall/page	crossings	4
 dispositions/infrastructure-large-tall/page	frameGraze	1
 dispositions/infrastructure-large-tall/page	sideTangle	2
-dispositions/infrastructure-large-tall/page	titleStruck	2
+dispositions/infrastructure-large-tall/page	titleStruck	1
 dispositions/infrastructure-large-tall/page	turnHeavy	2
 dispositions/infrastructure-large-tall/slide	attachAway	2
 dispositions/infrastructure-large-tall/slide	crossings	2
@@ -411,7 +404,7 @@ dispositions/infrastructure-large-tall/tall	boxGraze	1
 dispositions/infrastructure-large-tall/tall	crossings	4
 dispositions/infrastructure-large-tall/tall	frameGraze	1
 dispositions/infrastructure-large-tall/tall	sideTangle	2
-dispositions/infrastructure-large-tall/tall	titleStruck	2
+dispositions/infrastructure-large-tall/tall	titleStruck	1
 dispositions/infrastructure-large-tall/tall	turnHeavy	2
 dispositions/infrastructure-large-tall/wide	attachAway	2
 dispositions/infrastructure-large-tall/wide	crossings	2
@@ -421,7 +414,7 @@ dispositions/infrastructure-large-wide/page	boxGraze	1
 dispositions/infrastructure-large-wide/page	crossings	4
 dispositions/infrastructure-large-wide/page	frameGraze	1
 dispositions/infrastructure-large-wide/page	sideTangle	2
-dispositions/infrastructure-large-wide/page	titleStruck	2
+dispositions/infrastructure-large-wide/page	titleStruck	1
 dispositions/infrastructure-large-wide/page	turnHeavy	2
 dispositions/infrastructure-large-wide/slide	attachAway	2
 dispositions/infrastructure-large-wide/slide	crossings	2
@@ -431,7 +424,7 @@ dispositions/infrastructure-large-wide/tall	boxGraze	1
 dispositions/infrastructure-large-wide/tall	crossings	4
 dispositions/infrastructure-large-wide/tall	frameGraze	1
 dispositions/infrastructure-large-wide/tall	sideTangle	2
-dispositions/infrastructure-large-wide/tall	titleStruck	2
+dispositions/infrastructure-large-wide/tall	titleStruck	1
 dispositions/infrastructure-large-wide/tall	turnHeavy	2
 dispositions/infrastructure-large-wide/wide	attachAway	2
 dispositions/infrastructure-large-wide/wide	crossings	2
@@ -470,7 +463,7 @@ dispositions/large-page/page	frameGraze	1
 dispositions/large-page/page	jog<=20	1
 dispositions/large-page/page	labelOnFrame	1
 dispositions/large-page/page	longDetour	5
-dispositions/large-page/page	titleStruck	3
+dispositions/large-page/page	titleStruck	1
 dispositions/large-page/page	turnHeavy	13
 dispositions/large-page/slide	attachAway	13
 dispositions/large-page/slide	crossings	106
@@ -504,7 +497,7 @@ dispositions/large-slide/page	frameGraze	1
 dispositions/large-slide/page	jog<=20	1
 dispositions/large-slide/page	labelOnFrame	1
 dispositions/large-slide/page	longDetour	5
-dispositions/large-slide/page	titleStruck	3
+dispositions/large-slide/page	titleStruck	1
 dispositions/large-slide/page	turnHeavy	13
 dispositions/large-slide/slide	attachAway	13
 dispositions/large-slide/slide	crossings	106
@@ -538,7 +531,7 @@ dispositions/large-tall/page	frameGraze	1
 dispositions/large-tall/page	jog<=20	1
 dispositions/large-tall/page	labelOnFrame	1
 dispositions/large-tall/page	longDetour	5
-dispositions/large-tall/page	titleStruck	3
+dispositions/large-tall/page	titleStruck	1
 dispositions/large-tall/page	turnHeavy	13
 dispositions/large-tall/slide	attachAway	13
 dispositions/large-tall/slide	crossings	106
@@ -703,7 +696,7 @@ infrastructure-large-fr/page	attachAway	2
 infrastructure-large-fr/page	crossings	4
 infrastructure-large-fr/page	jog<=20	1
 infrastructure-large-fr/page	sideTangle	1
-infrastructure-large-fr/page	titleStruck	2
+infrastructure-large-fr/page	titleStruck	1
 infrastructure-large-fr/page	turnHeavy	2
 infrastructure-large-fr/slide	attachAway	2
 infrastructure-large-fr/slide	crossings	2
@@ -712,7 +705,7 @@ infrastructure-large-fr/tall	attachAway	2
 infrastructure-large-fr/tall	crossings	4
 infrastructure-large-fr/tall	jog<=20	1
 infrastructure-large-fr/tall	sideTangle	1
-infrastructure-large-fr/tall	titleStruck	2
+infrastructure-large-fr/tall	titleStruck	1
 infrastructure-large-fr/tall	turnHeavy	2
 infrastructure-large-fr/wide	attachAway	2
 infrastructure-large-fr/wide	crossings	2
@@ -723,7 +716,7 @@ infrastructure-large/page	crossings	4
 infrastructure-large/page	jog<=20	1
 infrastructure-large/page	labelOnFrame	1
 infrastructure-large/page	sideTangle	2
-infrastructure-large/page	titleStruck	2
+infrastructure-large/page	titleStruck	1
 infrastructure-large/page	turnHeavy	2
 infrastructure-large/slide	attachAway	2
 infrastructure-large/slide	crossings	2
@@ -734,7 +727,7 @@ infrastructure-large/tall	crossings	4
 infrastructure-large/tall	jog<=20	1
 infrastructure-large/tall	labelOnFrame	1
 infrastructure-large/tall	sideTangle	2
-infrastructure-large/tall	titleStruck	2
+infrastructure-large/tall	titleStruck	1
 infrastructure-large/tall	turnHeavy	2
 infrastructure-large/wide	attachAway	2
 infrastructure-large/wide	crossings	2
@@ -779,7 +772,6 @@ large-fr/page	attachAway	3
 large-fr/page	crossings	89
 large-fr/page	labelStraddled	2
 large-fr/page	longDetour	7
-large-fr/page	titleStruck	1
 large-fr/page	turnHeavy	13
 large-fr/slide	attachAway	13
 large-fr/slide	crossings	114
@@ -811,7 +803,7 @@ large-numbered/page	attachAway	2
 large-numbered/page	crossings	92
 large-numbered/page	longDetour	2
 large-numbered/page	nearParallel	1
-large-numbered/page	titleStruck	5
+large-numbered/page	titleStruck	1
 large-numbered/page	turnHeavy	16
 large-numbered/slide	attachAway	6
 large-numbered/slide	crossings	82
@@ -840,7 +832,7 @@ large/page	frameGraze	1
 large/page	jog<=20	1
 large/page	labelOnFrame	1
 large/page	longDetour	5
-large/page	titleStruck	3
+large/page	titleStruck	1
 large/page	turnHeavy	13
 large/slide	attachAway	13
 large/slide	crossings	106
@@ -920,7 +912,6 @@ logical-security/page	labelCrossed	1
 logical-security/page	labelOnFrame	2
 logical-security/page	labelStraddled	2
 logical-security/page	longDetour	1
-logical-security/page	titleStruck	1
 logical-security/page	turnHeavy	2
 logical-security/slide	boxGraze	1
 logical-security/slide	crossings	13
@@ -980,10 +971,8 @@ placement/baseline/page	(clean)	0
 placement/baseline/slide	(clean)	0
 placement/baseline/tall	(clean)	0
 placement/baseline/wide	(clean)	0
-placement/flow-label/page	titleStruck	1
 placement/flow-label/page	turnHeavy	1
 placement/flow-label/slide	turnHeavy	1
-placement/flow-label/tall	titleStruck	1
 placement/flow-label/tall	turnHeavy	1
 placement/flow-label/wide	turnHeavy	1
 placement/queue-roles-sided/page	turnHeavy	2

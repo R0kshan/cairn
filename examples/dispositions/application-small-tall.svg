@@ -5,7 +5,7 @@
 <rect x="54.971822427037864" y="22" width="166" height="93" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="64.97182242703786" y="40" font-size="13" font-weight="bold" fill="#17202c">HR actors</text>
 <rect x="86.97182242703786" y="142" width="187" height="191.5" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
-<text x="96.97182242703786" y="160" font-size="13" font-weight="bold" fill="#17202c">HR portal</text>
+<text x="101.97182242703786" y="160" font-size="13" font-weight="bold" fill="#17202c">HR portal</text>
 <circle cx="179.97182242703786" cy="59" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <path d="M 168.97182242703786 81 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <text x="179.97182242703786" y="93" font-size="11" text-anchor="middle" fill="#20364c">Employee</text>
