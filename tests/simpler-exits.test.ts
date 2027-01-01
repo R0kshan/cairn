@@ -57,6 +57,29 @@ test("it leaves by the side that faces the other box, the arrowhead where it was
   assert.deepEqual(pts[2], { x: 150, y: 250 });
 });
 
+test("neither end is left shorter than an arrow needs, whatever the other had", async () => {
+  // F0 starts on a 5px run and arrives on a 35px one; straight out, it would arrive on 10px.
+  const drawing = scene();
+  Object.assign(drawing.nodes[1], { x: 100, y: 80 });
+  drawing.edges[0].pts = [
+    { x: 340, y: 50 },
+    { x: 340, y: 45 },
+    { x: 150, y: 45 },
+    { x: 150, y: 80 },
+  ];
+  const offered: number[] = [];
+  const [edge] = drawing.edges;
+  const keep = async () => {
+    const [a, b] = edge.pts.slice(-2);
+    return offered.push(Math.abs(a.x - b.x) + Math.abs(a.y - b.y)) < 0;
+  };
+  await simplify(drawing, { keep });
+  assert.ok(
+    offered.every((run) => run >= 14),
+    `${offered}`,
+  );
+});
+
 test("a refused route is put back, and a frozen flow is offered none", async () => {
   const drawing = scene();
   const was = drawing.edges[0].pts;

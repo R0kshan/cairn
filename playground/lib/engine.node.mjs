@@ -100771,7 +100771,7 @@ async function simplifyExits(scene, titles, frozen, keep) {
     const length = pathLength(was) * SIMPLER_LENGTH;
     const crossings = crossed2(edge, was);
     const offers = otherSides(scene, edge, leaves).filter(
-      ({ pts }) => pts.length < was.length && pathLength(pts) <= length && shortestEnd(pts) >= Math.min(shortestEnd(was), MIN_ATTACH_GAP) && crossed2(edge, pts) <= crossings && across(pts, titles) <= across(was, titles) && routesHold(scene, /* @__PURE__ */ new Map([[edge, pts]]), leaves, true)
+      ({ pts }) => pts.length < was.length && pathLength(pts) <= length && keepsEnds(was, pts) && crossed2(edge, pts) <= crossings && across(pts, titles) <= across(was, titles) && routesHold(scene, /* @__PURE__ */ new Map([[edge, pts]]), leaves, true)
     ).sort(
       (p, q) => p.pts.length - q.pts.length || Number(p.end === "end") - Number(q.end === "end") || pathLength(p.pts) - pathLength(q.pts)
     );
@@ -103373,7 +103373,7 @@ function optimiseRoutes(scene, titleBoxes = [], folded = false, only) {
   }
   for (const edge of scene.edges) if (edge.pts.length >= 2) enforceOrthogonal(edge);
 }
-var sideFixed, ORTHOGONAL_EPSILON, MIN_HUG_SPAN, MIN_BOX_HUG_SPAN, CHANNEL_INSET, SNAP, JOG_SNAP, ARRIVAL_JOG, SIDE_INSET, MIN_SIDE_INSET, FAN_REACH2, SEAT_OFFSETS, segmentsCross2, segmentLength, wouldMerge, SHARED_SEAT, OPPOSITE, faceOf, FRAME_REACH, LEAVING_REACH, LEAVING_CLEAR, GRAZE_CLEARANCES, TITLE_CLEARANCES, FRAME_CLEARANCES, FRAME_SHARED, CORNER_ROOM, across, MAX_TITLE_TRIES, shortestEnd, MAX_SIMPLER_TRIES, SIMPLER_LENGTH, MAX_FRESH_TRIES, MAX_FRESH_OFFERS, BUNDLE_GAP, seatAt2, seatWithAlong, crossingsOf, MAX_UNTANGLE_TRIES, HUG_CLEAR2, MAX_SHIFTED_SORTS, depth, tangledOn, tangled, normalOf, vertical, ESCAPE_CLEARS, SEAT_GRID, SEAT_CLEAR2, CHANNEL_MARGIN, CHANNEL_STEP, CHANNEL_CLEAR;
+var sideFixed, ORTHOGONAL_EPSILON, MIN_HUG_SPAN, MIN_BOX_HUG_SPAN, CHANNEL_INSET, SNAP, JOG_SNAP, ARRIVAL_JOG, SIDE_INSET, MIN_SIDE_INSET, FAN_REACH2, SEAT_OFFSETS, segmentsCross2, segmentLength, wouldMerge, SHARED_SEAT, OPPOSITE, faceOf, FRAME_REACH, LEAVING_REACH, LEAVING_CLEAR, GRAZE_CLEARANCES, TITLE_CLEARANCES, FRAME_CLEARANCES, FRAME_SHARED, CORNER_ROOM, across, MAX_TITLE_TRIES, keepsEnds, MAX_SIMPLER_TRIES, SIMPLER_LENGTH, MAX_FRESH_TRIES, MAX_FRESH_OFFERS, BUNDLE_GAP, seatAt2, seatWithAlong, crossingsOf, MAX_UNTANGLE_TRIES, HUG_CLEAR2, MAX_SHIFTED_SORTS, depth, tangledOn, tangled, normalOf, vertical, ESCAPE_CLEARS, SEAT_GRID, SEAT_CLEAR2, CHANNEL_MARGIN, CHANNEL_STEP, CHANNEL_CLEAR;
 var init_edge_tidy = __esm({
   "src/edge-tidy.ts"() {
     "use strict";
@@ -103422,7 +103422,9 @@ var init_edge_tidy = __esm({
     CORNER_ROOM = 6;
     across = (pts, names) => names.filter((name) => pts.some((p, k) => k > 0 && segmentOverlapsTitle([name], pts[k - 1], p))).length;
     MAX_TITLE_TRIES = 12;
-    shortestEnd = (pts) => Math.min(pathLength(pts.slice(0, 2)), pathLength(pts.slice(-2)));
+    keepsEnds = (was, next) => [(pts) => pts.slice(0, 2), (pts) => pts.slice(-2)].every(
+      (end) => pathLength(end(next)) >= Math.min(pathLength(end(was)), ARROW_ROOM)
+    );
     MAX_SIMPLER_TRIES = 4;
     SIMPLER_LENGTH = 1.02;
     MAX_FRESH_TRIES = 8;
@@ -107890,7 +107892,8 @@ function unlessWorse({
       seated();
       const after = await settled();
       if (!accepts(after)) {
-        if (worse(after, (kind) => kind.startsWith("label") || kind === "overlaps")) break;
+        if (seated === asTheyStood && worse(after, (kind) => kind.startsWith("label") || kind === "overlaps"))
+          break;
         continue;
       }
       before = after;

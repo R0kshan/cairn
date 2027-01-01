@@ -479,7 +479,7 @@ More than two turns. Two nodes are always joinable by a straight run, an L or a
 Z, so a third corner is never forced by the *endpoints* alone — usually it means
 the flow left through a side that did not face where it was going. On the chosen
 layout `simplifyExits` offers each flow the other sides of its boxes, and takes
-one that turns fewer times, is no longer, crosses nothing more and makes nothing
+one that turns fewer times, is at most 2% longer, crosses nothing more and makes nothing
 else worse; at equal turns the arrowhead stays and the start moves. It is charged
 as debt rather than a bug because the rest of the drawing can still justify it:
 the straighter route may cross another flow or cut through a box, and the

@@ -4719,8 +4719,12 @@ function unlessWorse(
       seated();
       const after = await settled();
       if (!accepts(after)) {
-        // Worse in the routes themselves: no seating of the labels mends that.
-        if (worse(after, (kind) => kind.startsWith("label") || kind === "overlaps")) break;
+        // Worse in the routes themselves, the labels as they were: no seating mends that.
+        if (
+          seated === asTheyStood &&
+          worse(after, (kind) => kind.startsWith("label") || kind === "overlaps")
+        )
+          break;
         continue;
       }
       before = after;

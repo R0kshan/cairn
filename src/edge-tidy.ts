@@ -18,7 +18,7 @@
 
 import type { Scene, SceneEdge, SceneLabel, SceneNode } from "./scene-layout.ts";
 import { GRAZE_GAP, grazesFrame, runEnd, segmentsCross as properCross } from "./drawing-defects.ts";
-import { inspect, ladderVerdict } from "./readability.ts";
+import { ARROW_ROOM, inspect, ladderVerdict } from "./readability.ts";
 import type { Profile } from "./readability.ts";
 import {
   type Box,
@@ -2442,9 +2442,11 @@ function otherSides(
   });
 }
 
-/** The shorter of a route's first and last runs: under `MIN_ATTACH_GAP`, an arrowhead has no line behind it. */
-const shortestEnd = (pts: Point[]): number =>
-  Math.min(sharedPathLength(pts.slice(0, 2)), sharedPathLength(pts.slice(-2)));
+/** Whether each end of `next` keeps the room an arrow needs (§4i), or what it had of it in `was`. */
+const keepsEnds = (was: Point[], next: Point[]): boolean =>
+  [(pts: Point[]) => pts.slice(0, 2), (pts: Point[]) => pts.slice(-2)].every(
+    (end) => sharedPathLength(end(next)) >= Math.min(sharedPathLength(end(was)), ARROW_ROOM),
+  );
 
 /** Simpler routes one flow is offered, at most: each costs a render to judge. */
 const MAX_SIMPLER_TRIES = 4;
@@ -2453,7 +2455,7 @@ const SIMPLER_LENGTH = 1.02;
 
 /**
  * Takes flows out of, or into, another side of their box where that turns fewer
- * times, is no longer and crosses no more flows or containers' names. The fewest turns first; at
+ * times, is at most 2% longer and crosses no more flows or containers' names. The fewest turns first; at
  * equal turns the arrowhead stays and the start moves. Each kept only if `keep`
  * says so. Flows in `frozen` keep their routes.
  */
@@ -2476,7 +2478,7 @@ export async function simplifyExits(
         ({ pts }) =>
           pts.length < was.length &&
           sharedPathLength(pts) <= length &&
-          shortestEnd(pts) >= Math.min(shortestEnd(was), MIN_ATTACH_GAP) &&
+          keepsEnds(was, pts) &&
           crossed(edge, pts) <= crossings &&
           across(pts, titles) <= across(was, titles) &&
           routesHold(scene, new Map([[edge, pts]]), leaves, true),
