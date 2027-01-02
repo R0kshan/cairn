@@ -104,11 +104,15 @@ export function fitQueueName(
     if (fits(line)) return [line];
     const rows: string[] = [];
     let row = "";
+    let width = 0;
     for (const part of line.split(/(?<=[\s_./-])/)) {
-      if (row && !fits((row + part).trim())) {
+      if (row && width + drawnWidth(part.trimEnd(), fontSize) > room.width) {
         rows.push(row.trim());
-        row = part;
-      } else row += part;
+        row = "";
+        width = 0;
+      }
+      row += part;
+      width += drawnWidth(part, fontSize);
     }
     return [...rows, row.trim()];
   });

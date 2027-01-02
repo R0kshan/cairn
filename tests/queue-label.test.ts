@@ -81,6 +81,17 @@ test("`queue-label` keeps the name inside its queue and off the logo, and moves 
   }
 });
 
+test("a shrunk name of several lines stays centred in its queue", async () => {
+  const { svg } = await compile(
+    'diagram application "t"\nstyle { legend: off }\n' +
+      'queue Q "TRANSPORTATIONS\\nTRANSPORTATIONS\\nTRANSPORTATIONS" { logo: rabbitmq }\n',
+  );
+  const [, centre] = svg!.match(/<ellipse cx="[\d.]+" cy="([\d.]+)" rx="6"/)!;
+  const rows = [...svg!.matchAll(/y="([\d.]+)" font-size="[\d.]+"[^>]*>TRANSPORTATIONS</g)];
+  assert.equal(rows.length, 3);
+  assert.ok(Math.abs(Number(rows[1][1]) - 4 - Number(centre)) < 0.01, "middle line on the centre");
+});
+
 test("an unknown `queue-label` is reported", async () => {
   const { diagnostics } = await compile(
     'diagram application "t"\nstyle {\n  queue-label: tiny\n}\nqueue Q "Q"\n',

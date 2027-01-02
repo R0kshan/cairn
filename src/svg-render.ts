@@ -845,13 +845,14 @@ function createNodeRenderers(paint: NodePaint) {
     const width = node.width - left - (logo === "" ? 3 : LOGO_BOX.right + rx + LOGO_BOX.size + 1);
     const room = { width, height: node.height };
     const name = fitQueueName(lines, room, nodeFontSize, queueLabel);
+    const fitted = createNodeLabelHelpers(name.fontSize);
     return (
       body +
       logo +
-      createNodeLabelHelpers(name.fontSize).centeredNodeLabel(
+      fitted.centeredNodeLabel(
         name.lines,
         node.x + left + width / 2,
-        centerLinesY(node.y, node.height, name.lines.length),
+        fitted.centerLinesY(node.y, node.height, name.lines.length),
         text,
       )
     );

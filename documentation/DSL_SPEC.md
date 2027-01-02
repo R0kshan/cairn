@@ -763,8 +763,9 @@ recommended for very large diagrams.
 cylinder's rounded ends and its logo. `wrap` (the default) breaks it after a
 space, `_`, `.`, `/` or `-` and keeps the letter size; `shrink` keeps its lines
 and draws that name in smaller letters. Only a name that does not fit is
-touched, and neither moves a box or an arrow. A name with nowhere to break is
-drawn smaller under `wrap` too.
+touched, and neither moves a box or an arrow. A name with nowhere to break, or
+one that would take more lines than the queue is tall, is drawn smaller under
+`wrap` too.
 
 **Colours.** [`theme`](#themes) picks a palette, `background` overrides the canvas,
 `accent` retints the flows, and `flow-color: by-source` gives every source

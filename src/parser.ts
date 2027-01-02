@@ -932,7 +932,7 @@ const UNIFORM_STYLE_ENTRIES: Record<string, UniformStyleEntry> = {
     assign: (target, value) => {
       target.queueLabel = value.text as DiagramStyle["queueLabel"];
     },
-    expected: "`wrap` (a long name takes two lines) or `shrink` (smaller letters)",
+    expected: "`wrap` (a long name takes more lines) or `shrink` (smaller letters)",
   },
   theme: {
     kind: "id",

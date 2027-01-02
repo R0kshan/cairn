@@ -94990,11 +94990,15 @@ function fitQueueName(lines, room, fontSize, mode) {
     if (fits(line)) return [line];
     const rows = [];
     let row = "";
+    let width = 0;
     for (const part of line.split(/(?<=[\s_./-])/)) {
-      if (row && !fits((row + part).trim())) {
+      if (row && width + drawnWidth(part.trimEnd(), fontSize) > room.width) {
         rows.push(row.trim());
-        row = part;
-      } else row += part;
+        row = "";
+        width = 0;
+      }
+      row += part;
+      width += drawnWidth(part, fontSize);
     }
     return [...rows, row.trim()];
   });
@@ -104921,10 +104925,11 @@ function createNodeRenderers(paint) {
     const width = node.width - left - (logo === "" ? 3 : LOGO_BOX.right + rx + LOGO_BOX.size + 1);
     const room = { width, height: node.height };
     const name = fitQueueName(lines, room, nodeFontSize, queueLabel);
-    return body + logo + createNodeLabelHelpers(name.fontSize).centeredNodeLabel(
+    const fitted = createNodeLabelHelpers(name.fontSize);
+    return body + logo + fitted.centeredNodeLabel(
       name.lines,
       node.x + left + width / 2,
-      centerLinesY(node.y, node.height, name.lines.length),
+      fitted.centerLinesY(node.y, node.height, name.lines.length),
       text
     );
   };
@@ -109539,7 +109544,7 @@ var UNIFORM_STYLE_ENTRIES = {
     assign: (target, value) => {
       target.queueLabel = value.text;
     },
-    expected: "`wrap` (a long name takes two lines) or `shrink` (smaller letters)"
+    expected: "`wrap` (a long name takes more lines) or `shrink` (smaller letters)"
   },
   theme: {
     kind: "id",
