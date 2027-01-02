@@ -12,13 +12,13 @@
 <text x="421" y="1031" font-size="13" font-weight="bold" fill="#17202c">Sales channels</text>
 <rect x="615.9" y="1250" width="561" height="227" rx="6" fill="#fdfaf0" stroke="#cf9f2f" stroke-width="1"/>
 <text x="625.9" y="1268" font-size="13" font-weight="bold" fill="#17202c">Customer journey</text>
-<rect x="701" y="236" width="1250" height="634" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
+<rect x="701" y="236" width="1163" height="634" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
 <text x="711" y="254" font-size="13" font-weight="bold" fill="#17202c">Commerce core</text>
 <rect x="1466" y="613" width="392" height="226" rx="6" fill="#fdfaf0" stroke="#cf9f2f" stroke-width="1"/>
 <text x="1476" y="631" font-size="13" font-weight="bold" fill="#17202c">Sales</text>
 <rect x="707" y="355.5" width="387" height="113" rx="6" fill="#fdfaf0" stroke="#cf9f2f" stroke-width="1"/>
 <text x="717" y="373.5" font-size="13" font-weight="bold" fill="#17202c">Offer</text>
-<rect x="1114" y="288" width="332" height="206" rx="6" fill="#fdfaf0" stroke="#cf9f2f" stroke-width="1"/>
+<rect x="1114" y="288" width="335" height="206" rx="6" fill="#fdfaf0" stroke="#cf9f2f" stroke-width="1"/>
 <text x="1124" y="306" font-size="13" font-weight="bold" fill="#17202c">Execution</text>
 <rect x="163" y="1597" width="314.5" height="415" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
 <text x="173" y="1615" font-size="13" font-weight="bold" fill="#17202c">Data platform</text>
@@ -142,22 +142,22 @@
 <path d="M 789 1087.5 L 789 1099.5 L 818.9 1099.5 L 818.9 1278" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 533.1666666666666 1087 L 533.1666666666666 1098 L 656 1098 A 5 5 0 0 1 666 1098 L 791 1098 L 791 1142 L 813.9 1142 A 5 5 0 0 1 823.9 1142 L 826 1142 A 5 5 0 0 1 836 1142 L 838.9 1142 A 5 5 0 0 1 848.9 1142 L 868 1142 A 5 5 0 0 1 878 1142 L 883 1142 A 5 5 0 0 1 893 1142 L 960 1142 A 5 5 0 0 1 970 1142 L 977.9000000000001 1142 A 5 5 0 0 1 987.9000000000001 1142 L 1090.9 1142 L 1090.9 1215 L 1128.9 1215 L 1128.9 1278" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 661 1087.3333333333333 L 661 1108 L 781 1108 L 781 1152 L 813.9 1152 A 5 5 0 0 1 823.9 1152 L 826 1152 A 5 5 0 0 1 836 1152 L 838.9 1152 A 5 5 0 0 1 848.9 1152 L 868 1152 A 5 5 0 0 1 878 1152 L 883 1152 A 5 5 0 0 1 893 1152 L 960 1152 A 5 5 0 0 1 970 1152 L 977.9000000000001 1152 A 5 5 0 0 1 987.9000000000001 1152 L 1079.9 1152 L 1079.9 1278" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1164.9 1294 L 1260 1294 A 5 5 0 0 1 1270 1294 L 1272 1294 A 5 5 0 0 1 1282 1294 L 1387 1294 A 5 5 0 0 1 1397 1294 L 1502 1294 A 5 5 0 0 1 1512 1294 L 1659 1294 A 5 5 0 0 1 1669 1294 L 1677 1294 A 5 5 0 0 1 1687 1294 L 1879 1294 A 5 5 0 0 1 1889 1294 L 1898 1294 L 1898 663.5 L 1846 663.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1164.9 1294 L 1260 1294 A 5 5 0 0 1 1270 1294 L 1272 1294 A 5 5 0 0 1 1282 1294 L 1387 1294 A 5 5 0 0 1 1397 1294 L 1502 1294 A 5 5 0 0 1 1512 1294 L 1541 1294 A 5 5 0 0 1 1551 1294 L 1677 1294 A 5 5 0 0 1 1687 1294 L 1792 1294 L 1792 687" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 800.9 1309.5 L 717.7333333333333 1309.5 L 717.7333333333333 1400" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 634.9 1406 L 515 1406 L 515 1087" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 982.9000000000001 1278 L 982.9000000000001 969 L 1260 969 A 5 5 0 0 1 1270 969 L 1272 969 A 5 5 0 0 1 1282 969 L 1387 969 A 5 5 0 0 1 1397 969 L 1502 969 A 5 5 0 0 1 1512 969 L 1529 969 L 1529 687" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1164.9 1308 L 1260 1308 A 5 5 0 0 1 1270 1308 L 1272 1308 A 5 5 0 0 1 1282 1308 L 1387 1308 A 5 5 0 0 1 1397 1308 L 1502 1308 A 5 5 0 0 1 1512 1308 L 1659 1308 A 5 5 0 0 1 1669 1308 L 1677 1308 A 5 5 0 0 1 1687 1308 L 1879 1308 A 5 5 0 0 1 1889 1308 L 2217 1308 L 2217 4 L 1664 4 L 1664 640" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1164.9 1308 L 1260 1308 A 5 5 0 0 1 1270 1308 L 1272 1308 A 5 5 0 0 1 1282 1308 L 1387 1308 A 5 5 0 0 1 1397 1308 L 1502 1308 A 5 5 0 0 1 1512 1308 L 1541 1308 A 5 5 0 0 1 1551 1308 L 1677 1308 A 5 5 0 0 1 1687 1308 L 1879 1308 A 5 5 0 0 1 1889 1308 L 2217 1308 L 2217 4 L 1664 4 L 1664 640" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1664 687 L 1664 780" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1682 827 L 1682 2106 L 1659 2106 A 5 5 0 0 0 1649 2106 L 1582 2106 L 1582 2118" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1546 2118 L 1546 1472.5 L 1664 1472.5 L 1664 827" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1691 687 L 1691 697 L 1893 697 A 5 5 0 0 1 1903 697 L 2002 697 L 2002 384 L 1669 384 A 5 5 0 0 0 1659 384 L 1602 384 A 5 5 0 0 0 1592 384 L 1388 384 A 5 5 0 0 0 1378 384 L 1284 384 A 5 5 0 0 0 1274 384 L 1213 384 L 1213 362" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1546 2118 L 1546 809.5 L 1609 809.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1691 687 L 1691 697 L 1787 697 A 5 5 0 0 1 1797 697 L 2002 697 L 2002 384 L 1669 384 A 5 5 0 0 0 1659 384 L 1651 384 A 5 5 0 0 0 1641 384 L 1602 384 A 5 5 0 0 0 1592 384 L 1284 384 A 5 5 0 0 0 1274 384 L 1213 384 L 1213 362" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1201 362 L 1201 518.5 L 1279 518.5 L 1279 482" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1243 114 L 1243 274.5 L 1279 274.5 L 1279 435" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1160 362 L 1160 534.5 L 1162 534.5 A 5 5 0 0 1 1172 534.5 L 1178 534.5 L 1178 895 L 1392 895 L 1392 2118" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1428 2118 L 1428 2008 L 1507 2008 L 1507 885 L 1189 885 L 1189 362" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1145 362 L 1145 885 L 1029 885 A 5 5 0 0 0 1019 885 L 1018 885 A 5 5 0 0 0 1008 885 L 965 885 L 964.9000000000001 1278" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1360.5 114 L 1360.5 221 L 1383 221 L 1383 315" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1383 362 L 1383 506 L 1592 506 A 5 5 0 0 1 1602 506 L 1646 506 L 1646 640" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1437 338.5 L 1592 338.5 A 5 5 0 0 1 1602 338.5 L 1646 338.5 L 1646 640" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1099 114 L 1099 248.25 L 821 248.25 L 821 382.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 791 429.5 L 791 449.5 L 838.9 449.5 A 5 5 0 0 1 848.9 449.5 L 1008 449.5 A 5 5 0 0 1 1018 449.5 L 1023 449.5 L 1023 506 L 1024 506 L 1024 905 L 962 905 L 962 927 L 888 927 L 887.6000000000001 1278" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1013 429.5 L 1013 895 L 970 895 A 5 5 0 0 0 960 895 L 873 895 L 873 1278" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
@@ -174,7 +174,7 @@
 <path d="M 1100 2141.5 L 10 2141.5 L 10 1351 L 257 1351 A 5 5 0 0 1 267 1351 L 310 1351 A 5 5 0 0 1 320 1351 L 510 1351 A 5 5 0 0 1 520 1351 L 712.7333333333333 1351 A 5 5 0 0 1 722.7333333333333 1351 L 885.9 1351 A 5 5 0 0 1 895.9 1351 L 970.9000000000001 1351 L 970.9000000000001 1325" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1519 108 L 1597 108 L 1597 786 L 1609 786" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 978 77 L 387 77 L 387 388.5 L 409.5 388.5 A 5 5 0 0 1 419.5 388.5 L 562.5 388.5 A 5 5 0 0 1 572.5 388.5 L 668 388.5 A 5 5 0 0 1 678 388.5 L 719 388.5" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1676 687 L 1676 709 L 1750 709 L 1750 885 L 1884 885 L 1884 2076 L 1711 2076 L 1710.6666666666665 2118" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1676 687 L 1676 709 L 1750 709 L 1750 885 L 1787 885 A 5 5 0 0 1 1797 885 L 1884 885 L 1884 2076 L 1711 2076 L 1710.6666666666665 2118" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 1654 2118 L 1654 1715 L 1551 1715 A 5 5 0 0 0 1541 1715 L 1512 1715 A 5 5 0 0 0 1502 1715 L 1397 1715 A 5 5 0 0 0 1387 1715 L 1282 1715 A 5 5 0 0 0 1272 1715 L 1148 1715 A 5 5 0 0 0 1138 1715 L 890.9 1715 L 890.9 1325" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <text x="414.5" y="607.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Browse, search,</text>
 <text x="414.5" y="622" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">order</text>
@@ -191,14 +191,14 @@
 <text x="713.5" y="1101.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Build the cart</text>
 <text x="1079.9" y="1232.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Synchronized</text>
 <text x="1079.9" y="1247" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">mobile cart</text>
-<text x="1898" y="848" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Apply current</text>
-<text x="1898" y="862.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">offers</text>
+<text x="1792" y="986.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Apply current</text>
+<text x="1792" y="1001" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">offers</text>
 <text x="758.8166666666666" y="1305.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Browsing</text>
 <text x="758.8166666666666" y="1320" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">context</text>
 <text x="574.95" y="1402" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Personalized</text>
 <text x="574.95" y="1416.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">suggestions</text>
-<text x="1529" y="819.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Loyalty balance</text>
-<text x="1529" y="834" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and benefits</text>
+<text x="1529" y="787" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Loyalty balance</text>
+<text x="1529" y="801.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and benefits</text>
 <text x="1936.225" y="1304" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Order</text>
 <text x="1936.225" y="1318.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">validation</text>
 <rect x="1914.725" y="1326.5" width="43" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
@@ -207,12 +207,12 @@
 <text x="1664" y="743.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">request</text>
 <rect x="1637" y="751.5" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="1664" y="762.5" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Payment</text>
-<text x="1682" y="1605.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Payment authorization</text>
-<text x="1682" y="1620.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and capture</text>
-<rect x="1655" y="1628.25" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
-<text x="1682" y="1639.25" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Payment</text>
-<text x="1605" y="1468.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Transaction</text>
-<text x="1605" y="1483" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">status</text>
+<text x="1682" y="1476" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Payment authorization</text>
+<text x="1682" y="1490.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and capture</text>
+<rect x="1655" y="1498.5" width="54" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
+<text x="1682" y="1509.5" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Payment</text>
+<text x="1546" y="1473.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Transaction</text>
+<text x="1546" y="1487.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">status</text>
 <text x="2002" y="536.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Fulfilment</text>
 <text x="2002" y="551" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">order</text>
 <rect x="1980.5" y="559" width="43" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
@@ -225,14 +225,14 @@
 <text x="1392" y="1530.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">and labels</text>
 <rect x="1368" y="1538.5" width="48" height="15" rx="7.5" fill="#fff2d4" stroke="#d3a01f" stroke-width="1"/>
 <text x="1392" y="1549.5" font-size="9.5" text-anchor="middle" fill="#6a5111" font-weight="bold">Parcel</text>
-<text x="1507" y="1176.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Parcel-tracking</text>
-<text x="1507" y="1191.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">events</text>
+<text x="1451.5" y="881" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Parcel-tracking</text>
+<text x="1451.5" y="895.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">events</text>
 <text x="1075.75" y="881" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Customer order</text>
 <text x="1075.75" y="895.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">tracking</text>
 <text x="1360.5" y="163.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Handle</text>
 <text x="1360.5" y="178" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">complaints</text>
-<text x="1383" y="430" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Returns and</text>
-<text x="1383" y="444.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">refunds</text>
+<text x="1541.5" y="334.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Returns and</text>
+<text x="1541.5" y="349" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">refunds</text>
 <text x="1099" y="177.125" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Enrich product</text>
 <text x="1099" y="191.625" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">pages</text>
 <text x="925" y="923" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Publish the</text>

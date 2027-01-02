@@ -36,7 +36,7 @@ const AWAY_TOL = 24;
  * legible — worse when the corner also sits a few px off a parallel container
  * border, which is what makes the two read as one line.
  */
-const ARROW_ROOM = 14;
+export const ARROW_ROOM = 14;
 /**
  * How close a run may pass *alongside* a leaf box border before the two read as
  * one line — the run stops looking like a flow and starts looking like part of
