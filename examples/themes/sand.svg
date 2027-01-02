@@ -16,9 +16,9 @@
 <text x="297" y="138" font-size="12.5" text-anchor="middle" fill="#3a2f22">API service</text>
 <rect x="243" y="57" width="108" height="38" rx="4" fill="#fffdf8" stroke="#6b5d48" stroke-width="1.3"/>
 <text x="297" y="80" font-size="12.5" text-anchor="middle" fill="#3a2f22">Job runner</text>
-<path d="M 479 118 h 101 a 8 19 0 0 1 0 38 h -101 a 8 19 0 0 1 0 -38" fill="#f2e8ee" stroke="#8a5f7a" stroke-width="1.3"/>
-<ellipse cx="479" cy="137" rx="8" ry="19" fill="#f2e8ee" stroke="#8a5f7a" stroke-width="1.3"/>
-<text x="533.5" y="141" font-size="12.5" text-anchor="middle" fill="#3a2f22">Message broker</text>
+<path d="M 477 118 h 105 a 6 19 0 0 1 0 38 h -105 a 6 19 0 0 1 0 -38" fill="#f2e8ee" stroke="#8a5f7a" stroke-width="1.3"/>
+<ellipse cx="477" cy="137" rx="6" ry="19" fill="#f2e8ee" stroke="#8a5f7a" stroke-width="1.3"/>
+<text x="535" y="141" font-size="12.5" text-anchor="middle" fill="#3a2f22">Message broker</text>
 <path d="M 460 76 v 24 a 65.5 7 0 0 0 131 0 v -24" fill="#f2e8ee" stroke="#8a5f7a" stroke-width="1.3"/>
 <ellipse cx="525.5" cy="76" rx="65.5" ry="7" fill="#f2e8ee" stroke="#8a5f7a" stroke-width="1.3"/>
 <text x="525.5" y="95.5" font-size="12.5" text-anchor="middle" fill="#3a2f22">Primary database</text>

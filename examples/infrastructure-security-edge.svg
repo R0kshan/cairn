@@ -32,9 +32,9 @@
 <text x="1310" y="101.5" font-size="12.5" text-anchor="middle" fill="#17202c">Corporate IdP</text>
 <rect x="1419" y="107.5" width="108" height="38" rx="4" fill="#fdf4e3" stroke="#c88a2e" stroke-width="1.2"/>
 <text x="1473" y="130.5" font-size="12.5" text-anchor="middle" fill="#17202c">Payments API</text>
-<path d="M 1661 101.16666666666666 h 92 a 8 19 0 0 1 0 38 h -92 a 8 19 0 0 1 0 -38" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<ellipse cx="1661" cy="120.16666666666666" rx="8" ry="19" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<text x="1711" y="124.16666666666666" font-size="12.5" text-anchor="middle" fill="#17202c">Event bus</text>
+<path d="M 1659 101.16666666666666 h 96 a 6 19 0 0 1 0 38 h -96 a 6 19 0 0 1 0 -38" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<ellipse cx="1659" cy="120.16666666666666" rx="6" ry="19" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<text x="1712.5" y="124.16666666666666" font-size="12.5" text-anchor="middle" fill="#17202c">Event bus</text>
 <circle cx="83" cy="142" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <path d="M 72 164 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <text x="83" y="176" font-size="11" text-anchor="middle" fill="#20364c">Customers</text>

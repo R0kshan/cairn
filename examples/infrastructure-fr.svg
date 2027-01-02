@@ -36,10 +36,10 @@
 <rect x="678" y="80.5" width="114" height="38" rx="4" fill="#e0f0f0" stroke="#3a8f8f" stroke-width="1.3"/>
 <rect x="687" y="89.5" width="12" height="13" rx="2" fill="none" stroke="#3a8f8f" stroke-width="1.3"/><path d="M 691 89.5 H 695" fill="none" stroke="#3a8f8f" stroke-width="1.3"/><circle cx="693" cy="94.5" r="2" fill="none" stroke="#3a8f8f" stroke-width="1.3"/><path d="M 689 100.5 q 4 -4 8 0" fill="none" stroke="#3a8f8f" stroke-width="1.3"/>
 <text x="748" y="103.5" font-size="12.5" text-anchor="middle" fill="#17202c">LDAP / IdP</text>
-<path d="M 687 225.5 h 92 a 8 23.5 0 0 1 0 47 h -92 a 8 23.5 0 0 1 0 -47" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<ellipse cx="687" cy="249" rx="8" ry="23.5" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<text x="737" y="245.75" font-size="12.5" text-anchor="middle" fill="#17202c">Broker de</text>
-<text x="737" y="260.25" font-size="12.5" text-anchor="middle" fill="#17202c">messages</text>
+<path d="M 685 225.5 h 96 a 6 23.5 0 0 1 0 47 h -96 a 6 23.5 0 0 1 0 -47" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<ellipse cx="685" cy="249" rx="6" ry="23.5" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<text x="738.5" y="245.75" font-size="12.5" text-anchor="middle" fill="#17202c">Broker de</text>
+<text x="738.5" y="260.25" font-size="12.5" text-anchor="middle" fill="#17202c">messages</text>
 <rect x="419" y="264" width="108" height="38" rx="4" fill="#fdf4e3" stroke="#c88a2e" stroke-width="1.2"/>
 <text x="473" y="287" font-size="12.5" text-anchor="middle" fill="#17202c">Facturation</text>
 <rect x="432.33333333333326" y="170" width="108" height="38" rx="4" fill="#fdf4e3" stroke="#c88a2e" stroke-width="1.2"/>

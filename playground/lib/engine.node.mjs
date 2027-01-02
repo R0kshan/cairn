@@ -94984,6 +94984,26 @@ function wrapText(text, maxChars) {
   if (currentLine) lines.push(currentLine);
   return lines.join("\n");
 }
+function fitQueueName(lines, room, fontSize, mode) {
+  const fits = (line) => drawnWidth(line, fontSize) <= room.width;
+  const broken = lines.flatMap((line) => {
+    if (fits(line)) return [line];
+    const rows = [];
+    let row = "";
+    for (const part of line.split(/(?<=[\s_./-])/)) {
+      if (row && !fits((row + part).trim())) {
+        rows.push(row.trim());
+        row = part;
+      } else row += part;
+    }
+    return [...rows, row.trim()];
+  });
+  const tooTall = broken.length > lines.length && broken.length * (fontSize + 2) > room.height;
+  const drawn = mode === "wrap" && !tooTall ? broken : lines;
+  if (drawn.every(fits)) return { lines: drawn, fontSize };
+  const widest = Math.max(...drawn.map((line) => drawnWidth(line, fontSize)));
+  return { lines: drawn, fontSize: Math.floor(fontSize * room.width * 10 / widest) / 10 };
+}
 var DEFAULT_FONT_SIZE_NODE, FONT_SIZE_BASE, CHAR_WIDTH, GLYPH_GUTTER, LOGO_GUTTER, fontSizes, measure, drawnWidth, CHIP_HEIGHT, chipW, techText, underTextWidth, flowLabelBox, nodeSize;
 var init_text_metrics = __esm({
   "src/text-metrics.ts"() {
@@ -104836,15 +104856,8 @@ function createNodeLabelHelpers(nodeFontSize) {
   return { centeredNodeLabel, centerLinesY, glyphLabelCenterX, logoLabelCenterX };
 }
 function createNodeRenderers(paint) {
-  const {
-    palette,
-    nodeFontSize,
-    containerFontSize,
-    resolveStyle,
-    elementLogo,
-    resolvedLogos,
-    drawnLogos
-  } = paint;
+  const { palette, fonts, resolveStyle, elementLogo, resolvedLogos, drawnLogos, queueLabel } = paint;
+  const { node: nodeFontSize, cont: containerFontSize } = fonts;
   const logoFor = (node, stroke, inset) => logoSvg({
     logo: elementLogo.get(node.id),
     resolved: resolvedLogos,
@@ -104898,16 +104911,20 @@ function createNodeRenderers(paint) {
     );
   };
   const renderQueue = (node, nodeStyle, lines) => {
-    const rx = 8;
+    const rx = 6;
     const fill = escAttr(nodeStyle.fill ?? palette.nodeFill), stroke = escAttr(nodeStyle.stroke?.color ?? palette.nodeStroke), text = escAttr(nodeStyle.text ?? palette.nodeText);
     const body = `<path d="M ${node.x + rx} ${node.y} h ${node.width - 2 * rx} a ${rx} ${node.height / 2} 0 0 1 0 ${node.height} h ${-(node.width - 2 * rx)} a ${rx} ${node.height / 2} 0 0 1 0 ${-node.height}" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>
 <ellipse cx="${node.x + rx}" cy="${node.y + node.height / 2}" rx="${rx}" ry="${node.height / 2}" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>
 `;
     const logo = logoFor(node, stroke, { right: LOGO_BOX.right + rx });
-    return body + logo + centeredNodeLabel(
-      lines,
-      node.x + rx + (node.width - rx - (logo === "" ? 0 : LOGO_GUTTER)) / 2,
-      centerLinesY(node.y, node.height, lines.length),
+    const left = 2 * rx + 2;
+    const width = node.width - left - (logo === "" ? 3 : LOGO_BOX.right + rx + LOGO_BOX.size + 1);
+    const room = { width, height: node.height };
+    const name = fitQueueName(lines, room, nodeFontSize, queueLabel);
+    return body + logo + createNodeLabelHelpers(name.fontSize).centeredNodeLabel(
+      name.lines,
+      node.x + left + width / 2,
+      centerLinesY(node.y, node.height, name.lines.length),
       text
     );
   };
@@ -105442,7 +105459,7 @@ ${attribution}<defs>${markers}</defs>
 function render(model, view, scene, options) {
   const style = model.style;
   const fonts = fontSizes(style.font.size);
-  const { edge: edgeFontSize, node: nodeFontSize, cont: containerFontSize } = fonts;
+  const { edge: edgeFontSize } = fonts;
   const annot = {
     tech: round1(fonts.tech),
     chip: round1(fonts.chip),
@@ -105527,12 +105544,12 @@ function render(model, view, scene, options) {
   const drawnLogos = /* @__PURE__ */ new Set();
   const { renderContainerNode, renderLeafNode } = createNodeRenderers({
     palette,
-    nodeFontSize,
-    containerFontSize,
+    fonts,
     resolveStyle,
     elementLogo,
     resolvedLogos: options?.logos,
-    drawnLogos
+    drawnLogos,
+    queueLabel: style.queueLabel
   });
   const { renderEdgePath, renderEdgeLabels } = createEdgePainter({
     scene,
@@ -108826,6 +108843,7 @@ var defaultDiagramStyle = () => ({
   arrows: "normal",
   flowColor: "none",
   flowLabel: "on-line",
+  queueLabel: "wrap",
   flowStroke: { color: "#444444", style: "solid", width: 1.3 },
   flowStrokeColorSet: false,
   theme: "light",
@@ -109515,6 +109533,14 @@ var UNIFORM_STYLE_ENTRIES = {
     },
     expected: "`on-line`, `above` or `below`"
   },
+  "queue-label": {
+    kind: "id",
+    allowed: /* @__PURE__ */ new Set(["wrap", "shrink"]),
+    assign: (target, value) => {
+      target.queueLabel = value.text;
+    },
+    expected: "`wrap` (a long name takes two lines) or `shrink` (smaller letters)"
+  },
   theme: {
     kind: "id",
     allowed: new Set(themeNames),
@@ -109715,7 +109741,7 @@ function applyStyleEntry(entry) {
         severity: "error",
         message: `unknown style property: \`${keyText}\``,
         span: key.span,
-        help: "properties: theme, accent, lang, background, disposition, legend, flow-text, crossing-hops, compact, arrows, flow-color, flow-label, flow-stroke, fill <kind>, stroke <kind>, text <kind>, font, font-size, label-wrap, flow-label-wrap, container-padding, label-padding"
+        help: "properties: theme, accent, lang, background, disposition, legend, flow-text, crossing-hops, compact, arrows, flow-color, flow-label, queue-label, flow-stroke, fill <kind>, stroke <kind>, text <kind>, font, font-size, label-wrap, flow-label-wrap, container-padding, label-padding"
       });
   }
 }

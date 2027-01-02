@@ -35,6 +35,8 @@ export interface DiagramStyle {
   arrows: "normal" | "large";
   flowColor: "none" | "by-source";
   flowLabel: "on-line" | "above" | "below";
+  /** How a name too long for its queue is fitted: on more lines, or in smaller letters. */
+  queueLabel: "wrap" | "shrink";
   flowStroke: {
     color: string;
     style: "solid" | "dashed" | "dotted";
@@ -242,6 +244,7 @@ export const defaultDiagramStyle = (): DiagramStyle => ({
   arrows: "normal",
   flowColor: "none",
   flowLabel: "on-line",
+  queueLabel: "wrap",
   flowStroke: { color: "#444444", style: "solid", width: 1.3 },
   flowStrokeColorSet: false,
   theme: "light",

@@ -86,6 +86,39 @@ export function wrapText(text: string, maxChars: number): string {
   return lines.join("\n");
 }
 
+/**
+ * The lines and letter size that keep a queue's name inside `room`, on a
+ * cylinder whose width is already settled. `wrap` breaks a line that is too wide
+ * after a space, `_`, `.`, `/` or `-`; `shrink` keeps the lines and draws them
+ * smaller. A name with nowhere to break, or broken into more lines than the
+ * cylinder is tall, is drawn smaller whichever was asked.
+ */
+export function fitQueueName(
+  lines: string[],
+  room: { width: number; height: number },
+  fontSize: number,
+  mode: "wrap" | "shrink",
+): { lines: string[]; fontSize: number } {
+  const fits = (line: string) => drawnWidth(line, fontSize) <= room.width;
+  const broken = lines.flatMap((line) => {
+    if (fits(line)) return [line];
+    const rows: string[] = [];
+    let row = "";
+    for (const part of line.split(/(?<=[\s_./-])/)) {
+      if (row && !fits((row + part).trim())) {
+        rows.push(row.trim());
+        row = part;
+      } else row += part;
+    }
+    return [...rows, row.trim()];
+  });
+  const tooTall = broken.length > lines.length && broken.length * (fontSize + 2) > room.height;
+  const drawn = mode === "wrap" && !tooTall ? broken : lines;
+  if (drawn.every(fits)) return { lines: drawn, fontSize };
+  const widest = Math.max(...drawn.map((line) => drawnWidth(line, fontSize)));
+  return { lines: drawn, fontSize: Math.floor((fontSize * room.width * 10) / widest) / 10 };
+}
+
 const CHIP_HEIGHT = 19;
 
 /** Calculates the width of a chip badge based on name length and scale. */

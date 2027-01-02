@@ -7,7 +7,7 @@
  * runs, so only the arithmetic allowed by AGENTS.md#non-negotiable-invariants is used here.
  */
 
-import type { Model, StyleProps, Flow, Element } from "./models/ast.ts";
+import type { DiagramStyle, Model, StyleProps, Flow, Element } from "./models/ast.ts";
 import type { View } from "./views.ts";
 import { LINE_STYLES } from "./views.ts";
 import type { LineStyle } from "./views.ts";
@@ -34,7 +34,15 @@ import { titleBoxesOf } from "./route-detour.ts";
 import { seatTitles } from "./title-seat.ts";
 import { segmentsCross } from "./edge-tidy.ts";
 import { inspect } from "./readability.ts";
-import { chipW, techText, wrapText, fontSizes, GLYPH_GUTTER, LOGO_GUTTER } from "./text-metrics.ts";
+import {
+  chipW,
+  techText,
+  wrapText,
+  fitQueueName,
+  fontSizes,
+  GLYPH_GUTTER,
+  LOGO_GUTTER,
+} from "./text-metrics.ts";
 import { logoAttributionComment } from "./logo-attribution.ts";
 import { LOGOS } from "./logos.ts";
 
@@ -707,14 +715,14 @@ function logoSvg(mark: {
 /** Everything the node shapes paint with: theme colours, fonts and per-element style. */
 interface NodePaint {
   palette: ReturnType<typeof themeFor>["palette"];
-  nodeFontSize: number;
-  containerFontSize: number;
+  fonts: ReturnType<typeof fontSizes>;
   resolveStyle: (kind: string, id: string) => StyleProps;
   elementLogo: Map<string, Element["logo"]>;
   /** `id` → inlined `data:` URI, filled in by whoever could read the files. */
   resolvedLogos: Map<string, string> | undefined;
   /** Filled in as marks are painted; read once the body is built. */
   drawnLogos: Set<string>;
+  queueLabel: DiagramStyle["queueLabel"];
 }
 
 /** The text-placement maths every node shape shares: line stacking, vertical centring, glyph gutter. */
@@ -753,15 +761,9 @@ function createNodeLabelHelpers(nodeFontSize: number) {
 
 /** One function per node kind, plus the container frame. */
 function createNodeRenderers(paint: NodePaint) {
-  const {
-    palette,
-    nodeFontSize,
-    containerFontSize,
-    resolveStyle,
-    elementLogo,
-    resolvedLogos,
-    drawnLogos,
-  } = paint;
+  const { palette, fonts, resolveStyle, elementLogo, resolvedLogos, drawnLogos, queueLabel } =
+    paint;
+  const { node: nodeFontSize, cont: containerFontSize } = fonts;
   /** The logo mark for a node, already placed and coloured. `""` when it has none. */
   const logoFor = (node: SceneNode, stroke: string, inset?: { right?: number; top?: number }) =>
     logoSvg({
@@ -830,7 +832,7 @@ function createNodeRenderers(paint: NodePaint) {
   };
 
   const renderQueue = (node: SceneNode, nodeStyle: StyleProps, lines: string[]): string => {
-    const rx = 8;
+    const rx = 6;
     const fill = escAttr(nodeStyle.fill ?? palette.nodeFill),
       stroke = escAttr(nodeStyle.stroke?.color ?? palette.nodeStroke),
       text = escAttr(nodeStyle.text ?? palette.nodeText);
@@ -838,13 +840,18 @@ function createNodeRenderers(paint: NodePaint) {
       `<path d="M ${node.x + rx} ${node.y} h ${node.width - 2 * rx} a ${rx} ${node.height / 2} 0 0 1 0 ${node.height} h ${-(node.width - 2 * rx)} a ${rx} ${node.height / 2} 0 0 1 0 ${-node.height}" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>\n` +
       `<ellipse cx="${node.x + rx}" cy="${node.y + node.height / 2}" rx="${rx}" ry="${node.height / 2}" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>\n`;
     const logo = logoFor(node, stroke, { right: LOGO_BOX.right + rx });
+    // Between the left ellipse and the right cap, or the logo standing before it.
+    const left = 2 * rx + 2;
+    const width = node.width - left - (logo === "" ? 3 : LOGO_BOX.right + rx + LOGO_BOX.size + 1);
+    const room = { width, height: node.height };
+    const name = fitQueueName(lines, room, nodeFontSize, queueLabel);
     return (
       body +
       logo +
-      centeredNodeLabel(
-        lines,
-        node.x + rx + (node.width - rx - (logo === "" ? 0 : LOGO_GUTTER)) / 2,
-        centerLinesY(node.y, node.height, lines.length),
+      createNodeLabelHelpers(name.fontSize).centeredNodeLabel(
+        name.lines,
+        node.x + left + width / 2,
+        centerLinesY(node.y, node.height, name.lines.length),
         text,
       )
     );
@@ -1699,7 +1706,7 @@ export function render(
 ): RenderResult {
   const style = model.style;
   const fonts = fontSizes(style.font.size);
-  const { edge: edgeFontSize, node: nodeFontSize, cont: containerFontSize } = fonts;
+  const { edge: edgeFontSize } = fonts;
   const annot = {
     tech: round1(fonts.tech),
     chip: round1(fonts.chip),
@@ -1824,12 +1831,12 @@ export function render(
   const drawnLogos = new Set<string>();
   const { renderContainerNode, renderLeafNode } = createNodeRenderers({
     palette,
-    nodeFontSize,
-    containerFontSize,
+    fonts,
     resolveStyle,
     elementLogo,
     resolvedLogos: options?.logos,
     drawnLogos,
+    queueLabel: style.queueLabel,
   });
 
   const { renderEdgePath, renderEdgeLabels } = createEdgePainter({
