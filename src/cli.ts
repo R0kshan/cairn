@@ -82,6 +82,7 @@ B1   -> EXT1 "Data sent" [BO1]
 #   arrows: normal             # normal | large (larger arrowheads so endpoints stand out)
 #   flow-color: none           # none | by-source (tint each flow + its arrowhead by origin)
 #   flow-label: on-line
+#   queue-label: wrap          # wrap | shrink (a name too long for its queue: more lines, or smaller letters)
 #   lang: en                   # en | fr (localizes rendered labels; keywords stay English)
 #   label-wrap: 14             # chars per line for element/container labels (unset = never wrap)
 #   flow-label-wrap: 10        # chars per line for flow labels (unset = never wrap)

@@ -22,9 +22,9 @@
 <path d="M 488 41 v 24 a 65.5 7 0 0 0 131 0 v -24" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
 <ellipse cx="553.5" cy="41" rx="65.5" ry="7" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
 <text x="553.5" y="60.5" font-size="12.5" text-anchor="middle" fill="#17202c">Document archive</text>
-<path d="M 1003 197 h 115 a 8 19 0 0 1 0 38 h -115 a 8 19 0 0 1 0 -38" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<ellipse cx="1003" cy="216" rx="8" ry="19" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<text x="1064.5" y="220" font-size="12.5" text-anchor="middle" fill="#17202c">Claims event bus</text>
+<path d="M 1001 197 h 119 a 6 19 0 0 1 0 38 h -119 a 6 19 0 0 1 0 -38" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<ellipse cx="1001" cy="216" rx="6" ry="19" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<text x="1066" y="220" font-size="12.5" text-anchor="middle" fill="#17202c">Claims event bus</text>
 <path d="M 83 187 L 240 187" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 348 193.33333333333331 L 505 193.33333333333331" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
 <path d="M 348 180.66666666666669 L 372 181 L 372 53 L 488 53" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>

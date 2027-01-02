@@ -24,10 +24,10 @@
 <text x="644" y="110.8" font-size="12.5" text-anchor="middle" fill="#17202c">routing</text>
 <rect x="503.3" y="179" width="108" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
 <text x="557.3" y="202" font-size="12.5" text-anchor="middle" fill="#17202c">Posting</text>
-<path d="M 832 83.8 h 92 a 8 23.5 0 0 1 0 47 h -92 a 8 23.5 0 0 1 0 -47" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<ellipse cx="832" cy="107.3" rx="8" ry="23.5" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<text x="882" y="104.1" font-size="12.5" text-anchor="middle" fill="#17202c">Settlement</text>
-<text x="882" y="118.6" font-size="12.5" text-anchor="middle" fill="#17202c">queue</text>
+<path d="M 830 83.8 h 96 a 6 23.5 0 0 1 0 47 h -96 a 6 23.5 0 0 1 0 -47" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<ellipse cx="830" cy="107.3" rx="6" ry="23.5" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<text x="883.5" y="104.1" font-size="12.5" text-anchor="middle" fill="#17202c">Settlement</text>
+<text x="883.5" y="118.6" font-size="12.5" text-anchor="middle" fill="#17202c">queue</text>
 <path d="M 824 222.2 v 33 a 54 7 0 0 0 108 0 v -33" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
 <ellipse cx="878" cy="222.2" rx="54" ry="7" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
 <text x="878" y="238.9" font-size="12.5" text-anchor="middle" fill="#17202c">Ledger</text>

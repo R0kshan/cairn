@@ -926,6 +926,14 @@ const UNIFORM_STYLE_ENTRIES: Record<string, UniformStyleEntry> = {
     },
     expected: "`on-line`, `above` or `below`",
   },
+  "queue-label": {
+    kind: "id",
+    allowed: new Set(["wrap", "shrink"]),
+    assign: (target, value) => {
+      target.queueLabel = value.text as DiagramStyle["queueLabel"];
+    },
+    expected: "`wrap` (a long name takes more lines) or `shrink` (smaller letters)",
+  },
   theme: {
     kind: "id",
     allowed: new Set(themeNames),
@@ -1223,7 +1231,7 @@ function applyStyleEntry(entry: {
         severity: "error",
         message: `unknown style property: \`${keyText}\``,
         span: key.span,
-        help: "properties: theme, accent, lang, background, disposition, legend, flow-text, crossing-hops, compact, arrows, flow-color, flow-label, flow-stroke, fill <kind>, stroke <kind>, text <kind>, font, font-size, label-wrap, flow-label-wrap, container-padding, label-padding",
+        help: "properties: theme, accent, lang, background, disposition, legend, flow-text, crossing-hops, compact, arrows, flow-color, flow-label, queue-label, flow-stroke, fill <kind>, stroke <kind>, text <kind>, font, font-size, label-wrap, flow-label-wrap, container-padding, label-padding",
       });
   }
 }

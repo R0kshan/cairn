@@ -37,10 +37,10 @@
 <rect x="754" y="407" width="108" height="47" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
 <text x="808" y="427.25" font-size="12.5" text-anchor="middle" fill="#17202c">Accounts</text>
 <text x="808" y="441.75" font-size="12.5" text-anchor="middle" fill="#17202c">receivable</text>
-<path d="M 512 418 h 92 a 8 23.5 0 0 1 0 47 h -92 a 8 23.5 0 0 1 0 -47" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<ellipse cx="512" cy="441.5" rx="8" ry="23.5" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<text x="562" y="438.25" font-size="12.5" text-anchor="middle" fill="#17202c">Billing</text>
-<text x="562" y="452.75" font-size="12.5" text-anchor="middle" fill="#17202c">event bus</text>
+<path d="M 510 418 h 96 a 6 23.5 0 0 1 0 47 h -96 a 6 23.5 0 0 1 0 -47" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<ellipse cx="510" cy="441.5" rx="6" ry="23.5" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<text x="563.5" y="438.25" font-size="12.5" text-anchor="middle" fill="#17202c">Billing</text>
+<text x="563.5" y="452.75" font-size="12.5" text-anchor="middle" fill="#17202c">event bus</text>
 <path d="M 159 522 v 33 a 54 7 0 0 0 108 0 v -33" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
 <ellipse cx="213" cy="522" rx="54" ry="7" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
 <text x="213" y="538.75" font-size="12.5" text-anchor="middle" fill="#17202c">Customer</text>

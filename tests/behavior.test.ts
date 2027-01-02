@@ -2819,8 +2819,8 @@ test("queue renders as a horizontal cylinder (path + end-rim ellipse), overlaps 
     'diagram application "t"\nqueue Q "q"\napplication A "a" { module M "m" }\nM -> Q : "x" (MQ)\n',
   );
   assert.equal(overlapsAfter, 0);
-  assert.match(svg, /<path d="M \d+ \d+ h [\d-]+ a 8 /); // capsule body with rx=8 end caps
-  assert.match(svg, /<ellipse cx="\d+" cy="\d+" rx="8"/); // end-rim ellipse
+  assert.match(svg, /<path d="M \d+ \d+ h [\d-]+ a 6 /); // capsule body with rx=6 end caps
+  assert.match(svg, /<ellipse cx="\d+" cy="\d+" rx="6"/); // end-rim ellipse
 });
 
 test("flow labels: required on logical (E0203), optional on application/infrastructure", () => {

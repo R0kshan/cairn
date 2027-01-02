@@ -2,6 +2,14 @@
 
 All notable changes to the cairn project will be documented in this file.
 
+## Unreleased
+
+### Added
+- `queue-label: wrap | shrink` in `style` picks how a name too long for its queue is fitted: on more lines, broken after a `_`, `.`, `/`, `-` or space (the default), or in smaller letters
+
+### Fixed
+- A long queue name no longer runs over the cylinder's rounded ends or its logo
+
 ## [v1.1.0-beta](https://github.com/R0kshan/cairn/releases/tag/v1.1.0-beta) - 2026-12-28
 
 ### Added

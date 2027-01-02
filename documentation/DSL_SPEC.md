@@ -726,6 +726,7 @@ style {
   legend: auto                 # auto | off
   flow-text: full              # full | numbered
   flow-label: above            # on-line | above | below
+  queue-label: wrap            # wrap | shrink — a name too long for its queue
   flow-color: none             # none | by-source — one hue per source element
   flow-stroke: solid #444 1.3
   fill actor-group: #eef4fb    # per-kind fill
@@ -745,7 +746,7 @@ block COM_CTR "Central communication module" {
 COM_CTR -> OBS "Alerts…" { label: below  stroke: dashed #a33  text: #a33 }
 ```
 
-Those 22 keys are the whole diagram-level set; an unknown one is **E0104**.
+Those 23 keys are the whole diagram-level set; an unknown one is **E0104**.
 
 **Dispositions.** `wide` is elongated horizontal (the default) — actors left,
 externals right. `tall` is elongated vertical. `slide` targets 16:9 and `page`
@@ -757,6 +758,14 @@ about 7px raise **W0520**: the diagram exceeds the medium and wants splitting.
 **`flow-text: numbered`** puts a number badge on each arrow and moves the full
 descriptions and business-object chips to a table below the canvas —
 recommended for very large diagrams.
+
+**`queue-label`** says how a name too long for its queue is fitted between the
+cylinder's rounded ends and its logo. `wrap` (the default) breaks it after a
+space, `_`, `.`, `/` or `-` and keeps the letter size; `shrink` keeps its lines
+and draws that name in smaller letters. Only a name that does not fit is
+touched, and neither moves a box or an arrow. A name with nowhere to break, or
+one that would take more lines than the queue is tall, is drawn smaller under
+`wrap` too.
 
 **Colours.** [`theme`](#themes) picks a palette, `background` overrides the canvas,
 `accent` retints the flows, and `flow-color: by-source` gives every source
@@ -789,12 +798,13 @@ tighter spacing can leave a flow's label no room on its own line.
 | `container-padding: <n>` | pixels, ≥ 0 | room inside a container: left, right, bottom |
 | `label-padding: <n>` | pixels, ≥ 0 | room either side of a node label |
 
-**Nothing wraps a label unless you ask.** Unset, a long name widens its box and
-the only line breaks are the ones you typed with `\n`.
+**Nothing else wraps a label unless you ask.** Unset, a long name widens its box
+and the only line breaks are the ones you typed with `\n` — a queue's name
+aside, which `queue-label` fits to its cylinder.
 
 **Both wraps break between words, never inside one.** A single token longer than
 `n` is left intact, so `PCC_DONNEES_TPS_REEL` stays on one line however small
-`n` gets — to the wrap it is one word. Split a long identifier with `\n`
+`n` gets — to the wrap it is one word (`queue-label` may break it inside a queue). Split a long identifier with `\n`
 yourself.
 
 **A single flow may name its own wrap**, and the inline one wins:
